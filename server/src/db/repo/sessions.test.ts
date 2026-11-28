@@ -36,7 +36,7 @@ describe("session repositories", () => {
     const demo = listSessions(db, "test-browser").find((session) => session.is_demo === 1);
 
     expect(demo?.title).toBe("College attendance app talk");
-    expect(demo?.target_seconds).toBe(180);
+    expect(demo?.target_seconds).toBe(90);
     expect(listFlowVersions(db, demo!.id)).toHaveLength(1);
     expect(getLatestFlow(db, demo!.id)?.flow_json).toContain("Taking attendance in one minute");
     expect(listAssets(db, demo!.id)).toHaveLength(3);

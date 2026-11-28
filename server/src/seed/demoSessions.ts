@@ -8,7 +8,7 @@ const demoTranscript = `Hi, naan en project pathi solren. Idhu oru attendance ap
 const demoFlow = {
   title: "Taking attendance in one minute",
   language: "en",
-  target_seconds: 180,
+  target_seconds: 90,
   segments: [
     { id: "s1", kind: "opening", title: "Hook", text: "Taking attendance by hand wastes a *lot* of class time. // We built a simple app to fix *that*.", slide_hint: null, delivery: { pace: "normal", cue: "Pause after the first sentence. Look up." } },
     { id: "s2", kind: "point", title: "The problem", text: "In our college, teachers still write attendance in a register. / It takes *minutes* from every single class.", slide_hint: null, delivery: { pace: "normal", cue: "Say 'minutes' slowly." } },
@@ -29,17 +29,29 @@ const demoFlow = {
 
 function slideSvg(title: string, subtitle: string, accent: string): string {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540">
-  <rect width="960" height="540" fill="#141A3A"/>
-  <rect x="48" y="48" width="864" height="444" rx="14" fill="#1D2550" stroke="#34408A"/>
+  <rect width="960" height="540" fill="#F6F6F4"/>
+  <rect x="48" y="48" width="864" height="444" rx="16" fill="#FFFFFF" stroke="#DDDBD6"/>
   <circle cx="96" cy="96" r="16" fill="${accent}"/>
-  <text x="132" y="112" fill="#F5F3EC" font-family="sans-serif" font-size="44" font-weight="700">${title}</text>
-  <text x="132" y="196" fill="#B9C0E6" font-family="sans-serif" font-size="30">${subtitle}</text>
+  <text x="132" y="112" fill="#1B1A19" font-family="sans-serif" font-size="44" font-weight="600">${title}</text>
+  <text x="132" y="196" fill="#55524E" font-family="sans-serif" font-size="30">${subtitle}</text>
 </svg>`;
 }
 
 export function seedDemoSessions(db: EnnamDatabase, dataDir: string): void {
   const count = db.prepare("SELECT COUNT(*) AS count FROM sessions WHERE is_demo = 1").get() as { count: number };
-  if (count.count > 0) return;
+  if (count.count > 0) {
+    const existing = db.prepare("SELECT id FROM sessions WHERE is_demo = 1 AND title = 'College attendance app talk'").get() as { id: string } | undefined;
+    if (existing) {
+      db.prepare("UPDATE sessions SET target_seconds = 90, updated_at = datetime('now') WHERE id = ?").run(existing.id);
+      const flow = db.prepare("SELECT id, flow_json FROM flow_versions WHERE session_id = ? ORDER BY version DESC LIMIT 1").get(existing.id) as { id: string; flow_json: string } | undefined;
+      if (flow) {
+        const parsed = JSON.parse(flow.flow_json) as { target_seconds: number | null };
+        parsed.target_seconds = 90;
+        db.prepare("UPDATE flow_versions SET flow_json = ? WHERE id = ?").run(JSON.stringify(parsed), flow.id);
+      }
+    }
+    return;
+  }
 
   const uploadsDir = path.join(dataDir, "uploads");
   fs.mkdirSync(uploadsDir, { recursive: true });
@@ -48,7 +60,7 @@ export function seedDemoSessions(db: EnnamDatabase, dataDir: string): void {
     const sessionId = createId();
     db.prepare(`
       INSERT INTO sessions (id, client_id, title, mode, target_seconds, is_demo)
-      VALUES (?, NULL, 'College attendance app talk', 'presentation', 180, 1)
+      VALUES (?, NULL, 'College attendance app talk', 'presentation', 90, 1)
     `).run(sessionId);
 
     const transcriptId = createId();
@@ -69,9 +81,9 @@ export function seedDemoSessions(db: EnnamDatabase, dataDir: string): void {
     `).run(createId(), sessionId, JSON.stringify(demoFlow), flowMessageId);
 
     const slides = [
-      { title: "The problem", subtitle: "Attendance takes time from every class", accent: "#E5486A", filename: "problem.svg" },
-      { title: "How it works", subtitle: "Show a QR code. Students scan.", accent: "#43B58C", filename: "how-it-works.svg" },
-      { title: "Results", subtitle: "Five minutes became under one minute", accent: "#F4B731", filename: "results.svg" },
+      { title: "The problem", subtitle: "Attendance takes time from every class", accent: "#C81E57", filename: "problem.svg" },
+      { title: "How it works", subtitle: "Show a QR code. Students scan.", accent: "#C81E57", filename: "how-it-works.svg" },
+      { title: "Results", subtitle: "Five minutes became under one minute", accent: "#C81E57", filename: "results.svg" },
     ];
 
     const assetIds: string[] = [];

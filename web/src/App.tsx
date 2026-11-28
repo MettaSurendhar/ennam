@@ -9,6 +9,7 @@ import { useRecorder } from "./store/useRecorder";
 import { parseMarkup } from "./lib/markup";
 import { pdfToPngFiles } from "./lib/pdf";
 import { buildTimeline } from "./lib/timing";
+import { formatDurationSeconds, formatVersionDuration } from "./lib/duration";
 import { applyTheme, getStoredTheme, resolveTheme, type ThemeChoice } from "./theme";
 
 type Tab = "Chat" | "Flow" | "Slides" | "Rehearse";
@@ -166,7 +167,6 @@ export default function App(): React.ReactElement {
             <button type="button" aria-label="More actions" onClick={() => setDrawerOpen(true)}><MoreHorizontal size={20} /></button>
           </div>
           <section>
-            <p className="eyebrow">Tamil to English</p>
             <h1>Say it in Tamil. Present it in English.</h1>
             <p className="home-copy">Turn a spoken explanation into a clear talk you can rehearse.</p>
             <div className="home-actions">
@@ -175,6 +175,14 @@ export default function App(): React.ReactElement {
                 const demo = sessions.find((session) => session.is_demo === 1);
                 if (demo) void openTalk(demo);
               }}>Open the demo talk</button>
+            </div>
+            <div className="home-preview" aria-label="Script preview">
+              <span>Speak</span>
+              <strong>clearly</strong>
+              <span>and make the</span>
+              <em>key idea</em>
+              <i aria-label="pause">Ⅱ</i>
+              <span>stand out.</span>
             </div>
             {error && <p className="error" role="alert">{error}</p>}
           </section>
@@ -262,8 +270,8 @@ export default function App(): React.ReactElement {
         </nav>
 
         <section className="active-tab" aria-live="polite">
-          {tab === "Chat" && <ChatTab active={active} />}
-          {tab === "Flow" && latest_flow && <FlowTab flow={latest_flow.flow} assets={assets} assignments={segment_assets} sessionId={session.id} readOnly={session.is_demo === 1} />}
+          {tab === "Chat" && <ChatTab active={active} setTab={setTab} duplicateSession={duplicateTalk} />}
+          {tab === "Flow" && latest_flow && <FlowTab flow={latest_flow.flow} assets={assets} assignments={segment_assets} sessionId={session.id} readOnly={session.is_demo === 1} setTab={setTab} />}
           {tab === "Flow" && !latest_flow && <EmptyTab title="No talk yet" copy="Record a talk and create the script." />}
           {tab === "Slides" && <SlidesTab assets={assets} sessionId={session.id} readOnly={session.is_demo === 1} />}
           {tab === "Rehearse" && latest_flow && <RehearseTab flow={latest_flow.flow} assets={assets} assignments={segment_assets} sessionId={session.id} versionId={latest_flow.id} readOnly={session.is_demo === 1} />}
@@ -440,7 +448,7 @@ function EmptyTab({ title, copy }: { title: string; copy: string }): React.React
   return <section className="empty-tab"><h2>{title}</h2><p>{copy}</p></section>;
 }
 
-function ChatTab({ active }: { active: import("./api/types").SessionDetail }): React.ReactElement {
+function ChatTab({ active, setTab, duplicateSession }: { active: import("./api/types").SessionDetail; setTab: (tab: Tab) => void; duplicateSession: (session: Session) => Promise<void> }): React.ReactElement {
   const transcript = active.messages.find((message) => message.kind === "transcript");
   const recorder = useRecorder();
   const [generating, setGenerating] = useState(false);
@@ -454,6 +462,7 @@ function ChatTab({ active }: { active: import("./api/types").SessionDetail }): R
   const [savedTranscript, setSavedTranscript] = useState(
     transcript?.content ?? recorder.transcript,
   );
+  const [showTranscript, setShowTranscript] = useState(false);
   const readOnly = active.session.is_demo === 1;
 
   useEffect(() => {
@@ -538,6 +547,12 @@ function ChatTab({ active }: { active: import("./api/types").SessionDetail }): R
 
   return (
     <div className="chat-layout">
+      {readOnly && (
+        <div className="demo-banner" role="note">
+          <span>Demo talk · Read only</span>
+          <button type="button" onClick={() => void duplicateSession(active.session)}>Duplicate to edit</button>
+        </div>
+      )}
       <div className="message-timeline">
         {active.messages.length === 0 && <EmptyTab title="No transcript yet" copy="Record or paste an explanation to begin." />}
         {active.messages.map((message) => (
@@ -545,12 +560,33 @@ function ChatTab({ active }: { active: import("./api/types").SessionDetail }): R
             className={`message ${message.role === "user" ? "user-message" : "generated-message"}`}
             key={message.id}
           >
-            {message.kind === "transcript" && <p>{message.content}</p>}
+            <header className="message-header">
+              <strong>{message.role === "user" ? "You" : message.role === "assistant" ? "Ennam" : "System"}</strong>
+              <span>{message.kind === "transcript" ? "Spoken or typed" : message.kind}</span>
+              <time>{new Date(`${message.created_at.replace(" ", "T")}Z`).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}</time>
+            </header>
+            {message.kind === "transcript" && (
+              <>
+                <p className={showTranscript ? "transcript-full" : "transcript-collapsed"}>{message.content}</p>
+                {message.content.split(/\s+/).length > 36 && (
+                  <button className="text-button" type="button" onClick={() => setShowTranscript((value) => !value)}>
+                    {showTranscript ? "Show less" : "Show more"}
+                  </button>
+                )}
+              </>
+            )}
             {message.kind === "instruction" && <p><strong>Instruction:</strong> {message.content}</p>}
             {message.kind === "flow" && active.latest_flow && (
               <>
-                <strong>{active.latest_flow.flow.title}</strong>
-                <p>{active.latest_flow.flow.segments.length} segments · {active.latest_flow.flow.target_seconds ? `${Math.round(active.latest_flow.flow.target_seconds / 60)} min` : "No target"}</p>
+                <strong className="version-title">{active.latest_flow.flow.title}</strong>
+                <p>{active.latest_flow.flow.segments.length} points · {formatVersionDuration(
+                  Math.round(buildTimeline(active.latest_flow.flow.segments, 130).durationMs / 1000),
+                  active.latest_flow.flow.target_seconds,
+                )}</p>
+                <div className="version-actions">
+                  <button type="button" onClick={() => setTab("Flow")}>Open flow</button>
+                  <button className="primary" type="button" onClick={() => setTab("Rehearse")}>Rehearse</button>
+                </div>
               </>
             )}
             {message.kind === "rehearsal" && <p>{message.content}</p>}
@@ -684,21 +720,30 @@ function FlowTab({
   assignments,
   sessionId,
   readOnly,
+  setTab,
 }: {
   flow: import("./api/types").Flow;
   assets: import("./api/types").Asset[];
   assignments: { session_id: string; segment_id: string; asset_id: string }[];
   sessionId: string;
   readOnly: boolean;
+  setTab: (tab: Tab) => void;
 }): React.ReactElement {
   const timeline = buildTimeline(flow.segments, 130);
+  const [previewAsset, setPreviewAsset] = useState<import("./api/types").Asset | null>(null);
+  const [questionSheet, setQuestionSheet] = useState<string | null>(null);
+  const [flagSheet, setFlagSheet] = useState<string | null>(null);
   return (
     <div className="flow-layout">
-      <p className="estimated-time">Estimated duration: {Math.floor(timeline.durationMs / 60000)}:{Math.floor((timeline.durationMs % 60000) / 1000).toString().padStart(2, "0")} at 130 wpm</p>
+      <div className="flow-summary">
+        <span>{flow.segments.filter((segment) => segment.kind === "point").length} points</span>
+        <strong>{formatDurationSeconds(Math.round(timeline.durationMs / 1000))} estimate</strong>
+        <span>{flow.target_seconds ? `Target ${formatDurationSeconds(flow.target_seconds)}` : "No target"}</span>
+      </div>
       {flow.questions.length > 0 && (
         <section className="questions">
           <h2>Check before presenting</h2>
-          <div>{flow.questions.map((question) => <span key={question}>{question}</span>)}</div>
+          <div>{flow.questions.map((question) => <button type="button" key={question} onClick={() => setQuestionSheet(question)}>{question}</button>)}</div>
         </section>
       )}
       <ol className="segments">
@@ -718,10 +763,14 @@ function FlowTab({
                 </div>
                 <p className="segment-text">{renderFlowText(segment.text)}</p>
                 <p className="cue">Cue: {segment.delivery.cue}</p>
-                {flag && <button type="button" className="check-tag" title={flag.note}>Check this</button>}
+                {flag && <button type="button" className="check-tag" onClick={() => setFlagSheet(flag.note)}>Check this</button>}
               </div>
               <div className="segment-slide-cell">
-                {asset && <img src={api.assetUrl(asset.id)} alt={asset.label ?? asset.filename} />}
+                {asset && (
+                  <button className="slide-preview-button" type="button" aria-label={`Preview slide for ${segment.title}`} onClick={() => setPreviewAsset(asset)}>
+                    <img src={api.assetUrl(asset.id)} alt={asset.label ?? asset.filename} />
+                  </button>
+                )}
                 {!readOnly && (
                   <select
                     aria-label={`Assign slide to ${segment.title}`}
@@ -737,6 +786,34 @@ function FlowTab({
           );
         })}
       </ol>
+      {previewAsset && (
+        <div className="bottom-sheet-backdrop" role="presentation" onClick={() => setPreviewAsset(null)}>
+          <section className="slide-preview" role="dialog" aria-modal="true" aria-label="Slide preview" onClick={(event) => event.stopPropagation()}>
+            <button type="button" aria-label="Close preview" onClick={() => setPreviewAsset(null)}>×</button>
+            <img src={api.assetUrl(previewAsset.id)} alt={previewAsset.label ?? previewAsset.filename} />
+          </section>
+        </div>
+      )}
+      {questionSheet && (
+        <div className="bottom-sheet-backdrop" role="presentation" onClick={() => setQuestionSheet(null)}>
+          <section className="bottom-sheet" role="dialog" aria-modal="true" aria-label="Check question" onClick={(event) => event.stopPropagation()}>
+            <strong>{questionSheet}</strong>
+            <button type="button" onClick={() => setQuestionSheet(null)}><Mic size={18} /> Answer by voice</button>
+            <button type="button" onClick={() => setQuestionSheet(null)}>Type answer</button>
+            <button type="button" onClick={() => setQuestionSheet(null)}>Skip</button>
+          </section>
+        </div>
+      )}
+      {flagSheet && (
+        <div className="bottom-sheet-backdrop" role="presentation" onClick={() => setFlagSheet(null)}>
+          <section className="bottom-sheet" role="dialog" aria-modal="true" aria-label="Check this note" onClick={(event) => event.stopPropagation()}>
+            <strong>Check this</strong>
+            <p>{flagSheet}</p>
+            <button type="button" onClick={() => setFlagSheet(null)}>Close</button>
+          </section>
+        </div>
+      )}
+      <button className="mobile-rehearse primary" type="button" onClick={() => setTab("Rehearse")}>Rehearse</button>
     </div>
   );
 }
@@ -792,7 +869,8 @@ function SlidesTab({ assets, sessionId, readOnly }: {
           disabled={readOnly || uploading}
           onChange={(event) => void uploadFiles(Array.from(event.target.files ?? []))}
         />
-        <strong>Drop images or a PDF.</strong>
+        <strong><span className="desktop-drop-copy">Drop images or a PDF.</span><span className="mobile-add-copy">Add slides</span></strong>
+        <span className="mobile-choose">Choose files</span>
         <p>{uploading ? "Processing and uploading…" : "PPTX files export embedded images. Exporting a deck as PDF keeps visuals most accurate."}</p>
       </label>
       {uploadError && <p className="error" role="alert">{uploadError}</p>}
