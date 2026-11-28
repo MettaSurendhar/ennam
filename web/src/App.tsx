@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { Menu, Plus, Search, Mic, Trash2, Pencil, Copy, ArrowLeft, Pause, Square, Play, Download, Printer, Moon, Sun, Monitor } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Menu, Plus, Search, Mic, Trash2, Pencil, Copy, ArrowLeft, Pause, Square, Play, Download, Printer, Moon, Sun, Monitor, MoreHorizontal, MessageCircle, FileText, Image, Settings, Undo2 } from "lucide-react";
 import { api, ApiClientError } from "./api/client";
 import type { Session } from "./api/types";
 import { useSessions } from "./store/useSessions";
@@ -28,6 +28,11 @@ export default function App(): React.ReactElement {
   const [search, setSearch] = useState("");
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editingTitle, setEditingTitle] = useState("");
+  const [railCollapsed, setRailCollapsed] = useState(false);
+  const [mobileMoreOpen, setMobileMoreOpen] = useState(false);
+  const [desktopExportOpen, setDesktopExportOpen] = useState(false);
+  const [toast, setToast] = useState<{ message: string; undo?: () => void } | null>(null);
+  const undoTimerRef = useRef<number | null>(null);
   const {
     sessions, active, loading, error, status,
     loadSessions, openSession, createSession, renameSession,
@@ -94,8 +99,20 @@ export default function App(): React.ReactElement {
   };
 
   const removeTalk = async (session: Session) => {
-    if (!window.confirm(`Delete "${session.title}"?`)) return;
-    await deleteSession(session.id);
+    if (undoTimerRef.current) window.clearTimeout(undoTimerRef.current);
+    setToast({
+      message: `"${session.title}" deleted`,
+      undo: () => {
+        if (undoTimerRef.current) window.clearTimeout(undoTimerRef.current);
+        undoTimerRef.current = null;
+        setToast(null);
+      },
+    });
+    undoTimerRef.current = window.setTimeout(() => {
+      void deleteSession(session.id);
+      undoTimerRef.current = null;
+      setToast(null);
+    }, 5000);
   };
 
   const duplicateTalk = async (session: Session) => {
@@ -118,7 +135,7 @@ export default function App(): React.ReactElement {
 
   if (!active) {
     return (
-      <div className="app-shell">
+      <div className={`app-shell ${railCollapsed ? "rail-collapsed" : ""}`}>
         <Sidebar
           sessions={filtered}
           search={search}
@@ -136,14 +153,18 @@ export default function App(): React.ReactElement {
           duplicateTalk={duplicateTalk}
           themeChoice={themeChoice}
           setTheme={setTheme}
+          railCollapsed={railCollapsed}
+          setRailCollapsed={setRailCollapsed}
         />
         <main className="home">
-          <button className="mobile-menu" type="button" aria-label="Open talks" onClick={() => setDrawerOpen(true)}>
-            <Menu size={20} />
-          </button>
-          <button className="quick-theme" type="button" aria-label={`Switch to ${resolvedTheme === "dark" ? "light" : "dark"} theme`} onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}>
-            {resolvedTheme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
-          </button>
+          <div className="mobile-appbar">
+            <button type="button" aria-label="Open talks" onClick={() => setDrawerOpen(true)}><Menu size={20} /></button>
+            <div className="mobile-wordmark"><strong>Ennam</strong><span>எண்ணம்</span></div>
+            <button type="button" aria-label={`Switch to ${resolvedTheme === "dark" ? "light" : "dark"} theme`} onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}>
+              {resolvedTheme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
+            </button>
+            <button type="button" aria-label="More actions" onClick={() => setDrawerOpen(true)}><MoreHorizontal size={20} /></button>
+          </div>
           <section>
             <p className="eyebrow">Tamil to English</p>
             <h1>Say it in Tamil. Present it in English.</h1>
@@ -165,7 +186,7 @@ export default function App(): React.ReactElement {
 
   const { session, latest_flow, assets, segment_assets } = active;
   return (
-    <div className="app-shell">
+    <div className={`app-shell ${railCollapsed ? "rail-collapsed" : ""}`}>
       <Sidebar
         sessions={filtered}
         search={search}
@@ -183,8 +204,18 @@ export default function App(): React.ReactElement {
         duplicateTalk={duplicateTalk}
         themeChoice={themeChoice}
         setTheme={setTheme}
+        railCollapsed={railCollapsed}
+        setRailCollapsed={setRailCollapsed}
       />
       <main className="session-view">
+        <div className="mobile-appbar">
+          <button type="button" aria-label="Open talks" onClick={() => setDrawerOpen(true)}><Menu size={20} /></button>
+          <div className="mobile-wordmark"><strong>Ennam</strong><span>எண்ணம்</span></div>
+          <button type="button" aria-label={`Switch to ${resolvedTheme === "dark" ? "light" : "dark"} theme`} onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}>
+            {resolvedTheme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
+          </button>
+          <button type="button" aria-label="More actions" onClick={() => setMobileMoreOpen(true)}><MoreHorizontal size={20} /></button>
+        </div>
         <header className="session-header">
           <button className="icon-button mobile-menu" type="button" aria-label="Open talks" onClick={() => setDrawerOpen(true)}>
             <Menu size={20} />
@@ -203,10 +234,15 @@ export default function App(): React.ReactElement {
           )}
           {latest_flow && (
             <div className="export-controls">
-              <button type="button" aria-label="Export Markdown" onClick={() => void downloadExport("md")}><Download size={16} /> Md</button>
-              <button type="button" aria-label="Export plain text" onClick={() => void downloadExport("txt")}>Txt</button>
-              <button type="button" aria-label="Export JSON" onClick={() => void downloadExport("json")}>Json</button>
-              <button type="button" aria-label="Print cue card" onClick={() => window.print()}><Printer size={16} /> Print</button>
+              <button type="button" aria-expanded={desktopExportOpen} onClick={() => setDesktopExportOpen((open) => !open)}><Download size={16} /> Export</button>
+              {desktopExportOpen && (
+                <div className="export-menu" role="menu">
+                  <button type="button" role="menuitem" onClick={() => { setDesktopExportOpen(false); void downloadExport("md"); }}>Markdown</button>
+                  <button type="button" role="menuitem" onClick={() => { setDesktopExportOpen(false); void downloadExport("txt"); }}>Text</button>
+                  <button type="button" role="menuitem" onClick={() => { setDesktopExportOpen(false); void downloadExport("json"); }}>JSON</button>
+                  <button type="button" role="menuitem" onClick={() => { setDesktopExportOpen(false); window.print(); }}>Print</button>
+                </div>
+              )}
             </div>
           )}
         </header>
@@ -233,6 +269,20 @@ export default function App(): React.ReactElement {
           {tab === "Rehearse" && latest_flow && <RehearseTab flow={latest_flow.flow} assets={assets} assignments={segment_assets} sessionId={session.id} versionId={latest_flow.id} readOnly={session.is_demo === 1} />}
           {tab === "Rehearse" && !latest_flow && <EmptyTab title="Nothing to rehearse" copy="Create a talk before opening the rehearsal stage." />}
         </section>
+        <nav className="bottom-nav" aria-label="Session sections">
+          {(["Chat", "Flow", "Slides", "Rehearse"] as Tab[]).map((name) => (
+            <button
+              type="button"
+              key={name}
+              className={tab === name ? "active" : ""}
+              aria-current={tab === name ? "page" : undefined}
+              onClick={() => setTab(name)}
+            >
+              {name === "Chat" ? <MessageCircle size={20} /> : name === "Flow" ? <FileText size={20} /> : name === "Slides" ? <Image size={20} /> : <Settings size={20} />}
+              <span>{name}</span>
+            </button>
+          ))}
+        </nav>
       </main>
       {latest_flow && (
         <article className="print-cue-card">
@@ -245,6 +295,31 @@ export default function App(): React.ReactElement {
             </section>
           ))}
         </article>
+      )}
+      {mobileMoreOpen && (
+        <div className="bottom-sheet-backdrop" role="presentation" onClick={() => setMobileMoreOpen(false)}>
+          <section className="bottom-sheet" role="dialog" aria-modal="true" aria-label="More actions" onClick={(event) => event.stopPropagation()}>
+            {session.is_demo === 1 ? (
+              <button type="button" onClick={() => { setMobileMoreOpen(false); void duplicateTalk(session); }}><Copy size={18} /> Duplicate to edit</button>
+            ) : (
+              <button type="button" onClick={() => { setMobileMoreOpen(false); beginRename(session); }}><Pencil size={18} /> Rename</button>
+            )}
+            {latest_flow && (
+              <>
+                <button type="button" onClick={() => void downloadExport("md")}><Download size={18} /> Export Markdown</button>
+                <button type="button" onClick={() => void downloadExport("txt")}><Download size={18} /> Export text</button>
+                <button type="button" onClick={() => void downloadExport("json")}><Download size={18} /> Export JSON</button>
+                <button type="button" onClick={() => window.print()}><Printer size={18} /> Print cue card</button>
+              </>
+            )}
+          </section>
+        </div>
+      )}
+      {toast && (
+        <div className="toast" role="status" aria-live="polite">
+          <span>{toast.message}</span>
+          {toast.undo && <button type="button" onClick={toast.undo}><Undo2 size={16} /> Undo</button>}
+        </div>
       )}
       <Status status={status || (loading ? "Loading" : "")} />
     </div>
@@ -268,6 +343,8 @@ type SidebarProps = {
   duplicateTalk: (session: Session) => Promise<void>;
   themeChoice: ThemeChoice;
   setTheme: (choice: ThemeChoice) => void;
+  railCollapsed: boolean;
+  setRailCollapsed: (collapsed: boolean) => void;
 };
 
 function Sidebar(props: SidebarProps): React.ReactElement {
@@ -276,9 +353,10 @@ function Sidebar(props: SidebarProps): React.ReactElement {
   return (
     <>
       {props.drawerOpen && <button className="drawer-scrim" aria-label="Close talks" onClick={() => props.setDrawerOpen(false)} />}
-      <aside className={`sidebar ${props.drawerOpen ? "open" : ""}`}>
+      <aside className={`sidebar ${props.drawerOpen ? "open" : ""} ${props.railCollapsed ? "collapsed" : ""}`}>
         <div className="rail-heading">
           <h2>Talks</h2>
+          <button className="rail-collapse" type="button" aria-label={props.railCollapsed ? "Expand sidebar" : "Collapse sidebar"} onClick={() => props.setRailCollapsed(!props.railCollapsed)}>‹</button>
           <button className="icon-button" type="button" aria-label="Close talks" onClick={() => props.setDrawerOpen(false)}>×</button>
         </div>
         <button className="primary new-talk" type="button" onClick={() => void props.newTalk()}><Plus size={18} /> New talk</button>
