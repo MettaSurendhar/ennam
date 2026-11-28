@@ -1,8 +1,9 @@
 import { getDocument, GlobalWorkerOptions } from "pdfjs-dist";
+import pdfWorkerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 
 export async function pdfToPngFiles(file: File): Promise<{ file: File; width: number; height: number }[]> {
   if (file.type !== "application/pdf") return [];
-  GlobalWorkerOptions.workerSrc = new URL("pdfjs-dist/build/pdf.worker.min.mjs", import.meta.url).toString();
+  GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
   const bytes = await file.arrayBuffer();
   const document = await getDocument({ data: bytes }).promise;
   if (document.numPages > 40) throw new Error("A PDF can contain at most 40 pages.");

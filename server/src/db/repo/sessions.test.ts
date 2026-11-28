@@ -75,4 +75,15 @@ describe("session repositories", () => {
     expect(getLatestFlow(db, copy!.id)?.flow_json).toContain("Taking attendance");
     expect(deleteSession(db, demo.id, "browser-b")).toBe(false);
   });
+
+  it("replaces the current transcript instead of duplicating it", () => {
+    const { db } = testDatabase();
+    const session = createSession(db, "browser-c", { title: "Transcript talk" });
+    addMessage(db, session.id, { role: "user", kind: "transcript", content: "First transcript" });
+    addMessage(db, session.id, { role: "user", kind: "transcript", content: "Second transcript" });
+
+    const transcripts = listMessages(db, session.id).filter((message) => message.kind === "transcript");
+    expect(transcripts).toHaveLength(1);
+    expect(transcripts[0]?.content).toBe("Second transcript");
+  });
 });

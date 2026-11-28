@@ -18,7 +18,8 @@ import { OpenAiCompatibleProvider } from "../llm/openaiCompatible.js";
 import { validateMarkup } from "../lib/markup.js";
 import multer from "multer";
 import crypto from "node:crypto";
-import { addAsset, deleteAsset, reorderAssets, assignAsset } from "../db/repo/assets.js";
+import { addAsset, deleteAsset, reorderAssets, assignAsset, type AssetRow } from "../db/repo/assets.js";
+import JSZip from "jszip";
 
 const createSchema = z.object({
   title: z.string().trim().min(1).max(120).optional(),
@@ -133,11 +134,12 @@ export function createSessionsRouter(db: EnnamDatabase, dataDir: string): expres
         "image/webp",
         "image/svg+xml",
         "application/pdf",
+        "application/vnd.openxmlformats-officedocument.presentationml.presentation",
       ]);
       const ext = path.extname(file.originalname).toLowerCase();
-      const allowedExt = new Set([".png", ".jpg", ".jpeg", ".webp", ".svg", ".pdf"]);
-      if (allowed.has(file.mimetype) && allowedExt.has(ext)) callback(null, true);
-      else callback(new ApiError(415, "UNSUPPORTED_FILE", "Upload a PNG, JPG, WebP, SVG, or PDF."));
+      const allowedExt = new Set([".png", ".jpg", ".jpeg", ".webp", ".svg", ".pdf", ".pptx"]);
+      if (allowedExt.has(ext) && (allowed.has(file.mimetype) || ext === ".pdf" || ext === ".pptx")) callback(null, true);
+      else callback(new ApiError(415, "UNSUPPORTED_FILE", "Upload a PNG, JPG, WebP, SVG, PDF, or PPTX."));
     },
   });
 
@@ -213,7 +215,7 @@ export function createSessionsRouter(db: EnnamDatabase, dataDir: string): expres
       return;
     }
 
-    upload.array("files", 40)(request, response, (error: unknown) => {
+    upload.array("files", 40)(request, response, async (error: unknown) => {
       if (error) {
         if (typeof error === "object" && error !== null && "code" in error) {
           const code = String((error as { code: string }).code);
@@ -230,12 +232,53 @@ export function createSessionsRouter(db: EnnamDatabase, dataDir: string): expres
           sendError(response, new ApiError(400, "VALIDATION_ERROR", "Add at least one file."));
           return;
         }
-        const created = files.map((file) => addAsset(db, session.id, {
-          kind: file.mimetype === "application/pdf" ? "pdf_page" : "image",
-          filename: file.originalname,
-          storedName: file.filename,
-          mime: file.mimetype,
-        }));
+        const created: AssetRow[] = [];
+        for (const file of files) {
+          if (file.mimetype === "application/vnd.openxmlformats-officedocument.presentationml.presentation" || file.originalname.toLowerCase().endsWith(".pptx")) {
+            const zip = await JSZip.loadAsync(fs.readFileSync(path.join(dataDir, "uploads", file.filename)));
+            const mediaFiles = Object.values(zip.files).filter((entry) => /^ppt\/media\/[^/]+$/i.test(entry.name) && !entry.dir);
+            if (mediaFiles.length === 0) {
+              fs.unlinkSync(path.join(dataDir, "uploads", file.filename));
+              continue;
+            }
+            for (const media of mediaFiles) {
+              const extension = path.extname(media.name).toLowerCase();
+              const mime = extension === ".png" ? "image/png" : extension === ".jpg" || extension === ".jpeg" ? "image/jpeg" : extension === ".webp" ? "image/webp" : "application/octet-stream";
+              if (mime === "application/octet-stream") continue;
+              const storedName = `${crypto.randomUUID()}${extension}`;
+              const bytes = await media.async("nodebuffer");
+              fs.writeFileSync(path.join(dataDir, "uploads", storedName), bytes);
+              created.push(addAsset(db, session.id, {
+                kind: "pptx_image",
+                filename: path.basename(media.name),
+                storedName,
+                mime,
+              }));
+            }
+            fs.unlinkSync(path.join(dataDir, "uploads", file.filename));
+          } else {
+            created.push(addAsset(db, session.id, {
+              kind: file.mimetype === "application/pdf" ? "pdf_page" : "image",
+              filename: file.originalname,
+              storedName: file.filename,
+              mime: file.mimetype,
+            }));
+          }
+        }
+
+        if (created.length === 0) {
+          sendError(response, new ApiError(415, "UNSUPPORTED_FILE", "The PPTX contained no supported images."));
+          return;
+        }
+
+        const latest = getLatestFlow(db, session.id);
+        if (latest) {
+          const flow = JSON.parse(latest.flow_json) as z.infer<typeof flowSchema>;
+          created.forEach((asset, index) => {
+            const segment = flow.segments[index];
+            if (segment) assignAsset(db, session.id, segment.id, asset.id);
+          });
+        }
         response.status(201).json(created);
       }
     });

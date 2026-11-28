@@ -76,3 +76,7 @@ The home screen opens directly on Ennam with the demo talk available offline.
 The same shell adapts to a 360 px phone width and keeps the recorder and rehearsal controls usable.
 
 ![Ennam mobile](docs/screenshots/mobile.png)
+
+The 360 px Flow view keeps segment text readable and assigns slide thumbnails beneath each segment.
+
+![Ennam mobile flow](docs/screenshots/mobile-flow.png)

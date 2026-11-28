@@ -358,6 +358,7 @@ function ChatTab({ active }: { active: import("./api/types").SessionDetail }): R
       },
     });
     await useSessions.getState().openSession(active.session.id);
+    useSessions.setState({ status: "Transcript saved" });
   };
 
   const createTalk = async () => {
@@ -407,7 +408,6 @@ function ChatTab({ active }: { active: import("./api/types").SessionDetail }): R
 
   return (
     <div className="chat-layout">
-      {generateError && <div className="key-banner" role="alert">{generateError}</div>}
       <div className="message-timeline">
         {active.messages.length === 0 && <EmptyTab title="No transcript yet" copy="Record or paste an explanation to begin." />}
         {active.messages.map((message) => (
@@ -424,11 +424,6 @@ function ChatTab({ active }: { active: import("./api/types").SessionDetail }): R
               </>
             )}
             {message.kind === "rehearsal" && <p>{message.content}</p>}
-            {message.kind === "transcript" && !active.latest_flow && (
-              <button className="primary" type="button" disabled={generating} onClick={() => void createTalk()}>
-                {generating ? "Creating talk…" : "Create my talk"}
-              </button>
-            )}
           </article>
         ))}
       </div>
@@ -479,6 +474,7 @@ function ChatTab({ active }: { active: import("./api/types").SessionDetail }): R
             placeholder="Type or paste your explanation..."
             rows={7}
           />
+          {generateError && <div className="key-banner" role="alert">{generateError}</div>}
           <div className="transcript-actions">
             <label className="target-stepper">Target time
               <input type="number" min="1" max="15" value={targetMinutes} onChange={(event) => setTargetMinutes(Math.min(15, Math.max(1, Number(event.target.value))))} />
@@ -661,15 +657,18 @@ function SlidesTab({ assets, sessionId, readOnly }: {
         <input
           className="sr-only"
           type="file"
-          accept="image/png,image/jpeg,image/webp,application/pdf"
+          accept="image/png,image/jpeg,image/webp,application/pdf,application/vnd.openxmlformats-officedocument.presentationml.presentation,.pptx"
           multiple
           disabled={readOnly || uploading}
           onChange={(event) => void uploadFiles(Array.from(event.target.files ?? []))}
         />
         <strong>Drop images or a PDF.</strong>
-        <p>{uploading ? "Uploading…" : "Exporting your deck as PDF keeps it looking right."}</p>
+        <p>{uploading ? "Processing and uploading…" : "PPTX files export embedded images. Exporting a deck as PDF keeps visuals most accurate."}</p>
       </label>
       {uploadError && <p className="error" role="alert">{uploadError}</p>}
+      {assets.length > 0 && (
+        <p className="slides-help">Slides appear in rehearsal after you assign them to segments in the Flow tab.</p>
+      )}
       {assets.length > 0 && (
         <div className="slide-strip">
           {assets.map((asset, position) => (
@@ -699,6 +698,7 @@ function SlidesTab({ assets, sessionId, readOnly }: {
                   <input
                     defaultValue={asset.label ?? ""}
                     aria-label={`Label for ${asset.filename}`}
+                    placeholder="Slide label"
                     onBlur={(event) => {
                       const next = assets.map((item) => item.id === asset.id ? { ...item, label: event.target.value } : item);
                       void api.reorderAssets(sessionId, next.map((item, position) => ({ id: item.id, position, label: item.label })));

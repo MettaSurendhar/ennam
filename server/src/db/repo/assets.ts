@@ -41,7 +41,7 @@ export function addAsset(
   db: EnnamDatabase,
   sessionId: string,
   input: {
-    kind: "image" | "pdf_page";
+    kind: "image" | "pdf_page" | "pptx_image";
     filename: string;
     storedName: string;
     mime: string;

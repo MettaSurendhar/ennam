@@ -32,6 +32,9 @@ export function addMessage(
 ): MessageRow {
   const id = createId();
   const metaJson = input.meta === undefined ? null : JSON.stringify(input.meta);
+  if (input.kind === "transcript") {
+    db.prepare("DELETE FROM messages WHERE session_id = ? AND kind = 'transcript'").run(sessionId);
+  }
   db.prepare(`
     INSERT INTO messages (id, session_id, role, kind, content, meta_json)
     VALUES (?, ?, ?, ?, ?, ?)

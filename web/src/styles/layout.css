@@ -131,6 +131,7 @@
 .slide-strip img { width: 220px; height: 124px; border: 1px solid var(--ink-600); border-radius: var(--radius-control); object-fit: cover; }
 .slide-strip input { width: 220px; height: 44px; margin-top: 8px; color: var(--paper); background: var(--ink-800); border: 1px solid var(--ink-600); border-radius: var(--radius-control); padding: 0 10px; }
 .slide-strip article button { width: 220px; margin-top: 8px; }
+.slides-help { color: var(--ink-200); margin: 10px 0 0; }
 .segment-slide-cell { display: grid; align-content: start; gap: 8px; }
 .segment-slide-cell select { min-height: 44px; width: 120px; color: var(--paper); background: var(--ink-800); border: 1px solid var(--ink-600); border-radius: var(--radius-control); }
 
@@ -181,7 +182,8 @@
 .summary-bar i.over { background: var(--kumkum); }
 .summary-actions { margin-top: 24px; }
 
-.aria-status { position: fixed; left: 50%; bottom: 16px; z-index: 20; min-height: 44px; padding: 10px 14px; border: 1px solid var(--ink-600); border-radius: var(--radius-control); background: var(--ink-800); transform: translateX(-50%); }
+.aria-status { position: fixed; left: 50%; bottom: 16px; z-index: 20; min-height: 44px; padding: 10px 14px; border: 1px solid var(--ink-600); border-radius: var(--radius-control); background: var(--ink-800); transform: translateX(-50%); pointer-events: none; }
+.aria-status:empty { display: none; }
 .drawer-scrim { display: none; }
 
 @media (max-width: 760px) {
