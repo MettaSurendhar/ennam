@@ -16,6 +16,9 @@ import { requireLlmConfig, type LlmProvider } from "../llm/index.js";
 import { GeminiProvider } from "../llm/gemini.js";
 import { OpenAiCompatibleProvider } from "../llm/openaiCompatible.js";
 import { validateMarkup } from "../lib/markup.js";
+import multer from "multer";
+import crypto from "node:crypto";
+import { addAsset, deleteAsset, reorderAssets, assignAsset } from "../db/repo/assets.js";
 
 const createSchema = z.object({
   title: z.string().trim().min(1).max(120).optional(),
@@ -49,6 +52,16 @@ const rehearsalSchema = z.object({
 const generateSchema = z.object({
   transcript: z.string().trim().min(1).max(30000),
   target_seconds: z.number().int().min(60).max(900).nullable().optional(),
+});
+
+const assetPatchSchema = z.array(z.object({
+  id: z.string().uuid(),
+  position: z.number().int().min(0),
+  label: z.string().max(120).nullable(),
+}));
+
+const assignAssetSchema = z.object({
+  asset_id: z.string().uuid().nullable(),
 });
 
 const generateRateLimit = new Map<string, { count: number; resetAt: number }>();
@@ -97,6 +110,31 @@ function validate<T>(schema: z.ZodType<T>, value: unknown): T {
 
 export function createSessionsRouter(db: EnnamDatabase, dataDir: string): express.Router {
   const router = express.Router();
+  const uploadLimitMb = Number.parseInt(process.env.MAX_UPLOAD_MB ?? "15", 10);
+  const uploadLimitBytes = (Number.isFinite(uploadLimitMb) ? uploadLimitMb : 15) * 1024 * 1024;
+  const upload = multer({
+    storage: multer.diskStorage({
+      destination: path.join(dataDir, "uploads"),
+      filename: (_request, file, callback) => {
+        const extension = path.extname(file.originalname).toLowerCase();
+        callback(null, `${crypto.randomUUID()}${extension}`);
+      },
+    }),
+    limits: { fileSize: uploadLimitBytes, files: 40 },
+    fileFilter: (_request, file, callback) => {
+      const allowed = new Set([
+        "image/png",
+        "image/jpeg",
+        "image/webp",
+        "image/svg+xml",
+        "application/pdf",
+      ]);
+      const ext = path.extname(file.originalname).toLowerCase();
+      const allowedExt = new Set([".png", ".jpg", ".jpeg", ".webp", ".svg", ".pdf"]);
+      if (allowed.has(file.mimetype) && allowedExt.has(ext)) callback(null, true);
+      else callback(new ApiError(415, "UNSUPPORTED_FILE", "Upload a PNG, JPG, WebP, SVG, or PDF."));
+    },
+  });
 
   router.get("/", (request, response) => {
     response.json(listSessions(db, clientId(request)));
@@ -151,6 +189,74 @@ export function createSessionsRouter(db: EnnamDatabase, dataDir: string): expres
     const duplicate = duplicateSession(db, request.params.id, clientId(request), dataDir);
     if (!duplicate) throw new ApiError(404, "NOT_FOUND", "Session not found.");
     response.status(201).json(duplicate);
+  });
+
+  router.post("/:id/assets", (request, response, next) => {
+    const browserId = clientId(request);
+    const session = getSession(db, request.params.id, browserId);
+    if (!session) {
+      next(new ApiError(404, "NOT_FOUND", "Session not found."));
+      return;
+    }
+    if (session.is_demo === 1) {
+      next(new ApiError(403, "READ_ONLY_DEMO", "Demo sessions are read-only."));
+      return;
+    }
+    const assetCount = (db.prepare("SELECT COUNT(*) AS count FROM assets WHERE session_id = ?").get(session.id) as { count: number }).count;
+    if (assetCount >= 30) {
+      next(new ApiError(413, "UPLOAD_TOO_LARGE", "This session already has 30 assets."));
+      return;
+    }
+
+    upload.array("files", 40)(request, response, (error: unknown) => {
+      if (error) {
+        if (typeof error === "object" && error !== null && "code" in error) {
+          const code = String((error as { code: string }).code);
+          if (code === "LIMIT_FILE_SIZE") {
+            sendError(response, new ApiError(413, "UPLOAD_TOO_LARGE", "An uploaded file exceeds the size limit."));
+            return;
+          }
+        }
+        if (error instanceof ApiError) sendError(response, error);
+        else sendError(response, new ApiError(415, "UNSUPPORTED_FILE", "The upload is not supported."));
+      } else {
+        const files = request.files;
+        if (!Array.isArray(files) || files.length === 0) {
+          sendError(response, new ApiError(400, "VALIDATION_ERROR", "Add at least one file."));
+          return;
+        }
+        const created = files.map((file) => addAsset(db, session.id, {
+          kind: file.mimetype === "application/pdf" ? "pdf_page" : "image",
+          filename: file.originalname,
+          storedName: file.filename,
+          mime: file.mimetype,
+        }));
+        response.status(201).json(created);
+      }
+    });
+  });
+
+  router.patch("/:id/assets", (request, response) => {
+    const browserId = clientId(request);
+    const session = getSession(db, request.params.id, browserId);
+    if (!session) throw new ApiError(404, "NOT_FOUND", "Session not found.");
+    if (session.is_demo === 1) throw new ApiError(403, "READ_ONLY_DEMO", "Demo sessions are read-only.");
+    reorderAssets(db, session.id, validate(assetPatchSchema, request.body));
+    response.json(listAssets(db, session.id));
+  });
+
+  router.put("/:id/segments/:segmentId/asset", (request, response) => {
+    const browserId = clientId(request);
+    const session = getSession(db, request.params.id, browserId);
+    if (!session) throw new ApiError(404, "NOT_FOUND", "Session not found.");
+    if (session.is_demo === 1) throw new ApiError(403, "READ_ONLY_DEMO", "Demo sessions are read-only.");
+    const input = validate(assignAssetSchema, request.body);
+    if (input.asset_id) {
+      const asset = db.prepare("SELECT id FROM assets WHERE id = ? AND session_id = ?").get(input.asset_id, session.id);
+      if (!asset) throw new ApiError(404, "NOT_FOUND", "Asset not found.");
+    }
+    assignAsset(db, session.id, request.params.segmentId, input.asset_id);
+    response.json(listSegmentAssets(db, session.id));
   });
 
   router.post("/:id/messages", (request, response) => {

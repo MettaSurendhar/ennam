@@ -7,6 +7,7 @@ import Teleprompter from "./components/Teleprompter";
 import KolamWave from "./components/KolamWave";
 import { useRecorder } from "./store/useRecorder";
 import { parseMarkup } from "./lib/markup";
+import { pdfToPngFiles } from "./lib/pdf";
 
 type Tab = "Chat" | "Flow" | "Slides" | "Rehearse";
 
@@ -168,9 +169,9 @@ export default function App(): React.ReactElement {
 
         <section className="active-tab" aria-live="polite">
           {tab === "Chat" && <ChatTab active={active} />}
-          {tab === "Flow" && latest_flow && <FlowTab flow={latest_flow.flow} assets={assets} assignments={segment_assets} />}
+          {tab === "Flow" && latest_flow && <FlowTab flow={latest_flow.flow} assets={assets} assignments={segment_assets} sessionId={session.id} readOnly={session.is_demo === 1} />}
           {tab === "Flow" && !latest_flow && <EmptyTab title="No talk yet" copy="Record a talk and create the script." />}
-          {tab === "Slides" && <SlidesTab assets={assets} />}
+          {tab === "Slides" && <SlidesTab assets={assets} sessionId={session.id} readOnly={session.is_demo === 1} />}
           {tab === "Rehearse" && latest_flow && <RehearseTab flow={latest_flow.flow} assets={assets} assignments={segment_assets} sessionId={session.id} versionId={latest_flow.id} readOnly={session.is_demo === 1} />}
           {tab === "Rehearse" && !latest_flow && <EmptyTab title="Nothing to rehearse" copy="Create a talk before opening the rehearsal stage." />}
         </section>
@@ -435,10 +436,14 @@ function FlowTab({
   flow,
   assets,
   assignments,
+  sessionId,
+  readOnly,
 }: {
   flow: import("./api/types").Flow;
   assets: import("./api/types").Asset[];
   assignments: { session_id: string; segment_id: string; asset_id: string }[];
+  sessionId: string;
+  readOnly: boolean;
 }): React.ReactElement {
   return (
     <div className="flow-layout">
@@ -465,7 +470,19 @@ function FlowTab({
                 <p className="cue">Cue: {segment.delivery.cue}</p>
                 {flag && <button type="button" className="check-tag" title={flag.note}>Check this</button>}
               </div>
-              {asset && <img src={api.assetUrl(asset.id)} alt={asset.label ?? asset.filename} />}
+              <div className="segment-slide-cell">
+                {asset && <img src={api.assetUrl(asset.id)} alt={asset.label ?? asset.filename} />}
+                {!readOnly && (
+                  <select
+                    aria-label={`Assign slide to ${segment.title}`}
+                    value={assetId ?? ""}
+                    onChange={(event) => void api.assignAsset(sessionId, segment.id, event.target.value || null).then(() => useSessions.getState().openSession(sessionId))}
+                  >
+                    <option value="">No slide</option>
+                    {assets.map((item) => <option value={item.id} key={item.id}>{item.label || item.filename}</option>)}
+                  </select>
+                )}
+              </div>
             </li>
           );
         })}
@@ -474,19 +491,98 @@ function FlowTab({
   );
 }
 
-function SlidesTab({ assets }: { assets: import("./api/types").Asset[] }): React.ReactElement {
+function SlidesTab({ assets, sessionId, readOnly }: {
+  assets: import("./api/types").Asset[];
+  sessionId: string;
+  readOnly: boolean;
+}): React.ReactElement {
+  const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+
+  const uploadFiles = async (files: File[]) => {
+    if (readOnly || files.length === 0) return;
+    setUploading(true);
+    setUploadError(null);
+    try {
+      let prepared: File[] = [];
+      for (const file of files) {
+        if (file.type === "application/pdf") {
+          const pages = await pdfToPngFiles(file);
+          prepared = [...prepared, ...pages.map((page) => page.file)];
+        } else {
+          prepared = [...prepared, file];
+        }
+      }
+      if (assets.length + prepared.length > 30) throw new Error("This session can contain at most 30 assets.");
+      await api.uploadAssets(sessionId, prepared);
+      await useSessions.getState().openSession(sessionId);
+    } catch (error) {
+      setUploadError(error instanceof Error ? error.message : "Upload failed.");
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const removeAsset = async (assetId: string) => {
+    await api.deleteAsset(assetId);
+    await useSessions.getState().openSession(sessionId);
+  };
+
   return (
     <div className="slides-layout">
-      <section className="drop-zone">
+      <label className="drop-zone" onDragOver={(event) => event.preventDefault()} onDrop={(event) => {
+        event.preventDefault();
+        void uploadFiles(Array.from(event.dataTransfer.files));
+      }}>
+        <input
+          className="sr-only"
+          type="file"
+          accept="image/png,image/jpeg,image/webp,application/pdf"
+          multiple
+          disabled={readOnly || uploading}
+          onChange={(event) => void uploadFiles(Array.from(event.target.files ?? []))}
+        />
         <strong>Drop images or a PDF.</strong>
-        <p>Exporting your deck as PDF keeps it looking right.</p>
-      </section>
+        <p>{uploading ? "Uploading…" : "Exporting your deck as PDF keeps it looking right."}</p>
+      </label>
+      {uploadError && <p className="error" role="alert">{uploadError}</p>}
       {assets.length > 0 && (
         <div className="slide-strip">
-          {assets.map((asset) => (
-            <article key={asset.id}>
+          {assets.map((asset, position) => (
+            <article
+              key={asset.id}
+              draggable={!readOnly}
+              onDragStart={(event) => event.dataTransfer.setData("text/ennam-asset-id", asset.id)}
+              onDragOver={(event) => event.preventDefault()}
+              onDrop={(event) => {
+                event.preventDefault();
+                if (readOnly) return;
+                const sourceId = event.dataTransfer.getData("text/ennam-asset-id");
+                if (!sourceId || sourceId === asset.id) return;
+                const reordered = [...assets];
+                const sourceIndex = reordered.findIndex((item) => item.id === sourceId);
+                if (sourceIndex < 0) return;
+                const [moved] = reordered.splice(sourceIndex, 1);
+                if (!moved) return;
+                reordered.splice(position, 0, moved);
+                void api.reorderAssets(sessionId, reordered.map((item, index) => ({ id: item.id, position: index, label: item.label })))
+                  .then(() => useSessions.getState().openSession(sessionId));
+              }}
+            >
               <img src={api.assetUrl(asset.id)} alt={asset.label ?? asset.filename} />
-              <input defaultValue={asset.label ?? ""} aria-label={`Label for ${asset.filename}`} />
+              {!readOnly && (
+                <>
+                  <input
+                    defaultValue={asset.label ?? ""}
+                    aria-label={`Label for ${asset.filename}`}
+                    onBlur={(event) => {
+                      const next = assets.map((item) => item.id === asset.id ? { ...item, label: event.target.value } : item);
+                      void api.reorderAssets(sessionId, next.map((item, position) => ({ id: item.id, position, label: item.label })));
+                    }}
+                  />
+                  <button className="danger" type="button" onClick={() => void removeAsset(asset.id)}>Delete</button>
+                </>
+              )}
             </article>
           ))}
         </div>

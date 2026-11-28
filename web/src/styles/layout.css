@@ -119,6 +119,9 @@
 .slide-strip article { width: 220px; flex: none; }
 .slide-strip img { width: 220px; height: 124px; border: 1px solid var(--ink-600); border-radius: var(--radius-control); object-fit: cover; }
 .slide-strip input { width: 220px; height: 44px; margin-top: 8px; color: var(--paper); background: var(--ink-800); border: 1px solid var(--ink-600); border-radius: var(--radius-control); padding: 0 10px; }
+.slide-strip article button { width: 220px; margin-top: 8px; }
+.segment-slide-cell { display: grid; align-content: start; gap: 8px; }
+.segment-slide-cell select { min-height: 44px; width: 120px; color: var(--paper); background: var(--ink-800); border: 1px solid var(--ink-600); border-radius: var(--radius-control); }
 
 .rehearse-preview { min-height: 420px; display: grid; grid-template-columns: minmax(220px, 360px) minmax(0, 1fr); gap: 24px; align-items: center; }
 .rehearse-preview img { width: 100%; border: 1px solid var(--ink-600); border-radius: var(--radius-panel); }

@@ -50,6 +50,28 @@ export const api = {
       method: "PATCH",
       body: JSON.stringify({ target_seconds: targetSeconds }),
     }),
+  uploadAssets: async (sessionId: string, files: File[]): Promise<unknown[]> => {
+    const form = new FormData();
+    for (const file of files) form.append("files", file);
+    const headers = new Headers();
+    headers.set("X-Client-Id", clientId());
+    const response = await fetch(`/api/sessions/${sessionId}/assets`, { method: "POST", headers, body: form });
+    const body = await response.json();
+    if (!response.ok) throw new ApiClientError(body.error?.code ?? "INTERNAL", body.error?.message ?? "Upload failed.");
+    return body as unknown[];
+  },
+  reorderAssets: (sessionId: string, rows: { id: string; position: number; label: string | null }[]) =>
+    request<unknown[]>(`/api/sessions/${sessionId}/assets`, {
+      method: "PATCH",
+      body: JSON.stringify(rows),
+    }),
+  deleteAsset: (assetId: string) =>
+    request<void>(`/api/assets/${assetId}`, { method: "DELETE" }),
+  assignAsset: (sessionId: string, segmentId: string, assetId: string | null) =>
+    request<unknown>(`/api/sessions/${sessionId}/segments/${segmentId}/asset`, {
+      method: "PUT",
+      body: JSON.stringify({ asset_id: assetId }),
+    }),
   deleteSession: (id: string) =>
     request<void>(`/api/sessions/${id}`, { method: "DELETE" }),
   duplicateSession: (id: string) =>

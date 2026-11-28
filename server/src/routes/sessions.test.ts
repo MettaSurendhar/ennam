@@ -216,4 +216,57 @@ describe("session API", () => {
     if (previousKey === undefined) delete process.env.LLM_API_KEY;
     else process.env.LLM_API_KEY = previousKey;
   });
+
+  it("uploads, reorders, assigns, and deletes an image asset", async () => {
+    dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "ennam-api-"));
+    db = openDatabase(dataDir);
+    seedDemoSessions(db, dataDir);
+
+    const app = createApp(db, dataDir);
+    const server = app.listen(0);
+    await new Promise<void>((resolve) => server.once("listening", resolve));
+    const address = server.address() as AddressInfo;
+    const headers = { "X-Client-Id": "slides-browser" };
+
+    const createResponse = await fetch(`http://127.0.0.1:${address.port}/api/sessions`, {
+      method: "POST",
+      headers: { ...headers, "Content-Type": "application/json" },
+      body: JSON.stringify({ title: "Slides talk" }),
+    });
+    const session = await createResponse.json() as { id: string };
+
+    const form = new FormData();
+    form.append("files", new Blob(["fake-png"], { type: "image/png" }), "slide.png");
+    const uploadResponse = await fetch(`http://127.0.0.1:${address.port}/api/sessions/${session.id}/assets`, {
+      method: "POST",
+      headers,
+      body: form,
+    });
+    expect(uploadResponse.status).toBe(201);
+    const uploaded = await uploadResponse.json() as { id: string }[];
+
+    const patchResponse = await fetch(`http://127.0.0.1:${address.port}/api/sessions/${session.id}/assets`, {
+      method: "PATCH",
+      headers: { ...headers, "Content-Type": "application/json" },
+      body: JSON.stringify([{ id: uploaded[0]!.id, position: 0, label: "Architecture" }]),
+    });
+    expect(patchResponse.status).toBe(200);
+
+    const assignResponse = await fetch(`http://127.0.0.1:${address.port}/api/sessions/${session.id}/segments/s2/asset`, {
+      method: "PUT",
+      headers: { ...headers, "Content-Type": "application/json" },
+      body: JSON.stringify({ asset_id: uploaded[0]!.id }),
+    });
+    expect(assignResponse.status).toBe(200);
+
+    const deleteResponse = await fetch(`http://127.0.0.1:${address.port}/api/assets/${uploaded[0]!.id}`, {
+      method: "DELETE",
+      headers,
+    });
+    expect(deleteResponse.status).toBe(204);
+
+    await new Promise<void>((resolve, reject) => {
+      server.close((error) => error ? reject(error) : resolve());
+    });
+  });
 });

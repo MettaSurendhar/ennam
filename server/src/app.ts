@@ -6,6 +6,7 @@ import { readProviderConfig } from "./config.js";
 import type { EnnamDatabase } from "./db/index.js";
 import { createSessionsRouter } from "./routes/sessions.js";
 import { ApiError, sendError } from "./lib/errors.js";
+import { deleteAsset } from "./db/repo/assets.js";
 
 export function createApp(db: EnnamDatabase, dataDir: string): express.Express {
   const app = express();
@@ -58,6 +59,37 @@ export function createApp(db: EnnamDatabase, dataDir: string): express.Express {
     response.setHeader("X-Content-Type-Options", "nosniff");
     response.setHeader("Content-Type", asset.mime);
     response.sendFile(filePath);
+  });
+
+  app.delete("/api/assets/:id", (request, response) => {
+    const browserId = request.header("X-Client-Id")?.trim();
+    if (!browserId) {
+      sendError(response, new ApiError(400, "VALIDATION_ERROR", "X-Client-Id is required."));
+      return;
+    }
+    const asset = db.prepare(`
+      SELECT assets.*, sessions.client_id, sessions.is_demo
+      FROM assets
+      JOIN sessions ON sessions.id = assets.session_id
+      WHERE assets.id = ?
+    `).get(request.params.id) as {
+      session_id: string;
+      stored_name: string;
+      client_id: string | null;
+      is_demo: number;
+    } | undefined;
+    if (!asset || asset.is_demo === 1 || asset.client_id !== browserId) {
+      sendError(response, new ApiError(asset?.is_demo === 1 ? 403 : 404, asset?.is_demo === 1 ? "READ_ONLY_DEMO" : "NOT_FOUND", asset?.is_demo === 1 ? "Demo sessions are read-only." : "Asset not found."));
+      return;
+    }
+    const deleted = deleteAsset(db, request.params.id, asset.session_id);
+    if (!deleted) {
+      sendError(response, new ApiError(404, "NOT_FOUND", "Asset not found."));
+      return;
+    }
+    const filePath = path.join(dataDir, "uploads", deleted.stored_name);
+    if (fs.existsSync(filePath)) fs.unlinkSync(filePath);
+    response.status(204).send();
   });
 
   const moduleDir = path.dirname(fileURLToPath(import.meta.url));
