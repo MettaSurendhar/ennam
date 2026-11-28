@@ -18,6 +18,7 @@ FROM node:20-bookworm-slim AS runtime
 WORKDIR /app
 ENV NODE_ENV=production
 COPY --from=server-build /app/server/dist ./server/dist
+COPY server/src/db/schema.sql ./server/dist/db/schema.sql
 COPY --from=server-build /app/server/node_modules ./server/node_modules
 COPY --from=web-build /app/web/dist ./web/dist
 EXPOSE 3000

@@ -1,0 +1,144 @@
+import type { EnnamDatabase } from "../index.js";
+import { createId } from "../../lib/ids.js";
+
+export type SessionRow = {
+  id: string;
+  client_id: string | null;
+  title: string;
+  mode: "presentation" | "post";
+  target_seconds: number | null;
+  is_demo: number;
+  created_at: string;
+  updated_at: string;
+};
+
+export function listSessions(db: EnnamDatabase, clientId: string): SessionRow[] {
+  return db.prepare(`
+    SELECT * FROM sessions
+    WHERE is_demo = 1 OR client_id = ?
+    ORDER BY updated_at DESC
+  `).all(clientId) as SessionRow[];
+}
+
+export function getSession(db: EnnamDatabase, id: string, clientId: string): SessionRow | undefined {
+  return db.prepare(`
+    SELECT * FROM sessions
+    WHERE id = ? AND (is_demo = 1 OR client_id = ?)
+  `).get(id, clientId) as SessionRow | undefined;
+}
+
+export function createSession(
+  db: EnnamDatabase,
+  clientId: string,
+  input: { title?: string; mode?: "presentation" | "post"; target_seconds?: number },
+): SessionRow {
+  const id = createId();
+  db.prepare(`
+    INSERT INTO sessions (id, client_id, title, mode, target_seconds)
+    VALUES (?, ?, ?, ?, ?)
+  `).run(id, clientId, input.title ?? "Untitled talk", input.mode ?? "presentation", input.target_seconds ?? null);
+  return getSession(db, id, clientId)!;
+}
+
+export function updateSession(
+  db: EnnamDatabase,
+  id: string,
+  clientId: string,
+  input: { title?: string; target_seconds?: number | null },
+): SessionRow | undefined {
+  const session = getSession(db, id, clientId);
+  if (!session) return undefined;
+  if (session.is_demo === 1) return session;
+
+  if (input.title !== undefined) {
+    db.prepare(`
+      UPDATE sessions
+      SET title = ?, updated_at = datetime('now')
+      WHERE id = ? AND client_id = ?
+    `).run(input.title, id, clientId);
+  }
+  if (input.target_seconds !== undefined) {
+    db.prepare(`
+      UPDATE sessions
+      SET target_seconds = ?, updated_at = datetime('now')
+      WHERE id = ? AND client_id = ?
+    `).run(input.target_seconds, id, clientId);
+  }
+  return getSession(db, id, clientId);
+}
+
+export function deleteSession(db: EnnamDatabase, id: string, clientId: string): boolean {
+  const session = getSession(db, id, clientId);
+  if (!session || session.is_demo === 1) return false;
+  db.prepare("DELETE FROM sessions WHERE id = ? AND client_id = ?").run(id, clientId);
+  return true;
+}
+
+export function duplicateSession(db: EnnamDatabase, id: string, clientId: string): SessionRow | undefined {
+  const source = getSession(db, id, clientId);
+  if (!source) return undefined;
+
+  const duplicate = db.transaction(() => {
+    const newId = createId();
+    db.prepare(`
+      INSERT INTO sessions (id, client_id, title, mode, target_seconds)
+      VALUES (?, ?, ?, ?, ?)
+    `).run(newId, clientId, `${source.title} (copy)`, source.mode, source.target_seconds);
+
+    const latest = db.prepare(`
+      SELECT * FROM flow_versions
+      WHERE session_id = ?
+      ORDER BY version DESC
+      LIMIT 1
+    `).get(source.id) as { id: string; version: number; flow_json: string } | undefined;
+
+    if (latest) {
+      db.prepare(`
+        INSERT INTO flow_versions (id, session_id, version, flow_json, created_by)
+        VALUES (?, ?, 1, ?, 'user')
+      `).run(createId(), newId, latest.flow_json);
+    }
+
+    for (const message of db.prepare("SELECT * FROM messages WHERE session_id = ? ORDER BY created_at").all(source.id) as Array<{ role: "user" | "assistant" | "system"; kind: "transcript" | "instruction" | "flow" | "rehearsal" | "error" | "note"; content: string; meta_json: string | null }>) {
+      db.prepare(`
+        INSERT INTO messages (id, session_id, role, kind, content, meta_json)
+        VALUES (?, ?, ?, ?, ?, ?)
+      `).run(createId(), newId, message.role, message.kind, message.content, message.meta_json);
+    }
+
+    const assetIdMap = new Map<string, string>();
+    for (const asset of db.prepare("SELECT * FROM assets WHERE session_id = ? ORDER BY position").all(source.id) as Array<{ id: string; kind: "image" | "pdf_page" | "pptx_image"; filename: string; stored_name: string; mime: string; width: number | null; height: number | null; position: number; label: string | null }>) {
+      const copiedAssetId = createId();
+      assetIdMap.set(asset.id, copiedAssetId);
+      db.prepare(`
+        INSERT INTO assets (id, session_id, kind, filename, stored_name, mime, width, height, position, label)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `).run(copiedAssetId, newId, asset.kind, asset.filename, asset.stored_name, asset.mime, asset.width, asset.height, asset.position, asset.label);
+    }
+
+    for (const assignment of db.prepare("SELECT * FROM segment_assets WHERE session_id = ?").all(source.id) as Array<{ segment_id: string; asset_id: string }>) {
+      const copiedAssetId = assetIdMap.get(assignment.asset_id);
+      if (copiedAssetId) {
+        db.prepare(`
+          INSERT INTO segment_assets (session_id, segment_id, asset_id)
+          VALUES (?, ?, ?)
+        `).run(newId, assignment.segment_id, copiedAssetId);
+      }
+    }
+
+    for (const rehearsal of db.prepare("SELECT * FROM rehearsals WHERE session_id = ?").all(source.id) as Array<{ wpm: number; duration_ms: number; target_ms: number | null; per_segment_json: string }>) {
+      db.prepare(`
+        INSERT INTO rehearsals (id, session_id, wpm, duration_ms, target_ms, per_segment_json)
+        VALUES (?, ?, ?, ?, ?, ?)
+      `).run(createId(), newId, rehearsal.wpm, rehearsal.duration_ms, rehearsal.target_ms, rehearsal.per_segment_json);
+    }
+
+    return getSession(db, newId, clientId)!;
+  });
+
+  return duplicate();
+}
+
+export function touchSession(db: EnnamDatabase, sessionId: string): void {
+  db.prepare("UPDATE sessions SET updated_at = datetime('now') WHERE id = ?").run(sessionId);
+}

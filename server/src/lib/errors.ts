@@ -1,0 +1,29 @@
+import type { Response } from "express";
+
+export type ErrorCode =
+  | "KEY_NOT_SET"
+  | "VALIDATION_ERROR"
+  | "NOT_FOUND"
+  | "READ_ONLY_DEMO"
+  | "UPLOAD_TOO_LARGE"
+  | "UNSUPPORTED_FILE"
+  | "RATE_LIMITED"
+  | "LLM_FAILED"
+  | "LLM_BAD_OUTPUT"
+  | "INTERNAL";
+
+export class ApiError extends Error {
+  constructor(
+    public readonly status: number,
+    public readonly code: ErrorCode,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
+export function sendError(response: Response, error: ApiError): void {
+  response.status(error.status).json({
+    error: { code: error.code, message: error.message },
+  });
+}

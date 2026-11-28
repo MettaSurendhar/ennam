@@ -1,9 +1,13 @@
 import express, { type ErrorRequestHandler } from "express";
+import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { readProviderConfig } from "./config.js";
+import type { EnnamDatabase } from "./db/index.js";
+import { createSessionsRouter } from "./routes/sessions.js";
+import { ApiError, sendError } from "./lib/errors.js";
 
-export function createApp(): express.Express {
+export function createApp(db: EnnamDatabase, dataDir: string): express.Express {
   const app = express();
 
   app.disable("x-powered-by");
@@ -19,6 +23,43 @@ export function createApp(): express.Express {
     });
   });
 
+  app.use("/api/sessions", createSessionsRouter(db, dataDir));
+
+  app.get("/api/assets/:id/file", (request, response) => {
+    const browserId = request.header("X-Client-Id")?.trim();
+    if (!browserId) {
+      sendError(response, new ApiError(400, "VALIDATION_ERROR", "X-Client-Id is required."));
+      return;
+    }
+
+    const asset = db.prepare(`
+      SELECT assets.*, sessions.client_id, sessions.is_demo
+      FROM assets
+      JOIN sessions ON sessions.id = assets.session_id
+      WHERE assets.id = ?
+    `).get(request.params.id) as {
+      stored_name: string;
+      mime: string;
+      client_id: string | null;
+      is_demo: number;
+    } | undefined;
+
+    if (!asset || (asset.is_demo !== 1 && asset.client_id !== browserId)) {
+      sendError(response, new ApiError(404, "NOT_FOUND", "Asset not found."));
+      return;
+    }
+
+    const filePath = path.join(dataDir, "uploads", asset.stored_name);
+    if (!fs.existsSync(filePath)) {
+      sendError(response, new ApiError(404, "NOT_FOUND", "Asset file not found."));
+      return;
+    }
+
+    response.setHeader("X-Content-Type-Options", "nosniff");
+    response.setHeader("Content-Type", asset.mime);
+    response.sendFile(filePath);
+  });
+
   const moduleDir = path.dirname(fileURLToPath(import.meta.url));
   const webDist = path.resolve(moduleDir, "../../web/dist");
   app.use(express.static(webDist, { index: "index.html" }));
@@ -26,7 +67,8 @@ export function createApp(): express.Express {
     response.sendFile(path.join(webDist, "index.html"));
   });
 
-  const errorHandler: ErrorRequestHandler = (_error, _request, response, _next) => {
+  const errorHandler: ErrorRequestHandler = (error, _request, response, _next) => {
+    console.error("Unhandled request error:", error instanceof Error ? error.message : "Unknown error");
     response.status(500).json({
       error: { code: "INTERNAL", message: "Something went wrong." },
     });
