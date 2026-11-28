@@ -88,4 +88,50 @@ describe("session API", () => {
       server.close((error) => error ? reject(error) : resolve());
     });
   });
+
+  it("saves a rehearsal for an owned session", async () => {
+    dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "ennam-api-"));
+    db = openDatabase(dataDir);
+    seedDemoSessions(db, dataDir);
+
+    const app = createApp(db, dataDir);
+    const server = app.listen(0);
+    await new Promise<void>((resolve) => server.once("listening", resolve));
+    const address = server.address() as AddressInfo;
+    const headers = { "X-Client-Id": "rehearsal-browser", "Content-Type": "application/json" };
+
+    const createResponse = await fetch(`http://127.0.0.1:${address.port}/api/sessions`, {
+      method: "POST",
+      headers,
+      body: JSON.stringify({ title: "Rehearsal talk", target_seconds: 180 }),
+    });
+    const session = await createResponse.json() as { id: string };
+    const versionId = crypto.randomUUID();
+    db.prepare(`
+      INSERT INTO flow_versions (id, session_id, version, flow_json, created_by)
+      VALUES (?, ?, 1, ?, 'llm')
+    `).run(versionId, session.id, JSON.stringify({
+      title: "Test", language: "en", target_seconds: 180, segments: [], questions: [], flags: [],
+    }));
+
+    const rehearsalResponse = await fetch(`http://127.0.0.1:${address.port}/api/sessions/${session.id}/rehearsals`, {
+      method: "POST",
+      headers,
+      body: JSON.stringify({
+        version_id: versionId,
+        wpm: 130,
+        duration_ms: 180000,
+        target_ms: 180000,
+        per_segment: [{ segment_id: "s1", ms: 180000 }],
+      }),
+    });
+    expect(rehearsalResponse.status).toBe(201);
+    const rehearsal = await rehearsalResponse.json() as { wpm: number; duration_ms: number };
+    expect(rehearsal.wpm).toBe(130);
+    expect(rehearsal.duration_ms).toBe(180000);
+
+    await new Promise<void>((resolve, reject) => {
+      server.close((error) => error ? reject(error) : resolve());
+    });
+  });
 });

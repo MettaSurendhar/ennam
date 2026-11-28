@@ -7,7 +7,7 @@ import { createSession, deleteSession, duplicateSession, getSession, listSession
 import { addMessage, listMessages } from "../db/repo/messages.js";
 import { getLatestFlow, listFlowVersions } from "../db/repo/flows.js";
 import { listAssets, listSegmentAssets } from "../db/repo/assets.js";
-import { listRehearsals } from "../db/repo/rehearsals.js";
+import { addRehearsal, listRehearsals } from "../db/repo/rehearsals.js";
 import { ApiError, sendError } from "../lib/errors.js";
 import { createId } from "../lib/ids.js";
 
@@ -27,6 +27,17 @@ const messageSchema = z.object({
   kind: z.enum(["transcript", "instruction", "flow", "rehearsal", "error", "note"]),
   content: z.string().trim().min(1),
   meta: z.unknown().optional(),
+});
+
+const rehearsalSchema = z.object({
+  version_id: z.string().uuid(),
+  wpm: z.number().int().min(100).max(180),
+  duration_ms: z.number().int().min(0),
+  target_ms: z.number().int().min(0).nullable(),
+  per_segment: z.array(z.object({
+    segment_id: z.string().regex(/^s\d+$/),
+    ms: z.number().int().min(0),
+  })),
 });
 
 function clientId(request: Request): string {
@@ -137,6 +148,22 @@ export function createSessionsRouter(db: EnnamDatabase, dataDir: string): expres
     `).run(id, session.id, (latest?.version ?? 0) + 1, source.flow_json);
     db.prepare("UPDATE sessions SET updated_at = datetime('now') WHERE id = ?").run(session.id);
     response.status(201).json(db.prepare("SELECT * FROM flow_versions WHERE id = ?").get(id));
+  });
+
+  router.post("/:id/rehearsals", (request, response) => {
+    const browserId = clientId(request);
+    const session = getSession(db, request.params.id, browserId);
+    if (!session) throw new ApiError(404, "NOT_FOUND", "Session not found.");
+    if (session.is_demo === 1) throw new ApiError(403, "READ_ONLY_DEMO", "Demo sessions are read-only.");
+
+    const input = validate(rehearsalSchema, request.body);
+    const version = db.prepare(`
+      SELECT id FROM flow_versions
+      WHERE id = ? AND session_id = ?
+    `).get(input.version_id, session.id);
+    if (!version) throw new ApiError(404, "NOT_FOUND", "Flow version not found.");
+
+    response.status(201).json(addRehearsal(db, session.id, input));
   });
 
   router.use((error: unknown, _request: Request, response: Response, next: NextFunction) => {

@@ -3,6 +3,7 @@ import { Menu, Plus, Search, Mic, Trash2, Pencil, Copy, ArrowLeft } from "lucide
 import { api } from "./api/client";
 import type { Session } from "./api/types";
 import { useSessions } from "./store/useSessions";
+import Teleprompter from "./components/Teleprompter";
 
 type Tab = "Chat" | "Flow" | "Slides" | "Rehearse";
 
@@ -167,7 +168,7 @@ export default function App(): React.ReactElement {
           {tab === "Flow" && latest_flow && <FlowTab flow={latest_flow.flow} assets={assets} assignments={segment_assets} />}
           {tab === "Flow" && !latest_flow && <EmptyTab title="No talk yet" copy="Record a talk and create the script." />}
           {tab === "Slides" && <SlidesTab assets={assets} />}
-          {tab === "Rehearse" && latest_flow && <RehearseTab flow={latest_flow.flow} assets={assets} assignments={segment_assets} />}
+          {tab === "Rehearse" && latest_flow && <RehearseTab flow={latest_flow.flow} assets={assets} assignments={segment_assets} sessionId={session.id} versionId={latest_flow.id} readOnly={session.is_demo === 1} />}
           {tab === "Rehearse" && !latest_flow && <EmptyTab title="Nothing to rehearse" copy="Create a talk before opening the rehearsal stage." />}
         </section>
       </main>
@@ -367,22 +368,16 @@ function RehearseTab({
   flow,
   assets,
   assignments,
+  sessionId,
+  versionId,
+  readOnly,
 }: {
   flow: import("./api/types").Flow;
   assets: import("./api/types").Asset[];
   assignments: { session_id: string; segment_id: string; asset_id: string }[];
+  sessionId: string;
+  versionId: string;
+  readOnly: boolean;
 }): React.ReactElement {
-  const first = flow.segments[0];
-  const assetId = first ? assignments.find((item) => item.segment_id === first.id)?.asset_id : undefined;
-  const asset = assets.find((item) => item.id === assetId);
-  return (
-    <div className="rehearse-preview">
-      {asset && <img src={api.assetUrl(asset.id)} alt={asset.label ?? asset.filename} />}
-      <div>
-        <p className="eyebrow">{flow.title}</p>
-        <h2>{first?.text}</h2>
-        {first && <p className="cue">Cue: {first.delivery.cue}</p>}
-      </div>
-    </div>
-  );
+  return <Teleprompter flow={flow} assets={assets} assignments={assignments} sessionId={sessionId} versionId={versionId} readOnly={readOnly} />;
 }
