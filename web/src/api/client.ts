@@ -1,5 +1,11 @@
 import type { Session, SessionDetail } from "./types";
 
+export class ApiClientError extends Error {
+  constructor(public readonly code: string, message: string) {
+    super(message);
+  }
+}
+
 function clientId(): string {
   const key = "ennam-client-id";
   let id = localStorage.getItem(key);
@@ -21,7 +27,7 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   if (response.status === 204) return undefined as T;
   const body = await response.json();
   if (!response.ok) {
-    throw new Error(body.error?.message ?? "Something went wrong.");
+    throw new ApiClientError(body.error?.code ?? "INTERNAL", body.error?.message ?? "Something went wrong.");
   }
   return body as T;
 }
@@ -57,6 +63,11 @@ export const api = {
     method: "POST",
     body: JSON.stringify(input),
   }),
+  generateTalk: (sessionId: string, input: { transcript: string; target_seconds?: number }) =>
+    request<{ version: unknown; flow: unknown; message: unknown }>(`/api/sessions/${sessionId}/generate`, {
+      method: "POST",
+      body: JSON.stringify(input),
+    }),
   saveRehearsal: (sessionId: string, input: {
     version_id: string;
     wpm: number;

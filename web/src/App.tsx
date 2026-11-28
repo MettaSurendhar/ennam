@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
 import { Menu, Plus, Search, Mic, Trash2, Pencil, Copy, ArrowLeft, Pause, Square, Play } from "lucide-react";
-import { api } from "./api/client";
+import { api, ApiClientError } from "./api/client";
 import type { Session } from "./api/types";
 import { useSessions } from "./store/useSessions";
 import Teleprompter from "./components/Teleprompter";
 import KolamWave from "./components/KolamWave";
 import { useRecorder } from "./store/useRecorder";
+import { parseMarkup } from "./lib/markup";
 
 type Tab = "Chat" | "Flow" | "Slides" | "Rehearse";
 
@@ -277,6 +278,8 @@ function EmptyTab({ title, copy }: { title: string; copy: string }): React.React
 function ChatTab({ active }: { active: import("./api/types").SessionDetail }): React.ReactElement {
   const transcript = active.messages.find((message) => message.kind === "transcript");
   const recorder = useRecorder();
+  const [generating, setGenerating] = useState(false);
+  const [generateError, setGenerateError] = useState<string | null>(null);
   const [targetMinutes, setTargetMinutes] = useState(
     active.session.target_seconds ? Math.round(active.session.target_seconds / 60) : 3,
   );
@@ -312,13 +315,39 @@ function ChatTab({ active }: { active: import("./api/types").SessionDetail }): R
     await useSessions.getState().openSession(active.session.id);
   };
 
+  const createTalk = async () => {
+    const text = (transcript?.content ?? savedTranscript).trim();
+    if (!text) return;
+    setGenerating(true);
+    setGenerateError(null);
+    try {
+      await api.generateTalk(active.session.id, {
+        transcript: text,
+        target_seconds: targetMinutes * 60,
+      });
+      await useSessions.getState().openSession(active.session.id);
+      useSessions.setState({ status: "Talk created" });
+    } catch (error) {
+      if (error instanceof ApiClientError && error.code === "KEY_NOT_SET") {
+        setGenerateError("No AI key is set, so I can't create the talk. Open the demo talk to see an example, or add LLM_API_KEY and restart the app.");
+      } else {
+        setGenerateError(error instanceof Error ? error.message : "The talk could not be created.");
+      }
+    } finally {
+      setGenerating(false);
+    }
+  };
+
   return (
     <div className="chat-layout">
+      {generateError && <div className="key-banner" role="alert">{generateError}</div>}
       <div className="message-timeline">
         {transcript ? (
           <article className="message user-message">
             <p>{transcript.content}</p>
-            {!active.latest_flow && <button className="primary" type="button">Create my talk</button>}
+            {!active.latest_flow && <button className="primary" type="button" disabled={generating} onClick={() => void createTalk()}>
+              {generating ? "Creating talk…" : "Create my talk"}
+            </button>}
           </article>
         ) : <EmptyTab title="No transcript yet" copy="Record or paste an explanation to begin." />}
         {active.latest_flow && (
@@ -380,11 +409,26 @@ function ChatTab({ active }: { active: import("./api/types").SessionDetail }): R
               <span>minutes</span>
             </label>
             <button className="primary" type="button" disabled={!savedTranscript.trim()} onClick={() => void saveTranscript()}>Save transcript</button>
+            {!active.latest_flow && <button type="button" disabled={!savedTranscript.trim() || generating} onClick={() => void createTalk()}>
+              {generating ? "Creating talk…" : "Create my talk"}
+            </button>}
           </div>
         </section>
       )}
     </div>
   );
+}
+
+function renderFlowText(text: string): React.ReactElement[] {
+  const parsed = parseMarkup(text);
+  if (!parsed.ok) return [<span key="plain">{text}</span>];
+  return parsed.tokens.map((token, index) => {
+    if (token.type === "text") return <span key={`text-${index}`}>{token.text}</span>;
+    if (token.type === "stress") return <strong className="stress-word" key={`stress-${index}`}>{token.text}</strong>;
+    if (token.type === "slow") return <span className="slow-word" key={`slow-${index}`}>{token.text}</span>;
+    if (token.type === "shortPause") return <span className="flow-short-pause" key={`pause-${index}`} aria-label="short pause">/</span>;
+    return <span className="flow-long-pause" key={`pause-${index}`} aria-label="long pause">//</span>;
+  });
 }
 
 function FlowTab({
@@ -417,7 +461,7 @@ function FlowTab({
                   <h2>{segment.title}</h2>
                   <span className={`pace ${segment.delivery.pace}`}>{segment.delivery.pace}</span>
                 </div>
-                <p className="segment-text">{segment.text}</p>
+                <p className="segment-text">{renderFlowText(segment.text)}</p>
                 <p className="cue">Cue: {segment.delivery.cue}</p>
                 {flag && <button type="button" className="check-tag" title={flag.note}>Check this</button>}
               </div>

@@ -179,4 +179,41 @@ describe("session API", () => {
       server.close((error) => error ? reject(error) : resolve());
     });
   });
+
+  it("returns KEY_NOT_SET before provider access", async () => {
+    const previousKey = process.env.LLM_API_KEY;
+    delete process.env.LLM_API_KEY;
+    dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "ennam-api-"));
+    db = openDatabase(dataDir);
+    seedDemoSessions(db, dataDir);
+
+    const app = createApp(db, dataDir);
+    const server = app.listen(0);
+    await new Promise<void>((resolve) => server.once("listening", resolve));
+    const address = server.address() as AddressInfo;
+    const headers = { "X-Client-Id": "keyless-browser", "Content-Type": "application/json" };
+
+    const createResponse = await fetch(`http://127.0.0.1:${address.port}/api/sessions`, {
+      method: "POST",
+      headers,
+      body: JSON.stringify({ title: "Keyless talk" }),
+    });
+    const session = await createResponse.json() as { id: string };
+
+    const generateResponse = await fetch(`http://127.0.0.1:${address.port}/api/sessions/${session.id}/generate`, {
+      method: "POST",
+      headers,
+      body: JSON.stringify({ transcript: "A spoken explanation for a college project." }),
+    });
+    expect(generateResponse.status).toBe(503);
+    expect(await generateResponse.json()).toEqual({
+      error: { code: "KEY_NOT_SET", message: "No AI key is set." },
+    });
+
+    await new Promise<void>((resolve, reject) => {
+      server.close((error) => error ? reject(error) : resolve());
+    });
+    if (previousKey === undefined) delete process.env.LLM_API_KEY;
+    else process.env.LLM_API_KEY = previousKey;
+  });
 });
