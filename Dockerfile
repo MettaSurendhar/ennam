@@ -1,0 +1,24 @@
+FROM node:20-bookworm-slim AS web-build
+WORKDIR /app/web
+COPY web/package*.json ./
+RUN npm ci
+COPY web/ ./
+RUN npm run build
+
+FROM node:20-bookworm-slim AS server-build
+WORKDIR /app/server
+RUN apt-get update && apt-get install -y --no-install-recommends python3 make g++ && rm -rf /var/lib/apt/lists/*
+COPY server/package*.json ./
+RUN npm ci
+COPY server/ ./
+RUN npm run build
+RUN npm prune --omit=dev
+
+FROM node:20-bookworm-slim AS runtime
+WORKDIR /app
+ENV NODE_ENV=production
+COPY --from=server-build /app/server/dist ./server/dist
+COPY --from=server-build /app/server/node_modules ./server/node_modules
+COPY --from=web-build /app/web/dist ./web/dist
+EXPOSE 3000
+CMD ["node", "server/dist/index.js"]

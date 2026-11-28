@@ -1,0 +1,43 @@
+:root {
+  font-family: system-ui, sans-serif;
+  color: #f5f3ec;
+  background: #141a3a;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 360px;
+  min-height: 100vh;
+}
+
+.placeholder {
+  min-height: 100vh;
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  padding: clamp(24px, 8vw, 96px);
+  border-left: 1px solid #34408a;
+}
+
+.placeholder h1 {
+  max-width: 18ch;
+  margin: 8px 0 16px;
+  font-size: clamp(40px, 7vw, 72px);
+  line-height: 1.05;
+}
+
+.placeholder p {
+  max-width: 48ch;
+  line-height: 1.6;
+}
+
+.eyebrow {
+  color: #f4b731;
+  font-weight: 700;
+}

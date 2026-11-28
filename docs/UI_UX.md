@@ -1,0 +1,158 @@
+# UI and UX specification
+
+Dark UI only (it is a rehearsal tool, like a teleprompter). Mobile first for Record and Rehearse, because many users are on phones.
+
+## 1. Design plan
+
+**Subject and job.** Tamil-thinking learners turning a messy spoken idea into a confident, rehearsed English talk. The interface should feel like a calm rehearsal room, not a dashboard.
+
+**The memorable parts (spend the boldness here, keep the rest quiet):**
+1. The recorder's **kolam waveform**: a grid of dots that connects into looping lines as you speak, like a kolam drawn in flour. At rest it is only dots.
+2. The **rehearsal stage**: large script text, a turmeric highlight travelling word by word, and a timeline ribbon where each segment's width is its time.
+
+**Palette**
+| Token | Hex | Use |
+|---|---|---|
+| `--ink-900` | `#141A3A` | App background |
+| `--ink-800` | `#1D2550` | Panels, inputs |
+| `--ink-600` | `#34408A` | Borders, muted fills |
+| `--ink-200` | `#B9C0E6` | Secondary text, past words |
+| `--paper` | `#F5F3EC` | Primary text |
+| `--turmeric` | `#F4B731` | Current word, primary action, stress underline |
+| `--neem` | `#43B58C` | On pace, success |
+| `--kumkum` | `#E5486A` | Recording, over time, errors |
+| `--teal` | `#3CC5C0` | Slow-down marks |
+
+Verify every text and background pair is at least 4.5:1 (large text 3:1). Turmeric buttons use `--ink-900` text.
+
+**Type.** Two clearly different families, both self-hosted so the app works offline:
+- Display and numbers: **Anek Tamil** (`@fontsource-variable/anek-tamil`), weights 600 to 800. Session titles, timer, headings. It carries Tamil and Latin in one voice.
+- Body and teleprompter: **Atkinson Hyperlegible** (`@fontsource/atkinson-hyperlegible`), 400 and 700, built for legibility.
+- Confirm both package names exist before installing. Fallback: Noto Sans Tamil + system sans.
+- Scale: 14, 16, 20, 28, 40. Teleprompter `clamp(28px, 4vw, 44px)`, line-height 1.5 (Tamil text 1.7), line length under 60 characters.
+- Avoid: all-caps labels, tracked-out eyebrows above headings, single-word accent in headlines, numbered markers except for real sequences (segments are a sequence, so numbering them is fine).
+
+**Shape and surface.** Two radii only: 6px for controls, 14px for panels. Separate regions with spacing and a 1px `--ink-600` line, not a grid of identical cards. No gradient washes, no drop-shadow stack.
+
+**Motion.** One orchestrated moment: after "Create my talk", segments settle onto the timeline ribbon once (about 600 ms total, staggered). Everything else moves only in response to the user (press, open, confirm). Respect `prefers-reduced-motion`: no waveform animation (show a level bar), no ribbon settle, instant transitions.
+
+## 2. Layout
+
+```
+Desktop                                         Mobile
+┌────────┬───────────────────────────────┐      ┌──────────────────────┐
+│ Talks  │ Title            [Rehearse]   │      │ ☰  Title             │
+│ ------ │ Chat | Flow | Slides | Rehearse│      │ tabs (scroll)        │
+│ + New  │                               │      │                      │
+│ list   │        active tab             │      │     active tab       │
+│        │                               │      │                      │
+│ Demo   │ [ mic ]  type or paste...     │      │ [ mic ] [ type... ]  │
+└────────┴───────────────────────────────┘      └──────────────────────┘
+```
+Left rail 280 px (a drawer on mobile): "New talk", search, list grouped by Today / Earlier, demo talks pinned at the bottom with a "Demo" tag.
+
+## 3. Screens
+
+**Home / empty state.** Headline in Anek Tamil: "Say it in Tamil. Present it in English." One primary button: "Record a talk". Secondary: "Open the demo talk". If speech recognition is unsupported, say so plainly and show the paste box first.
+
+**Chat tab (session history).** Timeline of what happened, oldest first. A transcript is a bubble with duration and a "Create my talk" button if no version follows it. A version is a compact summary (title, estimated time, number of points) with "Open flow". Instructions appear as the user's bubbles. Rehearsal results appear as a line: "Rehearsed 2:48 of 3:00". The composer at the bottom has the mic button and a text field.
+
+**Recorder.**
+```
+        · · · ·  ╭─╮  · · · ·
+        · ╭──╮ ·╰─╯· ╭──╮ ·      kolam waveform (canvas)
+        · · · ·  ╰─╯  · · · ·
+              00:42
+   [ தமிழ் | English ]   [ ⏸ ]   [ ■ Stop ]
+   "naan en project pathi solren..."   live transcript
+   Chrome processes speech audio with its own service.
+```
+- Record button is `--kumkum`, 72 px, with a clear label for screen readers ("Record", "Stop recording").
+- Language toggle sets recognition language. Tanglish note: when speaking mixed Tamil and English, choose Tamil. English technical words may come back as Tamil letters, and the AI step handles that.
+- Live region announces "Recording", "Paused", "Stopped".
+
+**Transcript editor.** Editable text area. Low-confidence phrases carry a dotted `--kumkum` underline plus a small "check" icon; tap to edit. Below: target time stepper (1 to 15 min) and the primary button "Create my talk".
+
+**Flow tab.** Ordered segments (opening, points, closing). Each row: number, title, the text with stress/slow/pause rendered in small size, pace chip (slow, normal, fast), delivery cue, assigned slide thumbnail, estimated seconds. Row actions: Edit text, Revise by voice, Assign slide. `questions` appear at the top as chips ("Did you test this in a real classroom?") with "Answer by voice" and "Skip". `flags` appear on the row as a "Check this" tag with the note on press.
+
+**Slides tab.** Drop zone ("Drop images or a PDF. Exporting your deck as PDF keeps it looking right."). Thumbnail strip with drag-to-reorder, label field, delete. Assigning is done on the Flow tab or by dragging a slide onto a segment.
+
+**Rehearse tab (the stage).**
+```
+┌──────────────────────────────────────────────────────────────┐
+│ Attendance app talk              02:14 / 03:00     130 wpm   │
+├───────────────────────┬──────────────────────────────────────┤
+│                       │  In testing, attendance for sixty    │
+│      current slide    │  students dropped from about         │
+│                       │  [five minutes] ⏸ to under           │
+│       point 4 of 7    │  [one minute].                       │
+│                       │  Cue: slow down on the numbers.      │
+├───────────────────────┴──────────────────────────────────────┤
+│ ▓▓▓▓│▓▓▓▓▓▓▓│▓▓▓▓▓▓▓▓▓│▓▓▓▓▓▓│▓▓▓▓│▓▓▓▓▓│▓▓▓▓   ribbon       │
+│  [◀]  [▶ Play]  [▶]    pace ───●───    Read aloud ○   Slides ○│
+└──────────────────────────────────────────────────────────────┘
+```
+- Mobile: slide on top (collapsible), text below, controls pinned to the bottom.
+- Presenter fullscreen (`F`): text only, large, ribbon thin at the bottom.
+- Past words use `--ink-200`, upcoming words `--paper`, the current word sits on a `--turmeric` highlight with `--ink-900` text. No layout shift: highlight is background colour only, never size or weight change.
+- Ribbon: segment widths proportional to estimated seconds. Elapsed portion `--neem` while on pace, `--kumkum` after the target. Click to jump.
+
+**Rehearsal summary.** Time vs target, per-segment time bars, "Rehearse again" (primary) and "Revise the talk" (secondary). Saved to the session.
+
+**Settings.** WPM default, voice for read-aloud, reduced motion override, data note ("Stored on this device's server. Delete a talk to remove it.").
+
+## 4. Stress notation (how the markup renders)
+
+| Markup | Meaning | Visual (never colour alone) |
+|---|---|---|
+| `*word*` | Stress this word | Bold 700 plus a 3 px `--turmeric` underline offset 4 px |
+| `~phrase~` | Slow down | `--teal` wavy underline plus 0.04em letter-spacing |
+| ` / ` | Short pause (0.4 s) | Gap of 0.6em with a small tick |
+| ` // ` | Long pause (0.9 s) | Gap of 1.4em with a pause glyph (two bars) that fills during the pause |
+| `delivery.cue` | Coaching line | Small block under the text with an icon |
+| `delivery.pace` | Overall pace | Chip: slow, normal, fast, and it adjusts the segment's WPM by -15%, 0, +15% |
+
+Show a one-line legend under the first rehearsal and in Settings.
+
+## 5. Rehearsal engine (web/src/lib/timing.ts)
+
+Input: flow segments, base WPM (default 130), the parsed markup. Output: a timeline of words with `start` and `end` in milliseconds, plus segment boundaries.
+
+```
+baseMs      = 60000 / (wpm * segmentPaceFactor)     // ms per average word
+avgLen      = 5.5 characters
+wordMs      = baseMs * clamp(0.6 + 0.4 * (len / avgLen), 0.6, 1.8)
+stress      = wordMs * 1.15
+slow phrase = wordMs * 1.35 for each word inside ~...~
+punctuation = comma +250 ms, sentence end +450 ms, colon/semicolon +300 ms
+markup      = "/" +400 ms, "//" +900 ms
+segment end = +600 ms between segments
+```
+- One clock (`requestAnimationFrame`, using `performance.now()` deltas, paused time excluded) drives the highlight, the ribbon, and the timer. Seeking sets the clock; highlight and ribbon follow.
+- Read-aloud: speak each sentence as its own utterance with `rate = wpm / 150` (clamped 0.7 to 1.4). Start each sentence when the clock reaches its first word. If the utterance ends early or late, the clock keeps control. TTS boundary events may refine the highlight when available but are never required.
+- TTS cannot express stress or pauses, so stress is visual only. Pauses are the clock gaps.
+- Unit-test `timing.ts` and `markup.ts` (Vitest): total duration at a given WPM, pause handling, seeking, no overlaps.
+
+## 6. Copy rules
+Sentence case. Plain verbs. One name per action everywhere ("Create my talk" always produces "Talk created"). Errors say what happened and what to do, and never apologise.
+- Key missing: "No AI key is set, so I can't create the talk. Open the demo talk to see an example, or add LLM_API_KEY and restart the app."
+- Speech unsupported: "This browser can't record speech. Paste or type your explanation instead, or open the app in Chrome."
+- Mic denied: "Microphone access is blocked. Allow it in the browser's site settings, then press Record again."
+- Low-quality audio: "I couldn't hear that clearly. Move closer to the phone and record the last part again."
+- Empty list: "No talks yet. Record one in Tamil, English or both."
+
+## 7. Accessibility and quality floor
+- Visible 2 px `--turmeric` focus ring, offset 2 px. Everything works by keyboard. Tab order follows reading order.
+- `aria-live="polite"` for recording status, generation progress, and errors.
+- Never encode meaning in colour alone (every mark has a shape, underline style or glyph).
+- Touch targets at least 44 px. Text scalable to 200% without loss.
+- Tamil text uses the Tamil font stack with line-height 1.7 and no letter-spacing.
+- Responsive from 360 px wide.
+- Reduced motion respected (see Motion).
+
+## 8. Definition of "awesome" (self-critique checklist before the demo)
+- Does the first screen make it obvious what to do in 3 seconds?
+- Is the kolam waveform and the rehearsal highlight smooth at 60 fps on a mid-range phone?
+- Does any screen look like a generic card grid? If yes, simplify.
+- Can the whole flow (record, create, rehearse) be done without the keyboard on a phone and without the mouse on a laptop?
+- Does the demo session look finished with zero setup?
