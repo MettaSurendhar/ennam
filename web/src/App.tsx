@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Menu, Plus, Search, Mic, Trash2, Pencil, Copy, ArrowLeft, Pause, Square, Play, Download, Printer } from "lucide-react";
+import { Menu, Plus, Search, Mic, Trash2, Pencil, Copy, ArrowLeft, Pause, Square, Play, Download, Printer, Moon, Sun, Monitor } from "lucide-react";
 import { api, ApiClientError } from "./api/client";
 import type { Session } from "./api/types";
 import { useSessions } from "./store/useSessions";
@@ -9,6 +9,7 @@ import { useRecorder } from "./store/useRecorder";
 import { parseMarkup } from "./lib/markup";
 import { pdfToPngFiles } from "./lib/pdf";
 import { buildTimeline } from "./lib/timing";
+import { applyTheme, getStoredTheme, resolveTheme, type ThemeChoice } from "./theme";
 
 type Tab = "Chat" | "Flow" | "Slides" | "Rehearse";
 
@@ -21,6 +22,8 @@ function formatUpdated(value: string): string {
 
 export default function App(): React.ReactElement {
   const [tab, setTab] = useState<Tab>("Chat");
+  const [themeChoice, setThemeChoice] = useState<ThemeChoice>(() => getStoredTheme());
+  const [resolvedTheme, setResolvedTheme] = useState(() => resolveTheme(getStoredTheme()));
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -34,6 +37,29 @@ export default function App(): React.ReactElement {
   useEffect(() => {
     void loadSessions();
   }, [loadSessions]);
+
+  useEffect(() => {
+    const onThemeChange = (event: Event) => {
+      const detail = (event as CustomEvent<string>).detail;
+      if (detail === "light" || detail === "dark") setResolvedTheme(detail);
+    };
+    window.addEventListener("ennam-theme-change", onThemeChange);
+    return () => window.removeEventListener("ennam-theme-change", onThemeChange);
+  }, []);
+
+  useEffect(() => {
+    const media = window.matchMedia("(prefers-color-scheme: dark)");
+    const onSystemTheme = () => {
+      if (getStoredTheme() === "system") setResolvedTheme(applyTheme("system"));
+    };
+    media.addEventListener("change", onSystemTheme);
+    return () => media.removeEventListener("change", onSystemTheme);
+  }, []);
+
+  const setTheme = (choice: ThemeChoice) => {
+    setThemeChoice(choice);
+    setResolvedTheme(applyTheme(choice));
+  };
 
   useEffect(() => {
     if (!status) return;
@@ -108,10 +134,15 @@ export default function App(): React.ReactElement {
           submitRename={submitRename}
           removeTalk={removeTalk}
           duplicateTalk={duplicateTalk}
+          themeChoice={themeChoice}
+          setTheme={setTheme}
         />
         <main className="home">
           <button className="mobile-menu" type="button" aria-label="Open talks" onClick={() => setDrawerOpen(true)}>
             <Menu size={20} />
+          </button>
+          <button className="quick-theme" type="button" aria-label={`Switch to ${resolvedTheme === "dark" ? "light" : "dark"} theme`} onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}>
+            {resolvedTheme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
           </button>
           <section>
             <p className="eyebrow">Tamil to English</p>
@@ -150,6 +181,8 @@ export default function App(): React.ReactElement {
         submitRename={submitRename}
         removeTalk={removeTalk}
         duplicateTalk={duplicateTalk}
+        themeChoice={themeChoice}
+        setTheme={setTheme}
       />
       <main className="session-view">
         <header className="session-header">
@@ -160,6 +193,9 @@ export default function App(): React.ReactElement {
             <ArrowLeft size={18} />
           </button>
           <h1 className="session-title">{session.title}</h1>
+          <button className="quick-theme" type="button" aria-label={`Switch to ${resolvedTheme === "dark" ? "light" : "dark"} theme`} onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}>
+            {resolvedTheme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
+          </button>
           {session.is_demo === 1 ? (
             <button className="duplicate-action" type="button" onClick={() => void duplicateTalk(session)}><Copy size={16} /> Duplicate to edit</button>
           ) : (
@@ -230,6 +266,8 @@ type SidebarProps = {
   submitRename: () => Promise<void>;
   removeTalk: (session: Session) => Promise<void>;
   duplicateTalk: (session: Session) => Promise<void>;
+  themeChoice: ThemeChoice;
+  setTheme: (choice: ThemeChoice) => void;
 };
 
 function Sidebar(props: SidebarProps): React.ReactElement {
@@ -263,6 +301,20 @@ function Sidebar(props: SidebarProps): React.ReactElement {
           <SessionGroup {...props} title="Demo talks" sessions={demos} />
         )}
         {props.sessions.length === 0 && <p className="empty-list">No talks yet. Record one in Tamil, English or both.</p>}
+        <div className="theme-settings" aria-label="Theme">
+          {(["system", "light", "dark"] as ThemeChoice[]).map((choice) => (
+            <button
+              type="button"
+              key={choice}
+              className={props.themeChoice === choice ? "active" : ""}
+              aria-pressed={props.themeChoice === choice}
+              onClick={() => props.setTheme(choice)}
+            >
+              {choice === "system" ? <Monitor size={14} /> : choice === "light" ? <Sun size={14} /> : <Moon size={14} />}
+              {choice === "system" ? "System" : choice === "light" ? "Light" : "Dark"}
+            </button>
+          ))}
+        </div>
       </aside>
     </>
   );

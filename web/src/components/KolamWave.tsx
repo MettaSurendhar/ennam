@@ -28,7 +28,7 @@ export default function KolamWave({ level }: { level: number }): React.ReactElem
       context.clearRect(0, 0, width, height);
 
       const spacing = 18;
-      context.fillStyle = "#34408A";
+      context.fillStyle = "var(--line)";
       for (let y = 9; y < height; y += spacing) {
         for (let x = 9; x < width; x += spacing) {
           const pulse = reducedMotion ? 0 : levelRef.current * Math.sin(time / 180 + x * 0.04 + y * 0.07);
@@ -39,7 +39,7 @@ export default function KolamWave({ level }: { level: number }): React.ReactElem
       }
 
       if (levelRef.current > 0.02 && !reducedMotion) {
-        context.strokeStyle = "#43B58C";
+        context.strokeStyle = "var(--success)";
         context.lineWidth = 2;
         context.beginPath();
         for (let x = 0; x <= width; x += 6) {
