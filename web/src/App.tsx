@@ -161,9 +161,9 @@ export default function App(): React.ReactElement {
           </button>
           <h1 className="session-title">{session.title}</h1>
           {session.is_demo === 1 ? (
-            <button type="button" onClick={() => void duplicateTalk(session)}><Copy size={16} /> Duplicate to edit</button>
+            <button className="duplicate-action" type="button" onClick={() => void duplicateTalk(session)}><Copy size={16} /> Duplicate to edit</button>
           ) : (
-            <button type="button" onClick={() => beginRename(session)}><Pencil size={16} /> Rename</button>
+            <button className="rename-action" type="button" onClick={() => beginRename(session)}><Pencil size={16} /> Rename</button>
           )}
           {latest_flow && (
             <div className="export-controls">
