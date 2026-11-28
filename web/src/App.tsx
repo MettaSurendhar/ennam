@@ -463,15 +463,39 @@ function ChatTab({ active, setTab, duplicateSession }: { active: import("./api/t
     transcript?.content ?? recorder.transcript,
   );
   const [showTranscript, setShowTranscript] = useState(false);
+  const [editingTranscript, setEditingTranscript] = useState(!transcript);
+  const [recorderSheetOpen, setRecorderSheetOpen] = useState(true);
+  const [generationStep, setGenerationStep] = useState<"Reading" | "Writing" | "Marking delivery" | null>(null);
   const readOnly = active.session.is_demo === 1;
+  const initialTranscriptRef = useRef(savedTranscript);
 
   useEffect(() => {
     if (!recorder.transcript) setSavedTranscript(transcript?.content ?? "");
   }, [active.session.id, transcript?.content]);
 
   useEffect(() => {
-    if (recorder.transcript) setSavedTranscript(recorder.transcript);
+    if (recorder.transcript) {
+      setSavedTranscript(recorder.transcript);
+      setEditingTranscript(true);
+    }
   }, [recorder.transcript]);
+
+  useEffect(() => {
+    if (readOnly || !editingTranscript || savedTranscript.trim() === initialTranscriptRef.current.trim()) return;
+    const timeout = window.setTimeout(async () => {
+      await api.setTargetSeconds(active.session.id, targetMinutes * 60);
+      await api.addMessage(active.session.id, {
+        role: "user",
+        kind: "transcript",
+        content: savedTranscript.trim(),
+        meta: { duration_ms: recorder.elapsedMs, lang: recorder.language, autosave: true },
+      });
+      initialTranscriptRef.current = savedTranscript;
+      useSessions.setState({ status: "Saved" });
+      await useSessions.getState().openSession(active.session.id);
+    }, 700);
+    return () => window.clearTimeout(timeout);
+  }, [savedTranscript, targetMinutes, editingTranscript, readOnly, active.session.id, recorder.elapsedMs, recorder.language]);
 
   useEffect(() => {
     if (readOnly) return;
@@ -479,6 +503,16 @@ function ChatTab({ active, setTab, duplicateSession }: { active: import("./api/t
       setVersions(rows as { id: string; version: number; created_by: string; created_at: string }[]);
     }).catch(() => setVersions([]));
   }, [active.session.id, active.latest_flow?.id, readOnly]);
+
+  useEffect(() => {
+    if (recorder.status !== "recording" && recorder.status !== "paused") return;
+    const warn = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = "";
+    };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [recorder.status]);
 
   const elapsedSeconds = Math.floor(recorder.elapsedMs / 1000);
   const elapsed = `${Math.floor(elapsedSeconds / 60)}:${(elapsedSeconds % 60).toString().padStart(2, "0")}`;
@@ -498,6 +532,7 @@ function ChatTab({ active, setTab, duplicateSession }: { active: import("./api/t
     });
     await useSessions.getState().openSession(active.session.id);
     useSessions.setState({ status: "Transcript saved" });
+    setEditingTranscript(false);
   };
 
   const createTalk = async () => {
@@ -505,7 +540,12 @@ function ChatTab({ active, setTab, duplicateSession }: { active: import("./api/t
     if (!text) return;
     setGenerating(true);
     setGenerateError(null);
+    setGenerationStep("Reading");
     try {
+      await new Promise((resolve) => window.setTimeout(resolve, 250));
+      setGenerationStep("Writing");
+      await new Promise((resolve) => window.setTimeout(resolve, 250));
+      setGenerationStep("Marking delivery");
       await api.generateTalk(active.session.id, {
         transcript: text,
         target_seconds: targetMinutes * 60,
@@ -520,6 +560,7 @@ function ChatTab({ active, setTab, duplicateSession }: { active: import("./api/t
       }
     } finally {
       setGenerating(false);
+      setGenerationStep(null);
     }
   };
 
@@ -595,7 +636,9 @@ function ChatTab({ active, setTab, duplicateSession }: { active: import("./api/t
       </div>
       {!readOnly && (
         <>
-        <section className="recorder-editor" aria-label="Transcript recorder">
+        <button className="recorder-fab" type="button" aria-label="Open recorder" onClick={() => setRecorderSheetOpen(true)}><Mic size={20} /></button>
+        <section className={`recorder-editor ${recorderSheetOpen ? "open" : ""}`} aria-label="Transcript recorder">
+          <button className="mobile-sheet-close" type="button" aria-label="Close recorder" onClick={() => setRecorderSheetOpen(false)}>×</button>
           {recorder.supported ? (
             <>
               <KolamWave level={recorder.level} />
@@ -621,35 +664,47 @@ function ChatTab({ active, setTab, duplicateSession }: { active: import("./api/t
                   <button type="button" aria-label="Stop recording" onClick={recorder.stop}><Square size={18} /> Stop</button>
                 )}
               </div>
-              {recorder.status !== "idle" && recorder.transcript && (
-                <div className="live-transcript" aria-live="polite">{recorder.transcript}</div>
-              )}
               {recorder.lowConfidence.length > 0 && (
-                <p className="low-confidence">Check: {recorder.lowConfidence.map((phrase) => <mark key={phrase}>{phrase}</mark>)}</p>
+                <div className="low-confidence" aria-label="Low-confidence words">
+                  {recorder.lowConfidence.map((phrase) => <button type="button" key={phrase}>{phrase}</button>)}
+                </div>
               )}
             </>
           ) : (
             <p className="speech-notice" role="status">This browser can't record speech. Paste or type your explanation instead, or open the app in Chrome.</p>
           )}
           {recorder.error && <p className="error" role="alert">{recorder.error}</p>}
-          <label htmlFor="transcript">Transcript</label>
-          <textarea
-            id="transcript"
-            value={savedTranscript}
-            onChange={(event) => recorder.setTranscript(event.target.value)}
-            placeholder="Type or paste your explanation..."
-            rows={7}
-          />
+          {(!transcript || editingTranscript) ? (
+            <>
+              <label htmlFor="transcript">Transcript</label>
+              <textarea
+                id="transcript"
+                value={savedTranscript}
+                onChange={(event) => recorder.setTranscript(event.target.value)}
+                placeholder="Type or paste your explanation..."
+                rows={7}
+              />
+            </>
+          ) : (
+            <button type="button" className="edit-transcript" onClick={() => setEditingTranscript(true)}>Edit transcript</button>
+          )}
           {generateError && <div className="key-banner" role="alert">{generateError}</div>}
+          {generationStep && (
+            <div className="generation-progress" role="status" aria-live="polite">
+              <span className={generationStep === "Reading" ? "active" : "done"}>1 Reading</span>
+              <span className={generationStep === "Writing" ? "active" : generationStep === "Marking delivery" ? "done" : ""}>2 Writing</span>
+              <span className={generationStep === "Marking delivery" ? "active" : ""}>3 Marking delivery</span>
+            </div>
+          )}
           <div className="transcript-actions">
             <label className="target-stepper">Target time
               <input type="number" min="1" max="15" value={targetMinutes} onChange={(event) => setTargetMinutes(Math.min(15, Math.max(1, Number(event.target.value))))} />
               <span>minutes</span>
             </label>
-            <button className="primary" type="button" disabled={!savedTranscript.trim()} onClick={() => void saveTranscript()}>Save transcript</button>
+            <span className="saved-indicator" role="status">{savedTranscript.trim() ? "Saved" : "Not saved"}</span>
             {!active.latest_flow && (
               <button type="button" disabled={!savedTranscript.trim() || generating} onClick={() => void createTalk()}>
-                {generating ? "Creating talk…" : "Create my talk"}
+                {generating ? "Creating talk…" : generateError ? "Retry" : "Create my talk"}
               </button>
             )}
           </div>

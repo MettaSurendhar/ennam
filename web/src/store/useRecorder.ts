@@ -57,6 +57,7 @@ let recordingStartedAt = 0;
 let elapsedBeforePause = 0;
 let finalTranscript = "";
 let interimTranscript = "";
+const processedFinals = new Set<string>();
 
 function stopAnalyser(): void {
   cancelAnimationFrame(animationFrame);
@@ -122,7 +123,14 @@ export const useRecorder = create<RecorderState>((set, get) => ({
           if (!result) continue;
           const alternative = result[0];
           if (alternative.confidence > 0 && alternative.confidence < 0.75) low.push(alternative.transcript);
-          if (result.isFinal) finalText += `${alternative.transcript} `;
+          if (result.isFinal) {
+            const text = alternative.transcript.trim();
+            const key = `${index}:${text}`;
+            if (!processedFinals.has(key)) {
+              processedFinals.add(key);
+              finalText += `${text} `;
+            }
+          }
           else interimText += alternative.transcript;
         }
         finalTranscript += finalText;
@@ -151,6 +159,7 @@ export const useRecorder = create<RecorderState>((set, get) => ({
       elapsedBeforePause = 0;
       finalTranscript = get().transcript;
       interimTranscript = "";
+      processedFinals.clear();
       timerInterval = window.setInterval(() => {
         if (get().status === "recording") set({ elapsedMs: elapsedBeforePause + Date.now() - recordingStartedAt });
       }, 250);
@@ -194,6 +203,7 @@ export const useRecorder = create<RecorderState>((set, get) => ({
     finalTranscript = "";
     interimTranscript = "";
     elapsedBeforePause = 0;
+    processedFinals.clear();
     set({ status: "idle", transcript: "", lowConfidence: [], elapsedMs: 0, level: 0, error: null });
   },
 }));
