@@ -269,4 +269,43 @@ describe("session API", () => {
       server.close((error) => error ? reject(error) : resolve());
     });
   });
+
+  it("returns KEY_NOT_SET for revision before provider access", async () => {
+    const previousKey = process.env.LLM_API_KEY;
+    delete process.env.LLM_API_KEY;
+    dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "ennam-api-"));
+    db = openDatabase(dataDir);
+    seedDemoSessions(db, dataDir);
+
+    const app = createApp(db, dataDir);
+    const server = app.listen(0);
+    await new Promise<void>((resolve) => server.once("listening", resolve));
+    const address = server.address() as AddressInfo;
+    const headers = { "X-Client-Id": "revise-browser", "Content-Type": "application/json" };
+
+    const sessionsResponse = await fetch(`http://127.0.0.1:${address.port}/api/sessions`, { headers });
+    const sessions = await sessionsResponse.json() as { id: string; is_demo: number }[];
+    const demo = sessions.find((session) => session.is_demo === 1)!;
+    const duplicateResponse = await fetch(`http://127.0.0.1:${address.port}/api/sessions/${demo.id}/duplicate`, {
+      method: "POST",
+      headers,
+    });
+    const copy = await duplicateResponse.json() as { id: string };
+
+    const reviseResponse = await fetch(`http://127.0.0.1:${address.port}/api/sessions/${copy.id}/revise`, {
+      method: "POST",
+      headers,
+      body: JSON.stringify({ instruction: "Make the second point simpler" }),
+    });
+    expect(reviseResponse.status).toBe(503);
+    expect(await reviseResponse.json()).toEqual({
+      error: { code: "KEY_NOT_SET", message: "No AI key is set." },
+    });
+
+    await new Promise<void>((resolve, reject) => {
+      server.close((error) => error ? reject(error) : resolve());
+    });
+    if (previousKey === undefined) delete process.env.LLM_API_KEY;
+    else process.env.LLM_API_KEY = previousKey;
+  });
 });

@@ -37,6 +37,15 @@ export function addRehearsal(
     INSERT INTO rehearsals (id, session_id, version_id, wpm, duration_ms, target_ms, per_segment_json)
     VALUES (?, ?, ?, ?, ?, ?, ?)
   `).run(id, sessionId, input.version_id, input.wpm, input.duration_ms, input.target_ms, JSON.stringify(input.per_segment));
+  db.prepare(`
+    INSERT INTO messages (id, session_id, role, kind, content, meta_json)
+    VALUES (?, ?, 'system', 'rehearsal', ?, ?)
+  `).run(createId(), sessionId, `Rehearsed ${Math.round(input.duration_ms / 1000)} seconds`, JSON.stringify({
+    rehearsal_id: id,
+    wpm: input.wpm,
+    duration_ms: input.duration_ms,
+    target_ms: input.target_ms,
+  }));
   touchSession(db, sessionId);
   return db.prepare("SELECT * FROM rehearsals WHERE id = ?").get(id) as RehearsalRow;
 }

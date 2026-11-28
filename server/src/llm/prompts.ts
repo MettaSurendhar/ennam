@@ -19,3 +19,21 @@ export function transformUserPrompt(transcript: string, targetSeconds: number | 
     slide_count: slideCount,
   });
 }
+
+export const reviseSystemPrompt = `${transformSystemPrompt}
+
+Revision rule: apply the instruction to the given segment only, or to the whole talk if no segment is given. Keep every segment id unchanged. Do not add new facts. Return the full updated JSON object.`;
+
+export function reviseUserPrompt(
+  instruction: string,
+  segmentId: string | null,
+  flow: unknown,
+  targetSeconds: number | null,
+): string {
+  return JSON.stringify({
+    instruction,
+    segment_id: segmentId,
+    current_flow: flow,
+    target_seconds: targetSeconds,
+  });
+}

@@ -281,6 +281,9 @@ function ChatTab({ active }: { active: import("./api/types").SessionDetail }): R
   const recorder = useRecorder();
   const [generating, setGenerating] = useState(false);
   const [generateError, setGenerateError] = useState<string | null>(null);
+  const [instruction, setInstruction] = useState("");
+  const [revising, setRevising] = useState(false);
+  const [versions, setVersions] = useState<{ id: string; version: number; created_by: string; created_at: string }[]>([]);
   const [targetMinutes, setTargetMinutes] = useState(
     active.session.target_seconds ? Math.round(active.session.target_seconds / 60) : 3,
   );
@@ -296,6 +299,13 @@ function ChatTab({ active }: { active: import("./api/types").SessionDetail }): R
   useEffect(() => {
     if (recorder.transcript) setSavedTranscript(recorder.transcript);
   }, [recorder.transcript]);
+
+  useEffect(() => {
+    if (readOnly) return;
+    void api.listVersions(active.session.id).then((rows) => {
+      setVersions(rows as { id: string; version: number; created_by: string; created_at: string }[]);
+    }).catch(() => setVersions([]));
+  }, [active.session.id, active.latest_flow?.id, readOnly]);
 
   const elapsedSeconds = Math.floor(recorder.elapsedMs / 1000);
   const elapsed = `${Math.floor(elapsedSeconds / 60)}:${(elapsedSeconds % 60).toString().padStart(2, "0")}`;
@@ -339,26 +349,57 @@ function ChatTab({ active }: { active: import("./api/types").SessionDetail }): R
     }
   };
 
+  const submitRevision = async (text = instruction) => {
+    const value = text.trim();
+    if (!value || readOnly) return;
+    setRevising(true);
+    setGenerateError(null);
+    try {
+      await api.reviseTalk(active.session.id, { instruction: value });
+      await api.addMessage(active.session.id, {
+        role: "user",
+        kind: "instruction",
+        content: value,
+      });
+      await useSessions.getState().openSession(active.session.id);
+      setInstruction("");
+      useSessions.setState({ status: "Talk revised" });
+    } catch (error) {
+      setGenerateError(error instanceof Error ? error.message : "The talk could not be revised.");
+    } finally {
+      setRevising(false);
+    }
+  };
+
   return (
     <div className="chat-layout">
       {generateError && <div className="key-banner" role="alert">{generateError}</div>}
       <div className="message-timeline">
-        {transcript ? (
-          <article className="message user-message">
-            <p>{transcript.content}</p>
-            {!active.latest_flow && <button className="primary" type="button" disabled={generating} onClick={() => void createTalk()}>
-              {generating ? "Creating talk…" : "Create my talk"}
-            </button>}
+        {active.messages.length === 0 && <EmptyTab title="No transcript yet" copy="Record or paste an explanation to begin." />}
+        {active.messages.map((message) => (
+          <article
+            className={`message ${message.role === "user" ? "user-message" : "generated-message"}`}
+            key={message.id}
+          >
+            {message.kind === "transcript" && <p>{message.content}</p>}
+            {message.kind === "instruction" && <p><strong>Instruction:</strong> {message.content}</p>}
+            {message.kind === "flow" && active.latest_flow && (
+              <>
+                <strong>{active.latest_flow.flow.title}</strong>
+                <p>{active.latest_flow.flow.segments.length} segments · {active.latest_flow.flow.target_seconds ? `${Math.round(active.latest_flow.flow.target_seconds / 60)} min` : "No target"}</p>
+              </>
+            )}
+            {message.kind === "rehearsal" && <p>{message.content}</p>}
+            {message.kind === "transcript" && !active.latest_flow && (
+              <button className="primary" type="button" disabled={generating} onClick={() => void createTalk()}>
+                {generating ? "Creating talk…" : "Create my talk"}
+              </button>
+            )}
           </article>
-        ) : <EmptyTab title="No transcript yet" copy="Record or paste an explanation to begin." />}
-        {active.latest_flow && (
-          <article className="message generated-message">
-            <strong>{active.latest_flow.flow.title}</strong>
-            <p>{active.latest_flow.flow.segments.length} segments · {active.latest_flow.flow.target_seconds ? `${Math.round(active.latest_flow.flow.target_seconds / 60)} min` : "No target"}</p>
-          </article>
-        )}
+        ))}
       </div>
       {!readOnly && (
+        <>
         <section className="recorder-editor" aria-label="Transcript recorder">
           {recorder.supported ? (
             <>
@@ -410,11 +451,56 @@ function ChatTab({ active }: { active: import("./api/types").SessionDetail }): R
               <span>minutes</span>
             </label>
             <button className="primary" type="button" disabled={!savedTranscript.trim()} onClick={() => void saveTranscript()}>Save transcript</button>
-            {!active.latest_flow && <button type="button" disabled={!savedTranscript.trim() || generating} onClick={() => void createTalk()}>
-              {generating ? "Creating talk…" : "Create my talk"}
-            </button>}
+            {!active.latest_flow && (
+              <button type="button" disabled={!savedTranscript.trim() || generating} onClick={() => void createTalk()}>
+                {generating ? "Creating talk…" : "Create my talk"}
+              </button>
+            )}
           </div>
         </section>
+        {active.latest_flow && (
+          <section className="revision-panel" aria-label="Revise talk">
+            <form
+              className="revision-composer"
+              onSubmit={(event) => {
+                event.preventDefault();
+                void submitRevision();
+              }}
+            >
+              <label htmlFor="revision-instruction">Change the talk</label>
+              <input
+                id="revision-instruction"
+                value={instruction}
+                onChange={(event) => setInstruction(event.target.value)}
+                placeholder="Make the second point simpler..."
+              />
+              <button className="primary" type="submit" disabled={!instruction.trim() || revising}>
+                {revising ? "Revising…" : "Revise"}
+              </button>
+            </form>
+            <button
+              type="button"
+              onClick={() => void submitRevision(`Fit this talk to ${targetMinutes} minutes`)}
+              disabled={revising}
+            >
+              Fit to {targetMinutes} minutes
+            </button>
+            {versions.length > 0 && (
+              <div className="version-list" aria-label="Talk versions">
+                {versions.map((version) => (
+                  <button
+                    type="button"
+                    key={version.id}
+                    onClick={() => void api.restoreVersion(active.session.id, version.version).then(() => useSessions.getState().openSession(active.session.id))}
+                  >
+                    Version {version.version} · {version.created_by}
+                  </button>
+                ))}
+              </div>
+            )}
+          </section>
+        )}
+        </>
       )}
     </div>
   );

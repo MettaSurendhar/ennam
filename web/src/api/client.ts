@@ -90,6 +90,15 @@ export const api = {
       method: "POST",
       body: JSON.stringify(input),
     }),
+  reviseTalk: (sessionId: string, input: { instruction: string; segment_id?: string }) =>
+    request<{ version: unknown; flow: unknown; message: unknown }>(`/api/sessions/${sessionId}/revise`, {
+      method: "POST",
+      body: JSON.stringify(input),
+    }),
+  listVersions: (sessionId: string) =>
+    request<unknown[]>(`/api/sessions/${sessionId}/versions`),
+  restoreVersion: (sessionId: string, version: number) =>
+    request<unknown>(`/api/sessions/${sessionId}/versions/${version}/restore`, { method: "POST" }),
   saveRehearsal: (sessionId: string, input: {
     version_id: string;
     wpm: number;

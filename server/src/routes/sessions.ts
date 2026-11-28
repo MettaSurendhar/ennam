@@ -11,7 +11,7 @@ import { addRehearsal, listRehearsals } from "../db/repo/rehearsals.js";
 import { ApiError, sendError } from "../lib/errors.js";
 import { createId } from "../lib/ids.js";
 import { flowSchema } from "../llm/schema.js";
-import { transformSystemPrompt, transformUserPrompt } from "../llm/prompts.js";
+import { transformSystemPrompt, transformUserPrompt, reviseSystemPrompt, reviseUserPrompt } from "../llm/prompts.js";
 import { requireLlmConfig, type LlmProvider } from "../llm/index.js";
 import { GeminiProvider } from "../llm/gemini.js";
 import { OpenAiCompatibleProvider } from "../llm/openaiCompatible.js";
@@ -52,6 +52,11 @@ const rehearsalSchema = z.object({
 const generateSchema = z.object({
   transcript: z.string().trim().min(1).max(30000),
   target_seconds: z.number().int().min(60).max(900).nullable().optional(),
+});
+
+const reviseSchema = z.object({
+  instruction: z.string().trim().min(1).max(2000),
+  segment_id: z.string().regex(/^s\d+$/).nullable().optional(),
 });
 
 const assetPatchSchema = z.array(z.object({
@@ -374,6 +379,76 @@ export function createSessionsRouter(db: EnnamDatabase, dataDir: string): expres
       if (lastBadOutput) {
         throw new ApiError(502, "LLM_BAD_OUTPUT", "The AI returned invalid talk output. Try again.");
       }
+    };
+
+    void run().catch((error: unknown) => {
+      if (error instanceof ApiError) sendError(response, error);
+      else sendError(response, new ApiError(500, "INTERNAL", "Something went wrong."));
+    });
+  });
+
+  router.post("/:id/revise", (request, response) => {
+    const browserId = clientId(request);
+    const session = getSession(db, request.params.id, browserId);
+    if (!session) throw new ApiError(404, "NOT_FOUND", "Session not found.");
+    if (session.is_demo === 1) throw new ApiError(403, "READ_ONLY_DEMO", "Demo sessions are read-only.");
+
+    const provider = createProvider();
+    const input = validate(reviseSchema, request.body);
+    const latest = getLatestFlow(db, session.id);
+    if (!latest) throw new ApiError(404, "NOT_FOUND", "No flow to revise.");
+    const currentFlow = JSON.parse(latest.flow_json) as z.infer<typeof flowSchema>;
+    const targetSeconds = session.target_seconds;
+
+    if (input.segment_id && !currentFlow.segments.some((segment) => segment.id === input.segment_id)) {
+      throw new ApiError(404, "NOT_FOUND", "Flow segment not found.");
+    }
+
+    const run = async (): Promise<void> => {
+      let validationError = "";
+      for (let attempt = 0; attempt < 2; attempt += 1) {
+        try {
+          const schemaHint = JSON.stringify(currentFlow);
+          const args = attempt === 0
+            ? {
+                system: reviseSystemPrompt,
+                user: reviseUserPrompt(input.instruction, input.segment_id ?? null, currentFlow, targetSeconds),
+                schemaHint,
+              }
+            : {
+                system: reviseSystemPrompt,
+                user: `${reviseUserPrompt(input.instruction, input.segment_id ?? null, currentFlow, targetSeconds)}\n\nPrevious output failed validation: ${validationError}. Correct it and return valid JSON only.`,
+                schemaHint,
+              };
+          const raw = await provider.generateJson(args);
+          const flow = validateFlowOutput(raw);
+          const currentIds = currentFlow.segments.map((segment) => segment.id).sort();
+          const nextIds = flow.segments.map((segment) => segment.id).sort();
+          if (JSON.stringify(currentIds) !== JSON.stringify(nextIds)) {
+            throw new Error("Segment ids changed during revision.");
+          }
+
+          const instructionMessage = addMessage(db, session.id, {
+            role: "user",
+            kind: "instruction",
+            content: input.instruction,
+            meta: { segment_id: input.segment_id ?? null },
+          });
+          const flowMessage = addMessage(db, session.id, {
+            role: "assistant",
+            kind: "flow",
+            content: "Talk revised",
+            meta: { instruction_message_id: instructionMessage.id },
+          });
+          const version = addFlowVersion(db, session.id, JSON.stringify(flow), "llm", flowMessage.id);
+          response.status(201).json({ version, flow, message: flowMessage });
+          return;
+        } catch (error) {
+          if (error instanceof ApiError) throw error;
+          validationError = error instanceof Error ? error.message : "Invalid revision output.";
+        }
+      }
+      throw new ApiError(502, "LLM_BAD_OUTPUT", "The AI returned invalid revision output. Try again.");
     };
 
     void run().catch((error: unknown) => {
