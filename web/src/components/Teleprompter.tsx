@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight, Expand, Pause, Play, RotateCcw, Volume2 } from "lucide-react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { ChevronLeft, ChevronRight, Expand, Pause, Play, RotateCcw, Volume2, MoreHorizontal, Type } from "lucide-react";
 import type { Asset, Flow } from "../api/types";
 import { api } from "../api/client";
 import { parseMarkup, stripMarkupForRender, type MarkupToken } from "../lib/markup";
 import { buildTimeline, getWordAtTime, seekSegment } from "../lib/timing";
+import { formatDurationMs } from "../lib/duration";
 
 type Props = {
   flow: Flow;
@@ -15,10 +16,7 @@ type Props = {
 };
 
 function formatTime(ms: number): string {
-  const totalSeconds = Math.max(0, Math.floor(ms / 1000));
-  const minutes = Math.floor(totalSeconds / 60);
-  const seconds = totalSeconds % 60;
-  return `${minutes}:${seconds.toString().padStart(2, "0")}`;
+  return formatDurationMs(ms);
 }
 
 export default function Teleprompter({ flow, assets, assignments, sessionId, versionId, readOnly }: Props): React.ReactElement {
@@ -28,16 +26,55 @@ export default function Teleprompter({ flow, assets, assignments, sessionId, ver
   const [readAloud, setReadAloud] = useState(false);
   const [summary, setSummary] = useState(false);
   const [slideVisible, setSlideVisible] = useState(true);
+  const [textSize, setTextSize] = useState(28);
+  const [moreOpen, setMoreOpen] = useState(false);
+  const [countdown, setCountdown] = useState<number | null>(null);
+  const [immersiveRevealed, setImmersiveRevealed] = useState(false);
+  const [showLegend, setShowLegend] = useState(() => localStorage.getItem("ennam-rehearse-legend") !== "seen");
   const stageRef = useRef<HTMLDivElement>(null);
   const elapsedRef = useRef(0);
   const lastFrameRef = useRef<number | null>(null);
   const activeSpokenSegmentRef = useRef(-1);
+  const wakeLockRef = useRef<WakeLockSentinel | null>(null);
 
   const timeline = useMemo(() => buildTimeline(flow.segments, wpm), [flow.segments, wpm]);
 
   useEffect(() => {
     elapsedRef.current = elapsedMs;
   }, [elapsedMs]);
+
+  useEffect(() => {
+    document.body.classList.toggle("rehearse-immersive", playing);
+    let disposed = false;
+    const acquire = async () => {
+      if (!("wakeLock" in navigator) || !playing) return;
+      try {
+        wakeLockRef.current = await navigator.wakeLock.request("screen");
+      } catch {
+        if (!disposed) wakeLockRef.current = null;
+      }
+    };
+    if (playing) void acquire();
+    else {
+      void wakeLockRef.current?.release();
+      wakeLockRef.current = null;
+    }
+    return () => {
+      disposed = true;
+      document.body.classList.remove("rehearse-immersive");
+    };
+  }, [playing]);
+
+  useEffect(() => {
+    if (countdown === null) return;
+    if (countdown === 0) {
+      setCountdown(null);
+      setPlaying(true);
+      return;
+    }
+    const timeout = window.setTimeout(() => setCountdown((value) => value === null ? null : value - 1), 700);
+    return () => window.clearTimeout(timeout);
+  }, [countdown]);
 
   useEffect(() => {
     if (!playing) {
@@ -85,7 +122,8 @@ export default function Teleprompter({ flow, assets, assignments, sessionId, ver
       if (event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement) return;
       if (event.code === "Space") {
         event.preventDefault();
-        setPlaying((value) => !value);
+        if (playing) setPlaying(false);
+        else startCountdown();
       } else if (event.key === "ArrowLeft") {
         previousSegment();
       } else if (event.key === "ArrowRight") {
@@ -130,6 +168,13 @@ export default function Teleprompter({ flow, assets, assignments, sessionId, ver
     activeSpokenSegmentRef.current = -1;
     seek(0);
     setPlaying(false);
+  };
+
+  const startCountdown = () => {
+    if (elapsedMs >= timeline.durationMs) seek(0);
+    setMoreOpen(false);
+    setImmersiveRevealed(false);
+    setCountdown(3);
   };
 
   const toggleFullscreen = async () => {
@@ -179,7 +224,9 @@ export default function Teleprompter({ flow, assets, assignments, sessionId, ver
   }
 
   return (
-    <div className="rehearsal-stage" ref={stageRef}>
+    <div className={`rehearsal-stage ${immersiveRevealed ? "immersive-revealed" : ""}`} ref={stageRef} onClick={() => {
+      if (playing) setImmersiveRevealed((value) => !value);
+    }}>
       <header className="stage-header">
         <div>
           <strong>{flow.title}</strong>
@@ -193,8 +240,12 @@ export default function Teleprompter({ flow, assets, assignments, sessionId, ver
           {asset ? <img src={api.assetUrl(asset.id)} alt={asset.label ?? asset.filename} /> : <p>No slide assigned</p>}
         </aside>}
         <section className="teleprompter" aria-label="Teleprompter text">
-          {currentSegment && renderSegment(currentSegment, currentWord, segmentIndex)}
+          {currentSegment && renderSegment(currentSegment, currentWord, segmentIndex, (wordSegmentIndex, wordIndex) => {
+            const target = timeline.words.find((word) => word.segmentIndex === wordSegmentIndex && word.wordIndex === wordIndex);
+            if (target) seek(target.startMs);
+          }, textSize)}
           {currentSegment && <p className="stage-cue">Cue: {currentSegment.delivery.cue}</p>}
+          {flow.segments[segmentIndex + 1] && <p className="next-preview">Next: {flow.segments[segmentIndex + 1]?.title}</p>}
         </section>
       </div>
       <div className="timeline-ribbon" aria-label="Segment timeline">
@@ -214,7 +265,7 @@ export default function Teleprompter({ flow, assets, assignments, sessionId, ver
       </div>
       <footer className="stage-controls">
         <button type="button" aria-label="Previous segment" onClick={previousSegment}><ChevronLeft size={18} /></button>
-        <button className="primary" type="button" aria-label={playing ? "Pause" : "Play"} onClick={() => setPlaying((value) => !value)}>
+        <button className="primary" type="button" aria-label={playing ? "Pause" : "Play"} onClick={() => playing ? setPlaying(false) : startCountdown()}>
           {playing ? <Pause size={18} /> : <Play size={18} />} {playing ? "Pause" : "Play"}
         </button>
         <button type="button" aria-label="Next segment" onClick={nextSegment}><ChevronRight size={18} /></button>
@@ -228,12 +279,39 @@ export default function Teleprompter({ flow, assets, assignments, sessionId, ver
         }}><Volume2 size={18} /> Read aloud</button>
         <button type="button" aria-pressed={slideVisible} onClick={() => setSlideVisible((value) => !value)}>Slides</button>
         <button type="button" aria-label="Fullscreen" onClick={() => void toggleFullscreen()}><Expand size={18} /></button>
+        <button type="button" aria-label="More rehearsal options" onClick={() => setMoreOpen(true)}><MoreHorizontal size={18} /> More</button>
       </footer>
+      {countdown !== null && <div className="countdown-overlay" role="status" aria-live="assertive">{countdown === 0 ? "Go" : countdown}</div>}
+      {showLegend && (
+        <div className="rehearse-legend" role="note">
+          <span><strong>Bold + pink underline:</strong> stress</span>
+          <span><em>Wavy underline:</em> slow</span>
+          <span><b>Ⅱ</b>: pause</span>
+          <button type="button" onClick={() => { setShowLegend(false); localStorage.setItem("ennam-rehearse-legend", "seen"); }}>Got it</button>
+        </div>
+      )}
+      {moreOpen && (
+        <div className="bottom-sheet-backdrop" role="presentation" onClick={() => setMoreOpen(false)}>
+          <section className="bottom-sheet" role="dialog" aria-modal="true" aria-label="Rehearsal options" onClick={(event) => event.stopPropagation()}>
+            <label className="more-option">Pace <strong>{wpm} wpm</strong><input type="range" min="100" max="180" value={wpm} onChange={(event) => setWpm(Number(event.target.value))} /></label>
+            <button type="button" aria-pressed={readAloud} onClick={() => setReadAloud((value) => !value)}><Volume2 size={18} /> Read aloud: {readAloud ? "On" : "Off"}</button>
+            <button type="button" aria-pressed={slideVisible} onClick={() => setSlideVisible((value) => !value)}>Slides: {slideVisible ? "On" : "Off"}</button>
+            <div className="text-size-options"><Type size={18} /><span>Text size</span><button type="button" aria-label="Decrease text size" onClick={() => setTextSize((size) => Math.max(22, size - 2))}>A−</button><strong>{textSize}px</strong><button type="button" aria-label="Increase text size" onClick={() => setTextSize((size) => Math.min(36, size + 2))}>A+</button></div>
+            <button type="button" onClick={() => void toggleFullscreen()}><Expand size={18} /> Fullscreen</button>
+          </section>
+        </div>
+      )}
     </div>
   );
 }
 
-function renderSegment(segment: import("../api/types").Segment, currentWord: import("../lib/timing").WordTiming | undefined, segmentIndex: number): React.ReactElement {
+function renderSegment(
+  segment: import("../api/types").Segment,
+  currentWord: import("../lib/timing").WordTiming | undefined,
+  segmentIndex: number,
+  seekWord: (segmentIndex: number, wordIndex: number) => void,
+  textSize: number,
+): React.ReactElement {
   const parsed = parseMarkup(segment.text);
   if (!parsed.ok) return <p>{segment.text}</p>;
 
@@ -252,12 +330,40 @@ function renderSegment(segment: import("../api/types").Segment, currentWord: imp
           token.type === "stress" ? "stress-word" : "",
           token.type === "slow" ? "slow-word" : "",
         ].filter(Boolean).join(" ");
-        return <span className={className} key={`${keyPrefix}-${timingIndex}-${index}`}>{word} </span>;
+        return (
+          <React.Fragment key={`${keyPrefix}-${timingIndex}-${index}`}>
+            <span
+              className={className}
+              role="button"
+              tabIndex={0}
+              onClick={(event) => {
+                event.stopPropagation();
+                seekWord(segmentIndex, timingIndex);
+              }}
+              onKeyDown={(event) => {
+                if (event.key === "Enter" || event.key === " ") {
+                  event.preventDefault();
+                  seekWord(segmentIndex, timingIndex);
+                }
+              }}
+              data-word-index={`${segmentIndex}:${timingIndex}`}
+            >{word}</span>
+            {!/[.,!?;:]$/.test(word) ? " " : ""}
+          </React.Fragment>
+        );
       });
     }
-    if (token.type === "shortPause") return <span className="short-pause" key={keyPrefix} aria-label="short pause" />;
-    return <span className="long-pause" key={keyPrefix} aria-label="long pause">Ⅱ</span>;
+    if (token.type === "shortPause") return (
+      <span className="short-pause" key={keyPrefix} aria-label="short pause">
+        <svg viewBox="0 0 12 24" aria-hidden="true"><path d="M6 7v10" /></svg>
+      </span>
+    );
+    return (
+      <span className="long-pause" key={keyPrefix} aria-label="long pause">
+        <svg viewBox="0 0 20 24" aria-hidden="true"><path d="M7 6v12M13 6v12" /></svg>
+      </span>
+    );
   };
 
-  return <h2 className="teleprompter-text">{parsed.tokens.map((token, index) => renderWords(token, `token-${index}`))}</h2>;
+  return <h2 className="teleprompter-text" style={{ fontSize: `${textSize}px` }}>{parsed.tokens.map((token, index) => renderWords(token, `token-${index}`))}</h2>;
 }
