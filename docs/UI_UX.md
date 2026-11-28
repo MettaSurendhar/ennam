@@ -156,3 +156,56 @@ Sentence case. Plain verbs. One name per action everywhere ("Create my talk" alw
 - Does any screen look like a generic card grid? If yes, simplify.
 - Can the whole flow (record, create, rehearse) be done without the keyboard on a phone and without the mouse on a laptop?
 - Does the demo session look finished with zero setup?
+
+## 9. New UI override
+
+This section replaces the earlier dark-only palette and indigo/yellow type guidance.
+
+### Palette
+| Token | Dark | Light | Use |
+|---|---:|---:|---|
+| `--bg` | `#141414` | `#F6F6F4` | App background |
+| `--surface-1` | `#1C1C1C` | `#FFFFFF` | Primary surfaces |
+| `--surface-2` | `#252525` | `#EFEFEC` | Inputs and secondary surfaces |
+| `--surface-3` | `#2F2F2F` | `#E5E5E1` | Hover and selected states |
+| `--line` | `#3A3A3A` | `#DDDBD6` | Dividers |
+| `--text` | `#F2F0EE` | `#1B1A19` | Primary text |
+| `--text-2` | `#B4B0AB` | `#55524E` | Secondary text |
+| `--text-3` | `#8A8681` | `#78746F` | Past words and tertiary text |
+| `--accent` | `#FF5C8A` | `#C81E57` | Accent, stress and current-word pill |
+| `--accent-strong` | `#E8386E` | `#A8174A` | Accent hover |
+| `--on-accent` | `#2A0614` | `#FFFFFF` | Text on accent |
+| `--success` | `#5CC49A` | `#1F8A63` | Success and on pace |
+| `--danger` | `#FF6B5E` | `#C93C2E` | Errors and recording |
+| `--slow-mark` | `#6FD0D6` | `#0E7C86` | Slow-down wavy underline |
+
+Theme choice is stored as `system`, `light`, or `dark`. The browser theme is applied from an inline `<script>` before paint. No flash is allowed.
+
+### Type and shape
+- Anek Tamil Variable: headings and timers, weight 600.
+- Atkinson Hyperlegible: body and teleprompter.
+- Mobile script text: 22 to 28 px.
+- Timers and durations: tabular numerals.
+- Radii: 10 px controls and 16 px panels.
+- Spacing: 4 px, 8 px, 12 px, 16 px, 20 px, 24 px, 32 px.
+- Transitions: 200 ms maximum.
+- Focus rings: 2 px accent with 2 px offset.
+
+### Navigation
+- Mobile: sticky app bar, Ennam / எண்ணம் wordmark, theme and overflow controls, plus fixed bottom navigation.
+- Desktop: collapsible 264 px rail and a consistent desktop tab underline.
+- Long session actions stay inside a menu or bottom sheet rather than crowding headers.
+
+### Rehearsal
+- Long pauses use two vertical SVG bars; short pauses use a tick.
+- Punctuation stays attached to the preceding word.
+- The current word uses an accent pill.
+- Stress uses bold plus an accent underline.
+- Slow uses a wavy slow-mark underline.
+- Mobile rehearsal hides app and bottom navigation while playing and reveals controls by tapping.
+
+### Quality verification
+- `npm run qa:ui` in `web/` writes screen shots to gitignored `qa/screens/`.
+- The QA matrix covers 320, 360, 390, 768, 1024, and 1440 px in light and dark themes.
+- It fails on document or root horizontal overflow and visits Chat, Flow, Slides, and Rehearse for demo sessions.
+- Tamil labels remain optional and were not activated globally in this pass. Lighthouse scoring can be run separately against the Docker build.

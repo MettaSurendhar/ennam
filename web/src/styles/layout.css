@@ -48,6 +48,10 @@
 .home-preview strong { color: var(--text); text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 3px; }
 .home-preview em { color: var(--text); font-style: normal; font-weight: 600; border-bottom: 2px solid var(--accent); }
 .home-preview i { min-width: 24px; color: var(--text-3); font-style: normal; }
+.home-skeleton { display: grid; gap: var(--space-2); width: min(420px, 100%); margin-top: var(--space-6); }
+.home-skeleton i { height: 16px; border-radius: var(--radius-control); background: var(--surface-2); animation: skeleton-pulse 1.2s ease-in-out infinite alternate; }
+.home-skeleton i:last-child { width: 70%; }
+@keyframes skeleton-pulse { to { opacity: .55; } }
 .eyebrow { color: var(--accent); font-weight: 600; }
 .home-actions { display: flex; gap: 10px; margin-top: 24px; }
 .home-actions button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0 18px; }

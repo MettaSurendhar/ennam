@@ -185,6 +185,12 @@ export default function App(): React.ReactElement {
               <span>stand out.</span>
             </div>
             {error && <p className="error" role="alert">{error}</p>}
+            {loading && (
+              <div className="home-skeleton" aria-label="Loading talks">
+                <i />
+                <i />
+              </div>
+            )}
           </section>
         </main>
         <Status status={status} />
