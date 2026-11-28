@@ -5,7 +5,7 @@
 PORT=3000
 DATA_DIR=./data
 LLM_PROVIDER=gemini            # gemini | openai-compatible
-LLM_API_KEY=your-key-here
+LLM_API_KEY=
 LLM_MODEL=                     # a current model name from your provider's docs
 LLM_BASE_URL=                  # openai-compatible only, e.g. http://host.docker.internal:11434/v1
 WISPR_API_KEY=

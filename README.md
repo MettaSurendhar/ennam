@@ -66,3 +66,13 @@ cd web && npm install && npm run dev      # UI on :5173, proxies /api to :3000
 - In Chrome, speech recognition audio is handled by the browser vendor's service.
 - Text-to-speech cannot express stress. Stress and pauses are shown visually.
 - Transcripts are sent to the configured AI provider only when you press "Create my talk".
+
+## Screenshots
+
+The home screen opens directly on Ennam with the demo talk available offline.
+
+![Ennam desktop](docs/screenshots/desktop.png)
+
+The same shell adapts to a 360 px phone width and keeps the recorder and rehearsal controls usable.
+
+![Ennam mobile](docs/screenshots/mobile.png)
