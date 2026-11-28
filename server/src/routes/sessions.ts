@@ -387,6 +387,68 @@ export function createSessionsRouter(db: EnnamDatabase, dataDir: string): expres
     });
   });
 
+  router.get("/:id/export", (request, response) => {
+    const browserId = clientId(request);
+    const session = getSession(db, request.params.id, browserId);
+    if (!session) throw new ApiError(404, "NOT_FOUND", "Session not found.");
+    const latest = getLatestFlow(db, session.id);
+    if (!latest) throw new ApiError(404, "NOT_FOUND", "No flow to export.");
+
+    const flow = JSON.parse(latest.flow_json) as z.infer<typeof flowSchema>;
+    const format = String(request.query.format ?? "md").toLowerCase();
+    const baseName = session.title.replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "").toLowerCase() || "talk";
+
+    if (format === "json") {
+      response.setHeader("Content-Type", "application/json");
+      response.setHeader("Content-Disposition", `attachment; filename="${baseName}.json"`);
+      response.send(JSON.stringify(flow, null, 2));
+      return;
+    }
+
+    const pauseLabel = (text: string) => text
+      .replace(/\*([^*~]+)\*/g, "**$1**")
+      .replace(/~([^*~]+)~/g, "_$1_")
+      .replace(/\/\//g, " // ")
+      .replace(/\//g, " / ");
+
+    if (format === "txt") {
+      const lines = [
+        flow.title,
+        "",
+        ...flow.segments.flatMap((segment) => [
+          `${segment.title}`,
+          pauseLabel(segment.text).replace(/\*\*/g, "").replace(/_/g, ""),
+          `Cue: ${segment.delivery.cue}`,
+          "",
+        ]),
+      ];
+      response.setHeader("Content-Type", "text/plain");
+      response.setHeader("Content-Disposition", `attachment; filename="${baseName}.txt"`);
+      response.send(lines.join("\n"));
+      return;
+    }
+
+    if (format !== "md") throw new ApiError(400, "VALIDATION_ERROR", "Export format must be md, txt, or json.");
+    const lines = [
+      `# ${flow.title}`,
+      "",
+      ...flow.segments.flatMap((segment) => [
+        `## ${segment.title}`,
+        "",
+        pauseLabel(segment.text),
+        "",
+        `**Delivery:** ${segment.delivery.cue}`,
+        "",
+      ]),
+    ];
+    if (flow.questions.length > 0) {
+      lines.push("## Check these", "", ...flow.questions.map((question) => `- ${question}`), "");
+    }
+    response.setHeader("Content-Type", "text/markdown");
+    response.setHeader("Content-Disposition", `attachment; filename="${baseName}.md"`);
+    response.send(lines.join("\n"));
+  });
+
   router.post("/:id/revise", (request, response) => {
     const browserId = clientId(request);
     const session = getSession(db, request.params.id, browserId);

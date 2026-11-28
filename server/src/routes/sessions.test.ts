@@ -308,4 +308,30 @@ describe("session API", () => {
     if (previousKey === undefined) delete process.env.LLM_API_KEY;
     else process.env.LLM_API_KEY = previousKey;
   });
+
+  it("exports the demo flow as markdown, text, and JSON", async () => {
+    dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "ennam-api-"));
+    db = openDatabase(dataDir);
+    seedDemoSessions(db, dataDir);
+
+    const app = createApp(db, dataDir);
+    const server = app.listen(0);
+    await new Promise<void>((resolve) => server.once("listening", resolve));
+    const address = server.address() as AddressInfo;
+    const headers = { "X-Client-Id": "export-browser" };
+
+    const sessionsResponse = await fetch(`http://127.0.0.1:${address.port}/api/sessions`, { headers });
+    const sessions = await sessionsResponse.json() as { id: string; is_demo: number }[];
+    const demo = sessions.find((session) => session.is_demo === 1)!;
+
+    for (const format of ["md", "txt", "json"]) {
+      const response = await fetch(`http://127.0.0.1:${address.port}/api/sessions/${demo.id}/export?format=${format}`, { headers });
+      expect(response.status).toBe(200);
+      expect((await response.text()).length).toBeGreaterThan(100);
+    }
+
+    await new Promise<void>((resolve, reject) => {
+      server.close((error) => error ? reject(error) : resolve());
+    });
+  });
 });

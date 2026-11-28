@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Menu, Plus, Search, Mic, Trash2, Pencil, Copy, ArrowLeft, Pause, Square, Play } from "lucide-react";
+import { Menu, Plus, Search, Mic, Trash2, Pencil, Copy, ArrowLeft, Pause, Square, Play, Download, Printer } from "lucide-react";
 import { api, ApiClientError } from "./api/client";
 import type { Session } from "./api/types";
 import { useSessions } from "./store/useSessions";
@@ -8,6 +8,7 @@ import KolamWave from "./components/KolamWave";
 import { useRecorder } from "./store/useRecorder";
 import { parseMarkup } from "./lib/markup";
 import { pdfToPngFiles } from "./lib/pdf";
+import { buildTimeline } from "./lib/timing";
 
 type Tab = "Chat" | "Flow" | "Slides" | "Rehearse";
 
@@ -74,6 +75,19 @@ export default function App(): React.ReactElement {
   const duplicateTalk = async (session: Session) => {
     const copy = await duplicateSession(session.id);
     await openSession(copy.id);
+  };
+
+  const downloadExport = async (format: "md" | "txt" | "json") => {
+    if (!active) return;
+    const blob = await api.exportTalk(active.session.id, format);
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `${active.session.title.replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "").toLowerCase() || "talk"}.${format}`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
   };
 
   if (!active) {
@@ -151,6 +165,14 @@ export default function App(): React.ReactElement {
           ) : (
             <button type="button" onClick={() => beginRename(session)}><Pencil size={16} /> Rename</button>
           )}
+          {latest_flow && (
+            <div className="export-controls">
+              <button type="button" aria-label="Export Markdown" onClick={() => void downloadExport("md")}><Download size={16} /> Md</button>
+              <button type="button" aria-label="Export plain text" onClick={() => void downloadExport("txt")}>Txt</button>
+              <button type="button" aria-label="Export JSON" onClick={() => void downloadExport("json")}>Json</button>
+              <button type="button" aria-label="Print cue card" onClick={() => window.print()}><Printer size={16} /> Print</button>
+            </div>
+          )}
         </header>
 
         <nav className="tabs" aria-label="Session sections">
@@ -176,6 +198,18 @@ export default function App(): React.ReactElement {
           {tab === "Rehearse" && !latest_flow && <EmptyTab title="Nothing to rehearse" copy="Create a talk before opening the rehearsal stage." />}
         </section>
       </main>
+      {latest_flow && (
+        <article className="print-cue-card">
+          <h1>{latest_flow.flow.title}</h1>
+          {latest_flow.flow.segments.map((segment, index) => (
+            <section key={segment.id}>
+              <h2>{index + 1}. {segment.title}</h2>
+              <p>{renderFlowText(segment.text)}</p>
+              <p><strong>Cue:</strong> {segment.delivery.cue}</p>
+            </section>
+          ))}
+        </article>
+      )}
       <Status status={status || (loading ? "Loading" : "")} />
     </div>
   );
@@ -531,8 +565,10 @@ function FlowTab({
   sessionId: string;
   readOnly: boolean;
 }): React.ReactElement {
+  const timeline = buildTimeline(flow.segments, 130);
   return (
     <div className="flow-layout">
+      <p className="estimated-time">Estimated duration: {Math.floor(timeline.durationMs / 60000)}:{Math.floor((timeline.durationMs % 60000) / 1000).toString().padStart(2, "0")} at 130 wpm</p>
       {flow.questions.length > 0 && (
         <section className="questions">
           <h2>Check before presenting</h2>
@@ -544,6 +580,7 @@ function FlowTab({
           const assetId = assignments.find((item) => item.segment_id === segment.id)?.asset_id;
           const asset = assets.find((item) => item.id === assetId);
           const flag = flow.flags.find((item) => item.segment_id === segment.id);
+          const segmentTiming = timeline.segments[index];
           return (
             <li key={segment.id}>
               <span className="segment-number">{index + 1}</span>
@@ -551,6 +588,7 @@ function FlowTab({
                 <div className="segment-heading">
                   <h2>{segment.title}</h2>
                   <span className={`pace ${segment.delivery.pace}`}>{segment.delivery.pace}</span>
+                  {segmentTiming && <time>{Math.round(segmentTiming.durationMs / 1000)} sec</time>}
                 </div>
                 <p className="segment-text">{renderFlowText(segment.text)}</p>
                 <p className="cue">Cue: {segment.delivery.cue}</p>

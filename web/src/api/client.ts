@@ -99,6 +99,16 @@ export const api = {
     request<unknown[]>(`/api/sessions/${sessionId}/versions`),
   restoreVersion: (sessionId: string, version: number) =>
     request<unknown>(`/api/sessions/${sessionId}/versions/${version}/restore`, { method: "POST" }),
+  exportTalk: async (sessionId: string, format: "md" | "txt" | "json"): Promise<Blob> => {
+    const headers = new Headers();
+    headers.set("X-Client-Id", clientId());
+    const response = await fetch(`/api/sessions/${sessionId}/export?format=${format}`, { headers });
+    if (!response.ok) {
+      const body = await response.json();
+      throw new ApiClientError(body.error?.code ?? "INTERNAL", body.error?.message ?? "Export failed.");
+    }
+    return response.blob();
+  },
   saveRehearsal: (sessionId: string, input: {
     version_id: string;
     wpm: number;

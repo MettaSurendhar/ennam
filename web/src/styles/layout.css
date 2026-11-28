@@ -110,12 +110,16 @@
 .segment-number { width: 32px; height: 32px; display: grid; place-items: center; border: 1px solid var(--ink-600); border-radius: 50%; color: var(--turmeric); }
 .segment-heading { display: flex; align-items: center; gap: 8px; }
 .segment-heading h2 { margin: 0; font-size: 20px; }
+.segment-heading time, .estimated-time { color: var(--ink-200); font-size: 14px; }
 .pace { border: 1px solid var(--ink-600); border-radius: 6px; padding: 3px 7px; color: var(--ink-200); }
 .segment-text { max-width: 60ch; line-height: 1.6; }
 .stress-word { font-weight: 700; text-decoration: underline; text-decoration-thickness: 3px; text-decoration-color: var(--turmeric); text-underline-offset: 4px; }
 .slow-word { color: var(--teal); text-decoration: underline wavy var(--teal); letter-spacing: .04em; }
 .flow-short-pause, .flow-long-pause { display: inline-block; margin: 0 .35em; color: var(--ink-200); }
 .key-banner { max-width: 760px; margin-bottom: 12px; padding: 12px 14px; border-left: 3px solid var(--kumkum); border-radius: 0 var(--radius-control) var(--radius-control) 0; background: var(--ink-800); color: var(--paper); line-height: 1.5; }
+.export-controls { display: flex; gap: 6px; }
+.export-controls button { display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-width: 44px; padding: 0 8px; }
+.print-cue-card { display: none; }
 .cue { color: var(--ink-200); font-size: 14px; }
 .check-tag { min-height: 44px; color: var(--kumkum); border-color: var(--kumkum); }
 .segments img { width: 120px; height: 68px; border: 1px solid var(--ink-600); border-radius: var(--radius-control); object-fit: cover; }
@@ -221,8 +225,23 @@
   .target-stepper { grid-template-columns: auto 72px 1fr; }
   .revision-composer { grid-template-columns: 1fr; }
   .revision-composer label { grid-column: 1; }
+  .session-header { flex-wrap: wrap; }
+  .export-controls { width: 100%; justify-content: flex-end; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .sidebar { transition: none; }
+}
+
+@media print {
+  :root { color: #111; background: #fff; }
+  body { background: #fff; }
+  .app-shell, .aria-status { display: none !important; }
+  .print-cue-card { display: block; max-width: 8in; margin: 0 auto; color: #111; }
+  .print-cue-card h1 { margin-bottom: 18px; }
+  .print-cue-card section { break-inside: avoid; border-top: 1px solid #777; padding: 10px 0; }
+  .print-cue-card h2 { margin: 8px 0; font-size: 18px; }
+  .print-cue-card p { font-size: 12pt; line-height: 1.5; }
+  .print-cue-card .stress-word { color: #111; text-decoration: underline; font-weight: 700; }
+  .print-cue-card .slow-word { color: #111; text-decoration: underline wavy #111; }
 }
