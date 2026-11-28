@@ -26,7 +26,7 @@ export function createApp(db: EnnamDatabase, dataDir: string): express.Express {
   app.use("/api/sessions", createSessionsRouter(db, dataDir));
 
   app.get("/api/assets/:id/file", (request, response) => {
-    const browserId = request.header("X-Client-Id")?.trim();
+    const browserId = request.header("X-Client-Id")?.trim() ?? request.query.client?.toString().trim();
     if (!browserId) {
       sendError(response, new ApiError(400, "VALIDATION_ERROR", "X-Client-Id is required."));
       return;

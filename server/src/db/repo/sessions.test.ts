@@ -66,9 +66,9 @@ describe("session repositories", () => {
   });
 
   it("duplicates demos and excludes demos from browser delete", () => {
-    const { db } = testDatabase();
+    const { db, dataDir } = testDatabase();
     const demo = listSessions(db, "browser-b").find((session) => session.is_demo === 1)!;
-    const copy = duplicateSession(db, demo.id, "browser-b");
+    const copy = duplicateSession(db, demo.id, "browser-b", dataDir);
 
     expect(copy?.is_demo).toBe(0);
     expect(copy?.client_id).toBe("browser-b");

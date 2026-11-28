@@ -96,7 +96,7 @@ export function createSessionsRouter(db: EnnamDatabase, dataDir: string): expres
   });
 
   router.post("/:id/duplicate", (request, response) => {
-    const duplicate = duplicateSession(db, request.params.id, clientId(request));
+    const duplicate = duplicateSession(db, request.params.id, clientId(request), dataDir);
     if (!duplicate) throw new ApiError(404, "NOT_FOUND", "Session not found.");
     response.status(201).json(duplicate);
   });

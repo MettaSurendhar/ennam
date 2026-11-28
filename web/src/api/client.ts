@@ -1,0 +1,50 @@
+import type { Session, SessionDetail } from "./types";
+
+function clientId(): string {
+  const key = "ennam-client-id";
+  let id = localStorage.getItem(key);
+  if (!id) {
+    id = crypto.randomUUID();
+    localStorage.setItem(key, id);
+  }
+  return id;
+}
+
+async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
+  const headers = new Headers(options.headers);
+  headers.set("X-Client-Id", clientId());
+  if (options.body && !headers.has("Content-Type")) {
+    headers.set("Content-Type", "application/json");
+  }
+
+  const response = await fetch(path, { ...options, headers });
+  if (response.status === 204) return undefined as T;
+  const body = await response.json();
+  if (!response.ok) {
+    throw new Error(body.error?.message ?? "Something went wrong.");
+  }
+  return body as T;
+}
+
+export const api = {
+  listSessions: () => request<Session[]>("/api/sessions"),
+  createSession: (title: string) =>
+    request<Session>("/api/sessions", {
+      method: "POST",
+      body: JSON.stringify({ title }),
+    }),
+  getSession: (id: string) => request<SessionDetail>(`/api/sessions/${id}`),
+  renameSession: (id: string, title: string) =>
+    request<Session>(`/api/sessions/${id}`, {
+      method: "PATCH",
+      body: JSON.stringify({ title }),
+    }),
+  deleteSession: (id: string) =>
+    request<void>(`/api/sessions/${id}`, { method: "DELETE" }),
+  duplicateSession: (id: string) =>
+    request<Session>(`/api/sessions/${id}/duplicate`, { method: "POST" }),
+  assetUrl: (id: string) => {
+    const idForRequest = localStorage.getItem("ennam-client-id") ?? clientId();
+    return `/api/assets/${id}/file?client=${encodeURIComponent(idForRequest)}`;
+  },
+};

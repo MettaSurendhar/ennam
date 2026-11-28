@@ -1,5 +1,7 @@
 import type { EnnamDatabase } from "../index.js";
 import { createId } from "../../lib/ids.js";
+import fs from "node:fs";
+import path from "node:path";
 
 export type SessionRow = {
   id: string;
@@ -74,7 +76,7 @@ export function deleteSession(db: EnnamDatabase, id: string, clientId: string): 
   return true;
 }
 
-export function duplicateSession(db: EnnamDatabase, id: string, clientId: string): SessionRow | undefined {
+export function duplicateSession(db: EnnamDatabase, id: string, clientId: string, dataDir?: string): SessionRow | undefined {
   const source = getSession(db, id, clientId);
   if (!source) return undefined;
 
@@ -110,10 +112,18 @@ export function duplicateSession(db: EnnamDatabase, id: string, clientId: string
     for (const asset of db.prepare("SELECT * FROM assets WHERE session_id = ? ORDER BY position").all(source.id) as Array<{ id: string; kind: "image" | "pdf_page" | "pptx_image"; filename: string; stored_name: string; mime: string; width: number | null; height: number | null; position: number; label: string | null }>) {
       const copiedAssetId = createId();
       assetIdMap.set(asset.id, copiedAssetId);
+      const uploadsDir = path.join(dataDir ? path.resolve(dataDir) : (process.env.DATA_DIR ? path.resolve(process.env.DATA_DIR) : path.resolve("data")), "uploads");
+      const extension = path.extname(asset.filename).toLowerCase();
+      const copiedStoredName = `${createId()}${extension}`;
+      const sourcePath = path.join(uploadsDir, asset.stored_name);
+      const targetPath = path.join(uploadsDir, copiedStoredName);
+      if (fs.existsSync(sourcePath)) {
+        fs.copyFileSync(sourcePath, targetPath);
+      }
       db.prepare(`
         INSERT INTO assets (id, session_id, kind, filename, stored_name, mime, width, height, position, label)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-      `).run(copiedAssetId, newId, asset.kind, asset.filename, asset.stored_name, asset.mime, asset.width, asset.height, asset.position, asset.label);
+      `).run(copiedAssetId, newId, asset.kind, asset.filename, copiedStoredName, asset.mime, asset.width, asset.height, asset.position, asset.label);
     }
 
     for (const assignment of db.prepare("SELECT * FROM segment_assets WHERE session_id = ?").all(source.id) as Array<{ segment_id: string; asset_id: string }>) {

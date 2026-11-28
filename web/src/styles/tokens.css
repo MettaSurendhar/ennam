@@ -1,0 +1,18 @@
+:root {
+  --ink-900: #141a3a;
+  --ink-800: #1d2550;
+  --ink-600: #34408a;
+  --ink-200: #b9c0e6;
+  --paper: #f5f3ec;
+  --turmeric: #f4b731;
+  --neem: #43b58c;
+  --kumkum: #e5486a;
+  --teal: #3cc5c0;
+  --radius-control: 6px;
+  --radius-panel: 14px;
+  --rail-width: 280px;
+  color: var(--paper);
+  background: var(--ink-900);
+  font-family: "Atkinson Hyperlegible", "Segoe UI", sans-serif;
+  font-synthesis: none;
+}
