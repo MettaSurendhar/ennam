@@ -134,4 +134,49 @@ describe("session API", () => {
       server.close((error) => error ? reject(error) : resolve());
     });
   });
+
+  it("stores a transcript and target time for an owned session", async () => {
+    dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "ennam-api-"));
+    db = openDatabase(dataDir);
+    seedDemoSessions(db, dataDir);
+
+    const app = createApp(db, dataDir);
+    const server = app.listen(0);
+    await new Promise<void>((resolve) => server.once("listening", resolve));
+    const address = server.address() as AddressInfo;
+    const headers = { "X-Client-Id": "recorder-browser", "Content-Type": "application/json" };
+
+    const createResponse = await fetch(`http://127.0.0.1:${address.port}/api/sessions`, {
+      method: "POST",
+      headers,
+      body: JSON.stringify({ title: "Recorded talk" }),
+    });
+    const session = await createResponse.json() as { id: string };
+
+    const patchResponse = await fetch(`http://127.0.0.1:${address.port}/api/sessions/${session.id}`, {
+      method: "PATCH",
+      headers,
+      body: JSON.stringify({ target_seconds: 180 }),
+    });
+    expect(patchResponse.status).toBe(200);
+
+    const messageResponse = await fetch(`http://127.0.0.1:${address.port}/api/sessions/${session.id}/messages`, {
+      method: "POST",
+      headers,
+      body: JSON.stringify({
+        role: "user",
+        kind: "transcript",
+        content: "Naan en project pathi solren.",
+        meta: { duration_ms: 42000, lang: "ta-IN" },
+      }),
+    });
+    expect(messageResponse.status).toBe(201);
+    const message = await messageResponse.json() as { kind: string; content: string };
+    expect(message.kind).toBe("transcript");
+    expect(message.content).toBe("Naan en project pathi solren.");
+
+    await new Promise<void>((resolve, reject) => {
+      server.close((error) => error ? reject(error) : resolve());
+    });
+  });
 });

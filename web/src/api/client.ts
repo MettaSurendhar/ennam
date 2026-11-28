@@ -39,10 +39,24 @@ export const api = {
       method: "PATCH",
       body: JSON.stringify({ title }),
     }),
+  setTargetSeconds: (id: string, targetSeconds: number) =>
+    request<Session>(`/api/sessions/${id}`, {
+      method: "PATCH",
+      body: JSON.stringify({ target_seconds: targetSeconds }),
+    }),
   deleteSession: (id: string) =>
     request<void>(`/api/sessions/${id}`, { method: "DELETE" }),
   duplicateSession: (id: string) =>
     request<Session>(`/api/sessions/${id}/duplicate`, { method: "POST" }),
+  addMessage: (sessionId: string, input: {
+    role: "user";
+    kind: "transcript" | "instruction";
+    content: string;
+    meta?: unknown;
+  }) => request<unknown>(`/api/sessions/${sessionId}/messages`, {
+    method: "POST",
+    body: JSON.stringify(input),
+  }),
   saveRehearsal: (sessionId: string, input: {
     version_id: string;
     wpm: number;

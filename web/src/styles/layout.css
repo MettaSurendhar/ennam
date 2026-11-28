@@ -69,6 +69,31 @@
 .composer { display: grid; grid-template-columns: 44px 1fr auto; gap: 8px; align-items: end; }
 .composer input { height: 44px; width: 100%; color: var(--paper); background: var(--ink-800); border: 1px solid var(--ink-600); border-radius: var(--radius-control); padding: 0 12px; }
 
+.recorder-editor { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--ink-600); max-width: 760px; }
+.kolam-wrap { min-height: 150px; border: 1px solid var(--ink-600); border-radius: var(--radius-panel); overflow: hidden; background: var(--ink-800); }
+.kolam-canvas { width: 100%; height: 116px; display: block; }
+.level-bar { height: 34px; padding: 14px 18px; background: var(--ink-800); }
+.level-bar i { display: block; height: 6px; min-width: 2px; border-radius: 6px; background: var(--neem); transition: width 80ms linear; }
+.recording-status { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
+.timer { font-family: "Anek Tamil Variable", sans-serif; font-size: 28px; }
+.language-toggle { display: flex; width: max-content; margin: 8px 0; }
+.language-toggle button { min-width: 96px; border-radius: 0; }
+.language-toggle button:first-child { border-radius: var(--radius-control) 0 0 var(--radius-control); }
+.language-toggle button:last-child { border-radius: 0 var(--radius-control) var(--radius-control) 0; }
+.language-toggle button.active { border-color: var(--turmeric); color: var(--turmeric); }
+.record-controls { display: flex; gap: 8px; }
+.record-controls button { display: inline-flex; align-items: center; gap: 8px; padding: 0 14px; }
+.record-controls .record-button { border: 0; color: var(--paper); background: var(--kumkum); }
+.live-transcript { min-height: 64px; margin-top: 12px; padding: 12px; border-left: 2px solid var(--teal); color: var(--ink-200); line-height: 1.6; }
+.low-confidence { color: var(--ink-200); }
+.low-confidence mark { margin: 0 4px; border-bottom: 2px dotted var(--kumkum); color: var(--paper); background: transparent; }
+.speech-notice { padding: 12px; border: 1px solid var(--ink-600); border-radius: var(--radius-panel); color: var(--ink-200); }
+.recorder-editor > label { display: block; margin: 14px 0 8px; font-weight: 700; }
+.recorder-editor textarea { width: 100%; resize: vertical; color: var(--paper); background: var(--ink-800); border: 1px solid var(--ink-600); border-radius: var(--radius-control); padding: 12px; line-height: 1.6; }
+.transcript-actions { display: flex; align-items: end; justify-content: space-between; gap: 12px; margin-top: 12px; }
+.target-stepper { display: grid; grid-template-columns: auto 72px auto; align-items: center; gap: 8px; }
+.target-stepper input { height: 44px; width: 72px; color: var(--paper); background: var(--ink-800); border: 1px solid var(--ink-600); border-radius: var(--radius-control); padding: 0 8px; }
+
 .questions { padding-bottom: 18px; border-bottom: 1px solid var(--ink-600); }
 .questions h2 { margin: 0 0 10px; font-size: 20px; }
 .questions div { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -174,6 +199,12 @@
   .wpm-control { order: 5; width: 100%; }
   .wpm-control input { flex: 1; }
   .summary-bars > div { grid-template-columns: 90px 1fr 50px; }
+  .recorder-editor { margin-bottom: 76px; }
+  .kolam-wrap { min-height: 132px; }
+  .kolam-canvas { height: 98px; }
+  .record-controls { flex-wrap: wrap; }
+  .transcript-actions { align-items: stretch; flex-direction: column; }
+  .target-stepper { grid-template-columns: auto 72px 1fr; }
 }
 
 @media (prefers-reduced-motion: reduce) {

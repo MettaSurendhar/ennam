@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
-import { Menu, Plus, Search, Mic, Trash2, Pencil, Copy, ArrowLeft } from "lucide-react";
+import { Menu, Plus, Search, Mic, Trash2, Pencil, Copy, ArrowLeft, Pause, Square, Play } from "lucide-react";
 import { api } from "./api/client";
 import type { Session } from "./api/types";
 import { useSessions } from "./store/useSessions";
 import Teleprompter from "./components/Teleprompter";
+import KolamWave from "./components/KolamWave";
+import { useRecorder } from "./store/useRecorder";
 
 type Tab = "Chat" | "Flow" | "Slides" | "Rehearse";
 
@@ -274,6 +276,42 @@ function EmptyTab({ title, copy }: { title: string; copy: string }): React.React
 
 function ChatTab({ active }: { active: import("./api/types").SessionDetail }): React.ReactElement {
   const transcript = active.messages.find((message) => message.kind === "transcript");
+  const recorder = useRecorder();
+  const [targetMinutes, setTargetMinutes] = useState(
+    active.session.target_seconds ? Math.round(active.session.target_seconds / 60) : 3,
+  );
+  const [savedTranscript, setSavedTranscript] = useState(
+    transcript?.content ?? recorder.transcript,
+  );
+  const readOnly = active.session.is_demo === 1;
+
+  useEffect(() => {
+    if (!recorder.transcript) setSavedTranscript(transcript?.content ?? "");
+  }, [active.session.id, transcript?.content]);
+
+  useEffect(() => {
+    if (recorder.transcript) setSavedTranscript(recorder.transcript);
+  }, [recorder.transcript]);
+
+  const elapsedSeconds = Math.floor(recorder.elapsedMs / 1000);
+  const elapsed = `${Math.floor(elapsedSeconds / 60)}:${(elapsedSeconds % 60).toString().padStart(2, "0")}`;
+
+  const saveTranscript = async () => {
+    const text = savedTranscript.trim();
+    if (!text || readOnly) return;
+    await api.setTargetSeconds(active.session.id, targetMinutes * 60);
+    await api.addMessage(active.session.id, {
+      role: "user",
+      kind: "transcript",
+      content: text,
+      meta: {
+        duration_ms: recorder.elapsedMs,
+        lang: recorder.language,
+      },
+    });
+    await useSessions.getState().openSession(active.session.id);
+  };
+
   return (
     <div className="chat-layout">
       <div className="message-timeline">
@@ -290,12 +328,61 @@ function ChatTab({ active }: { active: import("./api/types").SessionDetail }): R
           </article>
         )}
       </div>
-      <form className="composer" onSubmit={(event) => event.preventDefault()}>
-        <button type="button" aria-label="Record instruction"><Mic size={18} /></button>
-        <label className="sr-only" htmlFor="instruction">Talk instruction</label>
-        <input id="instruction" placeholder="Say or type a change..." />
-        <button className="primary" type="submit">Send</button>
-      </form>
+      {!readOnly && (
+        <section className="recorder-editor" aria-label="Transcript recorder">
+          {recorder.supported ? (
+            <>
+              <KolamWave level={recorder.level} />
+              <div className="recording-status">
+                <strong>{recorder.status === "recording" ? "Recording" : recorder.status === "paused" ? "Paused" : recorder.status === "stopped" ? "Stopped" : "Ready"}</strong>
+                <time className="timer">{elapsed}</time>
+              </div>
+              <div className="language-toggle" aria-label="Recognition language">
+                <button type="button" className={recorder.language === "ta-IN" ? "active" : ""} aria-pressed={recorder.language === "ta-IN"} onClick={() => recorder.setLanguage("ta-IN")}>தமிழ்</button>
+                <button type="button" className={recorder.language === "en-IN" ? "active" : ""} aria-pressed={recorder.language === "en-IN"} onClick={() => recorder.setLanguage("en-IN")}>English</button>
+              </div>
+              <div className="record-controls">
+                {recorder.status !== "recording" && recorder.status !== "paused" && (
+                  <button className="record-button" type="button" aria-label="Record" onClick={() => void recorder.start()}><Mic size={20} /> Record</button>
+                )}
+                {recorder.status === "recording" && (
+                  <button type="button" aria-label="Pause recording" onClick={recorder.pause}><Pause size={18} /> Pause</button>
+                )}
+                {recorder.status === "paused" && (
+                  <button type="button" aria-label="Resume recording" onClick={recorder.resume}><Play size={18} /> Resume</button>
+                )}
+                {(recorder.status === "recording" || recorder.status === "paused") && (
+                  <button type="button" aria-label="Stop recording" onClick={recorder.stop}><Square size={18} /> Stop</button>
+                )}
+              </div>
+              {recorder.status !== "idle" && recorder.transcript && (
+                <div className="live-transcript" aria-live="polite">{recorder.transcript}</div>
+              )}
+              {recorder.lowConfidence.length > 0 && (
+                <p className="low-confidence">Check: {recorder.lowConfidence.map((phrase) => <mark key={phrase}>{phrase}</mark>)}</p>
+              )}
+            </>
+          ) : (
+            <p className="speech-notice" role="status">This browser can't record speech. Paste or type your explanation instead, or open the app in Chrome.</p>
+          )}
+          {recorder.error && <p className="error" role="alert">{recorder.error}</p>}
+          <label htmlFor="transcript">Transcript</label>
+          <textarea
+            id="transcript"
+            value={savedTranscript}
+            onChange={(event) => recorder.setTranscript(event.target.value)}
+            placeholder="Type or paste your explanation..."
+            rows={7}
+          />
+          <div className="transcript-actions">
+            <label className="target-stepper">Target time
+              <input type="number" min="1" max="15" value={targetMinutes} onChange={(event) => setTargetMinutes(Math.min(15, Math.max(1, Number(event.target.value))))} />
+              <span>minutes</span>
+            </label>
+            <button className="primary" type="button" disabled={!savedTranscript.trim()} onClick={() => void saveTranscript()}>Save transcript</button>
+          </div>
+        </section>
+      )}
     </div>
   );
 }
