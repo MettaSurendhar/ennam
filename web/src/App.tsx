@@ -367,8 +367,11 @@ function Sidebar(props: SidebarProps): React.ReactElement {
     <>
       {props.drawerOpen && <button className="drawer-scrim" aria-label="Close talks" onClick={() => props.setDrawerOpen(false)} />}
       <aside className={`sidebar ${props.drawerOpen ? "open" : ""} ${props.railCollapsed ? "collapsed" : ""}`}>
-        <div className="rail-heading">
-          <h2>Talks</h2>
+        <div className="rail-heading rail-brand">
+          <div className="rail-wordmark">
+            <strong>Ennam</strong>
+            <span>எண்ணம்</span>
+          </div>
           <button className="rail-collapse" type="button" aria-label={props.railCollapsed ? "Expand sidebar" : "Collapse sidebar"} onClick={() => props.setRailCollapsed(!props.railCollapsed)}><ChevronLeft size={18} /></button>
           <button className="icon-button" type="button" aria-label="Close talks" onClick={() => props.setDrawerOpen(false)}><X size={18} /></button>
         </div>
@@ -392,20 +395,22 @@ function Sidebar(props: SidebarProps): React.ReactElement {
           <SessionGroup {...props} title="Demo talks" sessions={demos} />
         )}
         {props.sessions.length === 0 && <p className="empty-list">No talks yet. Record one in Tamil, English or both.</p>}
-        <div className="theme-settings" aria-label="Theme">
-          {(["system", "light", "dark"] as ThemeChoice[]).map((choice) => (
-            <button
-              type="button"
-              key={choice}
-              className={props.themeChoice === choice ? "active" : ""}
-              aria-pressed={props.themeChoice === choice}
-              onClick={() => props.setTheme(choice)}
-            >
-              {choice === "system" ? <Monitor size={14} /> : choice === "light" ? <Sun size={14} /> : <Moon size={14} />}
-              {choice === "system" ? "System" : choice === "light" ? "Light" : "Dark"}
-            </button>
-          ))}
-        </div>
+        <button
+          className="theme-cycle"
+          type="button"
+          title={`Theme: ${props.themeChoice}. Activate to change theme`}
+          aria-label={`Theme: ${props.themeChoice}. Change theme`}
+          onClick={() => {
+            const next: Record<ThemeChoice, ThemeChoice> = {
+              system: "light",
+              light: "dark",
+              dark: "system",
+            };
+            props.setTheme(next[props.themeChoice]);
+          }}
+        >
+          {props.themeChoice === "system" ? <Monitor size={18} /> : props.themeChoice === "light" ? <Sun size={18} /> : <Moon size={18} />}
+        </button>
       </aside>
     </>
   );
@@ -642,7 +647,7 @@ function ChatTab({ active, setTab }: { active: import("./api/types").SessionDeta
         <>
         <button className="recorder-fab" type="button" aria-label="Open recorder" onClick={() => setRecorderSheetOpen(true)}><Mic size={20} /></button>
         <section className={`recorder-editor ${recorderSheetOpen ? "open" : ""}`} aria-label="Transcript recorder">
-          <button className="mobile-sheet-close" type="button" aria-label="Close recorder" onClick={() => setRecorderSheetOpen(false)}>×</button>
+          <button className="mobile-sheet-close" type="button" aria-label="Close recorder" onClick={() => setRecorderSheetOpen(false)}><X size={18} /></button>
           {recorder.supported ? (
             <>
               <KolamWave level={recorder.level} />
@@ -656,16 +661,16 @@ function ChatTab({ active, setTab }: { active: import("./api/types").SessionDeta
               </div>
               <div className="record-controls">
                 {recorder.status !== "recording" && recorder.status !== "paused" && (
-                  <button className="record-button" type="button" aria-label="Record" onClick={() => void recorder.start()}><Mic size={20} /> Record</button>
+                  <button className="record-button" type="button" title="Record" aria-label="Record" onClick={() => void recorder.start()}><Mic size={24} /></button>
                 )}
                 {recorder.status === "recording" && (
-                  <button type="button" aria-label="Pause recording" onClick={recorder.pause}><Pause size={18} /> Pause</button>
+                  <button className="record-tool" type="button" title="Pause recording" aria-label="Pause recording" onClick={recorder.pause}><Pause size={20} /></button>
                 )}
                 {recorder.status === "paused" && (
-                  <button type="button" aria-label="Resume recording" onClick={recorder.resume}><Play size={18} /> Resume</button>
+                  <button className="record-tool" type="button" title="Resume recording" aria-label="Resume recording" onClick={recorder.resume}><Play size={20} /></button>
                 )}
                 {(recorder.status === "recording" || recorder.status === "paused") && (
-                  <button type="button" aria-label="Stop recording" onClick={recorder.stop}><Square size={18} /> Stop</button>
+                  <button className="record-tool stop" type="button" title="Stop recording" aria-label="Stop recording" onClick={recorder.stop}><Square size={18} /></button>
                 )}
               </div>
               {recorder.lowConfidence.length > 0 && (
@@ -690,7 +695,9 @@ function ChatTab({ active, setTab }: { active: import("./api/types").SessionDeta
               />
             </>
           ) : (
-            <button type="button" className="edit-transcript" onClick={() => setEditingTranscript(true)}>Edit transcript</button>
+            <button type="button" className="icon-text-button edit-transcript" title="Edit transcript" aria-label="Edit transcript" onClick={() => setEditingTranscript(true)}>
+              <Pencil size={18} />
+            </button>
           )}
           {generateError && <div className="key-banner" role="alert">{generateError}</div>}
           {generationStep && (
@@ -716,7 +723,7 @@ function ChatTab({ active, setTab }: { active: import("./api/types").SessionDeta
             <span className="saved-indicator" role="status">{savedTranscript.trim() ? "Saved" : "Not saved"}</span>
             {!active.latest_flow && (
               <button type="button" disabled={!savedTranscript.trim() || generating} onClick={() => void createTalk()}>
-                {generating ? "Creating talk..." : generateError ? "Retry" : "Create my talk"}
+                {generating ? <><Play size={18} /> Creating</> : generateError ? <><Mic size={18} /> Retry</> : <><Play size={18} /> Create my talk</>}
               </button>
             )}
           </div>

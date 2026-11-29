@@ -7,13 +7,28 @@
   padding: 20px 16px;
   border-right: 1px solid var(--line);
   background: var(--bg);
+  transition: width 180ms ease, transform 180ms ease, box-shadow 180ms ease;
 }
 
 .rail-heading { display: flex; align-items: center; justify-content: space-between; }
 .rail-heading h2 { margin: 0; }
+.rail-brand { min-height: 44px; margin-bottom: var(--space-2); }
+.rail-wordmark { display: grid; line-height: 1.05; }
+.rail-wordmark strong { font-family: "Anek Tamil Variable", "Noto Sans Tamil", sans-serif; font-size: 22px; font-weight: 600; }
+.rail-wordmark span { margin-top: 2px; color: var(--text-2); font-size: 12px; }
+.rail-brand .rail-collapse { margin-left: auto; }
 .rail-heading .icon-button { display: none; }
 .icon-button { width: 44px; padding: 0; display: inline-grid; place-items: center; }
 .new-talk { width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; margin: 16px 0; }
+button, .session-link, .session-row, .message, .slide-strip article, .segment-row {
+  transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+}
+button:not(:disabled):hover { transform: translateY(-1px); }
+button:not(:disabled):active { transform: translateY(0) scale(.98); }
+.session-row { border-radius: var(--radius-control); transition: background-color 160ms ease, transform 160ms ease; }
+.session-row:hover, .session-row:focus-within { background: var(--surface-2); }
+.message { animation: surface-in 180ms ease-out both; }
+@keyframes surface-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
 .search {
   height: 44px;
@@ -101,6 +116,11 @@
 .record-controls { display: flex; gap: 8px; }
 .record-controls button { display: inline-flex; align-items: center; gap: 8px; padding: 0 14px; }
 .record-controls .record-button { border: 0; width: 72px; height: 72px; border-radius: 50%; justify-content: center; color: var(--on-primary); background: var(--primary); }
+.record-controls .record-tool { width: 56px; height: 56px; padding: 0; justify-content: center; border-radius: 50%; }
+.record-controls .record-tool.stop { background: var(--danger); color: var(--on-danger); }
+.record-controls .record-tool:not(.stop) { background: var(--surface-3); color: var(--text); }
+.icon-text-button { width: 44px; height: 44px; display: inline-grid; place-items: center; padding: 0; }
+.edit-transcript { width: 44px; background: var(--surface-2); }
 .record-controls button[aria-label="Pause recording"], .record-controls button[aria-label="Stop recording"] { color: var(--on-danger); background: var(--danger); }
 .record-controls button[aria-label="Pause recording"] { animation: recording-pulse 1.4s ease-in-out infinite; }
 @keyframes recording-pulse { 50% { box-shadow: 0 0 0 8px rgb(255 122 102 / 18%); } }
@@ -259,6 +279,7 @@
 .app-shell.rail-collapsed { grid-template-columns: 72px minmax(0, 1fr); }
 .app-shell.rail-collapsed .sidebar { width: 72px; padding-inline: 8px; }
 .app-shell.rail-collapsed .sidebar h2,
+.app-shell.rail-collapsed .sidebar .rail-wordmark,
 .app-shell.rail-collapsed .sidebar .new-talk,
 .app-shell.rail-collapsed .sidebar .search,
 .app-shell.rail-collapsed .sidebar .session-group,
@@ -267,7 +288,10 @@
 .rail-collapse { width: 44px; height: 44px; display: grid; place-items: center; background: var(--surface-2); }
 .mobile-appbar, .bottom-nav { display: none; }
 .bottom-sheet-backdrop { position: fixed; inset: 0; z-index: var(--z-overlay); display: flex; align-items: flex-end; background: rgb(0 0 0 / 45%); }
-.bottom-sheet { width: 100%; display: grid; gap: var(--space-2); padding: var(--space-4) var(--space-4) max(var(--space-4), env(safe-area-inset-bottom)); border-radius: var(--radius-panel) var(--radius-panel) 0 0; background: var(--surface-1); box-shadow: var(--elevation-sheet); }
+.bottom-sheet-backdrop { animation: scrim-in 160ms ease-out both; }
+.bottom-sheet { width: 100%; display: grid; gap: var(--space-2); padding: var(--space-4) var(--space-4) max(var(--space-4), env(safe-area-inset-bottom)); border-radius: var(--radius-panel) var(--radius-panel) 0 0; background: var(--surface-1); box-shadow: var(--elevation-sheet); animation: sheet-in 180ms cubic-bezier(.22,.61,.36,1) both; }
+@keyframes scrim-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes sheet-in { from { transform: translateY(24px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
 .bottom-sheet button { width: 100%; display: flex; align-items: center; gap: var(--space-3); justify-content: flex-start; background: transparent; }
 .toast { position: fixed; left: 50%; bottom: calc(76px + env(safe-area-inset-bottom)); z-index: var(--z-toast); width: min(420px, calc(100% - 32px)); display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-3) var(--space-4); border-radius: var(--radius-panel); background: var(--surface-3); color: var(--text); box-shadow: var(--elevation-sheet); transform: translateX(-50%); }
 .toast button { min-height: 44px; display: inline-flex; align-items: center; gap: var(--space-2); background: transparent; color: var(--primary); }
@@ -275,6 +299,17 @@
 .theme-settings { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-1); margin-top: auto; padding-top: var(--space-4); border-top: 1px solid var(--line); }
 .theme-settings button { min-width: 0; min-height: 44px; display: inline-grid; place-items: center; gap: 2px; background: transparent; color: var(--text-2); font-size: 12px; }
 .theme-settings button.active { background: var(--surface-3); color: var(--text); }
+.theme-cycle {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  margin-top: auto;
+  margin-left: auto;
+  border-radius: 50%;
+  background: var(--surface-2);
+  color: var(--text);
+}
 
 @media (max-width: 760px) {
   .app-shell { grid-template-columns: minmax(0, 1fr); }
@@ -352,6 +387,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .sidebar { transition: none; }
+  .message, .bottom-sheet, .bottom-sheet-backdrop { animation: none; }
+  button:not(:disabled):hover, button:not(:disabled):active { transform: none; }
 }
 
 @media print {

@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight, Expand, Pause, Play, RotateCcw, Volume2, MoreHorizontal, Type } from "lucide-react";
+import { ChevronLeft, ChevronRight, Expand, Pause, Play, RotateCcw, Volume2, MoreHorizontal, Type, X } from "lucide-react";
 import type { Asset, Flow } from "../api/types";
 import { api } from "../api/client";
 import { parseMarkup, stripMarkupForRender, type MarkupToken } from "../lib/markup";
@@ -304,7 +304,7 @@ export default function Teleprompter({ flow, assets, assignments, sessionId, ver
           <span><strong>Bold + green underline:</strong> stress</span>
           <span><em>Wavy underline:</em> slow</span>
           <span><PauseIcon kind="long" /> pause</span>
-          <button type="button" aria-label="Dismiss legend" onClick={() => { setShowLegend(false); localStorage.setItem("ennam-rehearse-legend", "seen"); }}>×</button>
+          <button type="button" aria-label="Dismiss legend" onClick={() => { setShowLegend(false); localStorage.setItem("ennam-rehearse-legend", "seen"); }}><X size={16} /></button>
         </div>
       )}
       {moreOpen && (
