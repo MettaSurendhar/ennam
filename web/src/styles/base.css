@@ -3,6 +3,14 @@
 @import "@fontsource/atkinson-hyperlegible/700.css";
 
 * { box-sizing: border-box; }
+@font-face {
+  font-family: "Ennam Numerals";
+  src: url("@fontsource/atkinson-hyperlegible/files/atkinson-hyperlegible-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0030-0039;
+}
 
 html, body, #root { width: 100%; max-width: 100%; min-width: 0; min-height: 100%; margin: 0; }
 
@@ -35,26 +43,26 @@ button {
   transition: background-color 160ms ease, color 160ms ease, opacity 160ms ease, transform 160ms ease;
 }
 button:hover { background: var(--surface-3); }
-button.primary:hover { background: var(--accent-strong); }
+button.primary:hover { background: var(--primary-strong); }
 button:active { transform: translateY(1px); }
 button:disabled { opacity: .55; cursor: not-allowed; }
 
 button:focus-visible, input:focus-visible, textarea:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--primary);
   outline-offset: 2px;
 }
 
 .primary {
   border: 0;
-  color: var(--on-accent);
-  background: var(--accent);
+  color: var(--on-primary);
+  background: var(--primary);
   font-weight: 600;
 }
 
 .danger { color: var(--danger); }
 
 h1, h2, h3, .session-title, .timer {
-  font-family: "Anek Tamil Variable", "Noto Sans Tamil", sans-serif;
+  font-family: "Ennam Numerals", "Anek Tamil Variable", "Noto Sans Tamil", sans-serif;
   font-weight: 600;
   letter-spacing: 0;
 }

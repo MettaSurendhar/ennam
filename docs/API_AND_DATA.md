@@ -189,7 +189,7 @@ Rules:
 
 ## 9. Demo seed data (`server/src/seed/demoSessions.ts`)
 
-Seed on first start only. Session title: "College attendance app talk" (`is_demo = 1`, `client_id = NULL`, `target_seconds = 180`). Messages: one `transcript` (below), one `flow` message. One `flow_versions` row (`created_by = 'demo'`). Three generated SVG slides (simple shapes and text: "The problem", "How it works", "Results") assigned to `s2`, `s3`, `s5`.
+The fixed demo session is `demo-wispr-flow`, titled "Getting started with Wispr Flow" (`is_demo = 1`, `client_id = NULL`, `target_seconds = 120`). Seed startup replaces the demo row's messages, flow version, assets and segment assignments in place so existing databases receive the updated demo. The demo assets are PNG slides from `server/src/seed/demoSlides/`, with one asset and one segment assignment per demo segment.
 
 Demo transcript (Tanglish):
 ```

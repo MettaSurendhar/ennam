@@ -39,7 +39,7 @@ export default function KolamWave({ level }: { level: number }): React.ReactElem
       }
 
       if (levelRef.current > 0.02 && !reducedMotion) {
-        context.strokeStyle = "var(--success)";
+        context.strokeStyle = "var(--primary)";
         context.lineWidth = 2;
         context.beginPath();
         for (let x = 0; x <= width; x += 6) {

@@ -19,6 +19,8 @@ WORKDIR /app
 ENV NODE_ENV=production
 COPY --from=server-build /app/server/dist ./server/dist
 COPY server/src/db/schema.sql ./server/dist/db/schema.sql
+COPY server/src/seed/demo-talk.json ./server/dist/seed/demo-talk.json
+COPY server/src/seed/demoSlides ./server/dist/seed/demoSlides
 COPY --from=server-build /app/server/node_modules ./server/node_modules
 COPY --from=web-build /app/web/dist ./web/dist
 EXPOSE 3000

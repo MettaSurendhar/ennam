@@ -42,9 +42,9 @@ describe("session API", () => {
       assets: unknown[];
       segment_assets: unknown[];
     };
-    expect(detail.session.title).toBe("College attendance app talk");
-    expect(detail.assets).toHaveLength(3);
-    expect(detail.segment_assets).toHaveLength(3);
+    expect(detail.session.title).toBe("Getting started with Wispr Flow");
+    expect(detail.assets).toHaveLength(7);
+    expect(detail.segment_assets).toHaveLength(7);
 
     await new Promise<void>((resolve, reject) => {
       server.close((error) => error ? reject(error) : resolve());

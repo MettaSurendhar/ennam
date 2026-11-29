@@ -8,7 +8,7 @@ Dark UI only (it is a rehearsal tool, like a teleprompter). Mobile first for Rec
 
 **The memorable parts (spend the boldness here, keep the rest quiet):**
 1. The recorder's **kolam waveform**: a grid of dots that connects into looping lines as you speak, like a kolam drawn in flour. At rest it is only dots.
-2. The **rehearsal stage**: large script text, a turmeric highlight travelling word by word, and a timeline ribbon where each segment's width is its time.
+2. The **rehearsal stage**: large script text, a royal-green highlight travelling word by word, and a timeline ribbon where each segment's width is its time.
 
 **Palette**
 | Token | Hex | Use |
@@ -18,10 +18,9 @@ Dark UI only (it is a rehearsal tool, like a teleprompter). Mobile first for Rec
 | `--ink-600` | `#34408A` | Borders, muted fills |
 | `--ink-200` | `#B9C0E6` | Secondary text, past words |
 | `--paper` | `#F5F3EC` | Primary text |
-| `--turmeric` | `#F4B731` | Current word, primary action, stress underline |
-| `--neem` | `#43B58C` | On pace, success |
-| `--kumkum` | `#E5486A` | Recording, over time, errors |
-| `--teal` | `#3CC5C0` | Slow-down marks |
+| `--primary` | Royal green | Current word, primary action, stress underline |
+| `--over-time` | Warm orange | Over-target state |
+| `--danger` | Red-orange | Recording and errors |
 
 Verify every text and background pair is at least 4.5:1 (large text 3:1). Turmeric buttons use `--ink-900` text.
 
@@ -164,26 +163,27 @@ This section replaces the earlier dark-only palette and indigo/yellow type guida
 ### Palette
 | Token | Dark | Light | Use |
 |---|---:|---:|---|
-| `--bg` | `#141414` | `#F6F6F4` | App background |
-| `--surface-1` | `#1C1C1C` | `#FFFFFF` | Primary surfaces |
-| `--surface-2` | `#252525` | `#EFEFEC` | Inputs and secondary surfaces |
-| `--surface-3` | `#2F2F2F` | `#E5E5E1` | Hover and selected states |
-| `--line` | `#3A3A3A` | `#DDDBD6` | Dividers |
-| `--text` | `#F2F0EE` | `#1B1A19` | Primary text |
-| `--text-2` | `#B4B0AB` | `#55524E` | Secondary text |
-| `--text-3` | `#8A8681` | `#78746F` | Past words and tertiary text |
-| `--accent` | `#FF5C8A` | `#C81E57` | Accent, stress and current-word pill |
-| `--accent-strong` | `#E8386E` | `#A8174A` | Accent hover |
-| `--on-accent` | `#2A0614` | `#FFFFFF` | Text on accent |
-| `--success` | `#5CC49A` | `#1F8A63` | Success and on pace |
-| `--danger` | `#FF6B5E` | `#C93C2E` | Errors and recording |
-| `--slow-mark` | `#6FD0D6` | `#0E7C86` | Slow-down wavy underline |
+| `--bg` | `#0C1512` | `#F3F5F1` | App background |
+| `--surface-1` | `#12201B` | `#FFFFFF` | Primary surfaces |
+| `--surface-2` | `#192B24` | `#E9EEE8` | Inputs and secondary surfaces |
+| `--surface-3` | `#22392F` | `#DCEBE2` | Hover and selected states |
+| `--line` | `#2C443A` | `#D5DDD3` | Dividers |
+| `--text` | `#EAF2EC` | `#14201A` | Primary text |
+| `--text-2` | `#A9BBB0` | `#44524A` | Secondary text |
+| `--text-3` | `#8EA196` | `#5F6B63` | Past words and tertiary text |
+| `--primary` | `#3FBF86` | `#0B5D3B` | Actions, progress, stress and current-word pill |
+| `--primary-strong` | `#5FD3A0` | `#08492E` | Primary hover |
+| `--on-primary` | `#06210F` | `#FFFFFF` | Text on primary |
+| `--primary-tint` | `#143A2C` | `#DCEBE2` | Selected tonal surface |
+| `--danger` | `#FF7A66` | `#B3372B` | Errors and recording |
+| `--over-time` | `#F2A25C` | `#9A5200` | Over-target states |
 
 Theme choice is stored as `system`, `light`, or `dark`. The browser theme is applied from an inline `<script>` before paint. No flash is allowed.
 
 ### Type and shape
-- Anek Tamil Variable: headings and timers, weight 600.
+- Anek Tamil Variable: Tamil and headings, weight 600.
 - Atkinson Hyperlegible: body and teleprompter.
+- Numerals: the plain-zero Unicode range uses Atkinson Hyperlegible in headings, timers and durations.
 - Mobile script text: 22 to 28 px.
 - Timers and durations: tabular numerals.
 - Radii: 10 px controls and 16 px panels.
@@ -200,12 +200,24 @@ Theme choice is stored as `system`, `light`, or `dark`. The browser theme is app
 - Long pauses use two vertical SVG bars; short pauses use a tick.
 - Punctuation stays attached to the preceding word.
 - The current word uses an accent pill.
-- Stress uses bold plus an accent underline.
-- Slow uses a wavy slow-mark underline.
+- Stress uses bold plus a primary underline.
+- Slow uses a wavy text-2 underline.
 - Mobile rehearsal hides app and bottom navigation while playing and reveals controls by tapping.
 
 ### Quality verification
 - `npm run qa:ui` in `web/` writes screen shots to gitignored `qa/screens/`.
 - The QA matrix covers 320, 360, 390, 768, 1024, and 1440 px in light and dark themes.
 - It fails on document or root horizontal overflow and visits Chat, Flow, Slides, and Rehearse for demo sessions.
-- Tamil labels remain optional and were not activated globally in this pass. Lighthouse scoring can be run separately against the Docker build.
+- Tamil labels remain optional and were not activated globally in this pass.
+
+### Phase 5 verification status
+Changed:
+- Replaced all prior pink, indigo and yellow UI colours with the royal-green theme and warm over-time/danger states.
+- Replaced the old attendance demo with the fixed Wispr Flow demo, JSON, and PNG slide assets.
+- Updated Rehearse pause rendering, parts labels, demo read-only messaging, target chips, slide copy and slide numbering.
+- Updated Docker packaging so demo JSON and PNG assets exist in the runtime image.
+- Verified Docker health, 18 server tests, 8 web tests, web typecheck and 12 theme/viewport QA tests.
+
+Left:
+- Lighthouse mobile scoring was not run.
+- Keyboard-only and 200% zoom walkthroughs were not run end-to-end.

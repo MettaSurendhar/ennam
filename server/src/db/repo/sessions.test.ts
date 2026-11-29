@@ -31,16 +31,16 @@ afterEach(() => {
 });
 
 describe("session repositories", () => {
-  it("seeds one demo session with a flow and three assigned assets", () => {
+  it("seeds the fixed Wispr demo with seven assigned assets", () => {
     const { db } = testDatabase();
     const demo = listSessions(db, "test-browser").find((session) => session.is_demo === 1);
 
-    expect(demo?.title).toBe("College attendance app talk");
-    expect(demo?.target_seconds).toBe(90);
+    expect(demo?.title).toBe("Getting started with Wispr Flow");
+    expect(demo?.target_seconds).toBe(120);
     expect(listFlowVersions(db, demo!.id)).toHaveLength(1);
-    expect(getLatestFlow(db, demo!.id)?.flow_json).toContain("Taking attendance in one minute");
-    expect(listAssets(db, demo!.id)).toHaveLength(3);
-    expect(listSegmentAssets(db, demo!.id).map((row) => row.segment_id).sort()).toEqual(["s2", "s3", "s5"]);
+    expect(getLatestFlow(db, demo!.id)?.flow_json).toContain("Getting started with Wispr Flow");
+    expect(listAssets(db, demo!.id)).toHaveLength(7);
+    expect(listSegmentAssets(db, demo!.id).map((row) => row.segment_id).sort()).toEqual(["s1", "s2", "s3", "s4", "s5", "s6", "s7"]);
   });
 
   it("creates and restores browser-owned sessions across database reopen", () => {
@@ -72,7 +72,7 @@ describe("session repositories", () => {
 
     expect(copy?.is_demo).toBe(0);
     expect(copy?.client_id).toBe("browser-b");
-    expect(getLatestFlow(db, copy!.id)?.flow_json).toContain("Taking attendance");
+    expect(getLatestFlow(db, copy!.id)?.flow_json).toContain("Wispr Flow");
     expect(deleteSession(db, demo.id, "browser-b")).toBe(false);
   });
 

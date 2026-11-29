@@ -160,7 +160,7 @@ export default function App(): React.ReactElement {
         <main className="home">
           <div className="mobile-appbar">
             <button type="button" aria-label="Open talks" onClick={() => setDrawerOpen(true)}><Menu size={20} /></button>
-            <div className="mobile-wordmark"><strong>Ennam</strong><span>எண்ணம்</span></div>
+            <div className="mobile-wordmark"><strong>Ennam</strong><span>à®Žà®£à¯à®£à®®à¯</span></div>
             <button type="button" aria-label={`Switch to ${resolvedTheme === "dark" ? "light" : "dark"} theme`} onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}>
               {resolvedTheme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
             </button>
@@ -181,7 +181,7 @@ export default function App(): React.ReactElement {
               <strong>clearly</strong>
               <span>and make the</span>
               <em>key idea</em>
-              <i aria-label="pause">Ⅱ</i>
+              <PauseIcon kind="long" />
               <span>stand out.</span>
             </div>
             {error && <p className="error" role="alert">{error}</p>}
@@ -224,7 +224,7 @@ export default function App(): React.ReactElement {
       <main className="session-view">
         <div className="mobile-appbar">
           <button type="button" aria-label="Open talks" onClick={() => setDrawerOpen(true)}><Menu size={20} /></button>
-          <div className="mobile-wordmark"><strong>Ennam</strong><span>எண்ணம்</span></div>
+          <div className="mobile-wordmark"><strong>Ennam</strong><span>à®Žà®£à¯à®£à®®à¯</span></div>
           <button type="button" aria-label={`Switch to ${resolvedTheme === "dark" ? "light" : "dark"} theme`} onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}>
             {resolvedTheme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
           </button>
@@ -276,7 +276,7 @@ export default function App(): React.ReactElement {
         </nav>
 
         <section className="active-tab" aria-live="polite">
-          {tab === "Chat" && <ChatTab active={active} setTab={setTab} duplicateSession={duplicateTalk} />}
+          {tab === "Chat" && <ChatTab active={active} setTab={setTab} />}
           {tab === "Flow" && latest_flow && <FlowTab flow={latest_flow.flow} assets={assets} assignments={segment_assets} sessionId={session.id} readOnly={session.is_demo === 1} setTab={setTab} />}
           {tab === "Flow" && !latest_flow && <EmptyTab title="No talk yet" copy="Record a talk and create the script." />}
           {tab === "Slides" && <SlidesTab assets={assets} sessionId={session.id} readOnly={session.is_demo === 1} />}
@@ -292,7 +292,7 @@ export default function App(): React.ReactElement {
               aria-current={tab === name ? "page" : undefined}
               onClick={() => setTab(name)}
             >
-              {name === "Chat" ? <MessageCircle size={20} /> : name === "Flow" ? <FileText size={20} /> : name === "Slides" ? <Image size={20} /> : <Settings size={20} />}
+              {name === "Chat" ? <MessageCircle size={20} /> : name === "Flow" ? <FileText size={20} /> : name === "Slides" ? <Image size={20} /> : <Play size={20} />}
               <span>{name}</span>
             </button>
           ))}
@@ -370,8 +370,8 @@ function Sidebar(props: SidebarProps): React.ReactElement {
       <aside className={`sidebar ${props.drawerOpen ? "open" : ""} ${props.railCollapsed ? "collapsed" : ""}`}>
         <div className="rail-heading">
           <h2>Talks</h2>
-          <button className="rail-collapse" type="button" aria-label={props.railCollapsed ? "Expand sidebar" : "Collapse sidebar"} onClick={() => props.setRailCollapsed(!props.railCollapsed)}>‹</button>
-          <button className="icon-button" type="button" aria-label="Close talks" onClick={() => props.setDrawerOpen(false)}>×</button>
+          <button className="rail-collapse" type="button" aria-label={props.railCollapsed ? "Expand sidebar" : "Collapse sidebar"} onClick={() => props.setRailCollapsed(!props.railCollapsed)}>â€¹</button>
+          <button className="icon-button" type="button" aria-label="Close talks" onClick={() => props.setDrawerOpen(false)}>Ã—</button>
         </div>
         <button className="primary new-talk" type="button" onClick={() => void props.newTalk()}><Plus size={18} /> New talk</button>
         <label className="search">
@@ -454,7 +454,7 @@ function EmptyTab({ title, copy }: { title: string; copy: string }): React.React
   return <section className="empty-tab"><h2>{title}</h2><p>{copy}</p></section>;
 }
 
-function ChatTab({ active, setTab, duplicateSession }: { active: import("./api/types").SessionDetail; setTab: (tab: Tab) => void; duplicateSession: (session: Session) => Promise<void> }): React.ReactElement {
+function ChatTab({ active, setTab }: { active: import("./api/types").SessionDetail; setTab: (tab: Tab) => void }): React.ReactElement {
   const transcript = active.messages.find((message) => message.kind === "transcript");
   const recorder = useRecorder();
   const [generating, setGenerating] = useState(false);
@@ -463,7 +463,7 @@ function ChatTab({ active, setTab, duplicateSession }: { active: import("./api/t
   const [revising, setRevising] = useState(false);
   const [versions, setVersions] = useState<{ id: string; version: number; created_by: string; created_at: string }[]>([]);
   const [targetMinutes, setTargetMinutes] = useState(
-    active.session.target_seconds ? Math.round(active.session.target_seconds / 60) : 3,
+    active.session.target_seconds ? active.session.target_seconds / 60 : 3,
   );
   const [savedTranscript, setSavedTranscript] = useState(
     transcript?.content ?? recorder.transcript,
@@ -596,8 +596,7 @@ function ChatTab({ active, setTab, duplicateSession }: { active: import("./api/t
     <div className="chat-layout">
       {readOnly && (
         <div className="demo-banner" role="note">
-          <span>Demo talk · Read only</span>
-          <button type="button" onClick={() => void duplicateSession(active.session)}>Duplicate to edit</button>
+          <span>Demo, read only</span>
         </div>
       )}
       <div className="message-timeline">
@@ -626,7 +625,7 @@ function ChatTab({ active, setTab, duplicateSession }: { active: import("./api/t
             {message.kind === "flow" && active.latest_flow && (
               <>
                 <strong className="version-title">{active.latest_flow.flow.title}</strong>
-                <p>{active.latest_flow.flow.segments.length} points · {formatVersionDuration(
+                <p>{active.latest_flow.flow.segments.filter((segment) => segment.kind === "point").length} parts Â· {formatVersionDuration(
                   Math.round(buildTimeline(active.latest_flow.flow.segments, 130).durationMs / 1000),
                   active.latest_flow.flow.target_seconds,
                 )}</p>
@@ -703,14 +702,22 @@ function ChatTab({ active, setTab, duplicateSession }: { active: import("./api/t
             </div>
           )}
           <div className="transcript-actions">
-            <label className="target-stepper">Target time
-              <input type="number" min="1" max="15" value={targetMinutes} onChange={(event) => setTargetMinutes(Math.min(15, Math.max(1, Number(event.target.value))))} />
-              <span>minutes</span>
-            </label>
+            <div className="target-chips" aria-label="Target time">
+              {[1, 1.5, 2, 3, 5].map((minutes) => (
+                <button
+                  type="button"
+                  key={minutes}
+                  aria-pressed={targetMinutes === minutes}
+                  onClick={() => setTargetMinutes(minutes)}
+                >
+                  {minutes === 1.5 ? "1:30" : `${minutes} min`}
+                </button>
+              ))}
+            </div>
             <span className="saved-indicator" role="status">{savedTranscript.trim() ? "Saved" : "Not saved"}</span>
             {!active.latest_flow && (
               <button type="button" disabled={!savedTranscript.trim() || generating} onClick={() => void createTalk()}>
-                {generating ? "Creating talk…" : generateError ? "Retry" : "Create my talk"}
+                {generating ? "Creating talk..." : generateError ? "Retry" : "Create my talk"}
               </button>
             )}
           </div>
@@ -732,7 +739,7 @@ function ChatTab({ active, setTab, duplicateSession }: { active: import("./api/t
                 placeholder="Make the second point simpler..."
               />
               <button className="primary" type="submit" disabled={!instruction.trim() || revising}>
-                {revising ? "Revising…" : "Revise"}
+                {revising ? "Revising..." : "Revise"}
               </button>
             </form>
             <button
@@ -743,23 +750,38 @@ function ChatTab({ active, setTab, duplicateSession }: { active: import("./api/t
               Fit to {targetMinutes} minutes
             </button>
             {versions.length > 0 && (
-              <div className="version-list" aria-label="Talk versions">
-                {versions.map((version) => (
-                  <button
-                    type="button"
-                    key={version.id}
-                    onClick={() => void api.restoreVersion(active.session.id, version.version).then(() => useSessions.getState().openSession(active.session.id))}
-                  >
-                    Version {version.version} · {version.created_by}
-                  </button>
-                ))}
-              </div>
+              <label className="version-menu">
+                <span>Versions</span>
+                <select
+                  aria-label="Versions"
+                  defaultValue=""
+                  onChange={(event) => {
+                    const version = versions.find((item) => item.id === event.target.value);
+                    if (version) void api.restoreVersion(active.session.id, version.version).then(() => useSessions.getState().openSession(active.session.id));
+                  }}
+                >
+                  <option value="" disabled>Choose a version</option>
+                  {versions.map((version) => (
+                    <option value={version.id} key={version.id}>
+                      Version {version.version}, created from {version.created_by}
+                    </option>
+                  ))}
+                </select>
+              </label>
             )}
           </section>
         )}
         </>
       )}
     </div>
+  );
+}
+
+function PauseIcon({ kind }: { kind: "short" | "long" }): React.ReactElement {
+  return kind === "short" ? (
+    <svg className="pause-icon pause-icon-short" viewBox="0 0 12 24" aria-hidden="true"><path d="M6 7v10" /></svg>
+  ) : (
+    <svg className="pause-icon pause-icon-long" viewBox="0 0 20 24" aria-hidden="true"><path d="M7 6v12M13 6v12" /></svg>
   );
 }
 
@@ -770,8 +792,8 @@ function renderFlowText(text: string): React.ReactElement[] {
     if (token.type === "text") return <span key={`text-${index}`}>{token.text}</span>;
     if (token.type === "stress") return <strong className="stress-word" key={`stress-${index}`}>{token.text}</strong>;
     if (token.type === "slow") return <span className="slow-word" key={`slow-${index}`}>{token.text}</span>;
-    if (token.type === "shortPause") return <span className="flow-short-pause" key={`pause-${index}`} aria-label="short pause">/</span>;
-    return <span className="flow-long-pause" key={`pause-${index}`} aria-label="long pause">//</span>;
+    if (token.type === "shortPause") return <span className="flow-short-pause" key={`pause-${index}`} aria-label="short pause"><PauseIcon kind="short" /></span>;
+    return <span className="flow-long-pause" key={`pause-${index}`} aria-label="long pause"><PauseIcon kind="long" /></span>;
   });
 }
 
@@ -797,7 +819,7 @@ function FlowTab({
   return (
     <div className="flow-layout">
       <div className="flow-summary">
-        <span>{flow.segments.filter((segment) => segment.kind === "point").length} points</span>
+        <span>{flow.segments.filter((segment) => segment.kind === "point").length} parts</span>
         <strong>{formatDurationSeconds(Math.round(timeline.durationMs / 1000))} estimate</strong>
         <span>{flow.target_seconds ? `Target ${formatDurationSeconds(flow.target_seconds)}` : "No target"}</span>
       </div>
@@ -850,7 +872,7 @@ function FlowTab({
       {previewAsset && (
         <div className="bottom-sheet-backdrop" role="presentation" onClick={() => setPreviewAsset(null)}>
           <section className="slide-preview" role="dialog" aria-modal="true" aria-label="Slide preview" onClick={(event) => event.stopPropagation()}>
-            <button type="button" aria-label="Close preview" onClick={() => setPreviewAsset(null)}>×</button>
+            <button type="button" aria-label="Close preview" onClick={() => setPreviewAsset(null)}>Ã—</button>
             <img src={api.assetUrl(previewAsset.id)} alt={previewAsset.label ?? previewAsset.filename} />
           </section>
         </div>
@@ -932,7 +954,7 @@ function SlidesTab({ assets, sessionId, readOnly }: {
         />
         <strong><span className="desktop-drop-copy">Drop images or a PDF.</span><span className="mobile-add-copy">Add slides</span></strong>
         <span className="mobile-choose">Choose files</span>
-        <p>{uploading ? "Processing and uploading…" : "PPTX files export embedded images. Exporting a deck as PDF keeps visuals most accurate."}</p>
+        <p>{uploading ? "Processing and uploading..." : "Add images or a PDF. Exporting your deck as PDF keeps it looking right."}</p>
       </label>
       {uploadError && <p className="error" role="alert">{uploadError}</p>}
       {assets.length > 0 && (
@@ -962,6 +984,7 @@ function SlidesTab({ assets, sessionId, readOnly }: {
               }}
             >
               <img src={api.assetUrl(asset.id)} alt={asset.label ?? asset.filename} />
+              <strong className="slide-number-label">{position + 1}. {asset.label || `Slide ${position + 1}`}</strong>
               {!readOnly && (
                 <>
                   <input
