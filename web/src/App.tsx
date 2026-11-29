@@ -20,6 +20,24 @@ function formatUpdated(value: string): string {
   return "Earlier";
 }
 
+function BrandLogo({
+  theme,
+  variant = "name",
+  className = "",
+}: {
+  theme: "dark" | "light";
+  variant?: "name" | "mark";
+  className?: string;
+}): React.ReactElement {
+  return (
+    <img
+      className={`brand-logo brand-logo-${variant} ${className}`.trim()}
+      src={`/logo/ennam-logo${variant === "name" ? "-name" : ""}-${theme}.png`}
+      alt="Ennam (எண்ணம்)"
+    />
+  );
+}
+
 export default function App(): React.ReactElement {
   const [tab, setTab] = useState<Tab>("Chat");
   const [themeChoice, setThemeChoice] = useState<ThemeChoice>(() => getStoredTheme());
@@ -153,13 +171,14 @@ export default function App(): React.ReactElement {
           duplicateTalk={duplicateTalk}
           themeChoice={themeChoice}
           setTheme={setTheme}
+          resolvedTheme={resolvedTheme}
           railCollapsed={railCollapsed}
           setRailCollapsed={setRailCollapsed}
         />
         <main className="home">
           <div className="mobile-appbar">
             <button type="button" aria-label="Open talks" onClick={() => setDrawerOpen(true)}><Menu size={20} /></button>
-            <div className="mobile-wordmark"><strong>Ennam</strong><span>à®Žà®£à¯à®£à®®à¯</span></div>
+            <BrandLogo theme={resolvedTheme} className="mobile-wordmark" />
             <button type="button" aria-label={`Switch to ${resolvedTheme === "dark" ? "light" : "dark"} theme`} onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}>
               {resolvedTheme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
             </button>
@@ -217,13 +236,14 @@ export default function App(): React.ReactElement {
         duplicateTalk={duplicateTalk}
         themeChoice={themeChoice}
         setTheme={setTheme}
+        resolvedTheme={resolvedTheme}
         railCollapsed={railCollapsed}
         setRailCollapsed={setRailCollapsed}
       />
       <main className="session-view">
         <div className="mobile-appbar">
           <button type="button" aria-label="Open talks" onClick={() => setDrawerOpen(true)}><Menu size={20} /></button>
-          <div className="mobile-wordmark"><strong>Ennam</strong><span>à®Žà®£à¯à®£à®®à¯</span></div>
+          <BrandLogo theme={resolvedTheme} className="mobile-wordmark" />
           <button type="button" aria-label={`Switch to ${resolvedTheme === "dark" ? "light" : "dark"} theme`} onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}>
             {resolvedTheme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
           </button>
@@ -356,6 +376,7 @@ type SidebarProps = {
   duplicateTalk: (session: Session) => Promise<void>;
   themeChoice: ThemeChoice;
   setTheme: (choice: ThemeChoice) => void;
+  resolvedTheme: "dark" | "light";
   railCollapsed: boolean;
   setRailCollapsed: (collapsed: boolean) => void;
 };
@@ -368,10 +389,8 @@ function Sidebar(props: SidebarProps): React.ReactElement {
       {props.drawerOpen && <button className="drawer-scrim" aria-label="Close talks" onClick={() => props.setDrawerOpen(false)} />}
       <aside className={`sidebar ${props.drawerOpen ? "open" : ""} ${props.railCollapsed ? "collapsed" : ""}`}>
         <div className="rail-heading rail-brand">
-          <div className="rail-wordmark">
-            <strong>Ennam</strong>
-            <span>எண்ணம்</span>
-          </div>
+          <BrandLogo theme={props.resolvedTheme} />
+          <BrandLogo theme={props.resolvedTheme} variant="mark" />
           <button className="rail-collapse" type="button" aria-label={props.railCollapsed ? "Expand sidebar" : "Collapse sidebar"} onClick={() => props.setRailCollapsed(!props.railCollapsed)}><ChevronLeft size={18} /></button>
           <button className="icon-button" type="button" aria-label="Close talks" onClick={() => props.setDrawerOpen(false)}><X size={18} /></button>
         </div>

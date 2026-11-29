@@ -1,10 +1,13 @@
-# Ennam (எண்ணம்)
+<p align="center">
+  <img src="web/public/logo/ennam-logo-name-light.png#gh-light-mode-only" alt="Ennam (எண்ணம்)" width="360">
+  <img src="web/public/logo/ennam-logo-name-dark.png#gh-dark-mode-only" alt="Ennam (எண்ணம்)" width="360">
+</p>
 
-**Speak in Tamil or Tanglish. Present in clear English.**
+<p align="center"><strong>Speak in Tamil or Tanglish. Present in clear English.</strong></p>
 
-Ennam turns a spoken, rambling explanation (Tamil, English, or a mix of both) into a structured English talk you can rehearse. You get an opening, talking points and a closing, with timing, stress marks and pauses, paired with your own slides. Every session is saved, so you can come back, revise by voice and rehearse again.
+Ennam turns a spoken explanation in Tamil, English, or a mix of both into a structured English talk you can rehearse. Each talk includes an opening, parts and a closing, with timing, stress marks and pauses. Add slides, revise the script, and return to saved sessions whenever you need them.
 
-Built for the Scaler x Wispr Flow "Build for Bharat" hackathon. Theme: Education (learning for people who think in their mother tongue but must present in English).
+Built for the Scaler x Wispr Flow "Build for Bharat" hackathon. Theme: Education — helping people who think in their mother tongue present in English.
 
 ## Run it
 
@@ -12,33 +15,47 @@ Built for the Scaler x Wispr Flow "Build for Bharat" hackathon. Theme: Education
 docker compose up --build
 ```
 
-Open http://localhost:3000
+Open [http://localhost:3000](http://localhost:3000).
 
-No keys and no `.env` file are needed to start. The app opens with demo sessions (a finished talk with slides) so every screen can be explored offline. Features that call an AI model show a clear "key not set" message until you add a key.
+No API keys or `.env` file are needed to start. Demo sessions are available offline. Features that call an AI model show a clear "key not set" message until you configure a key.
 
 ## What it does
 
-- **Record** in Tamil, English or both. Live waveform, live transcript, editable before you continue.
-- **Create my talk**: the transcript becomes an English script (opening, points, closing) in short, speakable sentences. It never adds facts you did not say, and asks questions where something is missing.
-- **Add slides**: images, screenshots and PDF pages, matched to the parts of your talk.
-- **Rehearse**: a teleprompter view with word-by-word highlighting, timing against your target, stress marks, slow-down marks, pauses and delivery cues.
-- **Revise by voice or text** ("make the second point simpler"). Each change is a saved version.
-- **Sessions**: history of your recordings, revisions and rehearsals, stored in SQLite.
+- **Record** in Tamil, English or both, with a live waveform and editable transcript.
+- **Create a talk** from the transcript as an English script with an opening, parts and a closing.
+- **Add slides** from images or PDF pages and pair them with parts of the talk.
+- **Rehearse** with word-by-word highlighting, timing, stress marks, slow-down marks, pauses and delivery cues.
+- **Revise** by voice or text. Each change is saved as a new version.
+- **Keep sessions** with recordings, revisions and rehearsals in SQLite.
+
+## Screenshots
+
+The desktop Flow screen shows the script, delivery cues and assigned slides.
+
+![Ennam Flow on desktop](docs/screenshots/desktop.png)
+
+The mobile home screen keeps the main actions and demo talk easy to reach.
+
+![Ennam home on mobile](docs/screenshots/mobile.png)
+
+The mobile rehearsal screen keeps the script and playback controls in reach.
+
+![Ennam rehearsal on mobile](docs/screenshots/mobile-flow.png)
 
 ## Configuration
 
-All optional. See `.env.example`.
+All settings are optional. See [.env.example](.env.example).
 
 | Variable | Purpose | Default |
 |---|---|---|
 | `PORT` | HTTP port | `3000` |
 | `DATA_DIR` | SQLite file and uploads | `./data` |
 | `LLM_PROVIDER` | `gemini` or `openai-compatible` | `gemini` |
-| `LLM_API_KEY` | Key for the AI step | empty (feature shows "key not set") |
-| `LLM_MODEL` | Model name from your provider's current list | empty |
-| `LLM_BASE_URL` | For `openai-compatible` (for example a local Ollama at `/v1`) | empty |
-| `WISPR_API_KEY` | Optional Wispr Flow transcription | empty (browser speech is used) |
-| `WISPR_API_BASE` | Wispr API base URL | empty |
+| `LLM_API_KEY` | Key for the AI step | Empty (feature shows "key not set") |
+| `LLM_MODEL` | Model name from your provider's current list | Empty |
+| `LLM_BASE_URL` | Base URL for `openai-compatible` providers | Empty |
+| `WISPR_API_KEY` | Optional Wispr Flow transcription | Empty (browser speech is used) |
+| `WISPR_API_BASE` | Wispr API base URL | Empty |
 | `MAX_UPLOAD_MB` | Per-file upload limit | `15` |
 
 ## Develop without Docker
@@ -50,33 +67,17 @@ cd web && npm install && npm run dev      # UI on :5173, proxies /api to :3000
 
 ## Documentation
 
-| File | What is in it |
+| File | What it covers |
 |---|---|
-| `docs/ARCHITECTURE.md` | Problem, solution, system design, file structure, dependencies and fallbacks |
-| `docs/FEATURES.md` | Features by priority with acceptance criteria |
-| `docs/UI_UX.md` | Design system, screens, rehearsal engine and stress notation |
-| `docs/API_AND_DATA.md` | Endpoints, flow format, markup grammar, SQLite schema, prompts, demo data |
-| `docs/BUILD_PLAN.md` | Step-by-step build prompts and schedule |
-| `docs/SUBMISSION.md` | Round 2 checklist, video script and deck outline |
-| `CLAUDE.md` / `.github/copilot-instructions.md` | Rules for AI coding assistants |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | System design, file structure, dependencies and fallbacks |
+| [docs/FEATURES.md](docs/FEATURES.md) | Features and acceptance criteria |
+| [docs/UI_UX.md](docs/UI_UX.md) | Design system, screens and rehearsal engine |
+| [docs/API_AND_DATA.md](docs/API_AND_DATA.md) | Endpoints, data format, markup and SQLite schema |
+| [docs/BUILD_PLAN.md](docs/BUILD_PLAN.md) | Build steps |
 
 ## Known limits
 
-- Browser speech recognition works best in Chrome, and Tanglish accuracy is limited. Always review the transcript.
-- In Chrome, speech recognition audio is handled by the browser vendor's service.
-- Text-to-speech cannot express stress. Stress and pauses are shown visually.
-- Transcripts are sent to the configured AI provider only when you press "Create my talk".
-
-## Screenshots
-
-The home screen opens directly on Ennam with the demo talk available offline.
-
-![Ennam desktop](docs/screenshots/desktop.png)
-
-The same shell adapts to a 360 px phone width and keeps the recorder and rehearsal controls usable.
-
-![Ennam mobile](docs/screenshots/mobile.png)
-
-The 360 px Flow view keeps segment text readable and assigns slide thumbnails beneath each segment.
-
-![Ennam mobile flow](docs/screenshots/mobile-flow.png)
+- Speech recognition works best in Chrome; Tanglish accuracy can vary, so review the transcript.
+- In Chrome, speech audio is processed by the browser vendor's recognition service.
+- Text-to-speech cannot express stress; stress and pauses are shown visually.
+- Transcripts are sent to the configured AI provider only when you create a talk.

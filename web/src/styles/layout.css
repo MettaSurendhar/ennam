@@ -13,9 +13,9 @@
 .rail-heading { display: flex; align-items: center; justify-content: space-between; }
 .rail-heading h2 { margin: 0; }
 .rail-brand { min-height: 44px; margin-bottom: var(--space-2); }
-.rail-wordmark { display: grid; line-height: 1.05; }
-.rail-wordmark strong { font-family: "Anek Tamil Variable", "Noto Sans Tamil", sans-serif; font-size: 22px; font-weight: 600; }
-.rail-wordmark span { margin-top: 2px; color: var(--text-2); font-size: 12px; }
+.brand-logo { display: block; height: auto; object-fit: contain; }
+.rail-brand .brand-logo-name { width: 148px; }
+.rail-brand .brand-logo-mark { display: none; }
 .rail-brand .rail-collapse { margin-left: auto; }
 .rail-heading .icon-button { display: none; }
 .icon-button { width: 44px; padding: 0; display: inline-grid; place-items: center; }
@@ -279,12 +279,14 @@ button:not(:disabled):active { transform: translateY(0) scale(.98); }
 .app-shell.rail-collapsed { grid-template-columns: 72px minmax(0, 1fr); }
 .app-shell.rail-collapsed .sidebar { width: 72px; padding-inline: 8px; }
 .app-shell.rail-collapsed .sidebar h2,
-.app-shell.rail-collapsed .sidebar .rail-wordmark,
+.app-shell.rail-collapsed .sidebar .brand-logo-name,
 .app-shell.rail-collapsed .sidebar .new-talk,
 .app-shell.rail-collapsed .sidebar .search,
 .app-shell.rail-collapsed .sidebar .session-group,
 .app-shell.rail-collapsed .sidebar .theme-settings,
 .app-shell.rail-collapsed .sidebar .empty-list { display: none; }
+.app-shell.rail-collapsed .sidebar .brand-logo-mark { display: block; width: 28px; flex: none; }
+.app-shell.rail-collapsed .sidebar .rail-collapse { width: 28px; margin-left: 0; }
 .rail-collapse { width: 44px; height: 44px; display: grid; place-items: center; background: var(--surface-2); }
 .mobile-appbar, .bottom-nav { display: none; }
 .bottom-sheet-backdrop { position: fixed; inset: 0; z-index: var(--z-overlay); display: flex; align-items: flex-end; background: rgb(0 0 0 / 45%); }
@@ -317,9 +319,8 @@ button:not(:disabled):active { transform: translateY(0) scale(.98); }
   .session-header { display: none; }
   .mobile-appbar { position: sticky; top: 0; z-index: var(--z-sticky); height: calc(56px + env(safe-area-inset-top)); display: grid; grid-template-columns: 44px 1fr 44px 44px; align-items: end; gap: var(--space-1); padding: env(safe-area-inset-top) var(--space-2) var(--space-1); background: var(--bg); }
   .mobile-appbar button { width: 44px; height: 44px; display: grid; place-items: center; background: transparent; }
-  .mobile-wordmark { align-self: center; display: grid; line-height: 1.05; text-align: center; }
-  .mobile-wordmark strong { font-size: 18px; }
-  .mobile-wordmark span { color: var(--text-2); font-size: 12px; }
+  .mobile-wordmark { align-self: center; justify-self: center; width: clamp(112px, 42vw, 150px); max-height: 36px; }
+  .mobile-wordmark.brand-logo { width: clamp(112px, 42vw, 150px); }
   .tabs { display: none; }
   .active-tab { min-height: calc(100dvh - 56px - 64px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); padding: var(--space-4) var(--space-3) calc(76px + env(safe-area-inset-bottom)); }
   .bottom-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: var(--z-sticky); height: calc(64px + env(safe-area-inset-bottom)); display: grid; grid-template-columns: repeat(4, 1fr); padding: var(--space-1) var(--space-2) env(safe-area-inset-bottom); background: var(--surface-1); border-top: 1px solid var(--line); }

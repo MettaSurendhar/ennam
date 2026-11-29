@@ -16,6 +16,11 @@ test.describe("responsive UI", () => {
         }, theme);
         await page.goto("/");
         await page.waitForLoadState("networkidle");
+        const logoSources = await page.locator("img.brand-logo-name").evaluateAll((logos) =>
+          logos.map((logo) => logo.getAttribute("src")),
+        );
+        expect(logoSources.length).toBeGreaterThan(0);
+        expect(logoSources.every((src) => src === `/logo/ennam-logo-name-${theme}.png`)).toBe(true);
 
         const overflow = await page.evaluate(() => ({
           body: document.body.scrollWidth,
@@ -64,6 +69,22 @@ test("keyboard opens the demo talk", async ({ page }) => {
   await page.keyboard.press("Enter");
   await expect(page.getByText("Demo, read only", { exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Rehearse" }).last()).toBeVisible();
+});
+
+test("collapsed sidebar shows the compact theme logo", async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 900 });
+  await page.addInitScript(() => {
+    localStorage.setItem("ennam-theme", "dark");
+  });
+  await page.goto("/");
+  await page.waitForLoadState("networkidle");
+
+  const sidebar = page.getByRole("complementary");
+  await sidebar.getByRole("button", { name: "Collapse sidebar" }).click();
+  await expect(sidebar.locator(".brand-logo-mark")).toBeVisible();
+  await expect(sidebar.locator(".brand-logo-mark"))
+    .toHaveAttribute("src", "/logo/ennam-logo-dark.png");
+  await expect(sidebar.locator(".brand-logo-name")).toBeHidden();
 });
 
 test("200 percent zoom keeps document within the viewport", async ({ page }) => {
