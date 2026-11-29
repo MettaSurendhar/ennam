@@ -51,6 +51,32 @@ test.describe("responsive UI", () => {
           }
         }
       });
+
     }
   }
+});
+
+test("keyboard opens the demo talk", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.goto("/");
+  const demoButton = page.getByRole("button", { name: "Open the demo talk" });
+  await demoButton.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByText("Demo, read only", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Rehearse" }).last()).toBeVisible();
+});
+
+test("200 percent zoom keeps document within the viewport", async ({ page }) => {
+  await page.setViewportSize({ width: 720, height: 450 });
+  await page.goto("/");
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("Emulation.setPageScaleFactor", { pageScaleFactor: 2 });
+  await page.waitForTimeout(200);
+  const overflow = await page.evaluate(() => ({
+    body: document.body.scrollWidth,
+    root: document.documentElement.scrollWidth,
+    viewport: document.documentElement.clientWidth,
+  }));
+  expect(overflow.body).toBeLessThanOrEqual(overflow.viewport + 2);
+  expect(overflow.root).toBeLessThanOrEqual(overflow.viewport + 2);
 });

@@ -94,7 +94,54 @@ export function createApp(db: EnnamDatabase, dataDir: string): express.Express {
 
   const moduleDir = path.dirname(fileURLToPath(import.meta.url));
   const webDist = path.resolve(moduleDir, "../../web/dist");
-  app.use(express.static(webDist, { index: "index.html" }));
+  app.use((request, response, next) => {
+    if (request.method !== "GET" && request.method !== "HEAD") {
+      next();
+      return;
+    }
+    if (!request.headers["accept-encoding"]?.includes("gzip")) {
+      next();
+      return;
+    }
+
+    const requested = request.path === "/" ? "index.html" : request.path.replace(/^\/+/, "");
+    let decoded = requested;
+    try {
+      decoded = decodeURIComponent(requested);
+    } catch {
+      next();
+      return;
+    }
+    const gzipPath = path.resolve(webDist, `${decoded}.gz`);
+    if (!gzipPath.startsWith(`${webDist}${path.sep}`) || !fs.existsSync(gzipPath)) {
+      next();
+      return;
+    }
+
+    const extension = path.extname(decoded).toLowerCase();
+    const contentTypes: Record<string, string> = {
+      ".html": "text/html; charset=utf-8",
+      ".css": "text/css; charset=utf-8",
+      ".js": "application/javascript; charset=utf-8",
+      ".json": "application/json; charset=utf-8",
+      ".svg": "image/svg+xml",
+    };
+    if (contentTypes[extension]) response.setHeader("Content-Type", contentTypes[extension]);
+    response.setHeader("Content-Encoding", "gzip");
+    response.setHeader("Vary", "Accept-Encoding");
+    response.setHeader("Cache-Control", decoded.startsWith("assets/") ? "public, max-age=31536000, immutable" : "no-cache");
+    response.sendFile(gzipPath);
+  });
+  app.use(express.static(webDist, {
+    index: "index.html",
+    setHeaders: (response, filePath) => {
+      if (filePath.includes(`${path.sep}assets${path.sep}`)) {
+        response.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+      } else {
+        response.setHeader("Cache-Control", "no-cache");
+      }
+    },
+  }));
   app.get("*", (_request, response) => {
     response.sendFile(path.join(webDist, "index.html"));
   });

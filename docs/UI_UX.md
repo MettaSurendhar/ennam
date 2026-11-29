@@ -216,8 +216,9 @@ Changed:
 - Replaced the old attendance demo with the fixed Wispr Flow demo, JSON, and PNG slide assets.
 - Updated Rehearse pause rendering, parts labels, demo read-only messaging, target chips, slide copy and slide numbering.
 - Updated Docker packaging so demo JSON and PNG assets exist in the runtime image.
-- Verified Docker health, 18 server tests, 8 web tests, web typecheck and 12 theme/viewport QA tests.
+- Verified Docker health, 18 server tests, 8 web tests, web typecheck and the theme/viewport QA matrix.
+- Added keyboard demo-entry and 200% zoom Playwright checks.
+- Lighthouse mobile: Accessibility 100, Best Practices 100, Performance 77 after gzip and lazy-load optimization. The Performance 85 target was not reached consistently.
 
 Left:
-- Lighthouse mobile scoring was not run.
-- Keyboard-only and 200% zoom walkthroughs were not run end-to-end.
+- Performance tuning remains incomplete relative to the 85 Lighthouse target.

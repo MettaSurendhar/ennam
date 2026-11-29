@@ -43,6 +43,8 @@ export function seedDemoSessions(db: EnnamDatabase, dataDir: string): void {
       `).run(demo.session_title, demo.mode, demo.target_seconds, DEMO_SESSION_ID);
     }
 
+    db.prepare("DELETE FROM sessions WHERE is_demo = 1 AND id <> ?").run(DEMO_SESSION_ID);
+
     db.prepare("DELETE FROM segment_assets WHERE session_id = ?").run(DEMO_SESSION_ID);
     db.prepare("DELETE FROM assets WHERE session_id = ?").run(DEMO_SESSION_ID);
     db.prepare("DELETE FROM rehearsals WHERE session_id = ?").run(DEMO_SESSION_ID);

@@ -1,13 +1,12 @@
-import { useEffect, useRef, useState } from "react";
-import { Menu, Plus, Search, Mic, Trash2, Pencil, Copy, ArrowLeft, Pause, Square, Play, Download, Printer, Moon, Sun, Monitor, MoreHorizontal, MessageCircle, FileText, Image, Settings, Undo2 } from "lucide-react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { Menu, Plus, Search, Mic, Trash2, Pencil, Copy, ArrowLeft, Pause, Square, Play, Download, Printer, Moon, Sun, Monitor, MoreHorizontal, MessageCircle, FileText, Image, Settings, Undo2, ChevronLeft, X } from "lucide-react";
 import { api, ApiClientError } from "./api/client";
 import type { Session } from "./api/types";
 import { useSessions } from "./store/useSessions";
-import Teleprompter from "./components/Teleprompter";
+const Teleprompter = lazy(() => import("./components/Teleprompter"));
 import KolamWave from "./components/KolamWave";
 import { useRecorder } from "./store/useRecorder";
 import { parseMarkup } from "./lib/markup";
-import { pdfToPngFiles } from "./lib/pdf";
 import { buildTimeline } from "./lib/timing";
 import { formatDurationSeconds, formatVersionDuration } from "./lib/duration";
 import { applyTheme, getStoredTheme, resolveTheme, type ThemeChoice } from "./theme";
@@ -370,8 +369,8 @@ function Sidebar(props: SidebarProps): React.ReactElement {
       <aside className={`sidebar ${props.drawerOpen ? "open" : ""} ${props.railCollapsed ? "collapsed" : ""}`}>
         <div className="rail-heading">
           <h2>Talks</h2>
-          <button className="rail-collapse" type="button" aria-label={props.railCollapsed ? "Expand sidebar" : "Collapse sidebar"} onClick={() => props.setRailCollapsed(!props.railCollapsed)}>â€¹</button>
-          <button className="icon-button" type="button" aria-label="Close talks" onClick={() => props.setDrawerOpen(false)}>Ã—</button>
+          <button className="rail-collapse" type="button" aria-label={props.railCollapsed ? "Expand sidebar" : "Collapse sidebar"} onClick={() => props.setRailCollapsed(!props.railCollapsed)}><ChevronLeft size={18} /></button>
+          <button className="icon-button" type="button" aria-label="Close talks" onClick={() => props.setDrawerOpen(false)}><X size={18} /></button>
         </div>
         <button className="primary new-talk" type="button" onClick={() => void props.newTalk()}><Plus size={18} /> New talk</button>
         <label className="search">
@@ -625,7 +624,7 @@ function ChatTab({ active, setTab }: { active: import("./api/types").SessionDeta
             {message.kind === "flow" && active.latest_flow && (
               <>
                 <strong className="version-title">{active.latest_flow.flow.title}</strong>
-                <p>{active.latest_flow.flow.segments.filter((segment) => segment.kind === "point").length} parts Â· {formatVersionDuration(
+                <p>{active.latest_flow.flow.segments.filter((segment) => segment.kind === "point").length} parts · {formatVersionDuration(
                   Math.round(buildTimeline(active.latest_flow.flow.segments, 130).durationMs / 1000),
                   active.latest_flow.flow.target_seconds,
                 )}</p>
@@ -872,7 +871,7 @@ function FlowTab({
       {previewAsset && (
         <div className="bottom-sheet-backdrop" role="presentation" onClick={() => setPreviewAsset(null)}>
           <section className="slide-preview" role="dialog" aria-modal="true" aria-label="Slide preview" onClick={(event) => event.stopPropagation()}>
-            <button type="button" aria-label="Close preview" onClick={() => setPreviewAsset(null)}>Ã—</button>
+            <button type="button" aria-label="Close preview" onClick={() => setPreviewAsset(null)}><X size={18} /></button>
             <img src={api.assetUrl(previewAsset.id)} alt={previewAsset.label ?? previewAsset.filename} />
           </section>
         </div>
@@ -917,6 +916,7 @@ function SlidesTab({ assets, sessionId, readOnly }: {
       let prepared: File[] = [];
       for (const file of files) {
         if (file.type === "application/pdf") {
+          const { pdfToPngFiles } = await import("./lib/pdf");
           const pages = await pdfToPngFiles(file);
           prepared = [...prepared, ...pages.map((page) => page.file)];
         } else {
@@ -1022,5 +1022,9 @@ function RehearseTab({
   versionId: string;
   readOnly: boolean;
 }): React.ReactElement {
-  return <Teleprompter flow={flow} assets={assets} assignments={assignments} sessionId={sessionId} versionId={versionId} readOnly={readOnly} />;
+  return (
+    <Suspense fallback={<EmptyTab title="Loading rehearsal" copy="Preparing the teleprompter." />}>
+      <Teleprompter flow={flow} assets={assets} assignments={assignments} sessionId={sessionId} versionId={versionId} readOnly={readOnly} />
+    </Suspense>
+  );
 }
