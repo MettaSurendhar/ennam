@@ -54,6 +54,8 @@ Left rail 280 px (a drawer on mobile): "New talk", search, list grouped by Today
 
 **Home / empty state.** Headline in Anek Tamil: "Say it in Tamil. Present it in English." One primary button: "Record a talk". Secondary: "Open the demo talk". If speech recognition is unsupported, say so plainly and show the paste box first.
 
+First-time users can choose "Take a quick tour" to open the seeded demo and walk through its recorded transcript, Flow, slides and rehearsal. The tour advances with Next, supports Back and Skip, and works offline without microphone access or an AI key.
+
 **Chat tab (session history).** Timeline of what happened, oldest first. A transcript is a bubble with duration and a "Create my talk" button if no version follows it. A version is a compact summary (title, estimated time, number of points) with "Open flow". Instructions appear as the user's bubbles. Rehearsal results appear as a line: "Rehearsed 2:48 of 3:00". The composer at the bottom has the mic button and a text field.
 
 **Recorder.**

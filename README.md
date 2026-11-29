@@ -22,6 +22,7 @@ No API keys or `.env` file are needed to start. Demo sessions are available offl
 ## What it does
 
 - **Record** in Tamil, English or both, with a live waveform and editable transcript.
+- **Take a guided tour** through the recorded demo, its Flow, slides and rehearsal without a microphone or API key.
 - **Create a talk** from the transcript as an English script with an opening, parts and a closing.
 - **Add slides** from images or PDF pages and pair them with parts of the talk.
 - **Rehearse** with word-by-word highlighting, timing, stress marks, slow-down marks, pauses and delivery cues.

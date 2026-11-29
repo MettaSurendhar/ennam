@@ -72,6 +72,30 @@ button:not(:disabled):active { transform: translateY(0) scale(.98); }
 .mobile-menu { display: none; }
 .error { color: var(--danger); }
 
+.demo-tour {
+  position: fixed;
+  inset: auto 24px 24px auto;
+  width: min(440px, calc(100vw - 32px));
+  max-height: calc(100dvh - 48px);
+  overflow: auto;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  background: var(--surface-1);
+  color: var(--text);
+  box-shadow: var(--elevation-sheet);
+}
+.demo-tour::backdrop { background: rgb(0 0 0 / 48%); }
+.tour-card { padding: 24px; }
+.tour-step-count { margin: 0 0 var(--space-2); color: var(--primary); font-size: 14px; font-weight: 600; }
+.tour-card h2 { margin: 0 0 var(--space-2); font-size: 24px; }
+.tour-card > p:last-of-type { margin: 0; color: var(--text-2); line-height: 1.6; }
+.tour-actions { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-top: var(--space-5); }
+.tour-actions button { min-height: 44px; padding: 0 var(--space-3); }
+.tour-actions .text-button { padding-inline: 0; }
+.tour-navigation { display: flex; gap: var(--space-2); }
+
 .session-view { width: 100%; max-width: 100%; min-width: 0; min-height: 100vh; overflow-x: hidden; }
 .session-header { min-height: 72px; display: flex; align-items: center; gap: 12px; padding: 12px 24px; border-bottom: 1px solid var(--line); }
 .session-header h1 { flex: 1; min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 28px; }
@@ -329,6 +353,8 @@ button:not(:disabled):active { transform: translateY(0) scale(.98); }
   .drawer-scrim { display: block; position: fixed; inset: 0; z-index: 40; width: 100%; border: 0; border-radius: 0; background: rgb(0 0 0 / 72%); }
   .rail-heading .icon-button { display: inline-grid; }
   .home { padding: 24px; }
+  .demo-tour { inset: auto 0 0; width: 100%; max-width: none; max-height: 80dvh; border-radius: var(--radius-panel) var(--radius-panel) 0 0; }
+  .tour-card { padding: var(--space-4) var(--space-4) max(var(--space-4), env(safe-area-inset-bottom)); }
   .mobile-menu { display: inline-grid; }
   .back-button { display: none; }
   .session-header { flex-wrap: wrap; padding: 8px 12px; }

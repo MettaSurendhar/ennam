@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
-import { Menu, Plus, Search, Mic, Trash2, Pencil, Copy, ArrowLeft, Pause, Square, Play, Download, Printer, Moon, Sun, Monitor, MoreHorizontal, MessageCircle, FileText, Image, Settings, Undo2, ChevronLeft, X } from "lucide-react";
+import { Menu, Plus, Search, Mic, Trash2, Pencil, Copy, ArrowLeft, Pause, Square, Play, Download, Printer, Moon, Sun, Monitor, MoreHorizontal, MessageCircle, FileText, Image, Settings, Undo2, ChevronLeft, X, BookOpen } from "lucide-react";
 import { api, ApiClientError } from "./api/client";
 import type { Session } from "./api/types";
 import { useSessions } from "./store/useSessions";
@@ -12,6 +12,29 @@ import { formatDurationSeconds, formatVersionDuration } from "./lib/duration";
 import { applyTheme, getStoredTheme, resolveTheme, type ThemeChoice } from "./theme";
 
 type Tab = "Chat" | "Flow" | "Slides" | "Rehearse";
+
+const DEMO_TOUR_STEPS: { tab: Tab; title: string; description: string }[] = [
+  {
+    tab: "Chat",
+    title: "Start with a recording",
+    description: "A new talk starts with Record. This demo has a Tamil/Tanglish transcript already, so you can follow along without using a microphone or setting an AI key.",
+  },
+  {
+    tab: "Flow",
+    title: "Shape it into a talk",
+    description: "The transcript becomes an English script with an opening, clear parts, delivery cues and a target time. This is the Flow view.",
+  },
+  {
+    tab: "Slides",
+    title: "Add visual support",
+    description: "Slides are matched to the parts of the talk. Browse the demo slides here, then return to Flow to see how each one supports a section.",
+  },
+  {
+    tab: "Rehearse",
+    title: "Rehearse from start to finish",
+    description: "Press Play to follow the words, timing, stress marks and pauses. You're at the end of the demo tour—choose Finish when you're ready to explore.",
+  },
+];
 
 function formatUpdated(value: string): string {
   const date = new Date(`${value.replace(" ", "T")}Z`);
@@ -49,6 +72,7 @@ export default function App(): React.ReactElement {
   const [railCollapsed, setRailCollapsed] = useState(false);
   const [mobileMoreOpen, setMobileMoreOpen] = useState(false);
   const [desktopExportOpen, setDesktopExportOpen] = useState(false);
+  const [demoTourStep, setDemoTourStep] = useState<number | null>(null);
   const [toast, setToast] = useState<{ message: string; undo?: () => void } | null>(null);
   const undoTimerRef = useRef<number | null>(null);
   const {
@@ -93,6 +117,24 @@ export default function App(): React.ReactElement {
   const openTalk = async (session: Session) => {
     await openSession(session.id);
     setDrawerOpen(false);
+  };
+
+  const startDemoTour = async () => {
+    const demo = sessions.find((session) => session.is_demo === 1);
+    if (!demo) {
+      setToast({ message: "The demo talk is unavailable. Reload the app to seed it." });
+      return;
+    }
+    await openTalk(demo);
+    setTab("Chat");
+    setDemoTourStep(0);
+  };
+
+  const moveDemoTour = (step: number) => {
+    const destination = DEMO_TOUR_STEPS[step];
+    if (!destination) throw new RangeError("Unknown demo tour step.");
+    setTab(destination.tab);
+    setDemoTourStep(step);
   };
 
   const newTalk = async () => {
@@ -190,6 +232,7 @@ export default function App(): React.ReactElement {
                 const demo = sessions.find((session) => session.is_demo === 1);
                 if (demo) void openTalk(demo);
               }}>Open the demo talk</button>
+              <button type="button" onClick={() => void startDemoTour()}><BookOpen size={18} /> Take a quick tour</button>
             </div>
             <div className="home-preview" aria-label="Script preview">
               <span>Speak</span>
@@ -345,6 +388,20 @@ export default function App(): React.ReactElement {
           {toast.undo && <button type="button" onClick={toast.undo}><Undo2 size={16} /> Undo</button>}
         </div>
       )}
+      {demoTourStep !== null && (
+        <DemoTourDialog
+          step={demoTourStep}
+          onBack={() => moveDemoTour(Math.max(0, demoTourStep - 1))}
+          onNext={() => {
+            if (demoTourStep === DEMO_TOUR_STEPS.length - 1) {
+              setDemoTourStep(null);
+            } else {
+              moveDemoTour(demoTourStep + 1);
+            }
+          }}
+          onSkip={() => setDemoTourStep(null)}
+        />
+      )}
       <Status status={status || (loading ? "Loading" : "")} />
     </div>
   );
@@ -466,6 +523,65 @@ function Status({ status }: { status: string }): React.ReactElement {
 
 function EmptyTab({ title, copy }: { title: string; copy: string }): React.ReactElement {
   return <section className="empty-tab"><h2>{title}</h2><p>{copy}</p></section>;
+}
+
+function DemoTourDialog({
+  step,
+  onBack,
+  onNext,
+  onSkip,
+}: {
+  step: number;
+  onBack: () => void;
+  onNext: () => void;
+  onSkip: () => void;
+}): React.ReactElement {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const nextButtonRef = useRef<HTMLButtonElement>(null);
+  const currentStep = DEMO_TOUR_STEPS[step];
+  if (!currentStep) throw new RangeError("Unknown demo tour step.");
+  const isLastStep = step === DEMO_TOUR_STEPS.length - 1;
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    dialog.showModal();
+    return () => dialog.close();
+  }, []);
+
+  useEffect(() => {
+    nextButtonRef.current?.focus();
+  }, [step]);
+
+  return (
+    <dialog
+      ref={dialogRef}
+      className="demo-tour"
+      aria-label="Demo walkthrough"
+      onCancel={(event) => {
+        event.preventDefault();
+        onSkip();
+      }}
+      onClick={(event) => {
+        if (event.target === dialogRef.current) onSkip();
+      }}
+    >
+      <div className="tour-card">
+        <p className="tour-step-count" aria-live="polite">Step {step + 1} of {DEMO_TOUR_STEPS.length}</p>
+        <h2>{currentStep.title}</h2>
+        <p>{currentStep.description}</p>
+        <div className="tour-actions">
+          <button type="button" className="text-button" onClick={onSkip}>Skip tour</button>
+          <div className="tour-navigation">
+            <button type="button" onClick={onBack} disabled={step === 0}>Back</button>
+            <button ref={nextButtonRef} type="button" className="primary" onClick={onNext}>
+              {isLastStep ? "Finish" : "Next"}
+            </button>
+          </div>
+        </div>
+      </div>
+    </dialog>
+  );
 }
 
 function ChatTab({ active, setTab }: { active: import("./api/types").SessionDetail; setTab: (tab: Tab) => void }): React.ReactElement {

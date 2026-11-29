@@ -90,6 +90,40 @@ test("collapsed sidebar shows the compact theme logo", async ({ page }) => {
   await expect(sidebar.locator(".brand-logo-name")).toBeHidden();
 });
 
+test("guided demo tour steps through the talk and finishes", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.goto("/");
+  await page.waitForLoadState("networkidle");
+  await page.getByRole("button", { name: "Take a quick tour" }).click();
+
+  const tour = page.getByRole("dialog", { name: "Demo walkthrough" });
+  const currentTab = page.locator(".bottom-nav button[aria-current='page']");
+  await expect(tour).toContainText("Step 1 of 4");
+  await expect(tour).toContainText("Start with a recording");
+  await tour.getByRole("button", { name: "Next" }).click();
+  await expect(currentTab).toHaveText("Flow");
+  await tour.getByRole("button", { name: "Next" }).click();
+  await expect(currentTab).toHaveText("Slides");
+  await tour.getByRole("button", { name: "Back" }).click();
+  await expect(currentTab).toHaveText("Flow");
+  await tour.getByRole("button", { name: "Next" }).click();
+  await tour.getByRole("button", { name: "Next" }).click();
+  await expect(currentTab).toHaveText("Rehearse");
+  await tour.getByRole("button", { name: "Finish" }).click();
+  await expect(tour).not.toBeVisible();
+});
+
+test("guided demo tour can be skipped", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.goto("/");
+  await page.waitForLoadState("networkidle");
+  await page.getByRole("button", { name: "Take a quick tour" }).click();
+
+  const tour = page.getByRole("dialog", { name: "Demo walkthrough" });
+  await tour.getByRole("button", { name: "Skip tour" }).click();
+  await expect(tour).not.toBeVisible();
+});
+
 test("200 percent zoom keeps document within the viewport", async ({ page }) => {
   await page.setViewportSize({ width: 720, height: 450 });
   await page.goto("/");
