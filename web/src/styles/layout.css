@@ -55,7 +55,6 @@ button:not(:disabled):active { transform: translateY(0) scale(.98); }
 .empty-list { color: var(--text-2); line-height: 1.5; }
 
 .home { position: relative; min-height: 100dvh; display: grid; align-content: center; padding: clamp(24px, 8vw, 96px); }
-.home > .quick-theme { position: absolute; top: max(16px, env(safe-area-inset-top)); right: 16px; }
 .home section { max-width: 760px; }
 .home h1 { max-width: 12ch; margin: 8px 0 16px; font-size: clamp(40px, 7vw, 72px); line-height: 1.05; }
 .home-copy { color: var(--text-2); font-size: 20px; }
@@ -297,7 +296,6 @@ button:not(:disabled):active { transform: translateY(0) scale(.98); }
 .bottom-sheet button { width: 100%; display: flex; align-items: center; gap: var(--space-3); justify-content: flex-start; background: transparent; }
 .toast { position: fixed; left: 50%; bottom: calc(76px + env(safe-area-inset-bottom)); z-index: var(--z-toast); width: min(420px, calc(100% - 32px)); display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-3) var(--space-4); border-radius: var(--radius-panel); background: var(--surface-3); color: var(--text); box-shadow: var(--elevation-sheet); transform: translateX(-50%); }
 .toast button { min-height: 44px; display: inline-flex; align-items: center; gap: var(--space-2); background: transparent; color: var(--primary); }
-.quick-theme { width: 44px; height: 44px; display: inline-grid; place-items: center; background: var(--surface-2); }
 .theme-settings { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-1); margin-top: auto; padding-top: var(--space-4); border-top: 1px solid var(--line); }
 .theme-settings button { min-width: 0; min-height: 44px; display: inline-grid; place-items: center; gap: 2px; background: transparent; color: var(--text-2); font-size: 12px; }
 .theme-settings button.active { background: var(--surface-3); color: var(--text); }
@@ -317,7 +315,7 @@ button:not(:disabled):active { transform: translateY(0) scale(.98); }
   .app-shell { grid-template-columns: minmax(0, 1fr); }
   .app-shell.rail-collapsed { grid-template-columns: 1fr; }
   .session-header { display: none; }
-  .mobile-appbar { position: sticky; top: 0; z-index: var(--z-sticky); height: calc(56px + env(safe-area-inset-top)); display: grid; grid-template-columns: 44px 1fr 44px 44px; align-items: end; gap: var(--space-1); padding: env(safe-area-inset-top) var(--space-2) var(--space-1); background: var(--bg); }
+  .mobile-appbar { position: sticky; top: 0; z-index: var(--z-sticky); height: calc(56px + env(safe-area-inset-top)); display: grid; grid-template-columns: 44px 1fr 44px; align-items: end; gap: var(--space-1); padding: env(safe-area-inset-top) var(--space-2) var(--space-1); background: var(--bg); }
   .mobile-appbar button { width: 44px; height: 44px; display: grid; place-items: center; background: transparent; }
   .mobile-wordmark { align-self: center; justify-self: center; width: clamp(112px, 42vw, 150px); max-height: 36px; }
   .mobile-wordmark.brand-logo { width: clamp(112px, 42vw, 150px); }

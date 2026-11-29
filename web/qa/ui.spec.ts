@@ -21,6 +21,8 @@ test.describe("responsive UI", () => {
         );
         expect(logoSources.length).toBeGreaterThan(0);
         expect(logoSources.every((src) => src === `/logo/ennam-logo-name-${theme}.png`)).toBe(true);
+        await expect(page.getByRole("button", { name: /Switch to .* theme/ })).toHaveCount(0);
+        await expect(page.getByRole("button", { name: /^Theme: .*\. Change theme$/ })).toHaveCount(1);
 
         const overflow = await page.evaluate(() => ({
           body: document.body.scrollWidth,
@@ -39,6 +41,7 @@ test.describe("responsive UI", () => {
         if (await demoButton.isVisible()) {
           await demoButton.click();
           await page.waitForTimeout(300);
+          await expect(page.getByRole("button", { name: /Switch to .* theme/ })).toHaveCount(0);
           for (const tab of ["Chat", "Flow", "Slides", "Rehearse"]) {
             const tabButton = width <= 768
               ? page.getByRole("navigation", { name: "Session sections" }).getByRole("button", { name: tab })

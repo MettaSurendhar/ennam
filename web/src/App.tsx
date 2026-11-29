@@ -179,9 +179,6 @@ export default function App(): React.ReactElement {
           <div className="mobile-appbar">
             <button type="button" aria-label="Open talks" onClick={() => setDrawerOpen(true)}><Menu size={20} /></button>
             <BrandLogo theme={resolvedTheme} className="mobile-wordmark" />
-            <button type="button" aria-label={`Switch to ${resolvedTheme === "dark" ? "light" : "dark"} theme`} onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}>
-              {resolvedTheme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
-            </button>
             <button type="button" aria-label="More actions" onClick={() => setDrawerOpen(true)}><MoreHorizontal size={20} /></button>
           </div>
           <section>
@@ -244,9 +241,6 @@ export default function App(): React.ReactElement {
         <div className="mobile-appbar">
           <button type="button" aria-label="Open talks" onClick={() => setDrawerOpen(true)}><Menu size={20} /></button>
           <BrandLogo theme={resolvedTheme} className="mobile-wordmark" />
-          <button type="button" aria-label={`Switch to ${resolvedTheme === "dark" ? "light" : "dark"} theme`} onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}>
-            {resolvedTheme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
-          </button>
           <button type="button" aria-label="More actions" onClick={() => setMobileMoreOpen(true)}><MoreHorizontal size={20} /></button>
         </div>
         <header className="session-header">
@@ -257,9 +251,6 @@ export default function App(): React.ReactElement {
             <ArrowLeft size={18} />
           </button>
           <h1 className="session-title">{session.title}</h1>
-          <button className="quick-theme" type="button" aria-label={`Switch to ${resolvedTheme === "dark" ? "light" : "dark"} theme`} onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}>
-            {resolvedTheme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
-          </button>
           {session.is_demo === 1 ? (
             <button className="duplicate-action" type="button" onClick={() => void duplicateTalk(session)}><Copy size={16} /> Duplicate to edit</button>
           ) : (
