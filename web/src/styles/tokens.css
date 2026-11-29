@@ -30,6 +30,7 @@
   --z-overlay: 40;
   --z-menu: 50;
   --z-toast: 60;
+  --z-tour: 70;
   --elevation-sheet: 0 12px 32px rgb(0 0 0 / 28%);
   color: var(--text);
   background: var(--bg);

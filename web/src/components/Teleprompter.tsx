@@ -282,7 +282,7 @@ export default function Teleprompter({ flow, assets, assignments, sessionId, ver
       </div>
       <footer className="stage-controls">
         <button type="button" aria-label="Previous segment" onClick={previousSegment}><ChevronLeft size={18} /></button>
-        <button className="primary" type="button" aria-label={playing ? "Pause" : "Play"} onClick={() => playing ? setPlaying(false) : startCountdown()}>
+        <button className="primary" type="button" data-tour-target="rehearse-play" aria-label={playing ? "Pause" : "Play"} onClick={() => playing ? setPlaying(false) : startCountdown()}>
           {playing ? <Pause size={18} /> : <Play size={18} />} {playing ? "Pause" : "Play"}
         </button>
         <button type="button" aria-label="Next segment" onClick={nextSegment}><ChevronRight size={18} /></button>

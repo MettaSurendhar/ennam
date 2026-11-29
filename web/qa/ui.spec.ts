@@ -90,27 +90,65 @@ test("collapsed sidebar shows the compact theme logo", async ({ page }) => {
   await expect(sidebar.locator(".brand-logo-name")).toBeHidden();
 });
 
-test("guided demo tour steps through the talk and finishes", async ({ page }) => {
+test("guided demo tour spotlights controls and advances when they are clicked", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 800 });
   await page.goto("/");
   await page.waitForLoadState("networkidle");
   await page.getByRole("button", { name: "Take a quick tour" }).click();
 
-  const tour = page.getByRole("dialog", { name: "Demo walkthrough" });
+  const tour = page.getByRole("region", { name: "Guided demo tour" });
   const currentTab = page.locator(".bottom-nav button[aria-current='page']");
-  await expect(tour).toContainText("Step 1 of 4");
+  await expect(tour).toContainText("Step 1 of 5");
   await expect(tour).toContainText("Start with a recording");
-  await tour.getByRole("button", { name: "Next" }).click();
+  const recordButton = page.locator('[data-tour-target="record-talk"]');
+  await expect(recordButton).toBeVisible();
+  await expect(page.locator(".tour-spotlight")).toBeVisible();
+  const isSpotlightAligned = await recordButton.evaluate((target) => {
+    const targetBounds = target.getBoundingClientRect();
+    const spotlightBounds = document.querySelector(".tour-spotlight")?.getBoundingClientRect();
+    return Boolean(spotlightBounds
+      && Math.abs(targetBounds.left - spotlightBounds.left) < 1
+      && Math.abs(targetBounds.top - spotlightBounds.top) < 1
+      && Math.abs(targetBounds.width - spotlightBounds.width) < 1
+      && Math.abs(targetBounds.height - spotlightBounds.height) < 1);
+  });
+  expect(isSpotlightAligned).toBe(true);
+
+  await recordButton.click();
+  await expect(page.getByText("Demo, read only", { exact: true })).toBeVisible();
+  const openFlow = page.locator('[data-tour-target="open-flow"]');
+  await expect(openFlow).toBeVisible();
+  await openFlow.click();
   await expect(currentTab).toHaveText("Flow");
-  await tour.getByRole("button", { name: "Next" }).click();
+  await expect(tour).toContainText("Step 3 of 5");
+
+  await page.locator('[data-tour-target="slides-tab"]:visible').click();
   await expect(currentTab).toHaveText("Slides");
-  await tour.getByRole("button", { name: "Back" }).click();
-  await expect(currentTab).toHaveText("Flow");
-  await tour.getByRole("button", { name: "Next" }).click();
-  await tour.getByRole("button", { name: "Next" }).click();
+  await page.locator('[data-tour-target="rehearse-tab"]:visible').click();
   await expect(currentTab).toHaveText("Rehearse");
-  await tour.getByRole("button", { name: "Finish" }).click();
-  await expect(tour).not.toBeVisible();
+  await expect(tour).toContainText("Step 5 of 5");
+  await page.locator('[data-tour-target="rehearse-play"]').click();
+  await expect(tour).toHaveCount(0);
+  await expect(page.locator(".countdown-overlay")).toBeVisible();
+});
+
+test("guided demo tour supports Next, Back and Skip", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.goto("/");
+  await page.waitForLoadState("networkidle");
+  await page.getByRole("button", { name: "Take a quick tour" }).click();
+
+  const tour = page.getByRole("region", { name: "Guided demo tour" });
+  const currentTab = page.locator(".bottom-nav button[aria-current='page']");
+  await tour.getByRole("button", { name: "Next" }).click();
+  await expect(page.getByText("Demo, read only", { exact: true })).toBeVisible();
+  await expect(currentTab).toHaveText("Chat");
+  await tour.getByRole("button", { name: "Next" }).click();
+  await expect(currentTab).toHaveText("Flow");
+  await tour.getByRole("button", { name: "Back" }).click();
+  await expect(currentTab).toHaveText("Chat");
+  await tour.getByRole("button", { name: "Skip tour" }).click();
+  await expect(tour).toHaveCount(0);
 });
 
 test("guided demo tour can be skipped", async ({ page }) => {
@@ -119,9 +157,9 @@ test("guided demo tour can be skipped", async ({ page }) => {
   await page.waitForLoadState("networkidle");
   await page.getByRole("button", { name: "Take a quick tour" }).click();
 
-  const tour = page.getByRole("dialog", { name: "Demo walkthrough" });
+  const tour = page.getByRole("region", { name: "Guided demo tour" });
   await tour.getByRole("button", { name: "Skip tour" }).click();
-  await expect(tour).not.toBeVisible();
+  await expect(tour).toHaveCount(0);
 });
 
 test("200 percent zoom keeps document within the viewport", async ({ page }) => {

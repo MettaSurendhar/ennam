@@ -1,4 +1,5 @@
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Menu, Plus, Search, Mic, Trash2, Pencil, Copy, ArrowLeft, Pause, Square, Play, Download, Printer, Moon, Sun, Monitor, MoreHorizontal, MessageCircle, FileText, Image, Settings, Undo2, ChevronLeft, X, BookOpen } from "lucide-react";
 import { api, ApiClientError } from "./api/client";
 import type { Session } from "./api/types";
@@ -13,26 +14,36 @@ import { applyTheme, getStoredTheme, resolveTheme, type ThemeChoice } from "./th
 
 type Tab = "Chat" | "Flow" | "Slides" | "Rehearse";
 
-const DEMO_TOUR_STEPS: { tab: Tab; title: string; description: string }[] = [
+const DEMO_TOUR_STEPS: { target: string; tab: Tab | null; title: string; description: string }[] = [
   {
-    tab: "Chat",
+    target: "record-talk",
+    tab: null,
     title: "Start with a recording",
-    description: "A new talk starts with Record. This demo has a Tamil/Tanglish transcript already, so you can follow along without using a microphone or setting an AI key.",
+    description: "Click Record a talk to continue. The tour opens the saved demo recording instead, so you can follow along without a microphone or an API key.",
   },
   {
+    target: "open-flow",
+    tab: "Chat",
+    title: "Review the transcript",
+    description: "This is the demo's saved Tamil/Tanglish transcript. Click Open flow to see how Ennam shapes it into a talk.",
+  },
+  {
+    target: "slides-tab",
     tab: "Flow",
     title: "Shape it into a talk",
-    description: "The transcript becomes an English script with an opening, clear parts, delivery cues and a target time. This is the Flow view.",
+    description: "The script has an opening, clear parts, delivery cues and a target time. Click Slides to view the visuals that support it.",
   },
   {
+    target: "rehearse-tab",
     tab: "Slides",
     title: "Add visual support",
-    description: "Slides are matched to the parts of the talk. Browse the demo slides here, then return to Flow to see how each one supports a section.",
+    description: "Browse the demo slides and their matching talk sections. Click Rehearse when you're ready to practice.",
   },
   {
+    target: "rehearse-play",
     tab: "Rehearse",
     title: "Rehearse from start to finish",
-    description: "Press Play to follow the words, timing, stress marks and pauses. You're at the end of the demo tour—choose Finish when you're ready to explore.",
+    description: "Click Play to follow the words, timing, stress marks and pauses. The tour ends and rehearsal starts.",
   },
 ];
 
@@ -119,22 +130,53 @@ export default function App(): React.ReactElement {
     setDrawerOpen(false);
   };
 
-  const startDemoTour = async () => {
-    const demo = sessions.find((session) => session.is_demo === 1);
-    if (!demo) {
-      setToast({ message: "The demo talk is unavailable. Reload the app to seed it." });
-      return;
-    }
-    await openTalk(demo);
-    setTab("Chat");
-    setDemoTourStep(0);
-  };
+  const startDemoTour = () => setDemoTourStep(0);
 
-  const moveDemoTour = (step: number) => {
+  const moveDemoTour = async (step: number) => {
     const destination = DEMO_TOUR_STEPS[step];
     if (!destination) throw new RangeError("Unknown demo tour step.");
-    setTab(destination.tab);
+
+    if (step === 0) {
+      useSessions.setState({ active: null });
+      setDemoTourStep(step);
+      return;
+    }
+
+    if (step === 1 && active?.session.is_demo !== 1) {
+      const demo = sessions.find((session) => session.is_demo === 1);
+      if (!demo) {
+        setToast({ message: "The demo talk is unavailable. Reload the app to seed it." });
+        return;
+      }
+      await openTalk(demo);
+    }
+
+    if (destination.tab) setTab(destination.tab);
     setDemoTourStep(step);
+  };
+
+  const handleDemoTourClick = (event: React.MouseEvent<HTMLDivElement>) => {
+    if (demoTourStep === null) return;
+    const clickedElement = event.target instanceof Element ? event.target : null;
+    if (clickedElement?.closest(".demo-tour-guide")) return;
+
+    const expectedTarget = DEMO_TOUR_STEPS[demoTourStep]?.target;
+    const clickedTarget = clickedElement?.closest<HTMLElement>("[data-tour-target]");
+    if (clickedTarget?.dataset.tourTarget === expectedTarget) {
+      if (demoTourStep === 0) {
+        event.preventDefault();
+        event.stopPropagation();
+        void moveDemoTour(1);
+      } else if (demoTourStep === DEMO_TOUR_STEPS.length - 1) {
+        setDemoTourStep(null);
+      } else {
+        void moveDemoTour(demoTourStep + 1);
+      }
+      return;
+    }
+
+    event.preventDefault();
+    event.stopPropagation();
   };
 
   const newTalk = async () => {
@@ -195,7 +237,7 @@ export default function App(): React.ReactElement {
 
   if (!active) {
     return (
-      <div className={`app-shell ${railCollapsed ? "rail-collapsed" : ""}`}>
+      <div className={`app-shell ${railCollapsed ? "rail-collapsed" : ""}`} onClickCapture={handleDemoTourClick}>
         <Sidebar
           sessions={filtered}
           search={search}
@@ -227,12 +269,12 @@ export default function App(): React.ReactElement {
             <h1>Say it in Tamil. Present it in English.</h1>
             <p className="home-copy">Turn a spoken explanation into a clear talk you can rehearse.</p>
             <div className="home-actions">
-              <button className="primary" type="button" onClick={newTalk}><Mic size={18} /> Record a talk</button>
+              <button className="primary" type="button" data-tour-target="record-talk" onClick={newTalk}><Mic size={18} /> Record a talk</button>
               <button type="button" onClick={() => {
                 const demo = sessions.find((session) => session.is_demo === 1);
                 if (demo) void openTalk(demo);
               }}>Open the demo talk</button>
-              <button type="button" onClick={() => void startDemoTour()}><BookOpen size={18} /> Take a quick tour</button>
+              <button type="button" onClick={startDemoTour}><BookOpen size={18} /> Take a quick tour</button>
             </div>
             <div className="home-preview" aria-label="Script preview">
               <span>Speak</span>
@@ -251,6 +293,17 @@ export default function App(): React.ReactElement {
             )}
           </section>
         </main>
+        {demoTourStep !== null && (
+          <DemoTourGuide
+            step={demoTourStep}
+            onBack={() => void moveDemoTour(Math.max(0, demoTourStep - 1))}
+            onNext={() => {
+              if (demoTourStep === DEMO_TOUR_STEPS.length - 1) setDemoTourStep(null);
+              else void moveDemoTour(demoTourStep + 1);
+            }}
+            onSkip={() => setDemoTourStep(null)}
+          />
+        )}
         <Status status={status} />
       </div>
     );
@@ -258,7 +311,7 @@ export default function App(): React.ReactElement {
 
   const { session, latest_flow, assets, segment_assets } = active;
   return (
-    <div className={`app-shell ${railCollapsed ? "rail-collapsed" : ""}`}>
+    <div className={`app-shell ${railCollapsed ? "rail-collapsed" : ""}`} onClickCapture={handleDemoTourClick}>
       <Sidebar
         sessions={filtered}
         search={search}
@@ -319,6 +372,7 @@ export default function App(): React.ReactElement {
             <button
               key={name}
               type="button"
+              data-tour-target={name === "Slides" ? "slides-tab" : name === "Rehearse" ? "rehearse-tab" : undefined}
               className={tab === name ? "active" : ""}
               aria-current={tab === name ? "page" : undefined}
               onClick={() => setTab(name)}
@@ -341,6 +395,7 @@ export default function App(): React.ReactElement {
             <button
               type="button"
               key={name}
+              data-tour-target={name === "Slides" ? "slides-tab" : name === "Rehearse" ? "rehearse-tab" : undefined}
               className={tab === name ? "active" : ""}
               aria-current={tab === name ? "page" : undefined}
               onClick={() => setTab(name)}
@@ -389,15 +444,12 @@ export default function App(): React.ReactElement {
         </div>
       )}
       {demoTourStep !== null && (
-        <DemoTourDialog
+        <DemoTourGuide
           step={demoTourStep}
-          onBack={() => moveDemoTour(Math.max(0, demoTourStep - 1))}
+          onBack={() => void moveDemoTour(Math.max(0, demoTourStep - 1))}
           onNext={() => {
-            if (demoTourStep === DEMO_TOUR_STEPS.length - 1) {
-              setDemoTourStep(null);
-            } else {
-              moveDemoTour(demoTourStep + 1);
-            }
+            if (demoTourStep === DEMO_TOUR_STEPS.length - 1) setDemoTourStep(null);
+            else void moveDemoTour(demoTourStep + 1);
           }}
           onSkip={() => setDemoTourStep(null)}
         />
@@ -525,7 +577,7 @@ function EmptyTab({ title, copy }: { title: string; copy: string }): React.React
   return <section className="empty-tab"><h2>{title}</h2><p>{copy}</p></section>;
 }
 
-function DemoTourDialog({
+function DemoTourGuide({
   step,
   onBack,
   onNext,
@@ -536,37 +588,97 @@ function DemoTourDialog({
   onNext: () => void;
   onSkip: () => void;
 }): React.ReactElement {
-  const dialogRef = useRef<HTMLDialogElement>(null);
-  const nextButtonRef = useRef<HTMLButtonElement>(null);
+  const cardRef = useRef<HTMLElement>(null);
+  const [placement, setPlacement] = useState<{
+    top: number;
+    left: number;
+    width: number;
+    height: number;
+    cardTop: number;
+    cardLeft: number;
+  } | null>(null);
   const currentStep = DEMO_TOUR_STEPS[step];
   if (!currentStep) throw new RangeError("Unknown demo tour step.");
   const isLastStep = step === DEMO_TOUR_STEPS.length - 1;
 
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-    dialog.showModal();
-    return () => dialog.close();
-  }, []);
+  useLayoutEffect(() => {
+    let activeTarget: HTMLElement | null = null;
+    const updatePlacement = () => {
+      const target = Array.from(document.querySelectorAll<HTMLElement>(
+        `[data-tour-target="${currentStep.target}"]`,
+      )).find((element) => {
+        const bounds = element.getBoundingClientRect();
+        return bounds.width > 0 && bounds.height > 0 && getComputedStyle(element).visibility !== "hidden";
+      });
 
-  useEffect(() => {
-    nextButtonRef.current?.focus();
-  }, [step]);
+      if (!target) {
+        activeTarget = null;
+        setPlacement(null);
+        return;
+      }
 
-  return (
-    <dialog
-      ref={dialogRef}
-      className="demo-tour"
-      aria-label="Demo walkthrough"
-      onCancel={(event) => {
-        event.preventDefault();
-        onSkip();
-      }}
-      onClick={(event) => {
-        if (event.target === dialogRef.current) onSkip();
-      }}
-    >
-      <div className="tour-card">
+      if (target !== activeTarget) {
+        activeTarget = target;
+        target.focus({ preventScroll: true });
+      }
+
+      const bounds = target.getBoundingClientRect();
+      const cardBounds = cardRef.current?.getBoundingClientRect();
+      const margin = 16;
+      const cardWidth = cardBounds?.width ?? Math.min(440, window.innerWidth - margin * 2);
+      const cardHeight = cardBounds?.height ?? 220;
+      const cardLeft = Math.min(
+        Math.max(margin, bounds.left + bounds.width / 2 - cardWidth / 2),
+        window.innerWidth - cardWidth - margin,
+      );
+      const below = bounds.bottom + 12;
+      const cardTop = below + cardHeight <= window.innerHeight - margin
+        ? below
+        : Math.max(margin, bounds.top - cardHeight - 12);
+
+      setPlacement({
+        top: bounds.top,
+        left: bounds.left,
+        width: bounds.width,
+        height: bounds.height,
+        cardTop,
+        cardLeft,
+      });
+    };
+
+    updatePlacement();
+    const observer = new MutationObserver(updatePlacement);
+    observer.observe(document.body, { childList: true, subtree: true });
+    window.addEventListener("resize", updatePlacement);
+    window.addEventListener("scroll", updatePlacement, true);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", updatePlacement);
+      window.removeEventListener("scroll", updatePlacement, true);
+    };
+  }, [currentStep.target]);
+
+  return createPortal(
+    <>
+      {placement && (
+        <div
+          className="tour-spotlight"
+          aria-hidden="true"
+          style={{
+            top: placement.top,
+            left: placement.left,
+            width: placement.width,
+            height: placement.height,
+          }}
+        />
+      )}
+      <aside
+        ref={cardRef}
+        className="demo-tour-guide"
+        role="region"
+        aria-label="Guided demo tour"
+        style={placement ? { top: placement.cardTop, left: placement.cardLeft, transform: "none" } : undefined}
+      >
         <p className="tour-step-count" aria-live="polite">Step {step + 1} of {DEMO_TOUR_STEPS.length}</p>
         <h2>{currentStep.title}</h2>
         <p>{currentStep.description}</p>
@@ -574,13 +686,14 @@ function DemoTourDialog({
           <button type="button" className="text-button" onClick={onSkip}>Skip tour</button>
           <div className="tour-navigation">
             <button type="button" onClick={onBack} disabled={step === 0}>Back</button>
-            <button ref={nextButtonRef} type="button" className="primary" onClick={onNext}>
+            <button type="button" className="primary" onClick={onNext}>
               {isLastStep ? "Finish" : "Next"}
             </button>
           </div>
         </div>
-      </div>
-    </dialog>
+      </aside>
+    </>,
+    document.body,
   );
 }
 
@@ -760,7 +873,7 @@ function ChatTab({ active, setTab }: { active: import("./api/types").SessionDeta
                   active.latest_flow.flow.target_seconds,
                 )}</p>
                 <div className="version-actions">
-                  <button type="button" onClick={() => setTab("Flow")}>Open flow</button>
+                  <button type="button" data-tour-target="open-flow" onClick={() => setTab("Flow")}>Open flow</button>
                   <button className="primary" type="button" onClick={() => setTab("Rehearse")}>Rehearse</button>
                 </div>
               </>
