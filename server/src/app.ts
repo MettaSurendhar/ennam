@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { readProviderConfig } from "./config.js";
 import type { EnnamDatabase } from "./db/index.js";
 import { createSessionsRouter } from "./routes/sessions.js";
+import { createSttRouter } from "./routes/stt.js";
 import { ApiError, sendError } from "./lib/errors.js";
 import { deleteAsset } from "./db/repo/assets.js";
 
@@ -20,10 +21,12 @@ export function createApp(db: EnnamDatabase, dataDir: string): express.Express {
       ok: true,
       version: "0.1.0",
       llm: { configured: providers.llmConfigured },
+      stt: { groqConfigured: providers.groqSttConfigured },
       wispr: { configured: providers.wisprConfigured },
     });
   });
 
+  app.use("/api/stt", createSttRouter());
   app.use("/api/sessions", createSessionsRouter(db, dataDir));
 
   app.get("/api/assets/:id/file", (request, response) => {

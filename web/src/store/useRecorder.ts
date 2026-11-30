@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { ApiClientError, api } from "../api/client";
 
 type SpeechResultEventLike = Event & {
   resultIndex: number;
@@ -30,7 +31,7 @@ declare global {
 }
 
 type RecorderState = {
-  status: "idle" | "recording" | "paused" | "stopped";
+  status: "idle" | "recording" | "paused" | "transcribing" | "stopped";
   language: "ta-IN" | "en-IN";
   transcript: string;
   lowConfidence: string[];
@@ -38,7 +39,10 @@ type RecorderState = {
   level: number;
   error: string | null;
   supported: boolean;
+  groqAvailable: boolean;
+  recordingMode: "browser" | "groq";
   setLanguage: (language: "ta-IN" | "en-IN") => void;
+  setGroqAvailable: (available: boolean) => void;
   setTranscript: (text: string) => void;
   start: () => Promise<void>;
   pause: () => void;
@@ -48,6 +52,8 @@ type RecorderState = {
 };
 
 let recognition: SpeechRecognitionLike | null = null;
+let mediaRecorder: MediaRecorder | null = null;
+let recordingChunks: Blob[] = [];
 let stream: MediaStream | null = null;
 let audioContext: AudioContext | null = null;
 let analyser: AnalyserNode | null = null;
@@ -57,9 +63,10 @@ let recordingStartedAt = 0;
 let elapsedBeforePause = 0;
 let finalTranscript = "";
 let interimTranscript = "";
+let recordingGeneration = 0;
 const processedFinals = new Set<string>();
 
-function stopAnalyser(): void {
+function stopAudioMonitor(): void {
   cancelAnimationFrame(animationFrame);
   for (const track of stream?.getTracks() ?? []) track.stop();
   stream = null;
@@ -67,6 +74,14 @@ function stopAnalyser(): void {
   audioContext = null;
   analyser = null;
   window.clearInterval(timerInterval);
+}
+
+function supportsGroqRecording(): boolean {
+  return Boolean(window.MediaRecorder && navigator.mediaDevices?.getUserMedia);
+}
+
+function updateSupported(available: boolean): boolean {
+  return Boolean(window.SpeechRecognition || window.webkitSpeechRecognition || (available && supportsGroqRecording()));
 }
 
 export const useRecorder = create<RecorderState>((set, get) => ({
@@ -77,9 +92,15 @@ export const useRecorder = create<RecorderState>((set, get) => ({
   elapsedMs: 0,
   level: 0,
   error: null,
-  supported: Boolean(window.SpeechRecognition || window.webkitSpeechRecognition),
+  supported: updateSupported(false),
+  groqAvailable: false,
+  recordingMode: "browser",
 
   setLanguage: (language) => set({ language }),
+  setGroqAvailable: (available) => {
+    const groqAvailable = available && supportsGroqRecording();
+    set({ groqAvailable, supported: updateSupported(groqAvailable) });
+  },
   setTranscript: (transcript) => {
     finalTranscript = transcript;
     interimTranscript = "";
@@ -88,15 +109,22 @@ export const useRecorder = create<RecorderState>((set, get) => ({
 
   start: async () => {
     const Recognition = window.SpeechRecognition ?? window.webkitSpeechRecognition;
-    if (!Recognition) {
+    const useGroq = get().groqAvailable && supportsGroqRecording();
+    if (!useGroq && !Recognition) {
       set({ error: "This browser can't record speech. Paste or type your explanation instead, or open the app in Chrome." });
       return;
     }
 
+    const generation = ++recordingGeneration;
     try {
-      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const currentStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      if (generation !== recordingGeneration) {
+        for (const track of currentStream.getTracks()) track.stop();
+        return;
+      }
+      stream = currentStream;
       audioContext = new AudioContext();
-      const source = audioContext.createMediaStreamSource(stream);
+      const source = audioContext.createMediaStreamSource(currentStream);
       analyser = audioContext.createAnalyser();
       analyser.fftSize = 256;
       source.connect(analyser);
@@ -110,78 +138,151 @@ export const useRecorder = create<RecorderState>((set, get) => ({
       };
       sampleLevel();
 
-      recognition = new Recognition();
-      recognition.continuous = true;
-      recognition.interimResults = true;
-      recognition.lang = get().language;
-      recognition.onresult = (event) => {
-        let finalText = "";
-        let interimText = "";
-        const low: string[] = [];
-        for (let index = event.resultIndex; index < event.results.length; index += 1) {
-          const result = event.results[index];
-          if (!result) continue;
-          const alternative = result[0];
-          if (alternative.confidence > 0 && alternative.confidence < 0.75) low.push(alternative.transcript);
-          if (result.isFinal) {
-            const text = alternative.transcript.trim();
-            const key = `${index}:${text}`;
-            if (!processedFinals.has(key)) {
-              processedFinals.add(key);
-              finalText += `${text} `;
-            }
-          }
-          else interimText += alternative.transcript;
-        }
-        finalTranscript += finalText;
-        interimTranscript = interimText;
-        set((state) => ({
-          transcript: `${finalTranscript}${interimTranscript}`,
-          lowConfidence: [...new Set([...state.lowConfidence, ...low])],
-        }));
-      };
-      recognition.onerror = (event) => {
-        if (event.error === "not-allowed" || event.error === "service-not-allowed") {
-          set({ error: "Microphone access is blocked. Allow it in the browser's site settings, then press Record again.", status: "idle" });
-        } else if (event.error === "no-speech") {
-          set({ error: "I couldn't hear that clearly. Move closer to the phone and record the last part again." });
-        } else {
-          set({ error: "This browser couldn't record speech. Paste or type your explanation instead." });
-        }
-      };
-      recognition.onend = () => {
-        if (get().status === "recording") recognition?.start();
-      };
-
-      recognition.start();
-      set({ status: "recording", elapsedMs: 0, error: null });
-      recordingStartedAt = Date.now();
-      elapsedBeforePause = 0;
       finalTranscript = get().transcript;
       interimTranscript = "";
       processedFinals.clear();
+      elapsedBeforePause = 0;
+
+      if (useGroq) {
+        const mimeType = ["audio/webm;codecs=opus", "audio/webm", "audio/ogg;codecs=opus", "audio/mp4"]
+          .find((type) => MediaRecorder.isTypeSupported(type));
+        mediaRecorder = mimeType
+          ? new MediaRecorder(currentStream, { mimeType })
+          : new MediaRecorder(currentStream);
+        const currentRecorder = mediaRecorder;
+        recordingChunks = [];
+        currentRecorder.ondataavailable = (event) => {
+          if (event.data.size > 0) recordingChunks.push(event.data);
+        };
+        currentRecorder.onerror = () => {
+          if (generation !== recordingGeneration) return;
+          recordingGeneration += 1;
+          stopAudioMonitor();
+          mediaRecorder = null;
+          set({ status: "stopped", level: 0, error: "The audio recording failed. Try again or type your explanation." });
+        };
+        currentRecorder.onstop = () => {
+          const blob = new Blob(recordingChunks, { type: currentRecorder.mimeType || "audio/webm" });
+          recordingChunks = [];
+          if (mediaRecorder === currentRecorder) mediaRecorder = null;
+          stopAudioMonitor();
+          if (generation !== recordingGeneration) return;
+          if (!blob.size) {
+            set({ status: "stopped", level: 0, error: "No audio was captured. Try recording again or type your explanation." });
+            return;
+          }
+
+          set({ status: "transcribing", level: 0, error: null });
+          void api.transcribeAudio(blob).then(({ text }) => {
+            if (generation !== recordingGeneration) return;
+            finalTranscript = [finalTranscript.trim(), text.trim()].filter(Boolean).join(" ");
+            set({ transcript: finalTranscript, status: "stopped", error: null });
+          }).catch((error: unknown) => {
+            if (generation !== recordingGeneration) return;
+            set({
+              status: "stopped",
+              error: error instanceof ApiClientError
+                ? error.message
+                : "Groq transcription failed. Try recording again or type your explanation.",
+            });
+          });
+        };
+        currentRecorder.start();
+        set({ status: "recording", recordingMode: "groq", elapsedMs: 0, error: null });
+      } else if (Recognition) {
+        recognition = new Recognition();
+        recognition.continuous = true;
+        recognition.interimResults = true;
+        recognition.lang = get().language;
+        recognition.onresult = (event) => {
+          if (generation !== recordingGeneration) return;
+          let finalText = "";
+          let interimText = "";
+          const low: string[] = [];
+          for (let index = event.resultIndex; index < event.results.length; index += 1) {
+            const result = event.results[index];
+            if (!result) continue;
+            const alternative = result[0];
+            if (alternative.confidence > 0 && alternative.confidence < 0.75) low.push(alternative.transcript);
+            if (result.isFinal) {
+              const text = alternative.transcript.trim();
+              const key = `${index}:${text}`;
+              if (!processedFinals.has(key)) {
+                processedFinals.add(key);
+                finalText += `${text} `;
+              }
+            } else {
+              interimText += alternative.transcript;
+            }
+          }
+          finalTranscript += finalText;
+          interimTranscript = interimText;
+          set((state) => ({
+            transcript: `${finalTranscript}${interimTranscript}`,
+            lowConfidence: [...new Set([...state.lowConfidence, ...low])],
+          }));
+        };
+        recognition.onerror = (event) => {
+          if (generation !== recordingGeneration) return;
+          if (event.error === "not-allowed" || event.error === "service-not-allowed") {
+            set({ error: "Microphone access is blocked. Allow it in the browser's site settings, then press Record again.", status: "idle" });
+          } else if (event.error === "no-speech") {
+            set({ error: "I couldn't hear that clearly. Move closer to the phone and record the last part again." });
+          } else {
+            set({ error: "This browser couldn't record speech. Paste or type your explanation instead." });
+          }
+        };
+        recognition.onend = () => {
+          if (generation === recordingGeneration && get().status === "recording") recognition?.start();
+        };
+        recognition.start();
+        set({ status: "recording", recordingMode: "browser", elapsedMs: 0, error: null });
+      } else {
+        throw new Error("Speech recognition is unavailable.");
+      }
+
+      recordingStartedAt = Date.now();
       timerInterval = window.setInterval(() => {
         if (get().status === "recording") set({ elapsedMs: elapsedBeforePause + Date.now() - recordingStartedAt });
       }, 250);
     } catch (error) {
-      stopAnalyser();
+      if (generation !== recordingGeneration) return;
+      recognition?.abort();
+      recognition = null;
+      if (mediaRecorder) {
+        mediaRecorder.onstop = null;
+        mediaRecorder.onerror = null;
+        mediaRecorder.ondataavailable = null;
+        if (mediaRecorder.state !== "inactive") mediaRecorder.stop();
+      }
+      stopAudioMonitor();
+      mediaRecorder = null;
+      recordingChunks = [];
       if (error instanceof DOMException && error.name === "NotAllowedError") {
         set({ error: "Microphone access is blocked. Allow it in the browser's site settings, then press Record again.", status: "idle" });
       } else {
-        set({ error: "I couldn't hear that clearly. Move closer to the phone and record the last part again.", status: "idle" });
+        set({ error: "I couldn't start recording. Check microphone access and try again.", status: "idle" });
       }
     }
   },
 
   pause: () => {
-    recognition?.stop();
+    if (get().recordingMode === "groq" && mediaRecorder?.state === "recording") {
+      mediaRecorder.pause();
+    } else {
+      recognition?.stop();
+    }
     elapsedBeforePause = get().elapsedMs;
     window.clearInterval(timerInterval);
     set({ status: "paused" });
   },
 
   resume: () => {
-    recognition?.start();
+    if (get().recordingMode === "groq" && mediaRecorder?.state === "paused") {
+      mediaRecorder.resume();
+    } else {
+      recognition?.start();
+    }
     recordingStartedAt = Date.now();
     timerInterval = window.setInterval(() => {
       if (get().status === "recording") set({ elapsedMs: elapsedBeforePause + Date.now() - recordingStartedAt });
@@ -190,16 +291,31 @@ export const useRecorder = create<RecorderState>((set, get) => ({
   },
 
   stop: () => {
+    window.clearInterval(timerInterval);
+    if (get().recordingMode === "groq" && mediaRecorder && mediaRecorder.state !== "inactive") {
+      set({ status: "transcribing", level: 0, error: null });
+      mediaRecorder.stop();
+      return;
+    }
     recognition?.stop();
     recognition = null;
-    stopAnalyser();
+    stopAudioMonitor();
     set({ status: "stopped", level: 0 });
   },
 
   reset: () => {
+    recordingGeneration += 1;
     recognition?.abort();
     recognition = null;
-    stopAnalyser();
+    if (mediaRecorder) {
+      mediaRecorder.onstop = null;
+      mediaRecorder.onerror = null;
+      mediaRecorder.ondataavailable = null;
+      if (mediaRecorder.state !== "inactive") mediaRecorder.stop();
+    }
+    mediaRecorder = null;
+    recordingChunks = [];
+    stopAudioMonitor();
     finalTranscript = "";
     interimTranscript = "";
     elapsedBeforePause = 0;

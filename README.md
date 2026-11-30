@@ -21,7 +21,7 @@ No API keys or `.env` file are needed to start. Demo sessions are available offl
 
 ## What it does
 
-- **Record** in Tamil, English or both, with a live waveform and editable transcript.
+- **Record** in Tamil, English or a mix, with a live waveform and editable transcript. With Groq configured, transcription appears after you stop; without a key, browser speech recognition remains available.
 - **Take an interactive guided tour** that spotlights each control and advances as you click through the saved demo, Flow, slides and rehearsal—no microphone or API key needed.
 - **Create a talk** from the transcript as an English script with an opening, parts and a closing.
 - **Add slides** from images or PDF pages and pair them with parts of the talk.
@@ -45,16 +45,17 @@ The mobile rehearsal screen keeps the script and playback controls in reach.
 
 ## Configuration
 
-All settings are optional. See [.env.example](.env.example).
+The app and offline demo work without any keys. To use Groq for both transcription and talk generation, copy [.env.example](.env.example) to `.env`, add your Groq key to `LLM_API_KEY`, then run `docker compose up --build`. Audio is sent to Groq only after you stop recording. Its transcript may use Tamil script rather than romanized Tanglish.
 
 | Variable | Purpose | Default |
 |---|---|---|
 | `PORT` | HTTP port | `3000` |
 | `DATA_DIR` | SQLite file and uploads | `./data` |
-| `LLM_PROVIDER` | `gemini` or `openai-compatible` | `gemini` |
-| `LLM_API_KEY` | Key for the AI step | Empty (feature shows "key not set") |
-| `LLM_MODEL` | Model name from your provider's current list | Empty |
-| `LLM_BASE_URL` | Base URL for `openai-compatible` providers | Empty |
+| `LLM_PROVIDER` | `gemini` or `openai-compatible` | `openai-compatible` |
+| `LLM_API_KEY` | Server-side key for Groq transcription and AI steps | Empty (feature shows "key not set") |
+| `LLM_MODEL` | Talk-generation model | `openai/gpt-oss-20b` |
+| `LLM_BASE_URL` | OpenAI-compatible provider base URL | `https://api.groq.com/openai/v1` |
+| `STT_MODEL` | Audio transcription model | `whisper-large-v3-turbo` |
 | `WISPR_API_KEY` | Optional Wispr Flow transcription | Empty (browser speech is used) |
 | `WISPR_API_BASE` | Wispr API base URL | Empty |
 | `MAX_UPLOAD_MB` | Per-file upload limit | `15` |

@@ -12,7 +12,7 @@ export interface LlmProvider {
 
 export function getLlmConfig(): { provider: string; apiKey: string; model: string; baseUrl: string } {
   return {
-    provider: process.env.LLM_PROVIDER?.trim() || "gemini",
+    provider: process.env.LLM_PROVIDER?.trim() || "openai-compatible",
     apiKey: process.env.LLM_API_KEY?.trim() || "",
     model: process.env.LLM_MODEL?.trim() || "",
     baseUrl: process.env.LLM_BASE_URL?.trim() || "",

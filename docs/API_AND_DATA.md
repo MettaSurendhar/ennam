@@ -4,10 +4,11 @@
 ```
 PORT=3000
 DATA_DIR=./data
-LLM_PROVIDER=gemini            # gemini | openai-compatible
+LLM_PROVIDER=openai-compatible # gemini | openai-compatible
 LLM_API_KEY=
-LLM_MODEL=                     # a current model name from your provider's docs
-LLM_BASE_URL=                  # openai-compatible only, e.g. http://host.docker.internal:11434/v1
+LLM_MODEL=openai/gpt-oss-20b
+LLM_BASE_URL=https://api.groq.com/openai/v1
+STT_MODEL=whisper-large-v3-turbo
 WISPR_API_KEY=
 WISPR_API_BASE=                # read Wispr's current API docs for the base URL
 MAX_UPLOAD_MB=15
@@ -18,14 +19,14 @@ The app starts when every variable is empty. Never hard-code a model name or bas
 ```json
 { "error": { "code": "KEY_NOT_SET", "message": "No AI key is set." } }
 ```
-Codes: `KEY_NOT_SET` (503), `VALIDATION_ERROR` (400), `NOT_FOUND` (404), `READ_ONLY_DEMO` (403), `UPLOAD_TOO_LARGE` (413), `UNSUPPORTED_FILE` (415), `RATE_LIMITED` (429), `LLM_FAILED` (502), `LLM_BAD_OUTPUT` (502), `INTERNAL` (500).
+Codes: `KEY_NOT_SET` (503), `VALIDATION_ERROR` (400), `NOT_FOUND` (404), `READ_ONLY_DEMO` (403), `UPLOAD_TOO_LARGE` (413), `UNSUPPORTED_FILE` (415), `RATE_LIMITED` (429), `LLM_FAILED` (502), `LLM_BAD_OUTPUT` (502), `STT_FAILED` (502 or 503), `INTERNAL` (500).
 
 ## 3. Endpoints
 All JSON unless stated. Header `X-Client-Id: <uuid>` identifies the browser (sessions are filtered by it; demo sessions are visible to all).
 
 | Method and path | Purpose | Notes |
 |---|---|---|
-| `GET /api/health` | Liveness and config | `{ ok, version, llm: { configured }, wispr: { configured } }` |
+| `GET /api/health` | Liveness and config | `{ ok, version, llm: { configured }, stt: { groqConfigured }, wispr: { configured } }` |
 | `GET /api/sessions` | List sessions | Own sessions plus demo sessions, newest first |
 | `POST /api/sessions` | Create | `{ title?, mode?: "presentation" \| "post", target_seconds? }` |
 | `GET /api/sessions/:id` | Full session | Session, messages, latest flow version, assets, segment assignments, last rehearsals |
@@ -44,9 +45,10 @@ All JSON unless stated. Header `X-Client-Id: <uuid>` identifies the browser (ses
 | `PUT /api/sessions/:id/segments/:segId/asset` | Assign slide | `{ asset_id: string \| null }` |
 | `POST /api/sessions/:id/rehearsals` | Save a rehearsal | `{ version_id, wpm, duration_ms, target_ms, per_segment: [{ segment_id, ms }] }` |
 | `GET /api/sessions/:id/export?format=md\|txt\|json` | Export | Current version (P1) |
+| `POST /api/stt/groq` | Groq audio transcription | `multipart` audio field, maximum 25 MB; returns `{ text }`; requires `LLM_API_KEY`, `LLM_BASE_URL` and `STT_MODEL` |
 | `POST /api/stt/wispr` | Wispr transcription (P2) | `multipart` WAV, returns `{ text }`; `KEY_NOT_SET` if no key |
 
-Rate limit `/generate` and `/revise` (for example 10 per minute per client).
+Rate limit `/generate`, `/revise` and `/stt/groq` (10 per minute per client).
 
 ## 4. Flow JSON (zod schema in `server/src/llm/schema.ts`, TypeScript types in `web/src/api/types.ts`)
 
@@ -158,6 +160,7 @@ interface LlmProvider {
 ```
 - `gemini.ts` and `openaiCompatible.ts` implement it with plain `fetch`. Read the provider's current REST docs. Ask for JSON output where the API supports it.
 - If `LLM_API_KEY` is empty (and `LLM_BASE_URL` is empty for local models), throw `KEY_NOT_SET` before any network call.
+- Groq transcription uses the same server-side key and configurable OpenAI-compatible base URL as talk generation. `STT_MODEL` is configured separately. The app omits the language parameter and lets the model infer it from audio; mixed Tamil-English accuracy and romanized Tanglish output are not guaranteed.
 - `generate` flow: build prompt, call provider, `JSON.parse`, validate with zod, check markup, on failure retry once with the validation error appended, then `LLM_BAD_OUTPUT`.
 
 ## 7. Prompts (`server/src/llm/prompts.ts`)

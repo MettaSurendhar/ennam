@@ -25,7 +25,7 @@ In: features in `FEATURES.md`. Out: accounts and login, multi-user sharing, mobi
 ```mermaid
 flowchart LR
   subgraph Browser
-    UI[React UI] --> REC[Recorder + Web Speech]
+    UI[React UI] --> REC[Recorder + Web Speech or Groq STT]
     UI --> REH[Rehearsal engine: timing, highlight, TTS]
     UI --> PDF[pdf.js page renderer]
   end
@@ -33,7 +33,7 @@ flowchart LR
   API --> DB[(SQLite)]
   API --> FS[(data/uploads)]
   API --> LLM[LLM provider via env]
-  API --> WIS[Wispr API, optional]
+  API --> GROQ[Groq transcription, optional]
 ```
 
 One container. Express serves the built web app at `/` and the API at `/api`. SQLite file and uploads live in `DATA_DIR` (a Docker volume). No accounts: each browser gets an anonymous `client_id` (UUID in localStorage, sent as `X-Client-Id`) so sessions are separated per browser. Demo sessions have no owner, are read-only, and can be duplicated into the user's own sessions.
@@ -49,7 +49,7 @@ One container. Express serves the built web app at `/` and the API at `/api`. SQ
 | Validation | zod | Same schema checks API input and LLM output |
 | PDF to images | pdfjs-dist in the browser | Faithful slide pages, no server dependencies |
 | PPTX (P2) | jszip on the server | Extract text, notes and embedded images, no LibreOffice |
-| Speech to text | Web Speech API (default), Wispr API (optional) | Key-free default, better engine when a key exists |
+| Speech to text | Web Speech API (no-key fallback), Groq transcription (optional) | Keep the app key-free; use server-side Groq transcription after Stop when configured |
 | Text to speech | speechSynthesis | Offline, free |
 
 better-sqlite3 uses a native module. Use a Debian-based Node image (`node:20-bookworm-slim`), install `python3 make g++` in the build stage as a fallback, and copy only production `node_modules` into the runtime stage.
@@ -97,8 +97,8 @@ ennam/
 ## 8. Runtime flows
 
 **Record to talk**
-1. User opens or creates a session and taps Record. `useRecorder` starts Web Speech (`ta-IN` or `en-IN`) and an AnalyserNode that drives the waveform.
-2. Interim and final results stream into the transcript editor. Low-confidence results are marked.
+1. User opens or creates a session and taps Record. `useRecorder` captures audio and an AnalyserNode drives the waveform.
+2. With Groq configured, audio is uploaded after Stop for transcription and then shown in the editable transcript. Without a Groq key, Web Speech (`ta-IN` or `en-IN`) streams results and marks low-confidence phrases.
 3. User stops, edits the transcript, optionally sets a target time, presses "Create my talk".
 4. `POST /api/sessions/:id/generate` stores a `transcript` message, calls the LLM, validates, stores a `flow_versions` row and an assistant `flow` message.
 5. UI shows the segments, questions, and flags. Segments settle onto the timeline ribbon.
@@ -117,13 +117,14 @@ ennam/
 | App start, sessions, demo, slides, rehearse, export | Works |
 | Record and transcript | Works in Chrome (Web Speech). Typing and pasting always work |
 | Create my talk, revise | Banner: "No AI key is set. Open the demo talk to see the result, or add LLM_API_KEY and restart." API returns `503 KEY_NOT_SET` |
-| Wispr transcription | Hidden or disabled, browser speech is used |
+| Groq transcription | Browser speech is used |
+| Wispr transcription | Hidden or disabled |
 
 ## 10. Dependencies, cost and fallbacks (for the pitch deck)
 | Dependency | Role | If it gets costly or stops |
 |---|---|---|
-| Web Speech API | Default transcription | Type or paste the transcript. Switch to Wispr or an audio-capable model |
-| Wispr Flow API (optional) | Higher-quality transcription | Falls back to Web Speech automatically. API access needs approval from Wispr |
+| Web Speech API | No-key transcription fallback | Type or paste the transcript |
+| Groq Whisper API (optional) | Audio transcription after Stop | Use Web Speech or type/paste if the key is not configured |
 | LLM provider | Transcript to talk, revisions | Swap provider by env. A local model through Ollama works with `LLM_PROVIDER=openai-compatible` and `LLM_BASE_URL=http://host.docker.internal:11434/v1` |
 | speechSynthesis | Read-aloud | Rehearsal still works on the clock without audio |
 | SQLite | Storage | Local file, no cost |
@@ -134,8 +135,8 @@ Measure tokens per session during testing and put the real cost per session in t
 - Keys stay on the server. Never send them to the browser. Wispr and LLM calls go through the API.
 - Uploads: allow png, jpg, webp, pdf (P2: pptx). Check MIME and extension, cap size with `MAX_UPLOAD_MB`, cap images per session, random filenames, never build paths from user input.
 - Parameterized SQL only. Same-origin only (no open CORS). Basic security headers. Simple in-memory rate limit on `/generate` and `/revise`.
-- Data is stored locally in SQLite on the host. Transcripts leave the machine only when the user presses "Create my talk" or sends a revision. The UI says so in one plain sentence.
-- Chrome's Web Speech sends audio to the browser vendor's service. Say this in the UI near the Record button.
+- Data is stored locally in SQLite on the host. With Groq configured, audio leaves the machine only after the user stops recording; the transcript is editable before talk generation. Without a key, browser speech recognition may send audio to the browser's speech service.
+- Keep the Groq key on the server. Say near the Record button when audio will be sent to Groq after Stop.
 
 ## 12. Docker
 
@@ -150,10 +151,11 @@ services:
     environment:
       PORT: "3000"
       DATA_DIR: /app/data
-      LLM_PROVIDER: ${LLM_PROVIDER:-gemini}
+      LLM_PROVIDER: ${LLM_PROVIDER:-openai-compatible}
       LLM_API_KEY: ${LLM_API_KEY:-}
       LLM_MODEL: ${LLM_MODEL:-}
       LLM_BASE_URL: ${LLM_BASE_URL:-}
+      STT_MODEL: ${STT_MODEL:-}
       WISPR_API_KEY: ${WISPR_API_KEY:-}
       WISPR_API_BASE: ${WISPR_API_BASE:-}
     volumes:

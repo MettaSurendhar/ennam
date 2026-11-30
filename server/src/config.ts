@@ -1,13 +1,19 @@
 export type ProviderConfig = {
   llmProvider: string;
   llmConfigured: boolean;
+  groqSttConfigured: boolean;
   wisprConfigured: boolean;
 };
 
 export function readProviderConfig(): ProviderConfig {
+  const llmProvider = process.env.LLM_PROVIDER?.trim() || "openai-compatible";
+  const apiKey = process.env.LLM_API_KEY?.trim() || "";
+  const baseUrl = process.env.LLM_BASE_URL?.trim() || "";
+  const sttModel = process.env.STT_MODEL?.trim() || "";
   return {
-    llmProvider: process.env.LLM_PROVIDER ?? "gemini",
-    llmConfigured: Boolean(process.env.LLM_API_KEY?.trim()),
+    llmProvider,
+    llmConfigured: Boolean(apiKey),
+    groqSttConfigured: Boolean(apiKey && llmProvider === "openai-compatible" && baseUrl && sttModel),
     wisprConfigured: Boolean(process.env.WISPR_API_KEY?.trim()),
   };
 }

@@ -33,6 +33,24 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
 }
 
 export const api = {
+  getHealth: () => request<{
+    ok: boolean;
+    llm: { configured: boolean };
+    stt: { groqConfigured: boolean };
+  }>("/api/health"),
+  transcribeAudio: async (audio: Blob): Promise<{ text: string }> => {
+    const form = new FormData();
+    const extension = audio.type.includes("ogg") ? "ogg" : audio.type.includes("mp4") ? "m4a" : "webm";
+    form.append("audio", audio, `recording.${extension}`);
+    const headers = new Headers();
+    headers.set("X-Client-Id", clientId());
+    const response = await fetch("/api/stt/groq", { method: "POST", headers, body: form });
+    const body = await response.json();
+    if (!response.ok) {
+      throw new ApiClientError(body.error?.code ?? "INTERNAL", body.error?.message ?? "Transcription failed.");
+    }
+    return body as { text: string };
+  },
   listSessions: () => request<Session[]>("/api/sessions"),
   createSession: (title: string) =>
     request<Session>("/api/sessions", {

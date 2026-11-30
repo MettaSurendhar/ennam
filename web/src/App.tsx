@@ -715,8 +715,23 @@ function ChatTab({ active, setTab }: { active: import("./api/types").SessionDeta
   const [editingTranscript, setEditingTranscript] = useState(!transcript);
   const [recorderSheetOpen, setRecorderSheetOpen] = useState(true);
   const [generationStep, setGenerationStep] = useState<"Reading" | "Writing" | "Marking delivery" | null>(null);
+  const [speechSetupError, setSpeechSetupError] = useState(false);
   const readOnly = active.session.is_demo === 1;
   const initialTranscriptRef = useRef(savedTranscript);
+
+  useEffect(() => {
+    let activeRequest = true;
+    void api.getHealth().then((health) => {
+      if (activeRequest) recorder.setGroqAvailable(health.stt.groqConfigured);
+    }).catch(() => {
+      if (!activeRequest) return;
+      recorder.setGroqAvailable(false);
+      setSpeechSetupError(true);
+    });
+    return () => {
+      activeRequest = false;
+    };
+  }, [recorder.setGroqAvailable]);
 
   useEffect(() => {
     if (!recorder.transcript) setSavedTranscript(transcript?.content ?? "");
@@ -785,7 +800,7 @@ function ChatTab({ active, setTab }: { active: import("./api/types").SessionDeta
   };
 
   const createTalk = async () => {
-    const text = (transcript?.content ?? savedTranscript).trim();
+    const text = savedTranscript.trim();
     if (!text) return;
     setGenerating(true);
     setGenerateError(null);
@@ -803,7 +818,7 @@ function ChatTab({ active, setTab }: { active: import("./api/types").SessionDeta
       useSessions.setState({ status: "Talk created" });
     } catch (error) {
       if (error instanceof ApiClientError && error.code === "KEY_NOT_SET") {
-        setGenerateError("No AI key is set, so I can't create the talk. Open the demo talk to see an example, or add LLM_API_KEY and restart the app.");
+        setGenerateError("No AI key is set, so I can't create the talk. Open the demo talk to see an example, or add your Groq settings to .env and restart the app.");
       } else {
         setGenerateError(error instanceof Error ? error.message : "The talk could not be created.");
       }
@@ -890,16 +905,23 @@ function ChatTab({ active, setTab }: { active: import("./api/types").SessionDeta
           {recorder.supported ? (
             <>
               <KolamWave level={recorder.level} />
-              <div className="recording-status">
-                <strong>{recorder.status === "recording" ? "Recording" : recorder.status === "paused" ? "Paused" : recorder.status === "stopped" ? "Stopped" : "Ready"}</strong>
+              <div className="recording-status" role="status" aria-live="polite">
+                <strong>{recorder.status === "recording" ? "Recording" : recorder.status === "paused" ? "Paused" : recorder.status === "transcribing" ? "Transcribing with Groq" : recorder.status === "stopped" ? "Stopped" : "Ready"}</strong>
                 <time className="timer">{elapsed}</time>
               </div>
-              <div className="language-toggle" aria-label="Recognition language">
-                <button type="button" className={recorder.language === "ta-IN" ? "active" : ""} aria-pressed={recorder.language === "ta-IN"} onClick={() => recorder.setLanguage("ta-IN")}>தமிழ்</button>
-                <button type="button" className={recorder.language === "en-IN" ? "active" : ""} aria-pressed={recorder.language === "en-IN"} onClick={() => recorder.setLanguage("en-IN")}>English</button>
-              </div>
+              {recorder.groqAvailable ? (
+                <p className="speech-notice">After Stop, your audio is sent to Groq for transcription. Mixed speech may vary, and the transcript may use Tamil script.</p>
+              ) : (
+                <>
+                  <div className="language-toggle" aria-label="Recognition language">
+                    <button type="button" className={recorder.language === "ta-IN" ? "active" : ""} aria-pressed={recorder.language === "ta-IN"} onClick={() => recorder.setLanguage("ta-IN")}>தமிழ்</button>
+                    <button type="button" className={recorder.language === "en-IN" ? "active" : ""} aria-pressed={recorder.language === "en-IN"} onClick={() => recorder.setLanguage("en-IN")}>English</button>
+                  </div>
+                  <p className="speech-notice">Browser speech recognition may send audio to the browser's speech service.</p>
+                </>
+              )}
               <div className="record-controls">
-                {recorder.status !== "recording" && recorder.status !== "paused" && (
+                {recorder.status !== "recording" && recorder.status !== "paused" && recorder.status !== "transcribing" && (
                   <button className="record-button" type="button" title="Record" aria-label="Record" onClick={() => void recorder.start()}><Mic size={24} /></button>
                 )}
                 {recorder.status === "recording" && (
@@ -921,6 +943,7 @@ function ChatTab({ active, setTab }: { active: import("./api/types").SessionDeta
           ) : (
             <p className="speech-notice" role="status">This browser can't record speech. Paste or type your explanation instead, or open the app in Chrome.</p>
           )}
+          {speechSetupError && <p className="speech-notice" role="status">Could not check Groq speech setup. Browser speech recognition will be used if available.</p>}
           {recorder.error && <p className="error" role="alert">{recorder.error}</p>}
           {(!transcript || editingTranscript) ? (
             <>
@@ -961,7 +984,7 @@ function ChatTab({ active, setTab }: { active: import("./api/types").SessionDeta
             </div>
             <span className="saved-indicator" role="status">{savedTranscript.trim() ? "Saved" : "Not saved"}</span>
             {!active.latest_flow && (
-              <button type="button" disabled={!savedTranscript.trim() || generating} onClick={() => void createTalk()}>
+              <button type="button" disabled={!savedTranscript.trim() || generating || recorder.status === "recording" || recorder.status === "paused" || recorder.status === "transcribing"} onClick={() => void createTalk()}>
                 {generating ? <><Play size={18} /> Creating</> : generateError ? <><Mic size={18} /> Retry</> : <><Play size={18} /> Create my talk</>}
               </button>
             )}

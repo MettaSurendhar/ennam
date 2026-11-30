@@ -10,6 +10,7 @@ export type ErrorCode =
   | "RATE_LIMITED"
   | "LLM_FAILED"
   | "LLM_BAD_OUTPUT"
+  | "STT_FAILED"
   | "INTERNAL";
 
 export class ApiError extends Error {

@@ -1,0 +1,72 @@
+import { z } from "zod";
+import { ApiError } from "../lib/errors.js";
+
+type GroqConfig = {
+  apiKey: string;
+  baseUrl: string;
+  model: string;
+};
+
+const transcriptionSchema = z.object({ text: z.string().trim().min(1) });
+
+export function requireGroqSttConfig(): GroqConfig {
+  const apiKey = process.env.LLM_API_KEY?.trim() || "";
+  if (!apiKey) throw new ApiError(503, "KEY_NOT_SET", "No AI key is set.");
+
+  const provider = process.env.LLM_PROVIDER?.trim() || "openai-compatible";
+  const baseUrl = process.env.LLM_BASE_URL?.trim() || "";
+  const model = process.env.STT_MODEL?.trim() || "";
+  if (provider !== "openai-compatible" || !baseUrl || !model) {
+    throw new ApiError(503, "STT_FAILED", "Groq speech transcription is not configured. Check LLM_PROVIDER, LLM_BASE_URL and STT_MODEL.");
+  }
+  return { apiKey, baseUrl: baseUrl.replace(/\/$/, ""), model };
+}
+
+function audioExtension(mimeType: string): string {
+  if (mimeType.includes("ogg")) return "ogg";
+  if (mimeType.includes("mp4") || mimeType.includes("m4a")) return "m4a";
+  if (mimeType.includes("wav")) return "wav";
+  if (mimeType.includes("mpeg") || mimeType.includes("mp3")) return "mp3";
+  return "webm";
+}
+
+export async function transcribeWithGroq(
+  audio: Buffer,
+  mimeType: string,
+  config: GroqConfig,
+): Promise<string> {
+  const audioBytes = new ArrayBuffer(audio.byteLength);
+  new Uint8Array(audioBytes).set(audio);
+  const form = new FormData();
+  form.set("file", new Blob([audioBytes], { type: mimeType }), `recording.${audioExtension(mimeType)}`);
+  form.set("model", config.model);
+  form.set("response_format", "json");
+
+  let response: Response;
+  try {
+    response = await fetch(`${config.baseUrl}/audio/transcriptions`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${config.apiKey}` },
+      body: form,
+      signal: AbortSignal.timeout(120000),
+    });
+  } catch {
+    throw new ApiError(502, "STT_FAILED", "Groq transcription could not be reached. Check your connection and try again.");
+  }
+
+  if (!response.ok) {
+    throw new ApiError(502, "STT_FAILED", `Groq transcription failed with HTTP ${response.status}. Check the model and audio format.`);
+  }
+
+  let body: unknown;
+  try {
+    body = await response.json();
+  } catch {
+    throw new ApiError(502, "STT_FAILED", "Groq returned an unreadable transcription response.");
+  }
+  const result = transcriptionSchema.safeParse(body);
+  if (!result.success) {
+    throw new ApiError(502, "STT_FAILED", "Groq returned an empty or invalid transcription.");
+  }
+  return result.data.text;
+}
