@@ -1,7 +1,7 @@
 import express, { type Request, type Response } from "express";
 import multer from "multer";
 import { ApiError, sendError } from "../lib/errors.js";
-import { requireGroqSttConfig, transcribeWithGroq } from "../stt/groq.js";
+import { groqSttLanguageSchema, requireGroqSttConfig, transcribeWithGroq } from "../stt/groq.js";
 
 const maxAudioBytes = 25 * 1024 * 1024;
 const allowedAudioTypes = new Set([
@@ -80,6 +80,11 @@ export function createSttRouter(): express.Router {
         sendError(response, new ApiError(415, "UNSUPPORTED_FILE", "Upload a supported audio recording."));
         return;
       }
+      const language = groqSttLanguageSchema.safeParse(request.body?.language);
+      if (!language.success) {
+        sendError(response, new ApiError(400, "VALIDATION_ERROR", "Choose Tamil/Tanglish or English for transcription."));
+        return;
+      }
 
       let config: ReturnType<typeof requireGroqSttConfig>;
       try {
@@ -93,7 +98,7 @@ export function createSttRouter(): express.Router {
         return;
       }
 
-      void transcribeWithGroq(file.buffer, file.mimetype, config)
+      void transcribeWithGroq(file.buffer, file.mimetype, config, language.data)
         .then((text) => response.json({ text }))
         .catch((transcriptionError: unknown) => {
           if (transcriptionError instanceof ApiError) {

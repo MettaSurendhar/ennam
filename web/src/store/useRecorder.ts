@@ -109,6 +109,7 @@ export const useRecorder = create<RecorderState>((set, get) => ({
 
   start: async () => {
     const Recognition = window.SpeechRecognition ?? window.webkitSpeechRecognition;
+    const language = get().language;
     const useGroq = get().groqAvailable && supportsGroqRecording();
     if (!useGroq && !Recognition) {
       set({ error: "This browser can't record speech. Paste or type your explanation instead, or open the app in Chrome." });
@@ -173,7 +174,7 @@ export const useRecorder = create<RecorderState>((set, get) => ({
           }
 
           set({ status: "transcribing", level: 0, error: null });
-          void api.transcribeAudio(blob).then(({ text }) => {
+          void api.transcribeAudio(blob, language === "ta-IN" ? "ta" : "en").then(({ text }) => {
             if (generation !== recordingGeneration) return;
             finalTranscript = [finalTranscript.trim(), text.trim()].filter(Boolean).join(" ");
             set({ transcript: finalTranscript, status: "stopped", error: null });
@@ -193,7 +194,7 @@ export const useRecorder = create<RecorderState>((set, get) => ({
         recognition = new Recognition();
         recognition.continuous = true;
         recognition.interimResults = true;
-        recognition.lang = get().language;
+        recognition.lang = language;
         recognition.onresult = (event) => {
           if (generation !== recordingGeneration) return;
           let finalText = "";

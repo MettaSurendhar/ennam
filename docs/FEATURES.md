@@ -15,7 +15,7 @@ Priorities: **P0** must ship (the submission fails without it), **P1** should sh
 
 **F3. Record and transcribe**
 - Record button, pause/resume, timer and live kolam waveform. Without an AI key, use Web Speech with a Tamil / English language toggle and an editable live transcript.
-- When Groq is configured, capture audio in the browser and transcribe after Stop. Let the model detect the language; mixed-language accuracy can vary. Show the editable transcript before generation; it may use Tamil script.
+- When Groq is configured, capture audio in the browser and transcribe after Stop. Let users choose Tamil/Tanglish or English; send that language to the transcription model. Show the editable transcript before generation; Tamil speech may appear in Tamil script.
 - Stop leads to an editable transcript. Typing or pasting a transcript always works, including when speech is unsupported (show a plain message, not an error).
 
 **F4. Create my talk**

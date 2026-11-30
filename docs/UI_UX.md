@@ -69,7 +69,7 @@ First-time users can choose "Take a quick tour" to spotlight the real controls f
    Chrome processes speech audio with its own service.
 ```
 - Record button is `--kumkum`, 72 px, with a clear label for screen readers ("Record", "Stop recording").
-- Without a configured Groq key, the language toggle sets browser recognition language. When Groq is configured, capture audio and transcribe it after Stop; let the model detect the language. Mixed-language accuracy can vary, and the result may use Tamil script, so keep the transcript editable.
+- The language toggle sets browser recognition language without a Groq key. With Groq, it sets the transcription language (`ta` for Tamil/Tanglish or `en` for English); the audio is transcribed after Stop. Tamil speech may appear in Tamil script, and mixed-language accuracy can vary, so keep the transcript editable.
 - Tell the user plainly that Groq receives the audio after Stop. Without a configured key, browser recognition may send audio to the browser's speech service.
 - Live region announces "Recording", "Paused", "Transcribing" and "Stopped".
 

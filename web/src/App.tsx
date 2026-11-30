@@ -910,7 +910,13 @@ function ChatTab({ active, setTab }: { active: import("./api/types").SessionDeta
                 <time className="timer">{elapsed}</time>
               </div>
               {recorder.groqAvailable ? (
-                <p className="speech-notice">After Stop, your audio is sent to Groq for transcription. Mixed speech may vary, and the transcript may use Tamil script.</p>
+                <>
+                  <div className="language-toggle" aria-label="Transcription language">
+                    <button type="button" className={recorder.language === "ta-IN" ? "active" : ""} aria-pressed={recorder.language === "ta-IN"} disabled={recorder.status === "recording" || recorder.status === "paused" || recorder.status === "transcribing"} onClick={() => recorder.setLanguage("ta-IN")}>தமிழ் / Tanglish</button>
+                    <button type="button" className={recorder.language === "en-IN" ? "active" : ""} aria-pressed={recorder.language === "en-IN"} disabled={recorder.status === "recording" || recorder.status === "paused" || recorder.status === "transcribing"} onClick={() => recorder.setLanguage("en-IN")}>English</button>
+                  </div>
+                  <p className="speech-notice">After Stop, your audio is sent to Groq. Choose Tamil / Tanglish for Tamil-based mixed speech; the transcript may use Tamil script.</p>
+                </>
               ) : (
                 <>
                   <div className="language-toggle" aria-label="Recognition language">

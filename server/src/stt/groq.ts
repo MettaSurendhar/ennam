@@ -7,6 +7,9 @@ type GroqConfig = {
   model: string;
 };
 
+export const groqSttLanguageSchema = z.enum(["ta", "en"]);
+export type GroqSttLanguage = z.infer<typeof groqSttLanguageSchema>;
+
 const transcriptionSchema = z.object({ text: z.string().trim().min(1) });
 
 export function requireGroqSttConfig(): GroqConfig {
@@ -34,12 +37,14 @@ export async function transcribeWithGroq(
   audio: Buffer,
   mimeType: string,
   config: GroqConfig,
+  language: GroqSttLanguage,
 ): Promise<string> {
   const audioBytes = new ArrayBuffer(audio.byteLength);
   new Uint8Array(audioBytes).set(audio);
   const form = new FormData();
   form.set("file", new Blob([audioBytes], { type: mimeType }), `recording.${audioExtension(mimeType)}`);
   form.set("model", config.model);
+  form.set("language", language);
   form.set("response_format", "json");
 
   let response: Response;

@@ -45,7 +45,7 @@ All JSON unless stated. Header `X-Client-Id: <uuid>` identifies the browser (ses
 | `PUT /api/sessions/:id/segments/:segId/asset` | Assign slide | `{ asset_id: string \| null }` |
 | `POST /api/sessions/:id/rehearsals` | Save a rehearsal | `{ version_id, wpm, duration_ms, target_ms, per_segment: [{ segment_id, ms }] }` |
 | `GET /api/sessions/:id/export?format=md\|txt\|json` | Export | Current version (P1) |
-| `POST /api/stt/groq` | Groq audio transcription | `multipart` audio field, maximum 25 MB; returns `{ text }`; requires `LLM_API_KEY`, `LLM_BASE_URL` and `STT_MODEL` |
+| `POST /api/stt/groq` | Groq audio transcription | `multipart` fields `audio` (maximum 25 MB) and `language` (`ta` or `en`); returns `{ text }`; requires `LLM_API_KEY`, `LLM_BASE_URL` and `STT_MODEL` |
 | `POST /api/stt/wispr` | Wispr transcription (P2) | `multipart` WAV, returns `{ text }`; `KEY_NOT_SET` if no key |
 
 Rate limit `/generate`, `/revise` and `/stt/groq` (10 per minute per client).
@@ -160,7 +160,7 @@ interface LlmProvider {
 ```
 - `gemini.ts` and `openaiCompatible.ts` implement it with plain `fetch`. Read the provider's current REST docs. Ask for JSON output where the API supports it.
 - If `LLM_API_KEY` is empty (and `LLM_BASE_URL` is empty for local models), throw `KEY_NOT_SET` before any network call.
-- Groq transcription uses the same server-side key and configurable OpenAI-compatible base URL as talk generation. `STT_MODEL` is configured separately. The app omits the language parameter and lets the model infer it from audio; mixed Tamil-English accuracy and romanized Tanglish output are not guaranteed.
+- Groq transcription uses the same server-side key and configurable OpenAI-compatible base URL as talk generation. `STT_MODEL` is configured separately. The selected language is passed as ISO-639-1 `ta` or `en`; choose `ta` to guide recognition when Latin-script Tamil might otherwise be mistaken for English. Tamil script output and mixed-language accuracy can vary; romanized Tanglish is not guaranteed.
 - `generate` flow: build prompt, call provider, `JSON.parse`, validate with zod, check markup, on failure retry once with the validation error appended, then `LLM_BAD_OUTPUT`.
 
 ## 7. Prompts (`server/src/llm/prompts.ts`)
