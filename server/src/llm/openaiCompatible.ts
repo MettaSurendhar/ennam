@@ -1,5 +1,28 @@
 import { ApiError } from "../lib/errors.js";
 import type { LlmArgs, LlmProvider } from "./index.js";
+import { z } from "zod";
+
+const providerErrorSchema = z.object({
+  error: z.object({ message: z.string().optional() }).passthrough(),
+}).passthrough();
+
+async function providerErrorMessage(response: Response, apiKey: string): Promise<string | null> {
+  let body: unknown;
+  try {
+    body = await response.json();
+  } catch {
+    return null;
+  }
+  const parsed = providerErrorSchema.safeParse(body);
+  const message = parsed.success ? parsed.data.error.message : undefined;
+  if (!message) return null;
+  return message
+    .replaceAll(apiKey, "[redacted]")
+    .replace(/Bearer\s+\S+/gi, "Bearer [redacted]")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 240);
+}
 
 export class OpenAiCompatibleProvider implements LlmProvider {
   constructor(
@@ -29,7 +52,12 @@ export class OpenAiCompatibleProvider implements LlmProvider {
     });
 
     if (!response.ok) {
-      throw new ApiError(502, "LLM_FAILED", `LLM request failed with HTTP ${response.status}.`);
+      const detail = await providerErrorMessage(response, this.apiKey);
+      throw new ApiError(
+        502,
+        "LLM_FAILED",
+        `LLM request failed with HTTP ${response.status}.${detail ? ` ${detail}` : ""}`,
+      );
     }
     const body = await response.json() as { choices?: { message?: { content?: string } }[] };
     const content = body.choices?.[0]?.message?.content;
