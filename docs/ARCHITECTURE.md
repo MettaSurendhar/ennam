@@ -134,7 +134,11 @@ CREATE INDEX IF NOT EXISTS idx_materials_session ON materials(session_id, create
 
 **Don't change existing CHECK constraints:** SQLite can't alter them. Store new kinds of information in `meta_json` or in new columns.
 
-**Demo sessions** are seeded on every boot from a list. Today that's `demo-wispr-flow`; K9 adds `demo-student-review` from `student-talk.json`. Demo sessions not in the list are deleted. Demos are read-only for every browser.
+**Demo sessions** are seeded on every boot from the list `DEMO_SESSIONS` in `server/src/seed/demoSessions.ts`: `demo-wispr-flow` (`demo-talk.json`) and `demo-student-review` (`student-talk.json`).
+- Demo sessions not in the list are deleted; browsers' own talks are never touched.
+- The transcript message's `meta_json` holds the brief's `language` (`ta` or `en`).
+- The API lists demos in the list's order. Home shows the student demo first (`web/src/lib/demos.ts`). The guided tour uses the Wispr demo, because it has slides.
+- Demos are read-only for every browser.
 
 ## 5. API
 

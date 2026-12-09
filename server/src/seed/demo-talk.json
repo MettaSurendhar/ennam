@@ -2,6 +2,7 @@
   "session_title": "Getting started with Wispr Flow",
   "mode": "presentation",
   "target_seconds": 120,
+  "language": "ta",
   "transcript": "Hi everyone, indha session la naan Wispr Flow pathi solla pora. Simple ah sonna, idhu oru voice typing tool. Type panna mudiyura edhu la vena, anga pesinaale text vandhidum. Mac, Windows, iPhone, Android ellathulayum work aagum. Setup rombha easy, moonu steps dhaan. First download pannunga, apram sign in pannunga, hackathon ku register panna same email use pannanum. Last ah unga shortcut and language select pannunga. Use panna, text box la click pannunga, shortcut key ah hold pannitu pesunga, release pannunna text vandhidum. Mac la Fn key, Windows la Control plus Windows key. Neenga pesura filler words ellam remove pannitu, punctuation um add pannidum. Dictionary la unga name, technical words add pannalam. Snippets la adikkadi use panra text ku oru short phrase set pannalam. Command Mode la select panna text ah voice la edit panna mudiyum, aana adhu default ah off. Tamil um support pannum, aana Settings la Tamil ah manually select pannanum. Oru dictation la oru language dhaan detect pannum, so Tanglish la pesina konjam check pannikonga. Conclusion, type panradha vida pesuradhu fast, so oru naal try pannunga.",
   "flow": {
     "title": "Getting started with Wispr Flow",

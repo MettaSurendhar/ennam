@@ -108,6 +108,26 @@ Every prompt I gave, as I said it (dictated with Wispr Flow), with what changed 
   - K0 merged into `dev`. Its screenshot check is superseded by K0b's visual check.
   - The K9 plan is approved; building it.
 
+### R3 K9: the student demo
+- **Said:** the K9 prompt in "Planning: the full UI, K9, K4a and K4b" above, approved in "Decisions" above.
+- **Plan changes:**
+  - Home order is decided in the web app, not by the server. The existing tests take "the first demo" and expect the Wispr talk, and CLAUDE.md forbids changing an existing test to make something pass. So the server keeps listing demos in seed-list order (Wispr first), and Home puts Kavya first.
+  - The guided tour stays on the Wispr demo until K0b rewrites it, because its Slides step needs slides.
+  - The Wispr brief is Tanglish, so `demo-talk.json` now says `"language": "ta"`.
+- **Changed:**
+  - `server/src/seed/demoSessions.ts`: `DEMO_SESSIONS` list, `seedDemo` per entry, deletes only unlisted demos, `meta_json: {language}` on the transcript message, list order kept by `updated_at`
+  - `demo-talk.json` (`language`), the Dockerfile (copies `student-talk.json`)
+  - `web/src/lib/demos.ts` (`orderDemos`, `FEATURED_DEMO_ID`, `TOUR_DEMO_ID`), wired into `App.tsx` for "Open the demo talk", the demo list and the tour
+  - `web/src/api/types.ts`: optional v2 fields (`role`, `key_terms`, `edited_by_user`, `flags[].quote`)
+  - ARCHITECTURE.md §4
+  - Tests: `server/src/seed/demoSessions.test.ts` (5), `web/src/lib/demos.test.ts` (2), `web/qa/demos.spec.ts` (1)
+- **Checked:**
+  - server typecheck ✓ · server tests 32 ✓ (all existing tests unchanged)
+  - web typecheck ✓ · web tests 10 ✓ · build ✓ · qa:ui 23/23 ✓
+  - Reboot by hand: booted twice on the same data folder; the API listed 2 demos, and Kavya's talk had `{"language":"ta"}` and 8 parts.
+  - docker: not run (Docker Desktop off); CI's Docker job covers the Dockerfile change.
+- **Notes:** "The student talk shows its roles, key terms, flag and question" needs the new Draft screen, so it's ticked in K0b.
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"

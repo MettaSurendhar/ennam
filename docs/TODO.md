@@ -5,7 +5,7 @@
 - **Claude:** read this file and the last `BUILD_LOG.md` entry at the start of every session. Tick an item only when its "Done when" in ROUND3.md passes. Lines starting **You:** need the developer, so ask them; don't tick those yourself.
 - **Legend:** `[ ]` not started · `[~]` in progress · `[x]` done · `[-]` cut, moved after the finale
 
-**Now:** K9, the student demo. Then K4a → K0b (the mock's layout) → K4b.
+**Now:** K4a, the listening engine core. Then K0b (the mock's layout) → K4b.
 **Blocker:** the organisers haven't confirmed that work before the finale is allowed. Until they do, everything goes to `dev` (one `r3/<id>-<slug>` branch per package), and `main` stays as Round 2.
 
 ---
@@ -31,10 +31,11 @@
   - [ ] Prepare in two columns (You, Ennam); Draft with role tags, cues and the Talk check column
   - [ ] Tour and Playwright tests rewritten for the stepper
   - [ ] You: visual check against the mock at 390 px and 1440 px, light and dark
-- [ ] **K9. The student demo**
-  - [ ] The seeder seeds a list (`demo-wispr-flow`, `demo-student-review`) and deletes only demos not on it
-  - [ ] Language in the transcript's meta; the student demo first on Home
-  - [ ] A reboot reseeds both, with no duplicates; works with no keys
+- [x] **K9. The student demo**
+  - [x] The seeder seeds a list (`demo-wispr-flow`, `demo-student-review`) and deletes only demos not on it
+  - [x] Language in the transcript's meta; the student demo first on Home
+  - [x] A reboot reseeds both, with no duplicates; works with no keys (checked locally; Docker runs in CI)
+  - [ ] The student talk shows its roles, key terms, flag and question: needs the new Draft screen (K0b)
 - [ ] **K4a. The listening engine core**
   - [ ] `normalize`, `script`, `heard`, `matcher`, `score` and `talkLanguage` in `web/src/rehearse/`
   - [ ] All 25 reference tests ported to Vitest, plus the REHEARSAL.md §10.1 additions
