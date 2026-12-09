@@ -65,12 +65,14 @@ All new web code goes in `web/src/rehearse/`. Keep `App.tsx` changes to wiring o
 
 | File | What it holds | WP |
 |---|---|---|
-| `normalize.ts` | `normWord`, `mergeNumbers`, `heardTokens`, `similar`, `findSeq` | K4a |
+| `types.ts` | The engine's types, including `RunReport` and `RehearsalMetricsV2` | K4a |
+| `normalize.ts` | The constants, `normWord`, `numberWordsToDigits`, `mergeNumbers`, `heardTokens`, `similar`, `findSeq` | K4a |
 | `script.ts` | `parseMarks`, `textTokens`, `buildScript` (words, segments, lines) | K4a |
 | `heard.ts` | `collectHeard` (Android duplicate guard) | K4a |
 | `matcher.ts` | `matchHeard`, `displayState` | K4a |
 | `score.ts` | `scoreRun`, `verdict`, remarks and motivation templates, `focusTarget`, `talkLanguage` | K4a (pure) |
-| `*.test.ts` | Vitest, ported from the reference self-tests plus §10.1 | K4a |
+| `metrics.ts` | `toMetrics`: a report → `RehearsalMetricsV2`, with the caps in §9 | K4a |
+| `*.test.ts` | Vitest, ported from the reference self-tests plus §10.1. `parity.test.ts` runs the reference itself (loaded as text, untouched) and requires identical output. | K4a |
 | `speech.ts` | `createListener`: the `SpeechRecognition` wrapper | K4b |
 | `useListen.ts` | The run's state machine, timer, painting | K4b |
 | `Stage.tsx` | The dark stage UI | K4b |
@@ -283,7 +285,7 @@ Targets: a full run uses the talk's `target_seconds`; a talk with no target (old
 
 **Motivation:** one line, from templates. It starts with "58 → 74." when there's an earlier run.
 - Use Tanglish when the talk's brief was Tamil or Tanglish (`talkLanguage`), otherwise English.
-- `talkLanguage(transcript)` returns `"ta"` if the text has Tamil script, or 3+ of: pannunga, pannanum, venum, irukku, aagum, aagidum, namma, naan, enna, kulla, oda, la (as a separate word). Otherwise `"en"`.
+- `talkLanguage(transcript)` returns `"ta"` if the text has Tamil script, or 3+ different words from: pannunga, pannanum, venum, irukku, aagum, aagidum, namma, naan, enna, kulla, oda, la (each as a separate word). Otherwise `"en"`.
 
 **Report layout** (see [DESIGN.md §7](./DESIGN.md#7-the-report))
 - **Hero:** the score ring, the run line (Run 3 · Listen · 1:24 · 142 wpm), the verdict and **one** next step:

@@ -128,6 +128,26 @@ Every prompt I gave, as I said it (dictated with Wispr Flow), with what changed 
   - docker: not run (Docker Desktop off); CI's Docker job covers the Dockerfile change.
 - **Notes:** "The student talk shows its roles, key terms, flag and question" needs the new Draft screen, so it's ticked in K0b.
 
+### R3 K4a: the listening engine core
+- **Said:** the K4a prompt in "Planning: the full UI, K9, K4a and K4b" above.
+- **Plan changes:**
+  - The parity test loads the reference with Vite's `?raw` import and runs it as CommonJS, instead of Node's `createRequire`. `web` has no Node types, and adding `@types/node` would be a new dependency.
+  - The §10.1 listener and auto-finish tests move to K4b (they need `speech.ts`), and the server tests to K5.
+- **Changed:** `web/src/rehearse/`:
+  - `types.ts`, `normalize.ts`, `script.ts`, `heard.ts`, `matcher.ts`
+  - `score.ts`, with `talkLanguage`: Tamil script, or 3+ different Tanglish marker words
+  - `metrics.ts` (`toMetrics` with the §9 caps)
+  - Tests: `testFixtures.ts`, `normalize`/`script`/`matcher`/`heard`/`score`/`metrics`/`parity` tests
+  - REHEARSAL.md §3 and §8 updated
+- **Checked:**
+  - web typecheck ✓ (strict, `noUncheckedIndexedAccess`) · web tests 59 ✓, of which 49 are the engine's:
+    - the 25 ported self-tests
+    - `talkLanguage` 3, metrics 4
+    - parity 17: the port and the reference give identical `buildScript`, `heardTokens`, `matchHeard`, `displayState` and `scoreRun` results on 15 runs (including three on Kavya's real talk), plus normalising and Android collection
+  - build ✓, and no test code is bundled
+  - reference `node docs/reference/listen-engine.js` ✓, untouched
+- **Notes:** no UI yet; K4b paints with this engine.
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"

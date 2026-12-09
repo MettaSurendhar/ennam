@@ -1,0 +1,150 @@
+// Ported from docs/reference/listen-engine.js. Keep the behaviour identical.
+import { BACK, BIG_JUMP, COMPARE, FILLERS, IGNORE, LOST_AFTER, REPAIR_BACK, RUN, WINDOW, similar } from "./normalize";
+import type { MatchResult, ScriptWord, WordState } from "./types";
+
+// End (exclusive) of the segment `ahead` segments after the one holding `pos`.
+function segEndAfter(words: ScriptWord[], pos: number, ahead: number): number {
+  const at = words[pos];
+  if (at === undefined) return words.length;
+  const last = at.seg + ahead;
+  let k = pos;
+  while (k < words.length && words[k]!.seg <= last) k++;
+  return k;
+}
+
+/**
+ * Pure. Recompute from scratch on every recognition event, using every final result so far
+ * plus the current interim text. Interim words that change simply produce a new answer.
+ *
+ * States for every script word:
+ *   "up"  not reached yet          "ok"   said
+ *   "bad" passed without being said (content word)   "skip" passed without being said (small word)
+ */
+export function matchHeard(words: ScriptWord[], heard: string[]): MatchResult {
+  const N = words.length;
+  const H = heard.length;
+  const states: WordState[] = new Array<WordState>(N).fill("up");
+  const fillers: string[] = [];
+  let pos = 0;
+  let lost = 0;
+  let spoken = 0;
+  const heardAt = (j: number): string => heard[j] ?? "";
+  const scriptAt = (k: number): ScriptWord => words[k]!;
+
+  // A filler or unit word that isn't the script word being matched can be stepped over.
+  const skippable = (j: number, k: number): boolean =>
+    (FILLERS.has(heardAt(j)) || IGNORE.has(heardAt(j))) && !(k < N && similar(heardAt(j), scriptAt(k).n));
+  // How many heard words from j (1, or 2–3 joined: "mongo db", "o t p") match script word k. 0 = no match.
+  const take = (j: number, k: number): number => {
+    if (j >= H || k >= N) return 0;
+    const target = scriptAt(k).n;
+    if (similar(heardAt(j), target)) return 1;
+    let joined = heardAt(j);
+    for (let u = 2; u <= 3 && j + u - 1 < H; u++) {
+      joined += heardAt(j + u - 1);
+      if (joined.length > target.length + 2) break;
+      if (similar(joined, target)) return u;
+    }
+    return 0;
+  };
+  // How many script words from k, in a row, the heard words from j match (up to max).
+  const runLen = (j: number, k: number, max: number): number => {
+    let n = 0;
+    while (n < max && k + n < N) {
+      while (j < H && skippable(j, k + n)) j++;
+      const u = take(j, k + n);
+      if (!u) break;
+      j += u;
+      n++;
+    }
+    return n;
+  };
+  const repair = (h: number): number => {
+    for (let k = pos - 1; k >= Math.max(0, pos - REPAIR_BACK); k--) {
+      if (states[k] !== "bad") continue;
+      const u = take(h, k);
+      if (u) { states[k] = "ok"; return u; }
+    }
+    return 0;
+  };
+
+  for (let h = 0; h < H; h++) {
+    const w = heardAt(h);
+    const expected = pos < N ? scriptAt(pos).n : null;
+    if (FILLERS.has(w) && w !== expected) { fillers.push(w); continue; }
+    if (IGNORE.has(w) && w !== expected) continue;
+    spoken++;
+
+    // 1. The window.
+    let found = -1;
+    let used = 1;
+    for (let k = pos; k < Math.min(N, pos + WINDOW); k++) {
+      const u = take(h, k);
+      if (u) { found = k; used = u; break; }
+    }
+    let far = false;
+
+    // 2. Beyond the window: RUN script words in a row, not all small, up to the end of the next
+    //    segment (two segments once lost).
+    if (found < 0) {
+      const end = segEndAfter(words, pos, lost >= LOST_AFTER ? 2 : 1);
+      for (let k = pos + WINDOW; k + RUN <= end; k++) {
+        if (scriptAt(k).small && scriptAt(k + 1).small && scriptAt(k + 2).small) continue;
+        if (runLen(h, k, RUN) === RUN) { found = k; far = true; break; }
+      }
+    }
+
+    // 3. Nothing ahead: repair a recent miss, or count the word as lost.
+    if (found < 0) {
+      const u = repair(h);
+      if (u) { spoken += u - 1; h += u - 1; } else lost++;
+      continue;
+    }
+
+    if (!far) {
+      // A small word ahead is too weak to jump on.
+      if (found > pos && scriptAt(found).small) continue;
+      // A big in-window jump waits for the next heard word to confirm it.
+      if (found - pos >= BIG_JUMP && found + 1 < N && runLen(h + used, found + 1, 1) < 1) continue;
+    }
+
+    // 4. Re-read or jump? If the words match further behind the pointer than ahead, the speaker
+    //    is repeating something: don't jump (a repeat can still repair a red word).
+    if (found - pos >= BIG_JUMP) {
+      const ahead = runLen(h, found, COMPARE);
+      let behind = 0;
+      for (let k = Math.max(0, pos - BACK); k < pos && behind < COMPARE; k++) behind = Math.max(behind, runLen(h, k, COMPARE));
+      if (behind >= 2 && behind >= ahead) {
+        const u = repair(h);
+        if (u) { spoken += u - 1; h += u - 1; }
+        continue;
+      }
+    }
+
+    // 5. Accept.
+    for (let k = pos; k < found; k++) states[k] = scriptAt(k).small ? "skip" : "bad";
+    states[found] = "ok";
+    pos = found + 1;
+    if (used > 1) { spoken += used - 1; h += used - 1; }
+    lost = 0;
+  }
+  return { states, pos, fillers, spoken, lost };
+}
+
+/**
+ * Display only. A small word passed without being heard ("skip") shows red when the next
+ * content word in its segment is red (or, at the end of a segment, the previous one is),
+ * so a skipped phrase reads as one red run. Otherwise it shows as said.
+ */
+export function displayState(states: WordState[], words: ScriptWord[], i: number): Exclude<WordState, "skip"> {
+  const s = states[i] ?? "up";
+  if (s !== "skip") return s;
+  const seg = words[i]!.seg;
+  for (let k = i + 1; k < words.length && words[k]!.seg === seg; k++) {
+    if (!words[k]!.small) return states[k] === "bad" ? "bad" : "ok";
+  }
+  for (let k = i - 1; k >= 0 && words[k]!.seg === seg; k--) {
+    if (!words[k]!.small) return states[k] === "bad" ? "bad" : "ok";
+  }
+  return "ok";
+}
