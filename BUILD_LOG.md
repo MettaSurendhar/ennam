@@ -43,6 +43,21 @@ Every prompt I gave, as I said it (dictated with Wispr Flow), with what changed 
   - CLAUDE.md, ROUND3.md §2 and TODO.md updated for the branches and the logging rule
 - **Checked:** typecheck ✓ (server, web) · tests ✓ (server 27, web 8) · reference engine: 25 tests passed · docker: not run (Docker Desktop isn't running)
 
+### R3 CI: checks on dev and main
+- **Said:** "It's fine that render shows whatever in the main branch, and my intention is, till I complete the inner merge, to let whatever is in the main branch be deployed. Only make changes on that part and start working on the CI now."
+- **Decisions:** CD stays as it is: Render deploys `main` only, so the live site is Round 2 until `dev` is merged. No Render changes.
+- **Changed:**
+  - `.github/workflows/ci.yml`, on pushes and pull requests to `dev` and `main`, with three jobs:
+    - server: typecheck and tests
+    - web: typecheck, tests, build, and the listening reference
+    - docker, after both: build the image, start it with no keys, check `/api/health` and the main screen, then run Playwright (Edge) against it, uploading the results if it fails
+  - ARCHITECTURE.md §10 (CI and CD), CLAUDE.md, TODO.md
+- **Checked:**
+  - The workflow YAML parses.
+  - The docker job's steps were rehearsed locally against a no-key server: health ok with `llm.configured: false`, the main screen served, Playwright 18/18 passed.
+  - The real run happens on GitHub once `dev` is pushed.
+- **Notes:** K9 must add `student-talk.json` to the Dockerfile's `COPY` lines (today only `demo-talk.json` is copied). K0 will update the Playwright logo assertions (they expect the PNG logos).
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"

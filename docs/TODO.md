@@ -5,7 +5,7 @@
 - **Claude:** read this file and the last `BUILD_LOG.md` entry at the start of every session. Tick an item only when its "Done when" in ROUND3.md passes. Lines starting **You:** need the developer, so ask them; don't tick those yourself.
 - **Legend:** `[ ]` not started · `[~]` in progress · `[x]` done · `[-]` cut, moved after the finale
 
-**Now:** S, setup: kit merged; CI next, then K0
+**Now:** K0, the new look (S and CI done)
 **Blocker:** the organisers haven't confirmed that work before the finale is allowed. Until they do, everything goes to `dev` (one `r3/<id>-<slug>` branch per package), and `main` stays as Round 2.
 
 ---
@@ -14,7 +14,8 @@
 - [ ] **S. Setup**
   - [ ] You: Claude Code and Wispr Flow (dictionary and snippets from SAY.md §1)
   - [x] Kit laid over the Round 2 repo on `dev`, `node docs/reference/listen-engine.js` gives "25 tests passed", committed as `R3 S: build kit`
-  - [ ] CI on `dev` and `main`
+  - [x] CI on `dev` and `main` (`.github/workflows/ci.yml`); CD: Render deploys `main` only
+  - [ ] You: push `dev` and see the first CI run go green
 - [ ] **WP0. Hosting and keys**
   - [ ] You: Render Starter, with a 1 GB disk at `/var/data`; Groq Developer tier; a Gemini key
   - [ ] You: a restart keeps sessions; `/api/health` shows the LLM configured

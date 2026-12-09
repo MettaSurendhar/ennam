@@ -90,7 +90,7 @@ The screens and the code use different words for the same things. Use the screen
   - `main` is Round 2, as submitted. Don't commit to it.
   - `dev` is Ennam v2 (Round 3). Every package is built on its own branch from `dev`, named `r3/<id>-<slug>` (for example `r3/k0-new-look`), tested there, then merged into `dev` with `--no-ff`.
   - `dev` is merged into `main` only after the organisers confirm that work before the finale is allowed, and only when the developer says so.
-  - CI runs on pushes and pull requests to both `dev` and `main`.
+  - CI runs on pushes and pull requests to both `dev` and `main`. CD: Render deploys only `main`, so the live site stays Round 2 until the merge.
 - **For each work package:**
   1. Plan first (plan mode): the files you'll touch, the tests you'll add, and any questions.
   2. Build only that package.
