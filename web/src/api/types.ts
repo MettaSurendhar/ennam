@@ -19,11 +19,17 @@ export type Message = {
   created_at: string;
 };
 
+// Flow schema v2 (docs/AI.md §4): every new field is optional, so older talks stay valid.
+export type Role = "hook" | "story" | "problem" | "solution" | "how" | "proof" | "impact" | "point" | "next" | "ask" | "close";
+
 export type Segment = {
   id: string;
   kind: "opening" | "point" | "closing";
+  role?: Role;
   title: string;
   text: string;
+  key_terms?: string[];
+  edited_by_user?: boolean;
   slide_hint: number | null;
   delivery: { pace: "slow" | "normal" | "fast"; cue: string };
 };
@@ -33,8 +39,9 @@ export type Flow = {
   language: "en";
   target_seconds: number | null;
   segments: Segment[];
+  key_terms?: string[];
   questions: string[];
-  flags: { segment_id: string; note: string }[];
+  flags: { segment_id: string; note: string; quote?: string }[];
 };
 
 export type FlowVersion = {

@@ -7,6 +7,7 @@ import { useSessions } from "./store/useSessions";
 const Teleprompter = lazy(() => import("./components/Teleprompter"));
 import KolamWave from "./components/KolamWave";
 import { BrandLogo } from "./components/BrandMark";
+import { orderDemos, TOUR_DEMO_ID } from "./lib/demos";
 import { useRecorder } from "./store/useRecorder";
 import { parseMarkup } from "./lib/markup";
 import { buildTimeline } from "./lib/timing";
@@ -115,8 +116,8 @@ export default function App(): React.ReactElement {
       return;
     }
 
-    if (step === 1 && active?.session.is_demo !== 1) {
-      const demo = sessions.find((session) => session.is_demo === 1);
+    if (step === 1 && active?.session.id !== TOUR_DEMO_ID) {
+      const demo = sessions.find((session) => session.id === TOUR_DEMO_ID);
       if (!demo) {
         setToast({ message: "The demo talk is unavailable. Reload the app to seed it." });
         return;
@@ -243,7 +244,7 @@ export default function App(): React.ReactElement {
             <div className="home-actions">
               <button className="voice" type="button" data-tour-target="record-talk" onClick={newTalk}><Mic size={18} /> Record a talk</button>
               <button type="button" onClick={() => {
-                const demo = sessions.find((session) => session.is_demo === 1);
+                const demo = orderDemos(sessions)[0];
                 if (demo) void openTalk(demo);
               }}>Open the demo talk</button>
               <button type="button" onClick={startDemoTour}><BookOpen size={18} /> Take a quick tour</button>
@@ -452,7 +453,7 @@ type SidebarProps = {
 };
 
 function Sidebar(props: SidebarProps): React.ReactElement {
-  const demos = props.sessions.filter((session) => session.is_demo === 1);
+  const demos = orderDemos(props.sessions);
   const owned = props.sessions.filter((session) => session.is_demo === 0);
   return (
     <>
