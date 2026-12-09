@@ -229,6 +229,11 @@ Add every new variable to `.env.example` (empty), to `docker-compose.yml` (`${VA
   - Starter instance, with a 1 GB disk at `/var/data` and `DATA_DIR=/var/data`
   - health check path `/api/health`
   - keys only in Render's environment settings
+- **CI** (`.github/workflows/ci.yml`) runs on pushes and pull requests to `dev` and `main`:
+  - server and web typecheck and tests, the web build, and the listening reference's self-tests
+  - a Docker image started with no keys: `/api/health` and the main screen must respond
+  - the Playwright suite against that container
+- **CD:** Render deploys only `main`. Until `dev` is merged into `main` (once the organisers confirm), the live site stays Round 2 and `dev` isn't deployed.
 - **Freeze:** Friday night, deploy the frozen build and run the smoke test ([ROUND3.md §6](./ROUND3.md#6-golden-paths-and-the-smoke-test)). On finale day, turn auto-deploy off and deploy by hand only after the tests pass. Stop deploying 2 hours before your pitch slot.
 - **Local fallback:** `docker compose up --build`, with keys in `.env`, at http://localhost:3000.
 
