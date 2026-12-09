@@ -90,6 +90,9 @@ web/qa/ui.spec.ts         Playwright
 **Round 3 adds.** New code goes in new modules; `App.tsx` changes are wiring only.
 
 ```text
+web/src/shell/            TopBar · Home · TalkHeader · Stepper · tabs · format             (K0b)
+web/src/prepare/PrepareLayout.tsx · web/src/draft/DraftView.tsx · TalkCheck.tsx · flowText.tsx (K0b)
+web/src/styles/shell.css  the mock's layout                                       (K0b)
 web/src/rehearse/         normalize · script · heard · matcher · score · speech · useListen
                           · Stage.tsx · FlowView.tsx · Report.tsx · runs.ts      (K4, K5, K8)
 web/src/draft/            FixDock.tsx · wordDiff.ts · EditPart.tsx                (K6)

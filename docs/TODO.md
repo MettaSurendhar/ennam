@@ -5,7 +5,7 @@
 - **Claude:** read this file and the last `BUILD_LOG.md` entry at the start of every session. Tick an item only when its "Done when" in ROUND3.md passes. Lines starting **You:** need the developer, so ask them; don't tick those yourself.
 - **Legend:** `[ ]` not started · `[~]` in progress · `[x]` done · `[-]` cut, moved after the finale
 
-**Now:** K0b, the mock's layout. Then K4b.
+**Now:** K0b built on `r3/k0b-mock-layout`; waiting for your visual check before merging into `dev`. Then K4b.
 **Blocker:** the organisers haven't confirmed that work before the finale is allowed. Until they do, everything goes to `dev` (one `r3/<id>-<slug>` branch per package), and `main` stays as Round 2.
 
 ---
@@ -25,17 +25,17 @@
   - [x] Voice controls marigold, Ennam's notes indigo, the `BrandMark` logo
   - [x] Tabs renamed Prepare and Draft; tour and Playwright tests updated; a `no-green` Playwright test added
   - [-] You: screenshots at 390 px and 1440 px, light and dark, with no green (superseded by K0b's visual check)
-- [ ] **K0b. The mock's layout** (added 10 Dec: the developer wants the UI to match the design screens; overrides DESIGN.md §5)
-  - [ ] Top bar, Home with the hero, the "Tap and tell" card and Your talks as cards (no sidebar)
-  - [ ] Talk header with the stepper Prepare → Draft → Flow → Rehearse → Report, plus a Slides button
-  - [ ] Prepare in two columns (You, Ennam); Draft with role tags, cues and the Talk check column
-  - [ ] Tour and Playwright tests rewritten for the stepper
+- [~] **K0b. The mock's layout** (added 10 Dec: the developer wants the UI to match the design screens; DESIGN.md §5 rewritten)
+  - [x] Top bar, Home with the hero, the "Tap and tell" card and Your talks as cards (no sidebar)
+  - [x] Talk header with the stepper Prepare → Draft → Flow → Rehearse → Report, plus a Slides button
+  - [x] Prepare in two columns (You, Ennam); Draft with role tags, cues and the Talk check column
+  - [x] Tour and Playwright tests rewritten for the stepper
   - [ ] You: visual check against the mock at 390 px and 1440 px, light and dark
 - [x] **K9. The student demo**
   - [x] The seeder seeds a list (`demo-wispr-flow`, `demo-student-review`) and deletes only demos not on it
   - [x] Language in the transcript's meta; the student demo first on Home
   - [x] A reboot reseeds both, with no duplicates; works with no keys (checked locally; Docker runs in CI)
-  - [ ] The student talk shows its roles, key terms, flag and question: needs the new Draft screen (K0b)
+  - [x] The student talk shows its roles, key terms, flag and question (on the new Draft screen, K0b)
 - [x] **K4a. The listening engine core**
   - [x] `normalize`, `script`, `heard`, `matcher`, `score` and `talkLanguage` in `web/src/rehearse/` (plus `types`, `metrics`)
   - [x] All 25 reference tests ported to Vitest, plus the REHEARSAL.md §10.1 additions that are pure (talkLanguage, metrics); a parity test against the reference

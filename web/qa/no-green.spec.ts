@@ -54,10 +54,12 @@ for (const theme of ["light", "dark"] as const) {
       await page.waitForLoadState("networkidle");
       expect(await findGreen(page), "home").toEqual([]);
 
-      await page.getByRole("button", { name: "Open the demo talk" }).click();
+      await page.getByRole("button", { name: /Open the demo talk/ }).click();
       await expect(page.getByText("Demo, read only", { exact: true })).toBeVisible();
       for (const tab of ["Prepare", "Draft", "Slides", "Rehearse"]) {
-        await page.locator("nav[aria-label='Session sections'] button:visible", { hasText: tab }).click();
+        await (tab === "Slides"
+          ? page.locator('[data-tour-target="slides-tab"]')
+          : page.getByRole("navigation", { name: "Talk steps" }).getByRole("button", { name: tab })).click();
         await page.waitForTimeout(200);
         expect(await findGreen(page), tab).toEqual([]);
       }

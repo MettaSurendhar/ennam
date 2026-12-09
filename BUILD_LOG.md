@@ -148,6 +148,31 @@ Every prompt I gave, as I said it (dictated with Wispr Flow), with what changed 
   - reference `node docs/reference/listen-engine.js` ✓, untouched
 - **Notes:** no UI yet; K4b paints with this engine.
 
+### R3 K0b: the mock's layout
+- **Said:** "The UI has to be fully done, but the thing is, the changes you made are not the actual expected changes that the design screens have…" (in "Planning: the full UI, K9, K4a and K4b" above), with the Slides decision in "Decisions" above.
+- **Plan changes:**
+  - DESIGN.md §5 kept the four tabs; the developer asked for the mock's layout, so §5 now describes the top bar, Home, the talk header and the stepper.
+  - Flow (K8) and Report (K5) are shown in the stepper but not clickable until they're built.
+  - "What Ennam understood" (K2), the Material card (K1), must-say ticks (K3) and the fix dock (K6) come with their packages. No buttons that do nothing.
+- **Changed:**
+  - **New modules:**
+    - `web/src/shell/` (`TopBar`, `Home`, `TalkHeader`, `Stepper`, `tabs`, `format`)
+    - `web/src/prepare/PrepareLayout.tsx` (You and Ennam columns; "You said · Tamil or Tanglish" through `talkLanguage`)
+    - `web/src/draft/` (`DraftView`, `TalkCheck`, `flowText`)
+    - `styles/shell.css`
+  - **`App.tsx`:** the sidebar and drawer, tabs, bottom nav and the old FlowTab are gone (1,269 → 899 lines); it now wires the new modules.
+  - **`layout.css`:** the rules for removed parts are deleted. The demo banner no longer stretches (the Round 2 bug), and the mobile recorder sheet and toast now sit at the bottom edge.
+  - **Marks:** stress is now the marigold band and slow the wide letters (DESIGN §8). Prepare's "Rehearse" is marigold, and its part count counts every part.
+  - **Fixed:** during the tour, clicking Slides flipped back to Draft (React re-renders between the capture and bubble listeners); the Slides button now only opens Slides.
+  - **Tests:**
+    - `ui.spec.ts`: the sidebar test became a top-bar test, and the tab loop and tour follow the stepper
+    - `demos.spec.ts`: Home cards
+    - `no-green.spec.ts`: selectors updated
+    - new: `shell.spec.ts` (3) and `draft/TalkCheck.test.ts`, `shell/format.test.ts`
+  - Docs: DESIGN.md §5, ARCHITECTURE.md code map
+- **Checked:** web typecheck ✓ · web tests 62 ✓ · build ✓ · qa:ui 26/26 ✓ (no green in light or dark at 390 and 1440) · Home, Prepare and Draft screenshots compared with the mock at 1440 and 390, light and dark · docker: not run (Docker Desktop off)
+- **Waiting for:** the developer's visual check against the mock.
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"

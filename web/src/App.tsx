@@ -1,45 +1,48 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Menu, Plus, Search, Mic, Trash2, Pencil, Copy, ArrowLeft, Pause, Square, Play, Download, Printer, Moon, Sun, Monitor, MoreHorizontal, MessageCircle, FileText, Image, Settings, Undo2, ChevronLeft, X, BookOpen } from "lucide-react";
+import { Mic, Pause, Square, Play, Pencil, X, Undo2 } from "lucide-react";
 import { api, ApiClientError } from "./api/client";
 import type { Session } from "./api/types";
 import { useSessions } from "./store/useSessions";
 const Teleprompter = lazy(() => import("./components/Teleprompter"));
 import KolamWave from "./components/KolamWave";
-import { BrandLogo } from "./components/BrandMark";
-import { orderDemos, TOUR_DEMO_ID } from "./lib/demos";
+import { TOUR_DEMO_ID } from "./lib/demos";
 import { useRecorder } from "./store/useRecorder";
-import { parseMarkup } from "./lib/markup";
 import { buildTimeline } from "./lib/timing";
-import { formatDurationSeconds, formatVersionDuration } from "./lib/duration";
+import { formatVersionDuration } from "./lib/duration";
 import { applyTheme, getStoredTheme, type ThemeChoice } from "./theme";
-
-type Tab = "Prepare" | "Draft" | "Slides" | "Rehearse";
+import { TopBar } from "./shell/TopBar";
+import { Home } from "./shell/Home";
+import { TalkHeader } from "./shell/TalkHeader";
+import type { Tab } from "./shell/tabs";
+import { PrepareLayout } from "./prepare/PrepareLayout";
+import { DraftView } from "./draft/DraftView";
+import { renderFlowText } from "./draft/flowText";
 
 const DEMO_TOUR_STEPS: { target: string; tab: Tab | null; title: string; description: string }[] = [
   {
     target: "record-talk",
     tab: null,
     title: "Start with a recording",
-    description: "Click Record a talk to continue. The tour opens the saved demo recording instead, so you can follow along without a microphone or an API key.",
+    description: "Tap the marigold card to continue. The tour opens a saved demo talk instead, so you can follow along without a microphone or an API key.",
   },
   {
     target: "open-flow",
     tab: "Prepare",
-    title: "Review the transcript",
-    description: "This is the demo's saved Tamil/Tanglish transcript. Click Open draft to see how Ennam shapes it into a talk.",
+    title: "Review the brief",
+    description: "This is the demo's saved Tamil/Tanglish brief. Click Open draft to see how Ennam shapes it into a talk.",
   },
   {
     target: "slides-tab",
     tab: "Draft",
     title: "Shape it into a talk",
-    description: "The script has an opening, clear parts, delivery cues and a target time. Click Slides to view the visuals that support it.",
+    description: "The draft has an opening, clear parts, delivery cues and a target time. Click Slides to see the visuals that support it.",
   },
   {
     target: "rehearse-tab",
     tab: "Slides",
     title: "Add visual support",
-    description: "Browse the demo slides and their matching talk sections. Click Rehearse when you're ready to practice.",
+    description: "Browse the demo slides and the parts they go with. Click Rehearse in the steps when you're ready to practise.",
   },
   {
     target: "rehearse-play",
@@ -49,23 +52,9 @@ const DEMO_TOUR_STEPS: { target: string; tab: Tab | null; title: string; descrip
   },
 ];
 
-function formatUpdated(value: string): string {
-  const date = new Date(`${value.replace(" ", "T")}Z`);
-  const today = new Date();
-  if (date.toDateString() === today.toDateString()) return "Today";
-  return "Earlier";
-}
-
 export default function App(): React.ReactElement {
   const [tab, setTab] = useState<Tab>("Prepare");
   const [themeChoice, setThemeChoice] = useState<ThemeChoice>(() => getStoredTheme());
-  const [drawerOpen, setDrawerOpen] = useState(false);
-  const [search, setSearch] = useState("");
-  const [editingId, setEditingId] = useState<string | null>(null);
-  const [editingTitle, setEditingTitle] = useState("");
-  const [railCollapsed, setRailCollapsed] = useState(false);
-  const [mobileMoreOpen, setMobileMoreOpen] = useState(false);
-  const [desktopExportOpen, setDesktopExportOpen] = useState(false);
   const [demoTourStep, setDemoTourStep] = useState<number | null>(null);
   const [toast, setToast] = useState<{ message: string; undo?: () => void } | null>(null);
   const undoTimerRef = useRef<number | null>(null);
@@ -101,8 +90,10 @@ export default function App(): React.ReactElement {
 
   const openTalk = async (session: Session) => {
     await openSession(session.id);
-    setDrawerOpen(false);
+    setTab("Prepare");
   };
+
+  const goHome = () => useSessions.setState({ active: null });
 
   const startDemoTour = () => setDemoTourStep(0);
 
@@ -111,7 +102,7 @@ export default function App(): React.ReactElement {
     if (!destination) throw new RangeError("Unknown demo tour step.");
 
     if (step === 0) {
-      useSessions.setState({ active: null });
+      goHome();
       setDemoTourStep(step);
       return;
     }
@@ -159,22 +150,11 @@ export default function App(): React.ReactElement {
     setTab("Prepare");
   };
 
-  const filtered = sessions.filter((session) =>
-    session.title.toLowerCase().includes(search.toLowerCase()),
-  );
-
-  const beginRename = (session: Session) => {
-    setEditingId(session.id);
-    setEditingTitle(session.title);
+  const renameTalk = async (session: Session, title: string) => {
+    await renameSession(session.id, title);
   };
 
-  const submitRename = async () => {
-    if (!editingId || !editingTitle.trim()) return;
-    await renameSession(editingId, editingTitle.trim());
-    setEditingId(null);
-  };
-
-  const removeTalk = async (session: Session) => {
+  const removeTalk = (session: Session) => {
     if (undoTimerRef.current) window.clearTimeout(undoTimerRef.current);
     setToast({
       message: `"${session.title}" deleted`,
@@ -193,7 +173,7 @@ export default function App(): React.ReactElement {
 
   const duplicateTalk = async (session: Session) => {
     const copy = await duplicateSession(session.id);
-    await openSession(copy.id);
+    await openTalk(copy);
   };
 
   const downloadExport = async (format: "md" | "txt" | "json") => {
@@ -209,174 +189,84 @@ export default function App(): React.ReactElement {
     URL.revokeObjectURL(url);
   };
 
+  const tour = demoTourStep !== null && (
+    <DemoTourGuide
+      step={demoTourStep}
+      onBack={() => void moveDemoTour(Math.max(0, demoTourStep - 1))}
+      onNext={() => {
+        if (demoTourStep === DEMO_TOUR_STEPS.length - 1) setDemoTourStep(null);
+        else void moveDemoTour(demoTourStep + 1);
+      }}
+      onSkip={() => setDemoTourStep(null)}
+    />
+  );
+  const toastView = toast && (
+    <div className="toast" role="status" aria-live="polite">
+      <span>{toast.message}</span>
+      {toast.undo && <button type="button" onClick={toast.undo}><Undo2 size={16} /> Undo</button>}
+    </div>
+  );
+  const topBar = (
+    <TopBar
+      talkTitle={active?.session.title ?? null}
+      isSample={active?.session.is_demo === 1}
+      themeChoice={themeChoice}
+      setTheme={setTheme}
+      onHome={goHome}
+      onNewTalk={() => void newTalk()}
+    />
+  );
+
   if (!active) {
     return (
-      <div className={`app-shell ${railCollapsed ? "rail-collapsed" : ""}`} onClickCapture={handleDemoTourClick}>
-        <Sidebar
-          sessions={filtered}
-          search={search}
-          setSearch={setSearch}
-          drawerOpen={drawerOpen}
-          setDrawerOpen={setDrawerOpen}
-          newTalk={newTalk}
-          openTalk={openTalk}
-          editingId={editingId}
-          editingTitle={editingTitle}
-          setEditingTitle={setEditingTitle}
-          beginRename={beginRename}
-          submitRename={submitRename}
-          removeTalk={removeTalk}
-          duplicateTalk={duplicateTalk}
-          themeChoice={themeChoice}
-          setTheme={setTheme}
-          railCollapsed={railCollapsed}
-          setRailCollapsed={setRailCollapsed}
+      <div className="app-shell" onClickCapture={handleDemoTourClick}>
+        {topBar}
+        <Home
+          sessions={sessions}
+          loading={loading}
+          error={error}
+          onNewTalk={() => void newTalk()}
+          onOpen={(session) => void openTalk(session)}
+          onTour={startDemoTour}
+          onRename={renameTalk}
+          onDuplicate={(session) => void duplicateTalk(session)}
+          onDelete={removeTalk}
         />
-        <main className="home">
-          <div className="mobile-appbar">
-            <button type="button" aria-label="Open talks" onClick={() => setDrawerOpen(true)}><Menu size={20} /></button>
-            <BrandLogo className="mobile-wordmark" />
-            <button type="button" aria-label="More actions" onClick={() => setDrawerOpen(true)}><MoreHorizontal size={20} /></button>
-          </div>
-          <section>
-            <h1>Say it in Tamil. Present it in English.</h1>
-            <p className="home-copy">Turn a spoken explanation into a clear talk you can rehearse.</p>
-            <div className="home-actions">
-              <button className="voice" type="button" data-tour-target="record-talk" onClick={newTalk}><Mic size={18} /> Record a talk</button>
-              <button type="button" onClick={() => {
-                const demo = orderDemos(sessions)[0];
-                if (demo) void openTalk(demo);
-              }}>Open the demo talk</button>
-              <button type="button" onClick={startDemoTour}><BookOpen size={18} /> Take a quick tour</button>
-            </div>
-            <div className="home-preview" aria-label="Script preview">
-              <span>Speak</span>
-              <strong>clearly</strong>
-              <span>and make the</span>
-              <em>key idea</em>
-              <PauseIcon kind="long" />
-              <span>stand out.</span>
-            </div>
-            {error && <p className="error" role="alert">{error}</p>}
-            {loading && (
-              <div className="home-skeleton" aria-label="Loading talks">
-                <i />
-                <i />
-              </div>
-            )}
-          </section>
-        </main>
-        {demoTourStep !== null && (
-          <DemoTourGuide
-            step={demoTourStep}
-            onBack={() => void moveDemoTour(Math.max(0, demoTourStep - 1))}
-            onNext={() => {
-              if (demoTourStep === DEMO_TOUR_STEPS.length - 1) setDemoTourStep(null);
-              else void moveDemoTour(demoTourStep + 1);
-            }}
-            onSkip={() => setDemoTourStep(null)}
-          />
-        )}
+        {toastView}
+        {tour}
         <Status status={status} />
       </div>
     );
   }
 
   const { session, latest_flow, assets, segment_assets } = active;
+  const brief = active.messages.find((message) => message.kind === "transcript")?.content ?? null;
   return (
-    <div className={`app-shell ${railCollapsed ? "rail-collapsed" : ""}`} onClickCapture={handleDemoTourClick}>
-      <Sidebar
-        sessions={filtered}
-        search={search}
-        setSearch={setSearch}
-        drawerOpen={drawerOpen}
-        setDrawerOpen={setDrawerOpen}
-        newTalk={newTalk}
-        openTalk={openTalk}
-        editingId={editingId}
-        editingTitle={editingTitle}
-        setEditingTitle={setEditingTitle}
-        beginRename={beginRename}
-        submitRename={submitRename}
-        removeTalk={removeTalk}
-        duplicateTalk={duplicateTalk}
-        themeChoice={themeChoice}
-        setTheme={setTheme}
-        railCollapsed={railCollapsed}
-        setRailCollapsed={setRailCollapsed}
-      />
+    <div className="app-shell" onClickCapture={handleDemoTourClick}>
+      {topBar}
       <main className="session-view">
-        <div className="mobile-appbar">
-          <button type="button" aria-label="Open talks" onClick={() => setDrawerOpen(true)}><Menu size={20} /></button>
-          <BrandLogo className="mobile-wordmark" />
-          <button type="button" aria-label="More actions" onClick={() => setMobileMoreOpen(true)}><MoreHorizontal size={20} /></button>
-        </div>
-        <header className="session-header">
-          <button className="icon-button mobile-menu" type="button" aria-label="Open talks" onClick={() => setDrawerOpen(true)}>
-            <Menu size={20} />
-          </button>
-          <button className="icon-button back-button" type="button" aria-label="Back to talks" onClick={() => useSessions.setState({ active: null })}>
-            <ArrowLeft size={18} />
-          </button>
-          <h1 className="session-title">{session.title}</h1>
-          {session.is_demo === 1 ? (
-            <button className="duplicate-action" type="button" onClick={() => void duplicateTalk(session)}><Copy size={16} /> Duplicate to edit</button>
-          ) : (
-            <button className="rename-action" type="button" onClick={() => beginRename(session)}><Pencil size={16} /> Rename</button>
-          )}
-          {latest_flow && (
-            <div className="export-controls">
-              <button type="button" aria-expanded={desktopExportOpen} onClick={() => setDesktopExportOpen((open) => !open)}><Download size={16} /> Export</button>
-              {desktopExportOpen && (
-                <div className="export-menu" role="menu">
-                  <button type="button" role="menuitem" onClick={() => { setDesktopExportOpen(false); void downloadExport("md"); }}>Markdown</button>
-                  <button type="button" role="menuitem" onClick={() => { setDesktopExportOpen(false); void downloadExport("txt"); }}>Text</button>
-                  <button type="button" role="menuitem" onClick={() => { setDesktopExportOpen(false); void downloadExport("json"); }}>JSON</button>
-                  <button type="button" role="menuitem" onClick={() => { setDesktopExportOpen(false); window.print(); }}>Print</button>
-                </div>
-              )}
-            </div>
-          )}
-        </header>
-
-        <nav className="tabs" aria-label="Session sections">
-          {(["Prepare", "Draft", "Slides", "Rehearse"] as Tab[]).map((name) => (
-            <button
-              key={name}
-              type="button"
-              data-tour-target={name === "Slides" ? "slides-tab" : name === "Rehearse" ? "rehearse-tab" : undefined}
-              className={tab === name ? "active" : ""}
-              aria-current={tab === name ? "page" : undefined}
-              onClick={() => setTab(name)}
-            >
-              {name}
-            </button>
-          ))}
-        </nav>
-
+        <TalkHeader
+          key={session.id}
+          session={session}
+          parts={latest_flow ? latest_flow.flow.segments.length : null}
+          tab={tab}
+          setTab={setTab}
+          onRename={(title) => renameTalk(session, title)}
+          onDuplicate={() => void duplicateTalk(session)}
+          onExport={(format) => (format === "print" ? window.print() : void downloadExport(format))}
+        />
         <section className="active-tab" aria-live="polite">
-          {tab === "Prepare" && <ChatTab active={active} setTab={setTab} />}
-          {tab === "Draft" && latest_flow && <FlowTab flow={latest_flow.flow} assets={assets} assignments={segment_assets} sessionId={session.id} readOnly={session.is_demo === 1} setTab={setTab} />}
-          {tab === "Draft" && !latest_flow && <EmptyTab title="No talk yet" copy="Record a talk and create the script." />}
+          {tab === "Prepare" && (
+            <PrepareLayout brief={brief} hasDraft={Boolean(latest_flow)} onOpenDraft={() => setTab("Draft")}>
+              <ChatTab active={active} setTab={setTab} />
+            </PrepareLayout>
+          )}
+          {tab === "Draft" && latest_flow && <DraftView flow={latest_flow.flow} assets={assets} assignments={segment_assets} sessionId={session.id} readOnly={session.is_demo === 1} onPractise={() => setTab("Rehearse")} />}
+          {tab === "Draft" && !latest_flow && <EmptyTab title="No talk yet" copy="Tell Ennam about your talk in Prepare, then draft it." />}
           {tab === "Slides" && <SlidesTab assets={assets} sessionId={session.id} readOnly={session.is_demo === 1} />}
           {tab === "Rehearse" && latest_flow && <RehearseTab flow={latest_flow.flow} assets={assets} assignments={segment_assets} sessionId={session.id} versionId={latest_flow.id} readOnly={session.is_demo === 1} />}
           {tab === "Rehearse" && !latest_flow && <EmptyTab title="Nothing to rehearse" copy="Create a talk before opening the rehearsal stage." />}
         </section>
-        <nav className="bottom-nav" aria-label="Session sections">
-          {(["Prepare", "Draft", "Slides", "Rehearse"] as Tab[]).map((name) => (
-            <button
-              type="button"
-              key={name}
-              data-tour-target={name === "Slides" ? "slides-tab" : name === "Rehearse" ? "rehearse-tab" : undefined}
-              className={tab === name ? "active" : ""}
-              aria-current={tab === name ? "page" : undefined}
-              onClick={() => setTab(name)}
-            >
-              {name === "Prepare" ? <MessageCircle size={20} /> : name === "Draft" ? <FileText size={20} /> : name === "Slides" ? <Image size={20} /> : <Play size={20} />}
-              <span>{name}</span>
-            </button>
-          ))}
-        </nav>
       </main>
       {latest_flow && (
         <article className="print-cue-card">
@@ -390,153 +280,10 @@ export default function App(): React.ReactElement {
           ))}
         </article>
       )}
-      {mobileMoreOpen && (
-        <div className="bottom-sheet-backdrop" role="presentation" onClick={() => setMobileMoreOpen(false)}>
-          <section className="bottom-sheet" role="dialog" aria-modal="true" aria-label="More actions" onClick={(event) => event.stopPropagation()}>
-            {session.is_demo === 1 ? (
-              <button type="button" onClick={() => { setMobileMoreOpen(false); void duplicateTalk(session); }}><Copy size={18} /> Duplicate to edit</button>
-            ) : (
-              <button type="button" onClick={() => { setMobileMoreOpen(false); beginRename(session); }}><Pencil size={18} /> Rename</button>
-            )}
-            {latest_flow && (
-              <>
-                <button type="button" onClick={() => void downloadExport("md")}><Download size={18} /> Export Markdown</button>
-                <button type="button" onClick={() => void downloadExport("txt")}><Download size={18} /> Export text</button>
-                <button type="button" onClick={() => void downloadExport("json")}><Download size={18} /> Export JSON</button>
-                <button type="button" onClick={() => window.print()}><Printer size={18} /> Print cue card</button>
-              </>
-            )}
-          </section>
-        </div>
-      )}
-      {toast && (
-        <div className="toast" role="status" aria-live="polite">
-          <span>{toast.message}</span>
-          {toast.undo && <button type="button" onClick={toast.undo}><Undo2 size={16} /> Undo</button>}
-        </div>
-      )}
-      {demoTourStep !== null && (
-        <DemoTourGuide
-          step={demoTourStep}
-          onBack={() => void moveDemoTour(Math.max(0, demoTourStep - 1))}
-          onNext={() => {
-            if (demoTourStep === DEMO_TOUR_STEPS.length - 1) setDemoTourStep(null);
-            else void moveDemoTour(demoTourStep + 1);
-          }}
-          onSkip={() => setDemoTourStep(null)}
-        />
-      )}
+      {toastView}
+      {tour}
       <Status status={status || (loading ? "Loading" : "")} />
     </div>
-  );
-}
-
-type SidebarProps = {
-  sessions: Session[];
-  search: string;
-  setSearch: (value: string) => void;
-  drawerOpen: boolean;
-  setDrawerOpen: (value: boolean) => void;
-  newTalk: () => Promise<void>;
-  openTalk: (session: Session) => Promise<void>;
-  editingId: string | null;
-  editingTitle: string;
-  setEditingTitle: (value: string) => void;
-  beginRename: (session: Session) => void;
-  submitRename: () => Promise<void>;
-  removeTalk: (session: Session) => Promise<void>;
-  duplicateTalk: (session: Session) => Promise<void>;
-  themeChoice: ThemeChoice;
-  setTheme: (choice: ThemeChoice) => void;
-  railCollapsed: boolean;
-  setRailCollapsed: (collapsed: boolean) => void;
-};
-
-function Sidebar(props: SidebarProps): React.ReactElement {
-  const demos = orderDemos(props.sessions);
-  const owned = props.sessions.filter((session) => session.is_demo === 0);
-  return (
-    <>
-      {props.drawerOpen && <button className="drawer-scrim" aria-label="Close talks" onClick={() => props.setDrawerOpen(false)} />}
-      <aside className={`sidebar ${props.drawerOpen ? "open" : ""} ${props.railCollapsed ? "collapsed" : ""}`}>
-        <div className="rail-heading rail-brand">
-          <BrandLogo />
-          <BrandLogo variant="mark" />
-          <button className="rail-collapse" type="button" aria-label={props.railCollapsed ? "Expand sidebar" : "Collapse sidebar"} onClick={() => props.setRailCollapsed(!props.railCollapsed)}><ChevronLeft size={18} /></button>
-          <button className="icon-button" type="button" aria-label="Close talks" onClick={() => props.setDrawerOpen(false)}><X size={18} /></button>
-        </div>
-        <button className="primary new-talk" type="button" onClick={() => void props.newTalk()}><Plus size={18} /> New talk</button>
-        <label className="search">
-          <Search size={16} />
-          <span className="sr-only">Search talks</span>
-          <input value={props.search} onChange={(event) => props.setSearch(event.target.value)} placeholder="Search" />
-        </label>
-        <SessionGroup
-          {...props}
-          title="Earlier"
-          sessions={[...owned.filter((session) => formatUpdated(session.updated_at) === "Earlier")]}
-        />
-        <SessionGroup
-          {...props}
-          title="Today"
-          sessions={[...owned.filter((session) => formatUpdated(session.updated_at) === "Today")]}
-        />
-        {demos.length > 0 && (
-          <SessionGroup {...props} title="Demo talks" sessions={demos} />
-        )}
-        {props.sessions.length === 0 && <p className="empty-list">No talks yet. Record one in Tamil, English or both.</p>}
-        <button
-          className="theme-cycle"
-          type="button"
-          title={`Theme: ${props.themeChoice}. Activate to change theme`}
-          aria-label={`Theme: ${props.themeChoice}. Change theme`}
-          onClick={() => {
-            const next: Record<ThemeChoice, ThemeChoice> = {
-              system: "light",
-              light: "dark",
-              dark: "system",
-            };
-            props.setTheme(next[props.themeChoice]);
-          }}
-        >
-          {props.themeChoice === "system" ? <Monitor size={18} /> : props.themeChoice === "light" ? <Sun size={18} /> : <Moon size={18} />}
-        </button>
-      </aside>
-    </>
-  );
-}
-
-function SessionGroup(props: SidebarProps & { title: string; sessions: Session[] }): React.ReactElement {
-  if (props.sessions.length === 0) return <></>;
-  return (
-    <section className="session-group">
-      <h3>{props.title}</h3>
-      {props.sessions.map((session) => (
-        <div className="session-row" key={session.id}>
-          {props.editingId === session.id ? (
-            <form onSubmit={(event) => { event.preventDefault(); void props.submitRename(); }}>
-              <input
-                autoFocus
-                value={props.editingTitle}
-                onChange={(event) => props.setEditingTitle(event.target.value)}
-                aria-label="Talk title"
-              />
-            </form>
-          ) : (
-            <button className="session-link" type="button" onClick={() => void props.openTalk(session)}>
-              <span>{session.title}</span>
-              {session.is_demo === 1 && <span className="demo-badge">Demo</span>}
-            </button>
-          )}
-          {props.editingId !== session.id && session.is_demo === 0 && (
-            <div className="session-actions">
-              <button type="button" aria-label={`Rename ${session.title}`} onClick={() => props.beginRename(session)}><Pencil size={14} /></button>
-              <button type="button" aria-label={`Delete ${session.title}`} className="danger" onClick={() => void props.removeTalk(session)}><Trash2 size={14} /></button>
-            </div>
-          )}
-        </div>
-      ))}
-    </section>
   );
 }
 
@@ -854,13 +601,13 @@ function ChatTab({ active, setTab }: { active: import("./api/types").SessionDeta
             {message.kind === "flow" && active.latest_flow && (
               <>
                 <strong className="version-title">{active.latest_flow.flow.title}</strong>
-                <p>{active.latest_flow.flow.segments.filter((segment) => segment.kind === "point").length} parts · {formatVersionDuration(
+                <p>{active.latest_flow.flow.segments.length} parts · {formatVersionDuration(
                   Math.round(buildTimeline(active.latest_flow.flow.segments, 130).durationMs / 1000),
                   active.latest_flow.flow.target_seconds,
                 )}</p>
                 <div className="version-actions">
                   <button type="button" data-tour-target="open-flow" onClick={() => setTab("Draft")}>Open draft</button>
-                  <button className="primary" type="button" onClick={() => setTab("Rehearse")}>Rehearse</button>
+                  <button className="voice" type="button" onClick={() => setTab("Rehearse")}>Rehearse</button>
                 </div>
               </>
             )}
@@ -1018,130 +765,6 @@ function ChatTab({ active, setTab }: { active: import("./api/types").SessionDeta
         )}
         </>
       )}
-    </div>
-  );
-}
-
-function PauseIcon({ kind }: { kind: "short" | "long" }): React.ReactElement {
-  return kind === "short" ? (
-    <svg className="pause-icon pause-icon-short" viewBox="0 0 12 24" aria-hidden="true"><path d="M6 7v10" /></svg>
-  ) : (
-    <svg className="pause-icon pause-icon-long" viewBox="0 0 20 24" aria-hidden="true"><path d="M7 6v12M13 6v12" /></svg>
-  );
-}
-
-function renderFlowText(text: string): React.ReactElement[] {
-  const parsed = parseMarkup(text);
-  if (!parsed.ok) return [<span key="plain">{text}</span>];
-  return parsed.tokens.map((token, index) => {
-    if (token.type === "text") return <span key={`text-${index}`}>{token.text}</span>;
-    if (token.type === "stress") return <strong className="stress-word" key={`stress-${index}`}>{token.text}</strong>;
-    if (token.type === "slow") return <span className="slow-word" key={`slow-${index}`}>{token.text}</span>;
-    if (token.type === "shortPause") return <span className="flow-short-pause" key={`pause-${index}`} aria-label="short pause"><PauseIcon kind="short" /></span>;
-    return <span className="flow-long-pause" key={`pause-${index}`} aria-label="long pause"><PauseIcon kind="long" /></span>;
-  });
-}
-
-function FlowTab({
-  flow,
-  assets,
-  assignments,
-  sessionId,
-  readOnly,
-  setTab,
-}: {
-  flow: import("./api/types").Flow;
-  assets: import("./api/types").Asset[];
-  assignments: { session_id: string; segment_id: string; asset_id: string }[];
-  sessionId: string;
-  readOnly: boolean;
-  setTab: (tab: Tab) => void;
-}): React.ReactElement {
-  const timeline = buildTimeline(flow.segments, 130);
-  const [previewAsset, setPreviewAsset] = useState<import("./api/types").Asset | null>(null);
-  const [questionSheet, setQuestionSheet] = useState<string | null>(null);
-  const [flagSheet, setFlagSheet] = useState<string | null>(null);
-  return (
-    <div className="flow-layout">
-      <div className="flow-summary">
-        <span>{flow.segments.filter((segment) => segment.kind === "point").length} parts</span>
-        <strong>{formatDurationSeconds(Math.round(timeline.durationMs / 1000))} estimate</strong>
-        <span>{flow.target_seconds ? `Target ${formatDurationSeconds(flow.target_seconds)}` : "No target"}</span>
-      </div>
-      {flow.questions.length > 0 && (
-        <section className="questions">
-          <h2>Check before presenting</h2>
-          <div>{flow.questions.map((question) => <button type="button" key={question} onClick={() => setQuestionSheet(question)}>{question}</button>)}</div>
-        </section>
-      )}
-      <ol className="segments">
-        {flow.segments.map((segment, index) => {
-          const assetId = assignments.find((item) => item.segment_id === segment.id)?.asset_id;
-          const asset = assets.find((item) => item.id === assetId);
-          const flag = flow.flags.find((item) => item.segment_id === segment.id);
-          const segmentTiming = timeline.segments[index];
-          return (
-            <li key={segment.id}>
-              <span className="segment-number">{index + 1}</span>
-              <div>
-                <div className="segment-heading">
-                  <h2>{segment.title}</h2>
-                  <span className={`pace ${segment.delivery.pace}`}>{segment.delivery.pace}</span>
-                  {segmentTiming && <time>{Math.round(segmentTiming.durationMs / 1000)} sec</time>}
-                </div>
-                <p className="segment-text">{renderFlowText(segment.text)}</p>
-                <p className="cue">Cue: {segment.delivery.cue}</p>
-                {flag && <button type="button" className="check-tag" onClick={() => setFlagSheet(flag.note)}>Check this</button>}
-              </div>
-              <div className="segment-slide-cell">
-                {asset && (
-                  <button className="slide-preview-button" type="button" aria-label={`Preview slide for ${segment.title}`} onClick={() => setPreviewAsset(asset)}>
-                    <img src={api.assetUrl(asset.id)} alt={asset.label ?? asset.filename} />
-                  </button>
-                )}
-                {!readOnly && (
-                  <select
-                    aria-label={`Assign slide to ${segment.title}`}
-                    value={assetId ?? ""}
-                    onChange={(event) => void api.assignAsset(sessionId, segment.id, event.target.value || null).then(() => useSessions.getState().openSession(sessionId))}
-                  >
-                    <option value="">No slide</option>
-                    {assets.map((item) => <option value={item.id} key={item.id}>{item.label || item.filename}</option>)}
-                  </select>
-                )}
-              </div>
-            </li>
-          );
-        })}
-      </ol>
-      {previewAsset && (
-        <div className="bottom-sheet-backdrop" role="presentation" onClick={() => setPreviewAsset(null)}>
-          <section className="slide-preview" role="dialog" aria-modal="true" aria-label="Slide preview" onClick={(event) => event.stopPropagation()}>
-            <button type="button" aria-label="Close preview" onClick={() => setPreviewAsset(null)}><X size={18} /></button>
-            <img src={api.assetUrl(previewAsset.id)} alt={previewAsset.label ?? previewAsset.filename} />
-          </section>
-        </div>
-      )}
-      {questionSheet && (
-        <div className="bottom-sheet-backdrop" role="presentation" onClick={() => setQuestionSheet(null)}>
-          <section className="bottom-sheet" role="dialog" aria-modal="true" aria-label="Check question" onClick={(event) => event.stopPropagation()}>
-            <strong>{questionSheet}</strong>
-            <button className="voice" type="button" onClick={() => setQuestionSheet(null)}><Mic size={18} /> Answer by voice</button>
-            <button type="button" onClick={() => setQuestionSheet(null)}>Type answer</button>
-            <button type="button" onClick={() => setQuestionSheet(null)}>Skip</button>
-          </section>
-        </div>
-      )}
-      {flagSheet && (
-        <div className="bottom-sheet-backdrop" role="presentation" onClick={() => setFlagSheet(null)}>
-          <section className="bottom-sheet" role="dialog" aria-modal="true" aria-label="Check this note" onClick={(event) => event.stopPropagation()}>
-            <strong>Check this</strong>
-            <p>{flagSheet}</p>
-            <button type="button" onClick={() => setFlagSheet(null)}>Close</button>
-          </section>
-        </div>
-      )}
-      <button className="mobile-rehearse primary" type="button" onClick={() => setTab("Rehearse")}>Rehearse</button>
     </div>
   );
 }

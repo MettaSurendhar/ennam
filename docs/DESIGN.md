@@ -84,19 +84,26 @@ The mark is a kolam loop drawn around two dots: two thoughts joined into one lin
 | Body | 16 px; small print 13–14 px |
 | Score in the ring | 58 px, 780 |
 
-## 5. Tabs and names in the MVP
+## 5. The layout: top bar, Home and the stepper
 
-Keep the four tabs; rename two. Steps use the speaker's own words.
+*Changed on 10 Dec (K0b): the developer asked for the mock's layout, so the four tabs became the mock's stepper.*
 
-| Today | MVP | Holds |
+- **Top bar** (`web/src/shell/TopBar.tsx`): the logo (back to all talks), the talk's name, a "Sample · read only" pill on samples, New talk and the theme button. There's no sidebar.
+- **Home** (`shell/Home.tsx`): the hero, the dark "Tap and tell Ennam" card (starts a talk), "Open the demo talk", "Take a quick tour", and **Your talks** as cards (samples first, Kavya's first; Rename, Duplicate and Delete on your own).
+- **Talk header** (`shell/TalkHeader.tsx`): breadcrumb, title, details line, then Slides, Duplicate or Rename, and Export.
+- **Stepper** (`shell/Stepper.tsx`), in the speaker's own words:
+
+| Step | Holds | Built in |
 |---|---|---|
-| Chat | **Prepare** | Recorder, brief, transcript, profile chips (K3), Ennam asks (K2), material (K1) |
-| Flow | **Draft** | The talk with marks, "Check before presenting", the fix dock (K6), hand edits |
-| Slides | Slides | Unchanged |
-| Rehearse | **Rehearse** | Three states: **Flow** (the marked talk + "i" legend + Start, K8) → **Stage** (listening, K4) → **Report** (K5) |
+| **Prepare** | You (brief, recorder, transcript) and Ennam (what it needs; later what it understood: K2), material (K1) | K0b, then K2, K1 |
+| **Draft** | Parts on a timeline with role tags and cues, flags; the **Talk check** column (length, must-say terms, to confirm, changes); the fix dock (K6) and hand edits come later | K0b, then K3, K6 |
+| **Flow** | The marked talk, the "i" legend, Start rehearsal | K8 (shown, not clickable until then) |
+| **Rehearse** | The stage: Listen, or Timer as the fallback | K4b |
+| **Report** | The score and what to practise | K5 (shown, not clickable until then) |
 
-- Update the guided tour's copy and targets, and `web/qa/ui.spec.ts`.
-- The mock's separate Report step and the Questions pill come after the finale.
+- **Slides** opens from the talk header; it isn't a step.
+- The guided tour uses the same targets: `record-talk` (the Tap card), `open-flow`, `slides-tab` (header), `rehearse-tab` (the Rehearse step), `rehearse-play`.
+- The mock's Questions pill and memory icon come after the finale.
 
 ## 6. The rehearsal stage
 

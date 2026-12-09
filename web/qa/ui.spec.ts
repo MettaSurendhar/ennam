@@ -42,9 +42,9 @@ test.describe("responsive UI", () => {
           await page.waitForTimeout(300);
           await expect(page.getByRole("button", { name: /Switch to .* theme/ })).toHaveCount(0);
           for (const tab of ["Prepare", "Draft", "Slides", "Rehearse"]) {
-            const tabButton = width <= 768
-              ? page.getByRole("navigation", { name: "Session sections" }).getByRole("button", { name: tab })
-              : page.getByRole("navigation", { name: "Session sections" }).getByRole("button", { name: tab });
+            const tabButton = tab === "Slides"
+              ? page.locator('[data-tour-target="slides-tab"]')
+              : page.getByRole("navigation", { name: "Talk steps" }).getByRole("button", { name: tab });
             await tabButton.click();
             await page.waitForTimeout(150);
             const tabOverflow = await page.evaluate(() => ({
@@ -73,7 +73,7 @@ test("keyboard opens the demo talk", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Rehearse" }).last()).toBeVisible();
 });
 
-test("collapsed sidebar shows the compact theme logo", async ({ page }) => {
+test("the top bar's logo goes back to all talks", async ({ page }) => {
   await page.setViewportSize({ width: 1024, height: 900 });
   await page.addInitScript(() => {
     localStorage.setItem("ennam-theme", "dark");
@@ -81,11 +81,11 @@ test("collapsed sidebar shows the compact theme logo", async ({ page }) => {
   await page.goto("/");
   await page.waitForLoadState("networkidle");
 
-  const sidebar = page.getByRole("complementary");
-  await sidebar.getByRole("button", { name: "Collapse sidebar" }).click();
-  await expect(sidebar.locator(".brand-logo-mark")).toBeVisible();
-  await expect(sidebar.locator(".brand-logo-mark svg")).toBeVisible();
-  await expect(sidebar.locator(".brand-logo-name")).toBeHidden();
+  await page.getByRole("button", { name: /Open the demo talk/ }).click();
+  await expect(page.locator(".topbar .brand-logo-name svg")).toBeVisible();
+  await expect(page.locator(".topbar")).toContainText("QR attendance app");
+  await page.getByRole("button", { name: "Ennam: all talks" }).click();
+  await expect(page.getByRole("heading", { name: "Your talks" })).toBeVisible();
 });
 
 test("guided demo tour spotlights controls and advances when they are clicked", async ({ page }) => {
@@ -95,7 +95,7 @@ test("guided demo tour spotlights controls and advances when they are clicked", 
   await page.getByRole("button", { name: "Take a quick tour" }).click();
 
   const tour = page.getByRole("region", { name: "Guided demo tour" });
-  const currentTab = page.locator(".bottom-nav button[aria-current='page']");
+  const currentTab = page.getByRole("navigation", { name: "Talk steps" }).locator("[aria-current='step']");
   await expect(tour).toContainText("Step 1 of 5");
   await expect(tour).toContainText("Start with a recording");
   const recordButton = page.locator('[data-tour-target="record-talk"]');
@@ -121,7 +121,7 @@ test("guided demo tour spotlights controls and advances when they are clicked", 
   await expect(tour).toContainText("Step 3 of 5");
 
   await page.locator('[data-tour-target="slides-tab"]:visible').click();
-  await expect(currentTab).toHaveText("Slides");
+  await expect(page.locator('[data-tour-target="slides-tab"]')).toHaveAttribute("aria-pressed", "true");
   await page.locator('[data-tour-target="rehearse-tab"]:visible').click();
   await expect(currentTab).toHaveText("Rehearse");
   await expect(tour).toContainText("Step 5 of 5");
@@ -137,7 +137,7 @@ test("guided demo tour supports Next, Back and Skip", async ({ page }) => {
   await page.getByRole("button", { name: "Take a quick tour" }).click();
 
   const tour = page.getByRole("region", { name: "Guided demo tour" });
-  const currentTab = page.locator(".bottom-nav button[aria-current='page']");
+  const currentTab = page.getByRole("navigation", { name: "Talk steps" }).locator("[aria-current='step']");
   await tour.getByRole("button", { name: "Next" }).click();
   await expect(page.getByText("Demo, read only", { exact: true })).toBeVisible();
   await expect(currentTab).toHaveText("Prepare");
