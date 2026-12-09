@@ -77,11 +77,13 @@ cd web && npm install && npm run dev      # UI on :5173, proxies /api to :3000
 
 | File | What it covers |
 |---|---|
-| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | System design, file structure, dependencies and fallbacks |
-| [docs/FEATURES.md](docs/FEATURES.md) | Features and acceptance criteria |
-| [docs/UI_UX.md](docs/UI_UX.md) | Design system, screens and rehearsal engine |
-| [docs/API_AND_DATA.md](docs/API_AND_DATA.md) | Endpoints, data format, markup and SQLite schema |
-| [docs/BUILD_PLAN.md](docs/BUILD_PLAN.md) | Build steps |
+| [docs/PRODUCT.md](docs/PRODUCT.md) | Who it's for, the journey, and the principles |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | System design, code map, data, API and request flows |
+| [docs/REHEARSAL.md](docs/REHEARSAL.md) | The listening rehearsal and the report |
+| [docs/AI.md](docs/AI.md) | The talk profile, prompts, code checks and the eval |
+| [docs/DESIGN.md](docs/DESIGN.md) | The Marigold & Indigo design system and screens |
+| [docs/ROUND3.md](docs/ROUND3.md) | The Round 3 build plan |
+| [docs/round2/](docs/round2/) | The Round 2 docs, kept as history |
 
 ## Known limits
 

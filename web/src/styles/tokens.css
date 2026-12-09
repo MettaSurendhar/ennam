@@ -1,22 +1,66 @@
-:root {
-  --bg: #0c1512;
-  --surface-1: #12201b;
-  --surface-2: #192b24;
-  --surface-3: #22392f;
-  --line: #2c443a;
-  --text: #eaf2ec;
-  --text-2: #a9bbb0;
-  --text-3: #8ea196;
-  --primary: #3fbf86;
-  --primary-strong: #5fd3a0;
-  --on-primary: #06210f;
-  --primary-tint: #143a2c;
-  --danger: #ff7a66;
-  --on-danger: #0c1512;
-  --over-time: #f2a25c;
-  --on-over-time: #0c1512;
-  --radius-control: 10px;
-  --radius-panel: 16px;
+/*
+ * Ennam design tokens: Marigold & Indigo (Round 3, K0).
+ * Drop-in replacement for web/src/styles/tokens.css. Every existing token name is kept;
+ * new roles are added. Read docs/DESIGN.md before using a colour.
+ *
+ *   ink    (--text, --primary)  your talk, and primary actions
+ *   --you  marigold             your voice: mic, said words, stress, score, voice buttons
+ *   --ennam indigo              Ennam: what it understood, questions, changes, coaching notes
+ *   --miss vermilion            missed words
+ *   --stage-*                   the rehearsal stage, always dark
+ */
+
+:root,
+:root[data-theme="light"] {
+  --bg: #f4f3f8;
+  --surface-1: #ffffff;
+  --surface-2: #f8f7fc;
+  --surface-3: #eeedf5;
+  --line: #e5e3ef;
+  --line-2: #d4d1e4;
+
+  --text: #17152e;
+  --text-2: #4f4d6a;
+  --text-3: #66647f;
+
+  --primary: #17152e;
+  --primary-strong: #2c2a52;
+  --on-primary: #ffffff;
+  --primary-tint: #eeedf5;
+
+  --you: #ffb224;
+  --you-strong: #f5a30f;
+  --you-tint: #fff3d9;
+  --you-ink: #8a4b00;
+  --you-band: rgb(255 178 36 / 45%);
+  --on-you: #231500;
+
+  --ennam: #4b3bea;
+  --ennam-tint: #efedff;
+  --ennam-ink: #3324b5;
+  --ennam-band: rgb(75 59 234 / 15%);
+  --on-ennam: #ffffff;
+
+  --miss: #e5484d;
+  --miss-tint: #fdecec;
+  --miss-ink: #b4232c;
+
+  --danger: #b4232c;
+  --on-danger: #ffffff;
+  --over-time: #8a4b00;
+  --on-over-time: #ffffff;
+
+  --stage: #0f0d22;
+  --stage-2: #1a1740;
+  --stage-line: #2c2958;
+  --stage-ink: #f4f2ff;
+  --stage-dim: #9e9ac6;
+  --stage-said: #ffc65c;
+  --stage-miss: #ff7a80;
+
+  --radius-control: 12px;
+  --radius-panel: 20px;
+  --radius-pill: 999px;
   --rail-width: 264px;
   --space-1: 4px;
   --space-2: 8px;
@@ -31,30 +75,64 @@
   --z-menu: 50;
   --z-toast: 60;
   --z-tour: 70;
-  --elevation-sheet: 0 12px 32px rgb(0 0 0 / 28%);
+  --shadow-1: 0 1px 2px rgb(23 21 46 / 5%);
+  --shadow-2: 0 1px 2px rgb(23 21 46 / 4%), 0 12px 32px -16px rgb(23 21 46 / 22%);
+  --shadow-3: 0 28px 64px -24px rgb(23 21 46 / 42%);
+  --elevation-sheet: 0 24px 56px -20px rgb(23 21 46 / 35%);
+
+  --font-sans: "Anek Tamil Variable", "Nirmala UI", "Segoe UI", system-ui, -apple-system, sans-serif;
+
   color: var(--text);
   background: var(--bg);
-  font-family: "Atkinson Hyperlegible", "Segoe UI", sans-serif;
+  font-family: var(--font-sans);
   font-synthesis: none;
+  color-scheme: light;
 }
 
-:root[data-theme="light"] {
-  --bg: #f3f5f1;
-  --surface-1: #ffffff;
-  --surface-2: #e9eee8;
-  --surface-3: #dcebe2;
-  --line: #d5ddd3;
-  --text: #14201a;
-  --text-2: #44524a;
-  --text-3: #5f6b63;
-  --primary: #0b5d3b;
-  --primary-strong: #08492e;
-  --on-primary: #ffffff;
-  --primary-tint: #dcebe2;
-  --danger: #b3372b;
-  --on-danger: #ffffff;
-  --over-time: #9a5200;
-  --on-over-time: #ffffff;
-  --elevation-sheet: 0 12px 32px rgb(20 32 26 / 16%);
-  color-scheme: light;
+:root[data-theme="dark"] {
+  --bg: #0d0c1a;
+  --surface-1: #16152b;
+  --surface-2: #1b1a33;
+  --surface-3: #24233f;
+  --line: #2a2847;
+  --line-2: #3b385f;
+
+  --text: #f2f1fa;
+  --text-2: #bbb9d5;
+  --text-3: #9a98b8;
+
+  --primary: #f2f1fa;
+  --primary-strong: #ffffff;
+  --on-primary: #0d0c1a;
+  --primary-tint: #24233f;
+
+  --you-tint: rgb(255 178 36 / 13%);
+  --you-ink: #ffc65c;
+  --you-band: rgb(255 178 36 / 32%);
+
+  --ennam: #8f85ff;
+  --ennam-tint: rgb(143 133 255 / 14%);
+  --ennam-ink: #c7c1ff;
+  --ennam-band: rgb(143 133 255 / 24%);
+  --on-ennam: #0d0c1a;
+
+  --miss: #ff6b70;
+  --miss-tint: rgb(255 107 112 / 14%);
+  --miss-ink: #ff9ea2;
+
+  --danger: #ff8a8e;
+  --on-danger: #0d0c1a;
+  --over-time: #ffc65c;
+  --on-over-time: #231500;
+
+  --stage: #0a0917;
+  --stage-2: #15133a;
+  --stage-line: #29265a;
+
+  --shadow-1: 0 1px 2px rgb(0 0 0 / 40%);
+  --shadow-2: 0 1px 2px rgb(0 0 0 / 35%), 0 16px 36px -18px rgb(0 0 0 / 70%);
+  --shadow-3: 0 30px 70px -24px rgb(0 0 0 / 80%);
+  --elevation-sheet: 0 24px 56px -20px rgb(0 0 0 / 75%);
+
+  color-scheme: dark;
 }

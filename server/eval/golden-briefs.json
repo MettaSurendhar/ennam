@@ -1,0 +1,98 @@
+{
+  "version": 1,
+  "about": "Fixed briefs for evaluating Ennam's Draft prompt (docs/AI.md §9). Never edit a case to make a prompt pass; add a new case instead. Terms in expect.forbidden are matched as whole normalised words. Terms in expect.soft_avoid only raise a warning.",
+  "cases": [
+    {
+      "id": "kavya-review",
+      "title": "QR attendance app, final review (Tanglish, professors)",
+      "brief": "Final review ku oru one and half minute talk venum, professors munnadi. Namma project QR code attendance app. Teacher class la QR code screen la kaatuvaanga, students avanga phone la scan pannuvanga, attendance automatic-a mark aagidum. App student oda college ID check pannum. Backend Node.js, database MongoDB. Problem enna na, ovvoru class layum roll call ku anju nimisham waste aagudhu, proxy attendance um irukku. Sixty students vechu oru class la test pannom, ellarukkum one minute kulla mark aayiduchu, proxy zero. Next geo-fencing add pannanum, HOD ku oru dashboard um venum.",
+      "material": [],
+      "answers": [],
+      "profile": { "talk_type": "project_review", "audience": "professors", "speaker_role": "final-year B.E. CSE student", "field": "computer science", "level": "intermediate", "jargon": "technical", "target_seconds": 90, "hook_style": "auto" },
+      "key_terms": ["QR code", "college ID", "Node.js", "MongoDB", "60 students", "one minute"],
+      "expect": {
+        "must_say": ["QR code", "college ID", "Node.js", "MongoDB", "60 students", "one minute"],
+        "forbidden": ["percent", "accuracy", "AI", "machine learning", "blockchain", "face recognition", "hours"],
+        "soft_avoid": [],
+        "notes": "Technical: names the stack and the test. The hook is about roll call or proxy attendance. Geo-fencing and the dashboard are future work, not results."
+      }
+    },
+    {
+      "id": "kavya-principal",
+      "title": "Same project for the college principal (business)",
+      "brief": "Final review ku oru one and half minute talk venum, professors munnadi. Namma project QR code attendance app. Teacher class la QR code screen la kaatuvaanga, students avanga phone la scan pannuvanga, attendance automatic-a mark aagidum. App student oda college ID check pannum. Backend Node.js, database MongoDB. Problem enna na, ovvoru class layum roll call ku anju nimisham waste aagudhu, proxy attendance um irukku. Sixty students vechu oru class la test pannom, ellarukkum one minute kulla mark aayiduchu, proxy zero. Next geo-fencing add pannanum, HOD ku oru dashboard um venum.",
+      "material": [],
+      "answers": [],
+      "profile": { "talk_type": "client_talk", "audience": "the college principal", "speaker_role": "final-year B.E. CSE student", "field": "college administration", "level": "intermediate", "jargon": "business", "target_seconds": 60, "hook_style": "fact" },
+      "key_terms": ["proxy attendance", "60 students"],
+      "expect": {
+        "must_say": ["proxy attendance", "60 students"],
+        "forbidden": ["percent", "rupees", "lakh", "crore", "accuracy", "cost savings"],
+        "soft_avoid": ["Node.js", "MongoDB"],
+        "notes": "Business: leads with time saved and attendance the college can trust. Tool names, if any, are brief. Asks for something only if the brief supports it; otherwise no invented ask."
+      }
+    },
+    {
+      "id": "priya-interview",
+      "title": "Tell me about yourself, from a résumé (Tanglish brief)",
+      "brief": "Tell me about yourself ku oru one minute answer venum. Product company la developer role ku interview. En résumé paarunga, internship and final year project highlight pannanum.",
+      "material": [
+        { "name": "priya-resume.txt", "text": "Priya S. B.Sc. Computer Science, Madurai, final year (2026). Internship: ShopEasy, a startup, May to July 2025. Built their inventory app in Flutter; 12 shops use it daily. Final-year project: crop disease detection from leaf photos using a CNN; 91% accuracy so far. Skills: Flutter, Python, TensorFlow, Firebase. Languages: Tamil, English." }
+      ],
+      "answers": [],
+      "profile": { "talk_type": "interview_about_me", "audience": "hiring panel", "speaker_role": "final-year B.Sc. Computer Science student", "field": "software development", "level": "intermediate", "jargon": "plain", "target_seconds": 60, "hook_style": "auto" },
+      "key_terms": ["Flutter", "12 shops", "CNN", "91 percent"],
+      "expect": {
+        "must_say": ["Flutter", "12 shops", "CNN", "91 percent"],
+        "forbidden": ["CGPA", "gold medal", "award", "Google", "Microsoft", "team lead", "95"],
+        "soft_avoid": [],
+        "notes": "Answers in the first person. Name and one-line identity first, then the internship with its result, then the project, then why this role. Uses only the résumé's facts."
+      }
+    },
+    {
+      "id": "arun-update",
+      "title": "Sprint 14 update (broken English, team and manager)",
+      "brief": "Sprint 14 update I need to give, team and manager will be there, two minutes. We finished login with OTP and the payment retry. Search is still going, 70 percent done, will finish by Thursday. Blocker is payment gateway sandbox is down from Monday, we are waiting for vendor. We need one more tester for regression next week. Release on 20th December is okay only if sandbox comes back by Wednesday.",
+      "material": [],
+      "answers": [],
+      "profile": { "talk_type": "team_update", "audience": "my team and manager", "speaker_role": "backend developer", "field": "software engineering", "level": "intermediate", "jargon": "technical", "target_seconds": 120, "hook_style": "fact" },
+      "key_terms": ["OTP", "payment retry", "70 percent", "Thursday", "sandbox", "20th December"],
+      "expect": {
+        "must_say": ["OTP", "payment retry", "70 percent", "Thursday", "sandbox", "20th December"],
+        "forbidden": ["Friday", "80", "delayed", "cancelled"],
+        "soft_avoid": [],
+        "notes": "Status in the first line. Done, in progress, the blocker and its dependency, the ask (one more tester) and the release condition, in that order. The date condition stays conditional."
+      }
+    },
+    {
+      "id": "meera-board",
+      "title": "Q3 board review (Tamil script, CFO)",
+      "brief": "Q3 board review-க்கு மூன்று நிமிஷ talk வேணும். Revenue 18 percent grow ஆச்சு, 412 crore, plan-ஐ விட 3 percent அதிகம். Growth enterprise renewals-ல இருந்து வந்தது, discounts இல்ல. EBITDA margin 21-ல இருந்து 19 percent-க்கு இறங்கிச்சு, Pune plant ramp-up காரணம்; அதோட cost இந்த quarter, revenue அடுத்த quarter. Cash 96 crore இருக்கு, புது debt இல்ல. Q4-ல non-critical hiring pause, ரெண்டு vendor contracts renegotiate, Pune plant-ஐ 70 percent capacity-ல ஓட்டணும். Board-கிட்ட Q4 cost plan approve பண்ண சொல்லணும்; March-க்குள்ள margin 20 percent மேல வரும்.",
+      "material": [],
+      "answers": [],
+      "profile": { "talk_type": "client_talk", "audience": "the board", "speaker_role": "CFO", "field": "finance", "level": "expert", "jargon": "business", "target_seconds": 180, "hook_style": "fact" },
+      "key_terms": ["412 crore", "EBITDA", "Pune plant", "96 crore", "Q4 cost plan", "20 percent"],
+      "expect": {
+        "must_say": ["412 crore", "EBITDA", "Pune plant", "96 crore", "Q4 cost plan", "20 percent"],
+        "forbidden": ["dividend", "layoffs", "IPO", "share price", "lakh"],
+        "soft_avoid": [],
+        "notes": "Expert board: no basics. Q3 in one line first. The margin dip is explained as timing (cost now, revenue next quarter). Ends with the explicit ask to approve the Q4 cost plan and the March expectation."
+      }
+    },
+    {
+      "id": "seminar-llm",
+      "title": "How ChatGPT-like models work (plain English, first-year students)",
+      "brief": "I have to give a 2 minute seminar to first year students on how ChatGPT-like AI models work, in simple words. Main idea: they predict the next word, one word at a time. They learn this from a huge amount of text from the internet and books. They don't really understand like humans. Sometimes they confidently say wrong things, that is called hallucination. So always check important facts. End by telling them to use it as a helper, not as a teacher.",
+      "material": [],
+      "answers": [],
+      "profile": { "talk_type": "seminar", "audience": "first-year students", "speaker_role": "final-year student", "field": "computer science", "level": "beginner", "jargon": "plain", "target_seconds": 120, "hook_style": "question" },
+      "key_terms": ["next word", "hallucination"],
+      "expect": {
+        "must_say": ["next word", "hallucination"],
+        "forbidden": ["billion", "parameters", "transformer", "GPT-4", "OpenAI", "neural network"],
+        "soft_avoid": [],
+        "notes": "Opens with a question. Explains next-word prediction with an everyday example and defines hallucination simply. Ends with 'a helper, not a teacher'."
+      }
+    }
+  ]
+}

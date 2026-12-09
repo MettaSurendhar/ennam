@@ -1,0 +1,53 @@
+# Build log: Round 3
+
+Every prompt I gave, as I said it (dictated with Wispr Flow), with what changed and how it was checked. Newest at the bottom.
+
+## Evidence for the pitch
+| What | Value | When |
+|---|---|---|
+| Flow words dictated (screenshot of Flow stats) | | Before / after |
+| Draft eval: model chosen, cases passing all checks, human rating | | |
+| Listening: highlight lag, correct words turned red in a clean read | | |
+| Testers: number, quotes | | |
+
+---
+
+## Wed 9 Dec
+
+### Briefing: understand the project
+- **Said:** "understand this project and its docs fully and brief me"
+- **Outcome:** read CLAUDE.md, TODO, ROUND3, PRODUCT, ARCHITECTURE, REHEARSAL, AI, DESIGN and SAY; ran the reference engine (25 tests passed). Found that the folder held only the build kit, not the Round 2 code, and wasn't a git repo.
+
+## Thu 10 Dec
+
+### Planning: the rehearse component
+- **Said:** "Let's start building the rehearse component. First, plan the rehearse component: what and how we're going to execute the rehearse component, and let me know the plan."
+- **Outcome:** a plan for K4a → K4b → K5 → K8 (files, tests, what needs a person), blocked on the Round 2 code not being in the folder.
+
+### Briefing: the Round 2 repo and ennam-core
+- **Said:** "https://github.com/MettaSurendhar/ennam here is the round 2 report. The round 2 report has the core of ennam, which was for the round 2 version, which is a very narrowed-down idea at that time. But now the ennam idea, the ennam problem solution, and problem statement have quite changed, and you can find it in the ennam-core.md, of course. First, understand it and let me know a brief of the plan for what you're going to do from here."
+- **Outcome:** read ennam-core.md and the Round 2 code at `bc967bc`. Listed where ennam-core and the kit disagree, and proposed assembling the repo.
+
+### R3 S: build kit
+- **Said:** "Okay, for the first question, we assemble the repo in Num. Understand that whatever is done in the Num repo on GitHub is done for round 2, and that stays for now. Whatever we're going to build from here is going to be the Num version, the next version, right? Num version 2, let's suppose.
+  We're going to have a dev branch, which is for the NM version 2. We're going to build everything in separate branches, and we're going to merge it to the dev branch. Finally, once we get to know whether the organization is confirmed with working it before, whether it is allowed or not, once it is confirmed, the dev branch will be merged to the main branch. We can see the actual version 3 in the main branch. This is how it has to work, and for each component, the testing will happen on the dev branch. The CI/CD has to be done on both dev and main. This is how it's supposed to work.
+  You have to follow the kit, not the enum. Enum core is just to understand the concept, but you have to follow the kit.
+  1\. We want to remember this structure: what we have for enum build is what I expect you to continue. Along with the understanding of the current enum repo structure, you can use that, but try to, in some way, merge and use both of these structures.
+  2\. There is a file called BUILD\_LOG.md. The purpose of BUILD\_LOG.md is to maintain the logs of my prompts where I am prompting using Wispr Flow. The prompts are being given as voice, and it is being given to you as text, right? All the prompts have to be registered and logged. The purpose of Wispr Flow: every time you get a prompt from me, it's supposed to be logged to the build log.md, so make sure of it."
+- **Decisions:** `main` stays Round 2; `dev` is Ennam v2; one `r3/<id>-<slug>` branch per package, merged into `dev`; `dev` goes to `main` once the organisers confirm. The kit wins over ennam-core. Every prompt is logged here.
+- **Changed:**
+  - laid the kit over the Round 2 repo (commit `bc967bc`): CLAUDE.md, docs/ARCHITECTURE.md and tokens.css replaced; the other kit files added
+  - Round 2 docs moved to `docs/round2/` (with the old ARCHITECTURE.md and CLAUDE.md kept there); README's docs table updated
+  - `web/public/logo/ennam-mark.svg` (missing from the kit) written from DESIGN.md §3
+  - `server/eval/out/` added to `.gitignore`
+  - CLAUDE.md, ROUND3.md §2 and TODO.md updated for the branches and the logging rule
+- **Checked:** typecheck ✓ (server, web) · tests ✓ (server 27, web 8) · reference engine: 25 tests passed · docker: not run (Docker Desktop isn't running)
+
+<!-- Template for each step:
+### R3 <id>: <summary>
+- **Said:** "<the prompt, as dictated>"
+- **Plan changes I asked for:** <if any>
+- **Changed:** <files, in one line>
+- **Checked:** typecheck ✓ · tests ✓ · qa:ui ✓ · docker ✓ · by hand: <what you tried>
+- **Notes:** <surprises, follow-ups>
+-->
