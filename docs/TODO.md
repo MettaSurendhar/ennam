@@ -1,0 +1,82 @@
+# TODO: Round 3 status
+
+**The state of the build.** The plan and the details live in [ROUND3.md](./ROUND3.md); this file only says what's done.
+
+- **Claude:** read this file and the last `BUILD_LOG.md` entry at the start of every session. Tick an item only when its "Done when" in ROUND3.md passes. Lines starting **You:** need the developer, so ask them; don't tick those yourself.
+- **Legend:** `[ ]` not started · `[~]` in progress · `[x]` done · `[-]` cut, moved after the finale
+
+**Now:** S, setup: kit merged; CI next, then K0
+**Blocker:** the organisers haven't confirmed that work before the finale is allowed. Until they do, everything goes to `dev` (one `r3/<id>-<slug>` branch per package), and `main` stays as Round 2.
+
+---
+
+## Wed 9
+- [ ] **S. Setup**
+  - [ ] You: Claude Code and Wispr Flow (dictionary and snippets from SAY.md §1)
+  - [x] Kit laid over the Round 2 repo on `dev`, `node docs/reference/listen-engine.js` gives "25 tests passed", committed as `R3 S: build kit`
+  - [ ] CI on `dev` and `main`
+- [ ] **WP0. Hosting and keys**
+  - [ ] You: Render Starter, with a 1 GB disk at `/var/data`; Groq Developer tier; a Gemini key
+  - [ ] You: a restart keeps sessions; `/api/health` shows the LLM configured
+- [ ] **K0. The new look**
+  - [ ] Font switched to `standard.css`; the body uses `var(--font-sans)`
+  - [ ] First-paint colours in `index.html` and `theme.ts`; the hard-coded tint replaced
+  - [ ] Voice controls marigold, Ennam's notes indigo, the `BrandMark` logo
+  - [ ] Tabs renamed Prepare and Draft; tour and Playwright tests updated
+  - [ ] You: screenshots at 390 px and 1440 px, light and dark, with no green
+- [ ] **K9. The student demo**
+  - [ ] The seeder seeds a list (`demo-wispr-flow`, `demo-student-review`) and deletes only demos not on it
+  - [ ] Language in the transcript's meta; the student demo first on Home
+  - [ ] A reboot reseeds both, with no duplicates; works with no keys
+- [ ] **K4a. The listening engine core**
+  - [ ] `normalize`, `script`, `heard`, `matcher`, `score` and `talkLanguage` in `web/src/rehearse/`
+  - [ ] All 25 reference tests ported to Vitest, plus the REHEARSAL.md §10.1 additions
+
+## Thu 10
+- [ ] **K4b. The live stage**
+  - [ ] `speech.ts`: one session at a time, text committed on every `onend`, the watchdog, error mapping, `stop()` waits for the last result
+  - [ ] `useListen.ts` and `Stage.tsx`: painting through refs, a centred current line, part dots, the HUD, the filler chip, the countdown, `data-tour-target="rehearse-play"`, the `?debug=1` readout
+  - [ ] The Listen | Timer toggle, falling back to the timer with the reason
+  - [ ] `fakeSpeech.ts` and `listen.spec.ts` pass; the guided tour test passes
+  - [ ] You: real mic in Chrome on the laptop, REHEARSAL.md §10.3 tests 1–6, logged
+  - [ ] You: an Android phone (test 7), a blocked mic (test 8), a noisy room (test 9)
+- [ ] **K5. The report**
+  - [ ] `migrate.ts` adds `metrics_json`; the rehearsals route takes wpm 0–400 and `metrics`; metrics in the session detail
+  - [ ] `Report.tsx`: the ring, verdict and one next step; your runs and "Copy summary"; the breakdown; remarks and "Ennam says"; where you slipped
+  - [ ] Practice runs and "Fixed in practice"; `runs.ts` (the API, or localStorage for demos)
+  - [ ] The two seeded sample runs (52, then 74)
+  - [ ] You: a saved database row contains no heard words
+
+## Fri 11
+- [ ] **K8. The Flow view:** the marked talk, Full script | Key words, the "i" sheet, Start rehearsal
+- [ ] **K3. The draft engine**
+  - [ ] `profile.ts`, `context.ts`, and `prompts/draft.ts` with the exact text
+  - [ ] Schema v2 and validator v2 (unchanged parts grandfathered), with the tests updated
+  - [ ] `checks.ts` (length, must-say terms, the number guard with units) and `lib/words.ts`
+  - [ ] The generate route takes the profile, key terms, answers and language; stores `profile_json`; returns `checks`
+  - [ ] Profile chips on Prepare; the must-say checklist and length meter on Draft
+  - [ ] The eval runner, as `npm run eval:draft`
+  - [ ] You: run the eval on gpt-oss-20b and gpt-oss-120b, rate the talks, pick one, log the numbers
+- [ ] **K6. Fixes by voice and by hand**
+  - [ ] `prompts/revise.ts`, envelope parsing, `resolveTargets`, the scope guard, `{ ask }`
+  - [ ] `FixDock`, `wordDiff`, the change notice with Undo, the ask-back card
+  - [ ] Hand edits through `PUT /segments/:segmentId`, "Edited by you", "Looks good" on flags
+  - [ ] The byte-for-byte test for one-part fixes
+- [ ] **WP1. Quick fixes:** the garbled "A−", no SVG uploads, asset headers, security headers, with tests
+- [ ] **WP2. AI fallback:** `chain.ts`, `ProviderError`, `PROVIDER_BUSY`, `fallbackConfigured`, the shared rate limit, the new variables, with tests
+- [ ] **Freeze**
+  - [ ] You: deploy, run the smoke test (ROUND3.md §6), record the backup video, freeze by 10:30 pm
+  - [ ] You: send the live link to 3+ testers
+
+## Sat 12 (no code)
+- [ ] You: tester feedback, three timed pitch runs, real numbers into the deck, travel
+
+## Sun 13 (live)
+- [ ] Anything that slipped
+- [ ] **K2. Ennam understands:** `prompts/understand.ts` and `POST /understand`; the profile chips filled in, with the summary line; "Ennam asks" cards; answers going into the draft; "Check before presenting" questions answered through Fix
+- [ ] **K1. Material:** PDF, Markdown and text read in the browser and posted to `/materials`; then PPTX and DOCX on the server; "Ennam read…"; material fed into Understand and Draft (up to 6,000 words)
+- [ ] One mentor suggestion
+- [ ] You: freeze 2 hours before your pitch slot
+
+## After the finale (don't build now)
+K7 own draft · K10 edit engine and memory · Hindi and other languages · the Wispr API · AI-written remarks · "Hear yourself" · talks over 5 minutes

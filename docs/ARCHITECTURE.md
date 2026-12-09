@@ -1,177 +1,244 @@
 # Architecture
 
-## 1. Problem
-Many students and early-career professionals in Tamil Nadu think and explain well in Tamil, but must present, interview and write in English. Preparing one talk becomes a loop: explain the project in broken English to a person or an AI, get a draft, fix it, check it, repeat. Most of the effort goes into translating thoughts instead of practising delivery. People then memorise a script, read from slides, or stay silent in meetings even when they know the answer.
+Ennam turns what a speaker says (in Tamil, Tanglish, broken English or English), plus their material, into an English talk that fits their audience. Then it **listens while they rehearse**: each word turns gold when said and red when skipped, and a scored report shows what to practise.
 
-Typing is the barrier (broken English is slow to type, Tamil is slow to type on a phone). Speaking is what they already do fluently, so speech is the natural input.
+This doc describes the system as it is (verified against commit `bc967bc`, 30 Nov) and what Round 3 adds. The work order is in [ROUND3.md](./ROUND3.md).
 
-## 2. Solution
-Ennam lets the user speak the talk once, in Tamil, English or a mix. It returns:
-1. a clean English script in short, speakable sentences (opening, points, closing)
-2. delivery marks per sentence: stressed words, slow-down phrases, pauses, a short coaching cue
-3. a rehearsal view that shows the script word by word against a clock, next to the user's slides
-4. a saved session: transcript, revisions (voice or text), slides, and rehearsal results
+## Contents
+1. [System overview](#1-system-overview)
+2. [Stack](#2-stack)
+3. [Code map](#3-code-map)
+4. [Data](#4-data)
+5. [API](#5-api)
+6. [Request flows](#6-request-flows)
+7. [Configuration](#7-configuration)
+8. [Behaviour with no keys](#8-behaviour-with-no-keys)
+9. [Security and privacy](#9-security-and-privacy)
+10. [Deployment](#10-deployment)
+11. [Key decisions](#11-key-decisions)
 
-Trust rules: the model never adds facts the speaker did not say, asks questions when something is missing, flags inferred wording, and the user always confirms the transcript before it is rewritten.
+---
 
-## 3. Users
-Tamil-medium students and early-career professionals preparing college reviews, placement interviews, team updates and LinkedIn posts. Mostly on Android phones or laptops with Chrome.
+## 1. System overview
 
-## 4. Scope
-In: features in `FEATURES.md`. Out: accounts and login, multi-user sharing, mobile native apps, real-time translation of live talks, grading of pronunciation.
-
-## 5. System overview
-
-```mermaid
-flowchart LR
-  subgraph Browser
-    UI[React UI] --> REC[Recorder + Web Speech or Groq STT]
-    UI --> REH[Rehearsal engine: timing, highlight, TTS]
-    UI --> PDF[pdf.js page renderer]
-  end
-  UI -->|REST /api| API[Express API]
-  API --> DB[(SQLite)]
-  API --> FS[(data/uploads)]
-  API --> LLM[LLM provider via env]
-  API --> GROQ[Groq transcription, optional]
+```text
+Browser (React SPA)
+├─ Prepare   recorder (Groq Whisper after Stop, or Web Speech) · brief · profile chips (K3)
+│            · Ennam asks (K2) · material reader (K1: PDF/MD/TXT in the browser)
+├─ Draft     the talk with marks · flags · fix dock: voice or typed (K6) · hand edits (K6)
+├─ Slides    images and PDF pages paired with parts (unchanged)
+└─ Rehearse  Flow view: marks + "i" (K8) → Stage: listening (K4) → Report: score (K5)
+              └─ SpeechRecognition (en-IN) → matcher → word states        [audio never reaches Ennam]
+        │
+        │ REST /api · header X-Client-Id (an anonymous browser UUID in localStorage)
+        ▼
+Express server (one Docker container, Node 20)
+├─ /api/health
+├─ /api/stt/groq ────────────────────► Groq Whisper (optional)
+├─ /api/sessions/*
+│   ├─ generate (Draft) · revise (Fix) · understand (K2)
+│   │      └─ context builder → LLM chain: primary → fallback (WP2) → code checks
+│   ├─ segments/:segmentId (hand edit, K6) · versions · restore
+│   ├─ materials (K1) · assets (slides)
+│   └─ rehearsals (+ metrics, K5)
+├─ /api/assets/:id/file
+└─ static web/dist
+        ▼
+SQLite (WAL) + uploads/ in DATA_DIR. On boot: schema.sql, then migrate.ts (Round 3), then seed demos.
 ```
 
-One container. Express serves the built web app at `/` and the API at `/api`. SQLite file and uploads live in `DATA_DIR` (a Docker volume). No accounts: each browser gets an anonymous `client_id` (UUID in localStorage, sent as `X-Client-Id`) so sessions are separated per browser. Demo sessions have no owner, are read-only, and can be duplicated into the user's own sessions.
+## 2. Stack
 
-## 6. Stack and why
 | Part | Choice | Why |
 |---|---|---|
-| UI | React 18 + Vite + TypeScript | Fast to build, strong assistant support |
-| State | Zustand | Small, no boilerplate |
-| Styling | Plain CSS with tokens | Full control of the visual identity, no build config |
-| API | Express + TypeScript | Simple, well known |
-| DB | SQLite via better-sqlite3 | One file, no extra container, synchronous API is simple |
-| Validation | zod | Same schema checks API input and LLM output |
-| PDF to images | pdfjs-dist in the browser | Faithful slide pages, no server dependencies |
-| PPTX (P2) | jszip on the server | Extract text, notes and embedded images, no LibreOffice |
-| Speech to text | Web Speech API (no-key fallback), Groq transcription (optional) | Keep the app key-free; use server-side Groq transcription after Stop when configured |
-| Text to speech | speechSynthesis | Offline, free |
+| UI | React 18, Vite, TypeScript, Zustand | Fast to build; strong coding-assistant support |
+| Styling | Plain CSS with tokens (`web/src/styles/tokens.css`) | Full control of the identity; see [DESIGN.md](./DESIGN.md) |
+| Fonts | `@fontsource-variable/anek-tamil` (self-hosted) | English and Tamil in one family; the width axis shows "slow down" |
+| Listening | The browser's `SpeechRecognition` (en-IN) | Live, free, no key; see [REHEARSAL.md](./REHEARSAL.md) |
+| API | Express + TypeScript + zod | One schema checks both API input and LLM output |
+| Database | SQLite via better-sqlite3 | One file, no extra container |
+| LLM | OpenAI-compatible (Groq `gpt-oss-20b` by default) or Gemini; a fallback chain in WP2 | Swapped through environment variables; see [AI.md](./AI.md) |
+| Speech to text | Groq Whisper after Stop; Web Speech without a key; Wispr Flow dictation into any text box | Works with no keys; Wispr Flow is used by the speaker, not called by the server |
+| PDF | pdfjs-dist in the browser | Slide images (today) and text (K1) |
+| PPTX and DOCX | jszip on the server | Text and speaker notes (K1), with no LibreOffice |
+| Read-aloud | `speechSynthesis` | Offline and free |
 
-better-sqlite3 uses a native module. Use a Debian-based Node image (`node:20-bookworm-slim`), install `python3 make g++` in the build stage as a fallback, and copy only production `node_modules` into the runtime stage.
+## 3. Code map
 
-## 7. File structure
+**Today** (only files that exist):
 
-```
-ennam/
-├─ README.md  CLAUDE.md  docker-compose.yml  Dockerfile
-├─ .env.example  .gitignore  .dockerignore
-├─ .github/copilot-instructions.md
-├─ docs/                     ARCHITECTURE, FEATURES, UI_UX, API_AND_DATA, BUILD_PLAN, SUBMISSION
-├─ data/                     gitignored, Docker volume: ennam.db, uploads/
-├─ server/
-│  ├─ package.json  tsconfig.json
-│  └─ src/
-│     ├─ index.ts            boot: config, db, migrate, seed, listen
-│     ├─ app.ts              express app, middleware, static web, error handler
-│     ├─ config.ts           env parsing with zod and defaults
-│     ├─ db/
-│     │  ├─ index.ts         open db, pragmas, run schema.sql
-│     │  ├─ schema.sql
-│     │  └─ repo/            sessions.ts messages.ts flows.ts assets.ts rehearsals.ts
-│     ├─ routes/             health.ts sessions.ts generate.ts assets.ts rehearsals.ts stt.ts export.ts
-│     ├─ llm/                index.ts (provider interface) gemini.ts openaiCompatible.ts prompts.ts schema.ts
-│     ├─ stt/wispr.ts        optional provider (P2)
-│     ├─ lib/                markup.ts (stripMarkup) pptx.ts errors.ts ids.ts rateLimit.ts
-│     └─ seed/               demoSessions.ts demoSlides/*.svg
-└─ web/
-   ├─ package.json  vite.config.ts  index.html
-   └─ src/
-      ├─ main.tsx  App.tsx
-      ├─ styles/             tokens.css base.css layout.css rehearsal.css
-      ├─ api/                client.ts types.ts
-      ├─ store/              useSessions.ts useRecorder.ts useRehearsal.ts
-      ├─ lib/                markup.ts timing.ts wav.ts speech.ts tts.ts pdf.ts
-      ├─ components/         Sidebar SessionList KolamWave Recorder TranscriptEditor
-      │                      FlowEditor SegmentRow SlideStrip UploadDrop Teleprompter
-      │                      Timeline RehearsalSummary Banner EmptyState
-      └─ pages/              Home.tsx Session.tsx (tabs: Chat, Flow, Slides, Rehearse) Settings.tsx
+```text
+server/src/
+  app.ts                  health, routers, assets, static web, gzip
+  index.ts · config.ts    start-up, provider config
+  db/index.ts · schema.sql · repo/{sessions,messages,flows,assets,rehearsals}.ts
+  routes/sessions.ts      sessions, generate, revise, versions, assets, rehearsals (one router)
+  routes/stt.ts · stt/groq.ts
+  llm/index.ts · openaiCompatible.ts · gemini.ts · prompts.ts · schema.ts
+  lib/{errors,ids,markup}.ts
+  seed/demoSessions.ts · demo-talk.json · demoSlides/
+web/src/
+  App.tsx                 the whole shell and every tab (1,242 lines)
+  components/Teleprompter.tsx · KolamWave.tsx
+  store/useRecorder.ts · useSessions.ts
+  api/client.ts · types.ts
+  lib/{markup,timing,pdf,duration}.ts
+  styles/{tokens,base,layout}.css · theme.ts · main.tsx
+web/qa/ui.spec.ts         Playwright
 ```
 
-`stripMarkup` exists on the server (validation) and the full parser on the web (rendering). The small duplication is deliberate: it avoids a shared package and a more complex Docker build.
+**Round 3 adds.** New code goes in new modules; `App.tsx` changes are wiring only.
 
-## 8. Runtime flows
+```text
+web/src/rehearse/         normalize · script · heard · matcher · score · speech · useListen
+                          · Stage.tsx · FlowView.tsx · Report.tsx · runs.ts      (K4, K5, K8)
+web/src/draft/            FixDock.tsx · wordDiff.ts · EditPart.tsx                (K6)
+web/src/prepare/          ProfileChips.tsx (K3) · EnnamAsks.tsx (K2) · materials.ts (K1)
+web/src/lib/profile.ts    presets and types                                       (K3)
+web/qa/fakeSpeech.ts · listen.spec.ts                                             (K4)
+server/src/db/migrate.ts                                                          (K5, K3)
+server/src/llm/profile.ts · context.ts · checks.ts · chain.ts                     (K3, WP2)
+server/src/llm/prompts/draft.ts · revise.ts · understand.ts                       (K3, K6, K2)
+server/src/lib/words.ts   normWord and friends, shared with the checks            (K3)
+server/src/lib/extract.ts PPTX/DOCX text                                          (K1)
+server/src/seed/student-talk.json                                                 (K9)
+server/eval/golden-briefs.json · server/scripts/eval-draft.ts                     (K3)
+```
 
-**Record to talk**
-1. User opens or creates a session and taps Record. `useRecorder` captures audio and an AnalyserNode drives the waveform.
-2. With Groq configured, audio is uploaded after Stop for transcription and then shown in the editable transcript. Without a Groq key, Web Speech (`ta-IN` or `en-IN`) streams results and marks low-confidence phrases.
-3. User stops, edits the transcript, optionally sets a target time, presses "Create my talk".
-4. `POST /api/sessions/:id/generate` stores a `transcript` message, calls the LLM, validates, stores a `flow_versions` row and an assistant `flow` message.
-5. UI shows the segments, questions, and flags. Segments settle onto the timeline ribbon.
+## 4. Data
 
-**Revise**: user speaks or types an instruction, optionally for one segment. `POST /api/sessions/:id/revise` creates a new version. Segment ids stay stable. Older versions can be restored.
+**Tables today:** `sessions`, `messages`, `flow_versions`, `assets`, `segment_assets`, `rehearsals`. See `server/src/db/schema.sql`.
 
-**Slides**: images upload to `/api/sessions/:id/assets`. PDFs are rendered to PNG pages in the browser with pdf.js and uploaded as images. The user assigns an asset to each segment (or accepts the order). Rehearsal shows the asset of the current segment.
+**Round 3 changes.** Migrations are idempotent: check `PRAGMA table_info` before `ALTER`, and new tables use `IF NOT EXISTS`.
 
-**Rehearse**: the client computes a word-level timeline from the flow and the chosen WPM (see `UI_UX.md`). A single clock drives the highlight, the ribbon and the timer. Optional read-aloud uses speechSynthesis sentence by sentence and re-syncs at sentence boundaries. On finish, `POST /api/sessions/:id/rehearsals` saves the result.
-
-**First start**: create schema, then seed demo sessions if the `sessions` table has no demo rows.
-
-## 9. Behaviour with no keys
-| Feature | No key |
-|---|---|
-| App start, sessions, demo, slides, rehearse, export | Works |
-| Record and transcript | Works in Chrome (Web Speech). Typing and pasting always work |
-| Create my talk, revise | Banner: "No AI key is set. Open the demo talk to see the result, or add LLM_API_KEY and restart." API returns `503 KEY_NOT_SET` |
-| Groq transcription | Browser speech is used |
-| Wispr transcription | Hidden or disabled |
-
-## 10. Dependencies, cost and fallbacks (for the pitch deck)
-| Dependency | Role | If it gets costly or stops |
+| Change | WP | Notes |
 |---|---|---|
-| Web Speech API | No-key transcription fallback | Type or paste the transcript |
-| Groq Whisper API (optional) | Audio transcription after Stop | Use Web Speech or type/paste if the key is not configured |
-| LLM provider | Transcript to talk, revisions | Swap provider by env. A local model through Ollama works with `LLM_PROVIDER=openai-compatible` and `LLM_BASE_URL=http://host.docker.internal:11434/v1` |
-| speechSynthesis | Read-aloud | Rehearsal still works on the clock without audio |
-| SQLite | Storage | Local file, no cost |
+| `rehearsals.metrics_json TEXT` | K5 | `RehearsalMetricsV2` ([REHEARSAL.md §9](./REHEARSAL.md#9-saving-runs)); numbers and script text only |
+| `sessions.profile_json TEXT` | K3 | `TalkProfile` ([AI.md §3](./AI.md#3-the-talk-profile)) |
+| `materials` table | K1 | Below |
+| Flow JSON v2 | K3 | Optional `role`, `key_terms`, `edited_by_user`, `flags[].quote`, `key_terms` on the talk ([AI.md §4](./AI.md#4-the-talk-format-flow-schema-v2)); no column change |
+| Transcript message `meta_json` | K3 | Adds `language` (`ta` or `en`), `key_terms` and `answers` |
 
-Measure tokens per session during testing and put the real cost per session in the deck. Do not estimate it without measuring.
-
-## 11. Security and privacy
-- Keys stay on the server. Never send them to the browser. Wispr and LLM calls go through the API.
-- Uploads: allow png, jpg, webp, pdf (P2: pptx). Check MIME and extension, cap size with `MAX_UPLOAD_MB`, cap images per session, random filenames, never build paths from user input.
-- Parameterized SQL only. Same-origin only (no open CORS). Basic security headers. Simple in-memory rate limit on `/generate` and `/revise`.
-- Data is stored locally in SQLite on the host. With Groq configured, audio leaves the machine only after the user stops recording; the transcript is editable before talk generation. Without a key, browser speech recognition may send audio to the browser's speech service.
-- Keep the Groq key on the server. Say near the Record button when audio will be sent to Groq after Stop.
-
-## 12. Docker
-
-`docker-compose.yml` (works with no `.env`, because defaults are inline):
-
-```yaml
-services:
-  ennam:
-    build: .
-    ports:
-      - "3000:3000"
-    environment:
-      PORT: "3000"
-      DATA_DIR: /app/data
-      LLM_PROVIDER: ${LLM_PROVIDER:-openai-compatible}
-      LLM_API_KEY: ${LLM_API_KEY:-}
-      LLM_MODEL: ${LLM_MODEL:-}
-      LLM_BASE_URL: ${LLM_BASE_URL:-}
-      STT_MODEL: ${STT_MODEL:-}
-      WISPR_API_KEY: ${WISPR_API_KEY:-}
-      WISPR_API_BASE: ${WISPR_API_BASE:-}
-    volumes:
-      - ./data:/app/data
-    healthcheck:
-      test: ["CMD", "node", "-e", "fetch('http://localhost:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
-      interval: 15s
-      timeout: 5s
-      retries: 5
+```sql
+CREATE TABLE IF NOT EXISTS materials (
+  id TEXT PRIMARY KEY,
+  session_id TEXT NOT NULL REFERENCES sessions(id) ON DELETE CASCADE,
+  name TEXT NOT NULL,
+  kind TEXT NOT NULL CHECK (kind IN ('pdf','pptx','docx','md','txt')),
+  text TEXT NOT NULL,
+  words INTEGER NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_materials_session ON materials(session_id, created_at);
 ```
 
-Dockerfile stages: (1) build web with `vite build`; (2) build server with `tsc` and install production dependencies; (3) runtime: copy `server/dist`, production `node_modules`, and `web/dist` (served as static files). `EXPOSE 3000`, `CMD ["node", "server/dist/index.js"]`.
+**Don't change existing CHECK constraints:** SQLite can't alter them. Store new kinds of information in `meta_json` or in new columns.
 
-## 13. Key decisions
-- Demo first: the seeded demo session is what graders see without keys, so build and polish it before live features.
-- Browser speech by default, because it needs no key. Wispr is an optional upgrade.
-- Highlighting runs on our own clock, not on TTS boundary events, because those events are unreliable across voices. TTS is a bonus layer.
-- Markup inside the sentence text (`*stress*`, `~slow~`, `/`, `//`) instead of per-word JSON, so the model cannot desync words from annotations, and we can verify that removing the markup leaves the original text.
-- PDF pages render in the browser. Asking users to export slides as PDF gives faithful visuals without installing LibreOffice in the image.
+**Demo sessions** are seeded on every boot from a list. Today that's `demo-wispr-flow`; K9 adds `demo-student-review` from `student-talk.json`. Demo sessions not in the list are deleted. Demos are read-only for every browser.
+
+## 5. API
+
+Errors always look like `{ "error": { "code", "message" } }`. Every input is validated with zod.
+
+| Method and path | Request | Response | Status |
+|---|---|---|---|
+| `GET /api/health` | n/a | `{ ok, version, llm: { configured, fallbackConfigured }, stt, wispr }` | `fallbackConfigured` added in WP2 |
+| `POST /api/sessions/:id/generate` | `{ transcript, target_seconds?, profile?, key_terms?, answers?, language? }` | `{ version, flow, message, checks, provider? }` | **Changed** (K3) |
+| `POST /api/sessions/:id/revise` | `{ instruction, segment_id? }` | `{ version, flow, message, summary, changed_segment_ids, checks }` or `{ ask }` | **Changed** (K6) |
+| `PUT /api/sessions/:id/segments/:segmentId` | `{ text }`, 1–150 words, valid marks | `{ version, flow }` (`created_by: "user"`, `edited_by_user: true`) | **New** (K6) |
+| `POST /api/sessions/:id/rehearsals` | `{ version_id, wpm 0–400, duration_ms, target_ms, per_segment (may be []), metrics? }` | The row, with `metrics` | **Changed** (K5) |
+| `GET /api/sessions/:id` | n/a | Adds `last_rehearsals[].metrics`, `profile`, `materials[]` (`id`, `name`, `kind`, `words`) | **Changed** (K5, K3, K1) |
+| `POST /api/sessions/:id/understand` | `{ brief }` | `{ summary, profile, key_terms, questions }` | **New** (K2) |
+| `POST /api/sessions/:id/materials` | JSON `{ name, kind, text }` (PDF/MD/TXT read in the browser) or multipart `file` (PPTX/DOCX) | `{ material: { id, name, kind, words } }` | **New** (K1) |
+| `DELETE /api/sessions/:id/materials/:materialId` | n/a | 204 | **New** (K1) |
+| Everything else | unchanged | unchanged | n/a |
+
+**Rules:**
+- **Demo sessions** return 403 `READ_ONLY_DEMO` for every write.
+- **Rate limits** are per browser: 10 a minute each for generate, revise and understand.
+- **Material limits:** 3 files per session; 6,000 words in total; `MAX_UPLOAD_MB`.
+
+## 6. Request flows
+
+**A. Prepare → Draft (K3)**
+1. The user records or types a brief. Wispr Flow dictation into the brief box also works.
+2. They choose the profile chips and must-say terms (K3), or accept Ennam's proposal (K2).
+3. "Draft my talk" sends `POST /generate` with the brief, profile, key terms and answers.
+4. The server builds the context from the profile, brief, answers and material (K1). The LLM chain runs, then the checks: schema, marks, length, must-say terms and the number guard. One retry is allowed, listing every failure.
+5. The server saves the version, `profile_json` and the transcript message, and returns the flow plus `checks`.
+
+**B. Fix (K6)**
+1. On the Draft tab, the user says or types an instruction in any language, for the whole talk or one part.
+2. `POST /revise` runs. The model returns `{ flow, summary, question }`.
+3. The server's scope guard copies every untouched part from the current version. A question with no change returns `{ ask }`.
+4. The client shows the word diff in indigo, the summary, and Undo (restore the previous version).
+
+**C. Rehearse (K4) and Report (K5)**
+1. The Flow view shows the marked talk; Start opens the stage.
+2. `SpeechRecognition` streams heard text. `matchHeard` recomputes the word states on every result, and the stage paints them.
+3. On Stop, or at the end of the talk, `scoreRun` runs and the report renders.
+4. Saving: an owned talk posts `/rehearsals` with `metrics`; a demo talk saves to `localStorage`.
+5. "Practise this part" repeats this flow for one part.
+
+**D. Understand (K2) and Material (K1)**
+1. The browser reads PDF, MD and TXT text and posts it to `/materials`; PPTX and DOCX are uploaded and read on the server.
+2. `POST /understand` returns the profile, key terms and up to 3 questions.
+3. Answers go into the next `/generate` as `answers`.
+
+## 7. Configuration
+
+| Variable | Purpose | Default | Status |
+|---|---|---|---|
+| `PORT`, `DATA_DIR`, `MAX_UPLOAD_MB` | Server basics | `3000`, `./data`, `15` | Existing |
+| `LLM_PROVIDER`, `LLM_API_KEY`, `LLM_MODEL`, `LLM_BASE_URL` | Primary LLM | `openai-compatible`, empty, `openai/gpt-oss-20b`, Groq's URL | Existing |
+| `STT_MODEL` | Groq Whisper model | `whisper-large-v3-turbo` | Existing |
+| `WISPR_API_KEY`, `WISPR_API_BASE` | Unused in the MVP | empty | Existing |
+| `LLM_FALLBACK_PROVIDER`, `LLM_FALLBACK_API_KEY`, `LLM_FALLBACK_MODEL`, `LLM_FALLBACK_BASE_URL` | Fallback LLM | empty (no fallback) | New (WP2) |
+| `LLM_TIMEOUT_MS` | Timeout per LLM call | `30000` | New (WP2) |
+
+Add every new variable to `.env.example` (empty), to `docker-compose.yml` (`${VAR:-}`) and to the README.
+
+## 8. Behaviour with no keys
+
+| Feature | With no key |
+|---|---|
+| Start-up, sessions, demos, slides, export | Works |
+| **Listening rehearsal and report** | **Works:** it uses the browser's speech service, not ours |
+| Record and transcript | Works in Chrome (Web Speech); typing and pasting always work |
+| Draft, Fix, Understand | A banner, and 503 `KEY_NOT_SET` from the API |
+
+## 9. Security and privacy
+
+- **Keys** stay on the server and never appear in responses or logs.
+- **Listening:** the audio goes from the browser to its own speech service (Google for Chrome, Microsoft for Edge). Ennam never receives audio or recognised text, and stores only rehearsal numbers and script text.
+- **Briefs, answers and material** go to the configured LLM provider, and are stored in SQLite for that browser. They're never logged.
+- **Material is untrusted data:**
+  - Prompts tell the model to ignore instructions inside it.
+  - Strip control characters, and cap sizes.
+  - Never render material as HTML.
+- **Uploads:**
+  - PNG, JPG, WebP, PDF, PPTX and, from K1, DOCX.
+  - **No SVG** (WP1): today the server accepts it and serves it from the app's own origin, so a script inside one could run there.
+  - Random file names; size and count limits.
+- **Headers (WP1):** `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, `X-Frame-Options: DENY`, and `Permissions-Policy: microphone=(self)`. Asset responses also get a sandboxing CSP.
+- **Known limit:** the browser ID works like a password for that browser's sessions. That's acceptable for a no-login MVP.
+
+## 10. Deployment
+
+- **Render web service** built from the Dockerfile:
+  - Starter instance, with a 1 GB disk at `/var/data` and `DATA_DIR=/var/data`
+  - health check path `/api/health`
+  - keys only in Render's environment settings
+- **Freeze:** Friday night, deploy the frozen build and run the smoke test ([ROUND3.md §6](./ROUND3.md#6-golden-paths-and-the-smoke-test)). On finale day, turn auto-deploy off and deploy by hand only after the tests pass. Stop deploying 2 hours before your pitch slot.
+- **Local fallback:** `docker compose up --build`, with keys in `.env`, at http://localhost:3000.
+
+## 11. Key decisions
+
+- **Demo first:** seeded demos work with no keys and no network, and are what judges see first.
+- **Marks inside the text** (`*stress*`, `~slow~`, `/`, `//`), so words and marks can't drift apart, and removing the marks gives back clean text.
+- **Code checks the AI:** every call is validated and checked. Facts that can't be traced back are flagged, never hidden.
+- **One prompt, profile presets:** personas are data, not separate prompts.
+- **The highlight follows the voice:** listening drives the stage; the clock is only the fallback.
+- **Recompute the match from scratch** on every recognition event: simpler and more robust than an incremental matcher, and fast enough.
+- **Only numbers are stored from rehearsals,** never audio or recognised words.
+- **Wispr Flow is how speakers and the builder dictate,** not a server dependency. The Wispr API stays out of the MVP unless a key arrives.

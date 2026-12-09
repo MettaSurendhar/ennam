@@ -9,3 +9,6 @@ vite.config.d.ts
 qa/screens/
 qa/test-results/
 qa/lighthouse/
+
+# Eval output (Round 3)
+server/eval/out/
