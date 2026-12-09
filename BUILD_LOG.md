@@ -179,6 +179,59 @@ Every prompt I gave, as I said it (dictated with Wispr Flow), with what changed 
 - **Changed:** `web/vite.config.ts`: `server.proxy` for `/api` → `http://localhost:3000`. Committed on `r3/fix-dev-proxy`, merged into `dev`, then `dev` into `r3/k0b-mock-layout`.
 - **Checked:** web typecheck ✓. Started a second Vite dev server on :5199 against the developer's running API on :3000: `/api/health` and `/api/sessions` came back as JSON through the proxy.
 
+### Feedback on K0b: build from the mock, and make Rehearse listen
+- **Said** (with 6 screenshots: Home light and dark, Prepare, Draft, and Rehearse still showing the old clock-driven teleprompter): "see, the issue here is that you should understand the mock HTML file which is given and how the whole UI is there, because the UI is totally different from what was there in version 1. Using the version 1 components is not helpful here.
+  For all the pages, whatever is in the mock.html file, that is how the components have to be designed. Take the mockup HTML file for references and design the components accordingly.
+  The two, mainly on the rehearsal and listening engine core, have to work on given user talks, but now it's currently working like it's playing a video. It's not supposed to."
+- **Read as:** rebuild every page's components from the mock's own markup and CSS, not by restyling the Round 1 parts (chat timeline, Teleprompter). Rehearse must listen (K4b, using the K4a engine), not advance on a clock.
+- **Outcome:** studied the mock's code (612 lines of CSS, every render function) and planned the rebuild: the mock's CSS and icons; Header, Home, Talk header, Prepare, Draft, Flow (K8 pulled forward), Rehearse (K4b, listening), the Report screen (K5's screen); Timer as a mode of the new stage; hash addresses.
+
+### R3 UI: the screens rebuilt from the mock
+- **Said:** "I'm fine with all the recommendations. Go and implement everything properly, whatever is necessary."
+- **Decisions:** Timer becomes a mode of the new stage (fallback only); Flow and the Report screen are pulled forward; hash addresses like the mock's.
+- **Changed:**
+  - **Foundation:**
+    - `styles/app.css`: the mock's stylesheet as written, with its colour names aliased to the tokens (two tokens added: `--text-4`, `--thread`)
+    - `extras.css`, plus a minimal `base.css`
+    - `ui/` (the mock's icon set, Sheet, toasts, read-aloud), `talk/model.ts`
+    - `App.tsx` now holds only hash routes and wiring (899 → 190 lines)
+  - **Screens, one component per mock view:**
+    - `shell/` (Header, Home, TalkHead with the curved-thread steps, Tour, progress)
+    - `prepare/Prepare.tsx`: Speak or Type with the real recorder, length, Draft my talk, "key not set" message
+    - `draft/Draft.tsx`: thread, panel, dock with typed changes through `revise`, one part via `segment_id`, Undo through versions, answering questions with AI.md §6.3's instruction
+    - `flow/` (Flow, Lines, Legend), `slides/Slides.tsx`
+  - **K4b, the listening stage:**
+    - `rehearse/speech.ts` (REHEARSAL §4), `tracker.ts` (auto-finish on final text only)
+    - `paint.ts` (classes through the DOM), `useListen.ts`, `Stage.tsx`
+    - Timer as a mode of the stage
+  - **K5's screen:** `rehearse/Report.tsx`, `runs.ts` (the last report in memory; metrics in localStorage)
+  - **Removed:**
+    - the Round 1 Teleprompter, KolamWave, timing, markup and duration libraries (with their own tests)
+    - the K0b shell components, `layout.css`, `shell.css`, the unused `BrandLogo` and `api.saveRehearsal`
+    - the `lucide-react` dependency (the mock's icons replace it)
+  - **Tests:**
+    - new: `speech.test.ts` (7), `tracker.test.ts` (4), `runs.test.ts` (3), `talk/model.test.ts` (4), `flow/Lines.test.ts` (2)
+    - `web/qa/fakeSpeech.ts` and `listen.spec.ts` (3)
+    - `ui`, `demos`, `shell` and `no-green` specs rewritten for the new screens
+    - Playwright's base address can be set with `E2E_BASE_URL`
+  - Docs: DESIGN.md §5, REHEARSAL.md §3/§7, ARCHITECTURE.md code map, TODO.md
+- **Bugs found while building:**
+  - A run finished before "Go" was dropped; it now ends at "Go".
+  - A saved typed brief kept showing the textarea; it now shows the "You said" bubble.
+- **Checked:**
+  - server typecheck ✓, tests 32 ✓
+  - web typecheck ✓, tests 72 ✓, build ✓
+  - Playwright 30/30 ✓, against a no-key server on :3100. This includes REHEARSAL §10.2:
+    - gold and red, the part-2 dot missed
+    - Stop and score → report with "Practise part 2"
+    - a clean practice → "Fixed in practice"
+    - pause keeps every gold word
+    - the Timer fallback with its reason
+    - the tour, and no green on any screen
+  - Reference engine: 25 passed.
+  - Screenshots of every screen compared with the mock at 1440 light and 390 dark.
+- **Waiting for the developer:** a visual check against the mock, and the real-mic tests in REHEARSAL §10.3 (Chrome with a headset; Android; a blocked mic; a noisy room).
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"

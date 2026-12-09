@@ -1,0 +1,54 @@
+/* Things the app needs that the mock doesn't draw. Same tokens and primitives as app.css. */
+
+/* A small status line for screen readers and quick confirmations */
+.live-status { position: fixed; left: 50%; bottom: 16px; z-index: 70; transform: translateX(-50%); padding: 10px 16px; border-radius: 14px; background: var(--btn); color: var(--on-btn); font-weight: 600; font-size: 14px; box-shadow: var(--shadow-3); pointer-events: none; }
+.live-status:empty { display: none; }
+
+/* An error or "key not set" message inside a card */
+.alert { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 14px; background: var(--miss-soft); color: var(--ink); font-size: 15px; line-height: 1.45; }
+.alert .ic { color: var(--miss-ink); margin-top: 2px; }
+.alert.info { background: var(--ennam-soft); }
+.alert.info .ic { color: var(--ennam-ink); }
+
+/* The 3-2-1 before listening starts */
+.countdown { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; background: color-mix(in srgb, var(--stage) 82%, transparent); color: var(--stage-ink); font-size: clamp(80px, 16vw, 150px); font-weight: 780; font-variant-numeric: tabular-nums; }
+
+/* The Timer fallback's note, and the "?debug=1" readout on the stage */
+.stage-note { margin: 12px 20px 0; padding: 10px 14px; border-radius: 14px; background: rgba(255, 255, 255, .06); color: var(--stage-dim); font-size: 14px; }
+.debug { position: absolute; right: 12px; bottom: 96px; z-index: 4; padding: 6px 10px; border-radius: 10px; background: rgba(0, 0, 0, .5); color: var(--stage-dim); font: 12px/1.4 ui-monospace, monospace; }
+
+/* The recorder in Prepare */
+.rec .langs .seg button { height: 30px; font-size: 13px; }
+.rec-time { font-variant-numeric: tabular-nums; color: var(--ink-2); font-weight: 650; }
+
+/* The talk header's actions beside the title */
+.th-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* Talk cards: the card itself opens the talk; your own talks get a small action row */
+.talk-card { position: relative; text-align: left; width: 100%; }
+.tc-open { position: absolute; inset: 0; z-index: 1; border-radius: 24px; }
+.tc-actions { position: relative; z-index: 2; display: flex; gap: 2px; justify-content: flex-end; margin: -4px -6px -8px 0; }
+.talk-rename { display: flex; gap: 8px; flex-wrap: wrap; }
+.talk-rename .input { flex: 1 1 220px; }
+
+/* Slides */
+.slide-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+.slide-card { display: grid; gap: 8px; padding: 10px; border-radius: 18px; background: var(--surface-2); border: 1px solid var(--line); }
+.slide-card img { width: 100%; aspect-ratio: 16 / 9; object-fit: contain; border-radius: 12px; background: var(--surface-3); }
+.slide-card select, .slide-card .input { height: 38px; padding: 0 10px; }
+.drop input[type="file"] { display: none; }
+
+/* The guided tour */
+.tour-spot { position: fixed; z-index: 80; border: 2px solid var(--you); border-radius: 14px; box-shadow: 0 0 0 100vmax rgba(13, 12, 26, .55); pointer-events: none; transition: all .2s; }
+.tour { position: fixed; z-index: 81; top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(420px, calc(100vw - 24px)); display: grid; gap: 10px; padding: 20px 22px; border-radius: 22px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-3); }
+.tour h2 { font-size: 20px; }
+.tour p { color: var(--ink-2); }
+
+/* Print: only the cue card */
+.print-card { display: none; }
+@media print {
+  .hdr, .page, .toasts, .live-status, .overlay { display: none !important; }
+  .print-card { display: block; max-width: 8in; margin: 0 auto; color: #111; }
+  .print-card section { break-inside: avoid; border-top: 1px solid #777; padding: 10px 0; }
+  .print-card .st { background: none; text-decoration: underline; }
+}

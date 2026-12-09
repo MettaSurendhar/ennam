@@ -55,13 +55,13 @@ for (const theme of ["light", "dark"] as const) {
       expect(await findGreen(page), "home").toEqual([]);
 
       await page.getByRole("button", { name: /Open the demo talk/ }).click();
-      await expect(page.getByText("Demo, read only", { exact: true })).toBeVisible();
-      for (const tab of ["Prepare", "Draft", "Slides", "Rehearse"]) {
-        await (tab === "Slides"
+      await expect(page.getByRole("heading", { name: "QR attendance app · final review" })).toBeVisible();
+      for (const step of ["Prepare", "Draft", "Slides", "Flow", "Rehearse"]) {
+        await (step === "Slides"
           ? page.locator('[data-tour-target="slides-tab"]')
-          : page.getByRole("navigation", { name: "Talk steps" }).getByRole("button", { name: tab })).click();
+          : page.getByRole("navigation", { name: "Steps" }).getByRole("button", { name: step })).click();
         await page.waitForTimeout(200);
-        expect(await findGreen(page), tab).toEqual([]);
+        expect(await findGreen(page), step).toEqual([]);
       }
     });
   }

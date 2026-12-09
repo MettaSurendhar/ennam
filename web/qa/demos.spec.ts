@@ -11,5 +11,5 @@ test("the student demo is first on Home and opens from 'Open the demo talk'", as
 
   await page.getByRole("button", { name: /Open the demo talk/ }).click();
   await expect(page.getByRole("heading", { name: "QR attendance app · final review" })).toBeVisible();
-  await expect(page.getByText("Demo, read only", { exact: true })).toBeVisible();
+  await expect(page.locator(".proto")).toContainText("Sample");
 });

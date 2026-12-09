@@ -74,14 +74,16 @@ All new web code goes in `web/src/rehearse/`. Keep `App.tsx` changes to wiring o
 | `metrics.ts` | `toMetrics`: a report → `RehearsalMetricsV2`, with the caps in §9 | K4a |
 | `*.test.ts` | Vitest, ported from the reference self-tests plus §10.1. `parity.test.ts` runs the reference itself (loaded as text, untouched) and requires identical output. | K4a |
 | `speech.ts` | `createListener`: the `SpeechRecognition` wrapper | K4b |
-| `useListen.ts` | The run's state machine, timer, painting | K4b |
-| `Stage.tsx` | The dark stage UI | K4b |
-| `FlowView.tsx` | The marked talk before you start, with the "i" legend | K4b, K8 |
-| `Report.tsx` | The report | K5 |
-| `runs.ts` | Save and load runs: the API for your own talks, localStorage for demos | K5 |
+| `tracker.ts` | `RunTracker`: one run's matching and the auto-finish rule | K4b |
+| `paint.ts` | `StagePainter`: word classes, the current line, centring and the part dots, through the DOM | K4b |
+| `useListen.ts` | The run's states, clock, HUD and filler chip; Listen or Timer | K4b |
+| `Stage.tsx` | The dark stage, from the mock's Rehearse view | K4b |
+| `web/src/flow/Flow.tsx`, `Lines.tsx`, `Legend.tsx` | The marked talk before you start, and the "i" legend | K8 |
+| `Report.tsx` | The report screen, from the mock's Report view | K5 |
+| `runs.ts` | The last report in memory; metrics saved in localStorage (K5 adds the server for your own talks) | K5 |
 | `web/qa/fakeSpeech.ts`, `web/qa/listen.spec.ts` | Playwright fake recogniser and test | K4b |
 
-The existing clock-driven `components/Teleprompter.tsx` stays as the **Timer** fallback. Don't rewrite it.
+**Timer** is a mode of the same stage (changed 10 Dec, at the developer's request: the Round 1 Teleprompter is gone). The highlight moves by the clock at 130 words a minute, nothing is scored, and the stage says so.
 
 ## 4. Listening in the browser: `speech.ts`
 
@@ -228,7 +230,7 @@ done ──► score (finals + any last interim) ──► report
 ```
 
 **Start**
-- Start shows a 3-2-1 countdown (`.countdown-overlay`, as the Teleprompter has today).
+- Start shows a 3-2-1 countdown (`.countdown`, over the stage).
 - Recognition starts when the countdown starts, so it's already listening at "Go". The run's clock starts at "Go".
 - The Start button keeps `data-tour-target="rehearse-play"`: the guided demo tour and its Playwright test click it.
 
@@ -257,7 +259,7 @@ done ──► score (finals + any last interim) ──► report
 - **Right:** "Stop and score".
 - There's no mid-run part navigation in the MVP. "Practise this part" (§8) covers that.
 
-**Timer fallback:** the mode toggle on the stage is **Listen | Timer**. Listen is the default when supported. Any listening error switches to Timer, keeps the reason on screen, and opens the existing `Teleprompter` for the same flow.
+**Timer fallback:** the mode toggle on the stage is **Listen | Timer**. Listen is the default when supported. Any listening error switches to Timer and keeps the reason on screen. A Timer run shows its time against the target and no score.
 
 **Privacy line** (in the "i" sheet and under the toggle): "Ennam listens through your browser's speech service. It saves your scores, never your voice or your words."
 
