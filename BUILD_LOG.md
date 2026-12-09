@@ -91,6 +91,23 @@ Every prompt I gave, as I said it (dictated with Wispr Flow), with what changed 
   - The Wispr demo's slide images are green pictures; the no-green test doesn't read images.
   - Prepare on a demo shows a tall empty "Demo, read only" box. This was already in Round 2: `.chat-layout`'s `grid-template-rows: 1fr auto` gives the banner the stretchy row. Left for later.
 
+### Planning: the full UI, K9, K4a and K4b
+- **Said** (sent twice; the first was cut off mid-way, the second complete): "okay, now let's work on the remaining things. The UI has to be fully done, but the thing is, the changes you made are not the actual expected changes that the design screens have. The design screens have screenshots of the new UI look, which we need to get, but the current UI doesn't have those things. No other buttons were working, and no other pages were able to be viewed.
+  Along with that, let's work on these things:
+  1\. K9, which is the student demo. Read the CLAUDE.md and the K9 section of docs/overview.md. Change the demo seeders so it seeds a list of demos: the existing Wispr one and the student talk, and service was seed student.demo-talk.json. It's a student-talk.json with the ID demo\_student\_3. Delete only demo sessions that aren't in the list. Store the transcript language in the message meta. Leave profile and sample runs for later packages. Show the student demo first on home. Plan first.
+  2\. K4A, the listening engine core. Here, read the CLAUDE.md, then the REHEARSAL.md in the docs folder, where sections 2, 3, 5, and 6 need to be viewed. Also, read the listen-engine.js in the refs where K4A is being done. Port the reference to TypeScript in web. In the REHEARSAL, normalized transcript, heard, match rate, score, plus talk languages will be shown. Keep the same behavior and constants with no null and string types. Port all 25 self-tests to white tests and add the test in section 10.1.
+  3\. K4B, the live stage. You read the CLAUDE.md and the REHEARSAL.md sections 4 and 7, and the DESIGN.md section 6, and look at the design screens folder again. Look at stage.png and stage build.png. We are doing K4B, the live stage. Build the speech.ts, use listen.ts and stage.tsx as specified. Paint the word classes through refs, not Reactiveness. Keep the 3-to-1 countdown and keep data to target, rehearse, play on start, so the guided tool still works. Wire up the rehearse tab where listen is by default when it's supported, and the existing prompter as the timer fallback with the reason shown.
+  4\. We have QA fake speech.ts and some aspects.ts from section 2.2, so you have to work on all these things right now. Since these are separate sections, plan accordingly. First, plan each section separately and the UI part separately, and let me know. i you don't understand clearly, chck the docs/SAY.md file"
+- **Read as** (checked against SAY.md): "docs/overview.md" → ROUND3.md · "demo_student_3" → `demo-student-review` · "white tests" → Vitest · "no null and string types" → no DOM, strict types · "stage build.png" → `stage-mobile.png` · "QA fake speech.ts and some aspects.ts from section 2.2" → `web/qa/fakeSpeech.ts` and `listen.spec.ts` from REHEARSAL §10.2.
+- **Outcome:** a plan per package, plus a separate UI package to match the design screens: K0b, the mock's layout (top bar, Home cards, stepper, two-column Prepare, Draft with Talk check). Order: K9 → K4a → K0b → K4b.
+
+### Decisions: how to run the app, Slides, K0
+- **Said:** "I ran the app using `npm dev` without running the backend, so maybe that's the problem. It got broken. The lights: it's up to you. You can do it with your recommendation. You can match the keyboard model for now."
+- **Read as:** the broken buttons came from running the web dev server without the API, so it isn't a bug. "The lights" → Slides: take the recommendation (a Slides button in the talk header). "match the keyboard model" → merge K0 into `dev` as the base for K0b.
+- **Outcome:**
+  - K0 merged into `dev`. Its screenshot check is superseded by K0b's visual check.
+  - The K9 plan is approved; building it.
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"
