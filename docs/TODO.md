@@ -5,7 +5,7 @@
 - **Claude:** read this file and the last `BUILD_LOG.md` entry at the start of every session. Tick an item only when its "Done when" in ROUND3.md passes. Lines starting **You:** need the developer, so ask them; don't tick those yourself.
 - **Legend:** `[ ]` not started · `[~]` in progress · `[x]` done · `[-]` cut, moved after the finale
 
-**Now:** K0, the new look (S and CI done)
+**Now:** K9, the student demo. Then K4a → K0b (the mock's layout) → K4b.
 **Blocker:** the organisers haven't confirmed that work before the finale is allowed. Until they do, everything goes to `dev` (one `r3/<id>-<slug>` branch per package), and `main` stays as Round 2.
 
 ---
@@ -20,11 +20,17 @@
   - [ ] You: Render Starter, with a 1 GB disk at `/var/data`; Groq Developer tier; a Gemini key
   - [ ] You: a restart keeps sessions; `/api/health` shows the LLM configured
 - [ ] **K0. The new look**
-  - [ ] Font switched to `standard.css`; the body uses `var(--font-sans)`
-  - [ ] First-paint colours in `index.html` and `theme.ts`; the hard-coded tint replaced
-  - [ ] Voice controls marigold, Ennam's notes indigo, the `BrandMark` logo
-  - [ ] Tabs renamed Prepare and Draft; tour and Playwright tests updated
-  - [ ] You: screenshots at 390 px and 1440 px, light and dark, with no green
+  - [x] Font switched to `standard.css`; the body uses `var(--font-sans)`
+  - [x] First-paint colours in `index.html` and `theme.ts`; the hard-coded tint replaced
+  - [x] Voice controls marigold, Ennam's notes indigo, the `BrandMark` logo
+  - [x] Tabs renamed Prepare and Draft; tour and Playwright tests updated; a `no-green` Playwright test added
+  - [-] You: screenshots at 390 px and 1440 px, light and dark, with no green (superseded by K0b's visual check)
+- [ ] **K0b. The mock's layout** (added 10 Dec: the developer wants the UI to match the design screens; overrides DESIGN.md §5)
+  - [ ] Top bar, Home with the hero, the "Tap and tell" card and Your talks as cards (no sidebar)
+  - [ ] Talk header with the stepper Prepare → Draft → Flow → Rehearse → Report, plus a Slides button
+  - [ ] Prepare in two columns (You, Ennam); Draft with role tags, cues and the Talk check column
+  - [ ] Tour and Playwright tests rewritten for the stepper
+  - [ ] You: visual check against the mock at 390 px and 1440 px, light and dark
 - [ ] **K9. The student demo**
   - [ ] The seeder seeds a list (`demo-wispr-flow`, `demo-student-review`) and deletes only demos not on it
   - [ ] Language in the transcript's meta; the student demo first on Home

@@ -1,7 +1,8 @@
 <p align="center">
-  <img src="web/public/logo/ennam-logo-name-light.png#gh-light-mode-only" alt="Ennam (எண்ணம்)" width="360">
-  <img src="web/public/logo/ennam-logo-name-dark.png#gh-dark-mode-only" alt="Ennam (எண்ணம்)" width="360">
+  <img src="web/public/logo/ennam-mark.svg" alt="" width="72">
 </p>
+
+<h1 align="center">Ennam (எண்ணம்)</h1>
 
 <p align="center"><strong>Speak in Tamil or Tanglish. Present in clear English.</strong></p>
 

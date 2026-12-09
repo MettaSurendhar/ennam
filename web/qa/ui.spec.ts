@@ -16,11 +16,10 @@ test.describe("responsive UI", () => {
         }, theme);
         await page.goto("/");
         await page.waitForLoadState("networkidle");
-        const logoSources = await page.locator("img.brand-logo-name").evaluateAll((logos) =>
-          logos.map((logo) => logo.getAttribute("src")),
-        );
-        expect(logoSources.length).toBeGreaterThan(0);
-        expect(logoSources.every((src) => src === `/logo/ennam-logo-name-${theme}.png`)).toBe(true);
+        const logos = page.locator(".brand-logo-name");
+        expect(await logos.count()).toBeGreaterThan(0);
+        expect(await logos.evaluateAll((items) => items.every((logo) =>
+          logo.getAttribute("aria-label") === "Ennam (எண்ணம்)" && logo.querySelector("svg") !== null))).toBe(true);
         await expect(page.getByRole("button", { name: /Switch to .* theme/ })).toHaveCount(0);
         await expect(page.getByRole("button", { name: /^Theme: .*\. Change theme$/ })).toHaveCount(1);
 
@@ -42,7 +41,7 @@ test.describe("responsive UI", () => {
           await demoButton.click();
           await page.waitForTimeout(300);
           await expect(page.getByRole("button", { name: /Switch to .* theme/ })).toHaveCount(0);
-          for (const tab of ["Chat", "Flow", "Slides", "Rehearse"]) {
+          for (const tab of ["Prepare", "Draft", "Slides", "Rehearse"]) {
             const tabButton = width <= 768
               ? page.getByRole("navigation", { name: "Session sections" }).getByRole("button", { name: tab })
               : page.getByRole("navigation", { name: "Session sections" }).getByRole("button", { name: tab });
@@ -85,8 +84,7 @@ test("collapsed sidebar shows the compact theme logo", async ({ page }) => {
   const sidebar = page.getByRole("complementary");
   await sidebar.getByRole("button", { name: "Collapse sidebar" }).click();
   await expect(sidebar.locator(".brand-logo-mark")).toBeVisible();
-  await expect(sidebar.locator(".brand-logo-mark"))
-    .toHaveAttribute("src", "/logo/ennam-logo-dark.png");
+  await expect(sidebar.locator(".brand-logo-mark svg")).toBeVisible();
   await expect(sidebar.locator(".brand-logo-name")).toBeHidden();
 });
 
@@ -119,7 +117,7 @@ test("guided demo tour spotlights controls and advances when they are clicked", 
   const openFlow = page.locator('[data-tour-target="open-flow"]');
   await expect(openFlow).toBeVisible();
   await openFlow.click();
-  await expect(currentTab).toHaveText("Flow");
+  await expect(currentTab).toHaveText("Draft");
   await expect(tour).toContainText("Step 3 of 5");
 
   await page.locator('[data-tour-target="slides-tab"]:visible').click();
@@ -142,11 +140,11 @@ test("guided demo tour supports Next, Back and Skip", async ({ page }) => {
   const currentTab = page.locator(".bottom-nav button[aria-current='page']");
   await tour.getByRole("button", { name: "Next" }).click();
   await expect(page.getByText("Demo, read only", { exact: true })).toBeVisible();
-  await expect(currentTab).toHaveText("Chat");
+  await expect(currentTab).toHaveText("Prepare");
   await tour.getByRole("button", { name: "Next" }).click();
-  await expect(currentTab).toHaveText("Flow");
+  await expect(currentTab).toHaveText("Draft");
   await tour.getByRole("button", { name: "Back" }).click();
-  await expect(currentTab).toHaveText("Chat");
+  await expect(currentTab).toHaveText("Prepare");
   await tour.getByRole("button", { name: "Skip tour" }).click();
   await expect(tour).toHaveCount(0);
 });
