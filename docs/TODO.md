@@ -5,7 +5,7 @@
 - **Claude:** read this file and the last `BUILD_LOG.md` entry at the start of every session. Tick an item only when its "Done when" in ROUND3.md passes. Lines starting **You:** need the developer, so ask them; don't tick those yourself.
 - **Legend:** `[ ]` not started · `[~]` in progress · `[x]` done · `[-]` cut, moved after the finale
 
-**Now:** K4a, the listening engine core. Then K0b (the mock's layout) → K4b.
+**Now:** K0b, the mock's layout. Then K4b.
 **Blocker:** the organisers haven't confirmed that work before the finale is allowed. Until they do, everything goes to `dev` (one `r3/<id>-<slug>` branch per package), and `main` stays as Round 2.
 
 ---
@@ -36,9 +36,9 @@
   - [x] Language in the transcript's meta; the student demo first on Home
   - [x] A reboot reseeds both, with no duplicates; works with no keys (checked locally; Docker runs in CI)
   - [ ] The student talk shows its roles, key terms, flag and question: needs the new Draft screen (K0b)
-- [ ] **K4a. The listening engine core**
-  - [ ] `normalize`, `script`, `heard`, `matcher`, `score` and `talkLanguage` in `web/src/rehearse/`
-  - [ ] All 25 reference tests ported to Vitest, plus the REHEARSAL.md §10.1 additions
+- [x] **K4a. The listening engine core**
+  - [x] `normalize`, `script`, `heard`, `matcher`, `score` and `talkLanguage` in `web/src/rehearse/` (plus `types`, `metrics`)
+  - [x] All 25 reference tests ported to Vitest, plus the REHEARSAL.md §10.1 additions that are pure (talkLanguage, metrics); a parity test against the reference
 
 ## Thu 10
 - [ ] **K4b. The live stage**
