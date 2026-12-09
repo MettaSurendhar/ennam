@@ -3,16 +3,17 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#0C1512" />
+    <meta name="theme-color" content="#0D0C1A" />
+    <link rel="icon" type="image/svg+xml" href="/logo/ennam-mark.svg" />
     <title>Ennam</title>
     <style>
       html, body, #root { width: 100%; min-height: 100%; margin: 0; }
-      body { background: #0C1512; color: #EAF2EC; font-family: "Atkinson Hyperlegible", "Segoe UI", sans-serif; }
-      :root[data-theme="light"] body { background: #F3F5F1; color: #14201A; }
-      :root[data-theme="light"] .first-paint p { color: #44524A; }
+      body { background: #0D0C1A; color: #F2F1FA; font-family: "Anek Tamil Variable", "Nirmala UI", "Segoe UI", system-ui, sans-serif; }
+      :root[data-theme="light"] body { background: #F4F3F8; color: #17152E; }
+      :root[data-theme="light"] .first-paint p { color: #4F4D6A; }
       .first-paint { min-height: 100dvh; display: grid; align-content: center; padding: 24px; }
       .first-paint h1 { max-width: 12ch; margin: 8px 0 16px; font-size: clamp(40px, 12vw, 56px); line-height: 1.05; }
-      .first-paint p { max-width: 680px; color: #A9BBB0; font-size: 20px; }
+      .first-paint p { max-width: 680px; color: #BBB9D5; font-size: 20px; }
     </style>
     <script>
       (function () {
@@ -23,7 +24,7 @@
         document.documentElement.style.colorScheme = theme;
         document.body && document.body.setAttribute("data-fallback-theme", theme);
         var meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) meta.setAttribute("content", theme === "dark" ? "#0C1512" : "#F3F5F1");
+        if (meta) meta.setAttribute("content", theme === "dark" ? "#0D0C1A" : "#F4F3F8");
       })();
     </script>
   </head>

@@ -58,6 +58,39 @@ Every prompt I gave, as I said it (dictated with Wispr Flow), with what changed 
   - The real run happens on GitHub once `dev` is pushed.
 - **Notes:** K9 must add `student-talk.json` to the Dockerfile's `COPY` lines (today only `demo-talk.json` is copied). K0 will update the Playwright logo assertions (they expect the PNG logos).
 
+### R3 K0: the new look
+- **Said (plan):** "The next thing to build is K0, the new look. Read the CLAU.md, then the doc/design.md sections 1 to 5, 11, and 12. We are doing K0, the new look. Tokens.css is already replaced.
+  - Plan these changes.
+  - Switch the font import in base.css to NEX Tamil Standard 5.
+  - Use the font Sans Token for the body.
+  - Update the first paint colors and theme colors in index.html and themes.ts.
+  - Replace the hard-coded red tint in layout.css.
+  - Make every mic record and rehearse control marigold and enums notes indigo.
+  - Replace the PNG logo with the brand mark component if it is not there. Just make sure you have something there.
+  - Rename the chat tab to Prepare and the Flow tab to Draft, including the tour and the clearing places.
+  Show me the plan first for this."
+- **Plan:** shown, with three questions (recording pulse colour, "Draft my talk", removing the PNG logos and Atkinson).
+- **Said (approval):** "okay, approved. Proceed."
+- **Plan changes:** none; the three recommendations taken: a marigold pulse, "Draft my talk", and the PNGs and Atkinson removed.
+- **Changed:**
+  - **Font:** `base.css` imports `anek-tamil/standard.css`, and the body and headings use `var(--font-sans)`. The three hard-coded font names in `layout.css` were replaced. The Atkinson imports, the "Ennam Numerals" face and the `@fontsource/atkinson-hyperlegible` dependency were removed.
+  - **First paint:** `index.html` and `theme.ts` use `#0D0C1A` / `#F4F3F8` with the token text colours, plus an SVG favicon.
+  - **Marigold:**
+    - a `.voice` class on Record a talk, Answer by voice and the rehearse Play button
+    - the recorder's Record button, the mobile recorder button and the level bar
+    - the recording pulse now uses `--you-band` (DESIGN.md §3 updated)
+    - KolamWave now reads its colours from the theme: a canvas can't resolve `var(--…)`, so it used to draw black
+  - **Indigo:** the "Check before presenting" panel, the flags ("Check this"), delivery cues, and the "Ennam" label on messages.
+  - **Logo:** new `components/BrandMark.tsx` (`BrandMark`, `BrandLogo`: the mark plus an "ennam" wordmark). The 4 green PNGs were deleted. The unused theme state that picked them was removed from `App.tsx`. The README header now uses `ennam-mark.svg`.
+  - **Tabs:** Chat → Prepare, Flow → Draft, in the tab bars and the tour. "Open flow" → "Open draft", "Create my talk" → "Draft my talk", and the Slides help text says "Draft tab".
+  - **Tests:**
+    - `ui.spec.ts`: the tab names and logo checks updated
+    - new `no-green.spec.ts`: walks every element's colours on Home and the four demo tabs, light and dark, at 390 and 1440 px, and fails on green. Checked by injecting a green and seeing it fail.
+- **Checked:** web typecheck ✓ · web tests 8 ✓ · server typecheck ✓ · server tests 27 ✓ · build ✓ · qa:ui 22/22 ✓ (against a no-key local server) · docker: not run (Docker Desktop off; K0 doesn't touch start-up; CI runs it) · by hand: screenshots in `qa/screens/` (waiting for the developer's visual check)
+- **Notes:**
+  - The Wispr demo's slide images are green pictures; the no-green test doesn't read images.
+  - Prepare on a demo shows a tall empty "Demo, read only" box. This was already in Round 2: `.chat-layout`'s `grid-template-rows: 1fr auto` gives the banner the stretchy row. Left for later.
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"

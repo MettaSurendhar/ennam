@@ -43,7 +43,7 @@ Green is gone. Don't use it, even for "success": a success is either said (marig
 1. **Tokens:** replace `web/src/styles/tokens.css` with the kit's version. Every existing name is kept, so `layout.css` keeps working. It has been checked: no variable is left undefined, and all text pairs meet WCAG AA, the lowest at 5.15:1.
 2. **Default theme:** light. The app still follows "system" when the user hasn't chosen.
 3. **First paint:** update `web/index.html`'s first-paint colours and `theme-color` (`#0D0C1A` dark, `#F4F3F8` light), and the same two values in `web/src/theme.ts`.
-4. **Hard-coded colours** in `layout.css`: replace `rgb(255 122 102 / 18%)` with `var(--miss-tint)`. Keep the black scrims and the print colours.
+4. **Hard-coded colours** in `layout.css`: replace `rgb(255 122 102 / 18%)` with `var(--you-band)`. It's the recording pulse on a voice control, so it's marigold, not vermilion (changed from `--miss-tint` in K0). Keep the black scrims and the print colours.
 5. **Voice controls become marigold:**
    - the record button, every mic button, and the rehearsal Start/Pause button: background `--you`, text `--on-you`
    - the listening waveform (`KolamWave`) strokes: `--you`

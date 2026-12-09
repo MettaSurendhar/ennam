@@ -6,13 +6,14 @@ import type { Session } from "./api/types";
 import { useSessions } from "./store/useSessions";
 const Teleprompter = lazy(() => import("./components/Teleprompter"));
 import KolamWave from "./components/KolamWave";
+import { BrandLogo } from "./components/BrandMark";
 import { useRecorder } from "./store/useRecorder";
 import { parseMarkup } from "./lib/markup";
 import { buildTimeline } from "./lib/timing";
 import { formatDurationSeconds, formatVersionDuration } from "./lib/duration";
-import { applyTheme, getStoredTheme, resolveTheme, type ThemeChoice } from "./theme";
+import { applyTheme, getStoredTheme, type ThemeChoice } from "./theme";
 
-type Tab = "Chat" | "Flow" | "Slides" | "Rehearse";
+type Tab = "Prepare" | "Draft" | "Slides" | "Rehearse";
 
 const DEMO_TOUR_STEPS: { target: string; tab: Tab | null; title: string; description: string }[] = [
   {
@@ -23,13 +24,13 @@ const DEMO_TOUR_STEPS: { target: string; tab: Tab | null; title: string; descrip
   },
   {
     target: "open-flow",
-    tab: "Chat",
+    tab: "Prepare",
     title: "Review the transcript",
-    description: "This is the demo's saved Tamil/Tanglish transcript. Click Open flow to see how Ennam shapes it into a talk.",
+    description: "This is the demo's saved Tamil/Tanglish transcript. Click Open draft to see how Ennam shapes it into a talk.",
   },
   {
     target: "slides-tab",
-    tab: "Flow",
+    tab: "Draft",
     title: "Shape it into a talk",
     description: "The script has an opening, clear parts, delivery cues and a target time. Click Slides to view the visuals that support it.",
   },
@@ -54,28 +55,9 @@ function formatUpdated(value: string): string {
   return "Earlier";
 }
 
-function BrandLogo({
-  theme,
-  variant = "name",
-  className = "",
-}: {
-  theme: "dark" | "light";
-  variant?: "name" | "mark";
-  className?: string;
-}): React.ReactElement {
-  return (
-    <img
-      className={`brand-logo brand-logo-${variant} ${className}`.trim()}
-      src={`/logo/ennam-logo${variant === "name" ? "-name" : ""}-${theme}.png`}
-      alt="Ennam (எண்ணம்)"
-    />
-  );
-}
-
 export default function App(): React.ReactElement {
-  const [tab, setTab] = useState<Tab>("Chat");
+  const [tab, setTab] = useState<Tab>("Prepare");
   const [themeChoice, setThemeChoice] = useState<ThemeChoice>(() => getStoredTheme());
-  const [resolvedTheme, setResolvedTheme] = useState(() => resolveTheme(getStoredTheme()));
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -97,18 +79,9 @@ export default function App(): React.ReactElement {
   }, [loadSessions]);
 
   useEffect(() => {
-    const onThemeChange = (event: Event) => {
-      const detail = (event as CustomEvent<string>).detail;
-      if (detail === "light" || detail === "dark") setResolvedTheme(detail);
-    };
-    window.addEventListener("ennam-theme-change", onThemeChange);
-    return () => window.removeEventListener("ennam-theme-change", onThemeChange);
-  }, []);
-
-  useEffect(() => {
     const media = window.matchMedia("(prefers-color-scheme: dark)");
     const onSystemTheme = () => {
-      if (getStoredTheme() === "system") setResolvedTheme(applyTheme("system"));
+      if (getStoredTheme() === "system") applyTheme("system");
     };
     media.addEventListener("change", onSystemTheme);
     return () => media.removeEventListener("change", onSystemTheme);
@@ -116,7 +89,7 @@ export default function App(): React.ReactElement {
 
   const setTheme = (choice: ThemeChoice) => {
     setThemeChoice(choice);
-    setResolvedTheme(applyTheme(choice));
+    applyTheme(choice);
   };
 
   useEffect(() => {
@@ -182,7 +155,7 @@ export default function App(): React.ReactElement {
   const newTalk = async () => {
     const session = await createSession();
     await openSession(session.id);
-    setTab("Chat");
+    setTab("Prepare");
   };
 
   const filtered = sessions.filter((session) =>
@@ -255,21 +228,20 @@ export default function App(): React.ReactElement {
           duplicateTalk={duplicateTalk}
           themeChoice={themeChoice}
           setTheme={setTheme}
-          resolvedTheme={resolvedTheme}
           railCollapsed={railCollapsed}
           setRailCollapsed={setRailCollapsed}
         />
         <main className="home">
           <div className="mobile-appbar">
             <button type="button" aria-label="Open talks" onClick={() => setDrawerOpen(true)}><Menu size={20} /></button>
-            <BrandLogo theme={resolvedTheme} className="mobile-wordmark" />
+            <BrandLogo className="mobile-wordmark" />
             <button type="button" aria-label="More actions" onClick={() => setDrawerOpen(true)}><MoreHorizontal size={20} /></button>
           </div>
           <section>
             <h1>Say it in Tamil. Present it in English.</h1>
             <p className="home-copy">Turn a spoken explanation into a clear talk you can rehearse.</p>
             <div className="home-actions">
-              <button className="primary" type="button" data-tour-target="record-talk" onClick={newTalk}><Mic size={18} /> Record a talk</button>
+              <button className="voice" type="button" data-tour-target="record-talk" onClick={newTalk}><Mic size={18} /> Record a talk</button>
               <button type="button" onClick={() => {
                 const demo = sessions.find((session) => session.is_demo === 1);
                 if (demo) void openTalk(demo);
@@ -329,14 +301,13 @@ export default function App(): React.ReactElement {
         duplicateTalk={duplicateTalk}
         themeChoice={themeChoice}
         setTheme={setTheme}
-        resolvedTheme={resolvedTheme}
         railCollapsed={railCollapsed}
         setRailCollapsed={setRailCollapsed}
       />
       <main className="session-view">
         <div className="mobile-appbar">
           <button type="button" aria-label="Open talks" onClick={() => setDrawerOpen(true)}><Menu size={20} /></button>
-          <BrandLogo theme={resolvedTheme} className="mobile-wordmark" />
+          <BrandLogo className="mobile-wordmark" />
           <button type="button" aria-label="More actions" onClick={() => setMobileMoreOpen(true)}><MoreHorizontal size={20} /></button>
         </div>
         <header className="session-header">
@@ -368,7 +339,7 @@ export default function App(): React.ReactElement {
         </header>
 
         <nav className="tabs" aria-label="Session sections">
-          {(["Chat", "Flow", "Slides", "Rehearse"] as Tab[]).map((name) => (
+          {(["Prepare", "Draft", "Slides", "Rehearse"] as Tab[]).map((name) => (
             <button
               key={name}
               type="button"
@@ -383,15 +354,15 @@ export default function App(): React.ReactElement {
         </nav>
 
         <section className="active-tab" aria-live="polite">
-          {tab === "Chat" && <ChatTab active={active} setTab={setTab} />}
-          {tab === "Flow" && latest_flow && <FlowTab flow={latest_flow.flow} assets={assets} assignments={segment_assets} sessionId={session.id} readOnly={session.is_demo === 1} setTab={setTab} />}
-          {tab === "Flow" && !latest_flow && <EmptyTab title="No talk yet" copy="Record a talk and create the script." />}
+          {tab === "Prepare" && <ChatTab active={active} setTab={setTab} />}
+          {tab === "Draft" && latest_flow && <FlowTab flow={latest_flow.flow} assets={assets} assignments={segment_assets} sessionId={session.id} readOnly={session.is_demo === 1} setTab={setTab} />}
+          {tab === "Draft" && !latest_flow && <EmptyTab title="No talk yet" copy="Record a talk and create the script." />}
           {tab === "Slides" && <SlidesTab assets={assets} sessionId={session.id} readOnly={session.is_demo === 1} />}
           {tab === "Rehearse" && latest_flow && <RehearseTab flow={latest_flow.flow} assets={assets} assignments={segment_assets} sessionId={session.id} versionId={latest_flow.id} readOnly={session.is_demo === 1} />}
           {tab === "Rehearse" && !latest_flow && <EmptyTab title="Nothing to rehearse" copy="Create a talk before opening the rehearsal stage." />}
         </section>
         <nav className="bottom-nav" aria-label="Session sections">
-          {(["Chat", "Flow", "Slides", "Rehearse"] as Tab[]).map((name) => (
+          {(["Prepare", "Draft", "Slides", "Rehearse"] as Tab[]).map((name) => (
             <button
               type="button"
               key={name}
@@ -400,7 +371,7 @@ export default function App(): React.ReactElement {
               aria-current={tab === name ? "page" : undefined}
               onClick={() => setTab(name)}
             >
-              {name === "Chat" ? <MessageCircle size={20} /> : name === "Flow" ? <FileText size={20} /> : name === "Slides" ? <Image size={20} /> : <Play size={20} />}
+              {name === "Prepare" ? <MessageCircle size={20} /> : name === "Draft" ? <FileText size={20} /> : name === "Slides" ? <Image size={20} /> : <Play size={20} />}
               <span>{name}</span>
             </button>
           ))}
@@ -476,7 +447,6 @@ type SidebarProps = {
   duplicateTalk: (session: Session) => Promise<void>;
   themeChoice: ThemeChoice;
   setTheme: (choice: ThemeChoice) => void;
-  resolvedTheme: "dark" | "light";
   railCollapsed: boolean;
   setRailCollapsed: (collapsed: boolean) => void;
 };
@@ -489,8 +459,8 @@ function Sidebar(props: SidebarProps): React.ReactElement {
       {props.drawerOpen && <button className="drawer-scrim" aria-label="Close talks" onClick={() => props.setDrawerOpen(false)} />}
       <aside className={`sidebar ${props.drawerOpen ? "open" : ""} ${props.railCollapsed ? "collapsed" : ""}`}>
         <div className="rail-heading rail-brand">
-          <BrandLogo theme={props.resolvedTheme} />
-          <BrandLogo theme={props.resolvedTheme} variant="mark" />
+          <BrandLogo />
+          <BrandLogo variant="mark" />
           <button className="rail-collapse" type="button" aria-label={props.railCollapsed ? "Expand sidebar" : "Collapse sidebar"} onClick={() => props.setRailCollapsed(!props.railCollapsed)}><ChevronLeft size={18} /></button>
           <button className="icon-button" type="button" aria-label="Close talks" onClick={() => props.setDrawerOpen(false)}><X size={18} /></button>
         </div>
@@ -888,7 +858,7 @@ function ChatTab({ active, setTab }: { active: import("./api/types").SessionDeta
                   active.latest_flow.flow.target_seconds,
                 )}</p>
                 <div className="version-actions">
-                  <button type="button" data-tour-target="open-flow" onClick={() => setTab("Flow")}>Open flow</button>
+                  <button type="button" data-tour-target="open-flow" onClick={() => setTab("Draft")}>Open draft</button>
                   <button className="primary" type="button" onClick={() => setTab("Rehearse")}>Rehearse</button>
                 </div>
               </>
@@ -991,7 +961,7 @@ function ChatTab({ active, setTab }: { active: import("./api/types").SessionDeta
             <span className="saved-indicator" role="status">{savedTranscript.trim() ? "Saved" : "Not saved"}</span>
             {!active.latest_flow && (
               <button type="button" disabled={!savedTranscript.trim() || generating || recorder.status === "recording" || recorder.status === "paused" || recorder.status === "transcribing"} onClick={() => void createTalk()}>
-                {generating ? <><Play size={18} /> Creating</> : generateError ? <><Mic size={18} /> Retry</> : <><Play size={18} /> Create my talk</>}
+                {generating ? <><Play size={18} /> Creating</> : generateError ? <><Mic size={18} /> Retry</> : <><Play size={18} /> Draft my talk</>}
               </button>
             )}
           </div>
@@ -1155,7 +1125,7 @@ function FlowTab({
         <div className="bottom-sheet-backdrop" role="presentation" onClick={() => setQuestionSheet(null)}>
           <section className="bottom-sheet" role="dialog" aria-modal="true" aria-label="Check question" onClick={(event) => event.stopPropagation()}>
             <strong>{questionSheet}</strong>
-            <button type="button" onClick={() => setQuestionSheet(null)}><Mic size={18} /> Answer by voice</button>
+            <button className="voice" type="button" onClick={() => setQuestionSheet(null)}><Mic size={18} /> Answer by voice</button>
             <button type="button" onClick={() => setQuestionSheet(null)}>Type answer</button>
             <button type="button" onClick={() => setQuestionSheet(null)}>Skip</button>
           </section>
@@ -1233,7 +1203,7 @@ function SlidesTab({ assets, sessionId, readOnly }: {
       </label>
       {uploadError && <p className="error" role="alert">{uploadError}</p>}
       {assets.length > 0 && (
-        <p className="slides-help">Slides appear in rehearsal after you assign them to segments in the Flow tab.</p>
+        <p className="slides-help">Slides appear in rehearsal after you assign them to segments in the Draft tab.</p>
       )}
       {assets.length > 0 && (
         <div className="slide-strip">

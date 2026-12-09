@@ -19,7 +19,7 @@ export function applyTheme(choice: ThemeChoice): ResolvedTheme {
   document.documentElement.dataset.theme = resolved;
   document.documentElement.style.colorScheme = resolved;
   const meta = document.querySelector('meta[name="theme-color"]');
-  meta?.setAttribute("content", resolved === "dark" ? "#0C1512" : "#F3F5F1");
+  meta?.setAttribute("content", resolved === "dark" ? "#0D0C1A" : "#F4F3F8");
   window.dispatchEvent(new CustomEvent("ennam-theme-change", { detail: resolved }));
   return resolved;
 }

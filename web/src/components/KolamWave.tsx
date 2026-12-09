@@ -1,5 +1,11 @@
 import { useEffect, useRef } from "react";
 
+// A canvas can't resolve CSS variables, so read the theme's colours and refresh them on theme changes.
+function readColours(): { dot: string; wave: string } {
+  const css = getComputedStyle(document.documentElement);
+  return { dot: css.getPropertyValue("--line").trim(), wave: css.getPropertyValue("--you").trim() };
+}
+
 export default function KolamWave({ level }: { level: number }): React.ReactElement {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const levelRef = useRef(level);
@@ -15,6 +21,9 @@ export default function KolamWave({ level }: { level: number }): React.ReactElem
     if (!context) return;
 
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let colours = readColours();
+    const onThemeChange = () => { colours = readColours(); };
+    window.addEventListener("ennam-theme-change", onThemeChange);
     let frame = 0;
     const draw = (time: number) => {
       const width = canvas.clientWidth;
@@ -28,7 +37,7 @@ export default function KolamWave({ level }: { level: number }): React.ReactElem
       context.clearRect(0, 0, width, height);
 
       const spacing = 18;
-      context.fillStyle = "var(--line)";
+      context.fillStyle = colours.dot;
       for (let y = 9; y < height; y += spacing) {
         for (let x = 9; x < width; x += spacing) {
           const pulse = reducedMotion ? 0 : levelRef.current * Math.sin(time / 180 + x * 0.04 + y * 0.07);
@@ -39,7 +48,7 @@ export default function KolamWave({ level }: { level: number }): React.ReactElem
       }
 
       if (levelRef.current > 0.02 && !reducedMotion) {
-        context.strokeStyle = "var(--primary)";
+        context.strokeStyle = colours.wave;
         context.lineWidth = 2;
         context.beginPath();
         for (let x = 0; x <= width; x += 6) {
@@ -53,7 +62,10 @@ export default function KolamWave({ level }: { level: number }): React.ReactElem
       if (!reducedMotion) frame = requestAnimationFrame(draw);
     };
     draw(performance.now());
-    return () => cancelAnimationFrame(frame);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("ennam-theme-change", onThemeChange);
+    };
   }, []);
 
   return (
