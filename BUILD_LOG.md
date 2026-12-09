@@ -173,6 +173,12 @@ Every prompt I gave, as I said it (dictated with Wispr Flow), with what changed 
 - **Checked:** web typecheck ✓ · web tests 62 ✓ · build ✓ · qa:ui 26/26 ✓ (no green in light or dark at 390 and 1440) · Home, Prepare and Draft screenshots compared with the mock at 1440 and 390, light and dark · docker: not run (Docker Desktop off)
 - **Waiting for:** the developer's visual check against the mock.
 
+### R3 fix: the web dev server's /api proxy
+- **Said:** "here , buttons are not working , i  ran the server too which is running in 3000" (with a screenshot: Home showing `Unexpected token '<', "<!doctype "... is not valid JSON`, and "The demo talk is unavailable")
+- **Cause:** a Round 2 bug. The README says `npm run dev` in `web` proxies `/api` to :3000, but `vite.config.ts` had no proxy, so every API call in dev got `index.html`. Docker and the live site were never affected, because Express serves both. My earlier answer ("you didn't run the backend") was wrong.
+- **Changed:** `web/vite.config.ts`: `server.proxy` for `/api` → `http://localhost:3000`. Committed on `r3/fix-dev-proxy`, merged into `dev`, then `dev` into `r3/k0b-mock-layout`.
+- **Checked:** web typecheck ✓. Started a second Vite dev server on :5199 against the developer's running API on :3000: `/api/health` and `/api/sessions` came back as JSON through the proxy.
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"
