@@ -27,7 +27,8 @@ export class WordClock {
       const m = matchHeard(this.words, heardTokens(this.text), this.options);
       m.states.forEach((s, i) => {
         if (s !== "ok" || this.times.saidAt[i] !== undefined) return;
-        let k = this.placed + 1;
+        // Never past the newest word: one heard word can confirm several script words.
+        let k = Math.min(this.placed + 1, this.seen);
         while (k < this.seen && this.tokens[k] !== this.words[i]!.n) k++;
         const from = finals[k]!;
         this.placed = k;

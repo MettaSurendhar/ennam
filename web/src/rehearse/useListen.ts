@@ -4,7 +4,7 @@
 // are. Nothing turns red until the report, which judges the whole run after Stop (§8.1).
 // Timer (the fallback) moves the highlight by the clock and never scores.
 import { useEffect, useRef, useState } from "react";
-import { api } from "../api/client";
+import { api, ApiClientError } from "../api/client";
 import { encodePcmWav } from "./clip";
 import { createDeepgramListener } from "./deepgramListener";
 import { vocabulary } from "./deepgramResults";
@@ -192,15 +192,15 @@ export function useListen(options: Options) {
   async function review(live: MatchResult): Promise<Reviewed & { audio: Int16Array | null }> {
     const r = run.current;
     const { script, engine } = opts.current;
-    const fromLive = (): Reviewed & { audio: null } => ({ ...reviewLive(script, live, r.saidAt, engine !== "groq"), audio: null });
+    const fromLive = (why: string): Reviewed & { audio: null } => ({ ...reviewLive(script, live, r.saidAt, engine !== "groq", why), audio: null });
     const chunks = r.recording?.chunks() ?? [];
-    if (!chunks.length) return fromLive();
+    if (!chunks.length) return fromLive(engine === "deepgram" ? "no audio was recorded" : "the browser's listening keeps no recording, so the careful pass and modulation need Deepgram");
     try {
       const pcm = joinPcm(chunks);
       const { words } = await api.transcribeRun(new Blob([encodePcmWav(pcm)], { type: "audio/wav" }), r.terms);
-      return words.length ? { ...reviewPass(script, words, pcm, matchOptions()), audio: pcm } : fromLive();
-    } catch {
-      return fromLive();
+      return words.length ? { ...reviewPass(script, words, pcm, matchOptions()), audio: pcm } : fromLive("the careful pass heard no words");
+    } catch (error) {
+      return fromLive(`the careful pass failed (${error instanceof ApiClientError ? error.message : "an error in the browser"})`);
     } finally {
       r.recording?.discard();
     }

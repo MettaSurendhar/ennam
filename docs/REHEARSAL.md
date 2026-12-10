@@ -190,7 +190,7 @@ export function createListener(opts: {
   - After Stop, it goes once, as a WAV, through our server to Deepgram's pre-recorded `/v1/listen`, with the same vocabulary. The whole recording at once is more accurate than the live stream, and every word comes back with its start and end.
   - The recording is then dropped. It is never saved or logged, on the server or in the browser.
   - The server allows 6 a minute per client and up to 25 MB (about 12 minutes).
-  - If the pass fails or hears nothing, the report uses the live words instead and says so.
+  - If the pass fails or hears nothing, the report uses the live words instead, and its header says why ("the careful pass failed (…)", "heard no words", or that the browser's listening keeps no recording).
 - **Word times** (`wordTimes.ts`): each word from the pass is matched in turn; the script words it makes "ok" take the start and end of the heard word with the same spelling (the matcher sometimes confirms a word only when the next is heard, so the newest word's time would be late).
   - A full pause is timed from the end of the line's last word to the start of the next line (`judgeDelivery`'s `endAt`), so the silence itself is measured.
   - Slow phrases, pace and speaking time use these times.
@@ -377,6 +377,8 @@ done ──► score (finals + any last interim) ──► report
 
 Targets: a full run uses the talk's `target_seconds`; a talk with no target (older talks have `null`) uses its own length at 130 words a minute. A practice run uses `focusTarget` (its words at 130 words a minute).
 
+**Pace in plain words** (`pace.ts`, changed 10 Dec at the developer's request: "words a minute" means little to most speakers). The report, the part chips and the stage say pace as "Too fast", "Good pace" or "Too slow", and compare times: "you took 3:07 for what takes about 1:24 at a calm pace" (130 words a minute). `scoreRun` keeps the reference's wording, which `parity.test.ts` checks word for word; `plainPace` rewrites only the pace explanation and the pace remark after it. The stage's middle number is now one word: Fast, Good or Slow.
+
 **Verdict:** "Ready to present." (90+ and no slips), "Almost ready." (80+), "Nearly there." (65+), "Getting there." (50+), else "Keep going. It gets easier." Practice runs show "Every word said." or "A few words to go."
 
 **Slips:** runs of missed words inside one segment, script text only, at most 120 characters each and 10 in total. A slip includes the small words that open it and sit inside it, so it reads as the speaker would say it: "and at the end, the register is still wrong". Show each one in context: up to 6 words before and 4 after, with the missed words red and wavy.
@@ -388,7 +390,7 @@ After the score, the report shows **"Your talk, marked"**: every part with its l
 - **a rushed full pause** (the dot red)
 - **a rushed slow phrase** (red dashed line)
 - **a bold word that didn't stand out** (red dotted line; Deepgram only)
-- **a part's pace**: a chip with its words a minute, red outside 100–165 (from the word times; parts with fewer than 5 timed words have none)
+- **a part's pace**: a chip saying "Too fast", "Good pace" or "Too slow" (outside 100–165 words a minute), and for the first and last, a note in time: "this part took you 9 s. At a calm pace it takes about 12 s." (from the first word's start to the last word's end; parts with fewer than 5 timed words have none)
 
 Under each part, every red mark is listed with the number it was judged on: "Pause after "class": 0.3 s. A full pause needs 0.6 s.", "Slow phrase "…": 5% slower than your usual pace. It needs 15% slower.", "Stress on "…": 0.4 dB louder than the rest of its line. It needs 2 dB louder.", and for missed words what was heard in their place ("Heard instead: "mango d b""), from the careful pass. What was heard is kept in memory for this report only, never saved. A part with nothing wrong says so.
 

@@ -425,6 +425,27 @@ It is like what is wrong in the modulation and what is the correct way to do it.
   - **Tests:** server 3 (`tts.test.ts`); web 8 (`prosody.test.ts`); Playwright: one more check in the pause test (the line's card, no "Play yours" without a recording, the browser voice without a key), and its copy assertion now reads "Hold it for 0.6 s or more".
   - **Docs:** REHEARSAL §4.2, §6.2, §8.2 (new), §11; ARCHITECTURE; README; `.env.example`; `docker-compose.yml`.
 - **Checked:** server typecheck ✓ · server tests 47 ✓ · web typecheck ✓ · web tests 125 ✓ · build ✓ · Playwright 33/33 ✓ (no keys) · `/api/tts/line` returns `KEY_NOT_SET` with no key ✓. Not checked: a real Gemini voice (needs the developer's key) and the modulation checks on a real voice (needs the mic).
+- **Said (next):** "okay, now I have copied and pasted the Gemini API key. Is the builder ready? Can I now run and check?"
+
+### R3 trial: first run with modulation
+- **Said:** "it's good. It is better than the previous.
+Things to note:
+1. The playos, play model are not there in the UI. I was not able to find them under the UTalk model section. Have attached the screenshots for it for you to check them.
+2. I don't know where the measurement signs that we got from Gemini are. Did we really get anything from Gemini, or am I assuming them? Just clarify that.
+
+ Regarding the metrics you are showing, mainly the words per minute, it is not understandable for a layman. The words per minute is showing 300 words per minute, 250 words per minute, and in the last closure, it is showing as it is: I logged in at 150 words per minute, but it's supposed to be 100 words per minute. This is something that usually laymen or normal users can't understand, so find a way to make it understandable for normal people." (with 2 screenshots)
+- **Found:**
+  - The report's header said "From what Ennam heard during the run": the careful pass wasn't used, so there was no recording, no pitch, and no line cards to show "Play yours" and "Play a model".
+  - The server's pass works on the running app: a synthetic reading of the demo talk (Windows' own voice) came back with every word and its time in 2.8 s, and replaying those words through the review judged 18 lines.
+  - In the browser, `WordClock` could read past the newest heard word when one heard word confirmed two script words and the first had no spelling match. That throws, and the report quietly fell back to the live words. Real speech ("mongo db", "sixty") makes this likely.
+  - Gemini gave no measurements: Ennam measures modulation itself. Gemini only reads the model line, and no card was shown, so it was never called.
+  - The per-part "words a minute" came from live arrival times, which bunch up, hence 191 and 252.
+- **Changed:**
+  - `WordClock` never reads past the newest word.
+  - The report says why the careful pass wasn't used.
+  - Pace in plain words (`pace.ts`): "Too fast / Good pace / Too slow", and times against a calm pace, in the breakdown, the remarks, the part chips, the run line and the stage. `scoreRun` is untouched (parity); `plainPace` rewrites after it.
+  - Tests: `pace.test.ts` 3; `review.test.ts` pace check now on times.
+- **Checked:** web typecheck ✓ · web tests 128 ✓ · build ✓ · Playwright 33/33 ✓ · Docker image builds ✓. Not checked: a real run with the fix (needs the mic).
 
 <!-- Template for each step:
 ### R3 <id>: <summary>

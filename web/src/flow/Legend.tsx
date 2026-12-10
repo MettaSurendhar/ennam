@@ -48,7 +48,7 @@ export function LegendSheet({ onClose }: { onClose: () => void }): React.ReactEl
       <div className="lgd">
         <div><span className="ex">Accuracy · 40</span><span>Every content word said (55 when the talk has no must-say terms).</span></div>
         <div><span className="ex">Key terms · 15</span><span>Every must-say term said in full.</span></div>
-        <div><span className="ex">Pace · 15</span><span>100 to 165 words a minute.</span></div>
+        <div><span className="ex">Pace · 15</span><span>A calm pace: not rushed, not dragging (about 2 words a second).</span></div>
         <div><span className="ex">Fluency · 15</span><span>1 filler word a minute or fewer.</span></div>
         <div><span className="ex">Timing · 15</span><span>Within 15% of your target time.</span></div>
       </div>

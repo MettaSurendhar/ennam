@@ -12,6 +12,7 @@ import { buildScript } from "./script";
 import { isListenSupported, LISTEN_MESSAGES } from "./speech";
 import type { ClipStats } from "./groqListener";
 import { useEngine } from "./engine";
+import { paceShort, plainPace } from "./pace";
 import { useListen, type ListenResult, type Mode } from "./useListen";
 
 const lagLine = (ms: number | null): string => (ms === null ? "–" : `${(ms / 1000).toFixed(1)} s`);
@@ -56,11 +57,11 @@ export function Stage({ talkId, flow, brief, focusSegmentId }: Props): React.Rea
     }
     const saved = fullRuns(talkId);
     const previous = focus ? null : saved[saved.length - 1]?.score ?? null;
-    const report = scoreRun({
+    const report = plainPace(scoreRun({
       script, states: match.states, spoken: match.spoken, fillers: match.fillers,
       elapsedSec: secs, targetSec: focus ? null : targetSec, keyTerms, focus: Boolean(focus),
       prevScore: previous, lang: talkLanguage(brief),
-    });
+    }), secs, match.spoken);
     finishRun({ talkId, report, script, delivery, review, audio, focusSegmentId: focus?.id ?? null, focusLabel: focus ? `part ${focusIndex + 1}, ${focus.title}` : "", secs });
     navigate(`/talk/${talkId}/report`);
   };
@@ -104,7 +105,7 @@ export function Stage({ talkId, flow, brief, focusSegmentId }: Props): React.Rea
   };
   const statusText = mode === "timer" && listen.phase === "idle" ? "Timer" : listen.status;
   const stats = listen.hud;
-  const wpmWarn = stats.wpm !== null && (stats.wpm < 100 || stats.wpm > 165);
+  const wpmWarn = stats.wpm !== null && paceShort(stats.wpm) !== "Good";
   const m = debug ? listen.peek() : null;
 
   return (
@@ -118,7 +119,7 @@ export function Stage({ talkId, flow, brief, focusSegmentId }: Props): React.Rea
           </div>
           <div className="stats">
             <div className="stat"><b>{fmt(stats.secs)}</b><span>of {fmt(targetSec)}</span></div>
-            <div className={`stat${wpmWarn ? " warn" : ""}`}><b>{stats.wpm ?? "–"}</b><span>words a minute</span></div>
+            <div className={`stat${wpmWarn ? " warn" : ""}`}><b>{stats.wpm === null ? "–" : paceShort(stats.wpm)}</b><span>pace</span></div>
             <div className="stat"><b>{stats.fillers}</b><span>fillers</span></div>
           </div>
         </div>

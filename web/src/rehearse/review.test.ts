@@ -58,7 +58,11 @@ describe("the careful pass", () => {
     expect(match.states.every((s) => s === "ok")).toBe(true);
     expect(review.source).toBe("pass");
     expect(review.speechSecs).toBeCloseTo(((plain.length - 1) * 300 + 250) / 1000, 3);
-    expect(review.pace[0]!.wpm).toBe(200); // a word every 300 ms
+    // A word every 300 ms: faster than calm (130 words a minute is a word every 460 ms).
+    const pace = review.pace[0]!;
+    expect(Math.abs(pace.secs! - review.speechSecs!)).toBeLessThan(0.051); // rounded to 0.1 s
+    expect(pace.calmSecs!).toBeGreaterThan(pace.secs!);
+    expect(pace.wpm).toBeGreaterThan(165);
   });
 
   it("missed words show what was heard in their place", () => {

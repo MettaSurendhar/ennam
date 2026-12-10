@@ -8,6 +8,7 @@ import { deliveryMarks, judgeDelivery, type DeliveryResult, type Judged } from "
 import type { TimedWord } from "./deepgramResults";
 import { matchHeard, type MatchOptions } from "./matcher";
 import { heardTokens } from "./normalize";
+import { calmSecs } from "./pace";
 import { levelDb, lineProsody, median, pitchIn, pitchTrack, STRESS_ST, type LineProsody, type PitchTrack } from "./prosody";
 import type { MatchResult, Script, WordState } from "./types";
 import { WordClock, type WordTimes } from "./wordTimes";
@@ -19,10 +20,13 @@ const MIN_PACE_WORDS = 5;
 export type StressMark = { start: number; end: number };
 /** db: louder than the rest of its line; st: higher, in semitones (null when there was no voice to track). */
 export type StressResult = { mark: StressMark; status: Judged; db: number | null; st: number | null };
-export type PartPace = { segmentId: string; wpm: number | null };
+/** A part's pace: words a minute, and the time it took against the time a calm pace takes (s). */
+export type PartPace = { segmentId: string; wpm: number | null; secs: number | null; calmSecs: number | null };
 export type RunReview = {
   /** "pass": from the careful pass on the recording; "live": from what was heard during the run. */
   source: "pass" | "live";
+  /** With "live": why there was no careful pass, in words for the report. */
+  why?: string;
   times: WordTimes;
   /** null when stress can't be judged (no recording). */
   stress: StressResult[] | null;
@@ -79,17 +83,22 @@ export function judgeStress(script: Script, times: WordTimes, states: WordState[
   });
 }
 
-/** Words a minute in each part, from the times of the words said in it. */
+/** Each part's pace, from the first word said in it to the end of the last. */
 export function partPace(script: Script, times: WordTimes, states: WordState[]): PartPace[] {
   return script.segs.map((g) => {
     const said: number[] = [];
+    const ends: number[] = [];
     for (let i = g.start; i < g.end; i++) {
       const t = times.saidAt[i];
-      if (states[i] === "ok" && t !== undefined) said.push(t);
+      if (states[i] !== "ok" || t === undefined) continue;
+      said.push(t);
+      ends.push(times.endAt[i] ?? t);
     }
-    if (said.length < MIN_PACE_WORDS) return { segmentId: g.segmentId, wpm: null };
-    const span = Math.max(...said) - Math.min(...said);
-    return { segmentId: g.segmentId, wpm: span > 0 ? Math.round(((said.length - 1) * 60000) / span) : null };
+    const none = { segmentId: g.segmentId, wpm: null, secs: null, calmSecs: null };
+    if (said.length < MIN_PACE_WORDS) return none;
+    const secs = (Math.max(...ends) - Math.min(...said)) / 1000;
+    if (secs <= 0) return none;
+    return { segmentId: g.segmentId, wpm: Math.round((said.length * 60) / secs), secs: Math.round(secs * 10) / 10, calmSecs: Math.round(calmSecs(said.length) * 10) / 10 };
   });
 }
 
@@ -134,12 +143,12 @@ export function reviewPass(script: Script, heard: TimedWord[], pcm: Int16Array, 
 }
 
 /** Without a recording: the live match, timed by when each word was first heard. */
-export function reviewLive(script: Script, match: MatchResult, saidAt: (number | undefined)[], judgeTiming: boolean): Reviewed {
+export function reviewLive(script: Script, match: MatchResult, saidAt: (number | undefined)[], judgeTiming: boolean, why?: string): Reviewed {
   const times: WordTimes = { saidAt: judgeTiming ? saidAt : [], endAt: [] };
   return {
     match,
     delivery: judgeDelivery(deliveryMarks(script), times.saidAt, match.states),
-    review: { source: "live", times, stress: null, lines: null, pace: partPace(script, times, match.states), speechSecs: speechSecs({ saidAt, endAt: [] }), heard: [] },
+    review: { source: "live", why, times, stress: null, lines: null, pace: partPace(script, times, match.states), speechSecs: speechSecs({ saidAt, endAt: [] }), heard: [] },
   };
 }
 

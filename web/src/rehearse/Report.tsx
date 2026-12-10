@@ -6,6 +6,7 @@ import { Icon } from "../ui/Icon";
 import { speak } from "../ui/speak";
 import { toast } from "../ui/toasts";
 import { fullRuns, useRuns, type FinishedRun } from "./runs";
+import { paceWord } from "./pace";
 import { ScoringNote, TalkReview } from "./TalkReview";
 import type { ScoreParts, Slip } from "./types";
 
@@ -117,7 +118,7 @@ export function Report({ talkId, title, flow }: { talkId: string; title: string;
   const copySummary = () => {
     const prev = trend.length > 1 ? trend[trend.length - 2]!.score : null;
     const missed = r.keyTerms.filter((t) => !t.said).map((t) => t.term).join(", ") || "nothing";
-    const text = `Ennam · ${title} · Run ${run.n}: ${r.score}/100${prev !== null ? ` (${prev} → ${r.score})` : ""}. Pace ${r.wpm ?? "–"} wpm, ${r.fillers.total} fillers. Missed: ${missed}.`;
+    const text = `Ennam · ${title} · Run ${run.n}: ${r.score}/100${prev !== null ? ` (${prev} → ${r.score})` : ""}. Pace: ${r.wpm === null ? "–" : paceWord(r.wpm).toLowerCase()}, ${r.fillers.total} fillers. Missed: ${missed}.`;
     void navigator.clipboard?.writeText(text).then(() => toast("Summary copied."), () => toast(text, undefined, 8000));
   };
 
@@ -130,7 +131,7 @@ export function Report({ talkId, title, flow }: { talkId: string; title: string;
       <section className="card rp-hero">
         <div className="ring" style={{ "--v": r.score } as React.CSSProperties} role="img" aria-label={`Score ${r.score} out of 100`}><b>{r.score}</b><small>out of 100</small></div>
         <div>
-          <p className="eyebrow">{isFocus ? "Practice run" : `Run ${run.n}`} · Listen · {fmt(run.secs)}{r.wpm !== null ? ` · ${r.wpm} wpm` : ""}</p>
+          <p className="eyebrow">{isFocus ? "Practice run" : `Run ${run.n}`} · Listen · {fmt(run.secs)}{r.wpm !== null ? ` · ${paceWord(r.wpm)}` : ""}</p>
           <h2 className="verdict">{r.verdict}</h2>
           <div className="row">
             {isFocus
