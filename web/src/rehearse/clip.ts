@@ -27,13 +27,10 @@ export function downsample(input: Float32Array, fromRate: number): Float32Array 
   return out;
 }
 
-/** 16-bit mono PCM WAV. */
-export function encodeWav(samples: Float32Array, rate = CLIP_RATE): ArrayBuffer {
-  const buffer = new ArrayBuffer(44 + samples.length * 2);
-  const view = new DataView(buffer);
-  const text = (at: number, s: string): void => { for (let i = 0; i < s.length; i++) view.setUint8(at + i, s.charCodeAt(i)); };
+function wavHeader(view: DataView, samples: number, rate: number): void {
+  const text = (at: number, str: string): void => { for (let i = 0; i < str.length; i++) view.setUint8(at + i, str.charCodeAt(i)); };
   text(0, "RIFF");
-  view.setUint32(4, 36 + samples.length * 2, true);
+  view.setUint32(4, 36 + samples * 2, true);
   text(8, "WAVE");
   text(12, "fmt ");
   view.setUint32(16, 16, true);
@@ -44,8 +41,23 @@ export function encodeWav(samples: Float32Array, rate = CLIP_RATE): ArrayBuffer 
   view.setUint16(32, 2, true);
   view.setUint16(34, 16, true);
   text(36, "data");
-  view.setUint32(40, samples.length * 2, true);
+  view.setUint32(40, samples * 2, true);
+}
+
+/** 16-bit mono PCM WAV. */
+export function encodeWav(samples: Float32Array, rate = CLIP_RATE): ArrayBuffer {
+  const buffer = new ArrayBuffer(44 + samples.length * 2);
+  const view = new DataView(buffer);
+  wavHeader(view, samples.length, rate);
   samples.forEach((s, i) => view.setInt16(44 + i * 2, Math.max(-1, Math.min(1, s)) * 0x7fff, true));
+  return buffer;
+}
+
+/** A WAV around samples that are already 16-bit PCM (the run's recording). */
+export function encodePcmWav(pcm: Int16Array, rate = CLIP_RATE): ArrayBuffer {
+  const buffer = new ArrayBuffer(44 + pcm.length * 2);
+  wavHeader(new DataView(buffer), pcm.length, rate);
+  new Int16Array(buffer, 44).set(pcm);
   return buffer;
 }
 

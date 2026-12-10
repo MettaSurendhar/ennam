@@ -13,7 +13,7 @@ const part2Short = part(2).replace(/\s*and at the end, the register is still wro
 
 const stage = (page: Page) => page.getByRole("region", { name: "Rehearsal stage" });
 
-test("listening paints gold and red, scores the run, and a clean practice run marks the slip fixed", async ({ page }) => {
+test("listening paints gold, keeps red for the report, and a clean practice run marks the slip fixed", async ({ page }) => {
   test.setTimeout(60_000);
   expect(part2Short).not.toBe(part(2));
   await installFakeSpeech(page, [part(1), part2Short, part(3)]);
@@ -23,13 +23,15 @@ test("listening paints gold and red, scores the run, and a clean practice run ma
   // Gold words, and the current word moving.
   await expect(stage(page).locator(".w.ok").first()).toBeVisible();
   await expect(stage(page).locator(".w.cur")).toHaveCount(1, { timeout: 8_000 });
-  // A red word in part 2, and its dot marked missed.
-  await expect(stage(page).locator(".w.bad", { hasText: "register" })).toBeVisible({ timeout: 8_000 });
-  await expect(stage(page).locator('[data-tk="1"]')).toHaveClass("miss");
-  await expect(stage(page).locator('[data-tk="0"]')).toHaveClass("done");
+  // Part 2 is left unfinished and part 3 said: nothing turns red on the stage (REHEARSAL.md §7).
+  await expect(stage(page).locator('[data-tk="3"]')).toHaveClass("now", { timeout: 8_000 });
+  await expect(stage(page).locator('[data-tk="1"]')).toHaveClass("done");
+  await expect(stage(page).locator(".w.bad")).toHaveCount(0);
 
   await page.getByRole("button", { name: /Stop and score/ }).click();
   await expect(page).toHaveURL(/\/report$/);
+  // The report marks the missed words on the whole talk (§8.1).
+  await expect(page.locator(".rv-part", { hasText: "Part 2" }).locator(".rv-miss", { hasText: "register" })).toBeVisible();
   await expect(page.locator(".ring b")).toHaveText(/^\d+$/);
   await expect(page.locator(".verdict")).not.toBeEmpty();
   await expect(page.getByRole("button", { name: "Practise part 2" })).toBeVisible();
@@ -76,37 +78,45 @@ test("with no speech recognition, the stage falls back to the timer and says why
 const opening = part(1); // "Good morning. Every class … not even there." with a full pause after "Good morning."
 const afterGreeting = opening.replace(/^Good morning\.\s*/, "");
 
-test("running straight through a full pause turns its dot red, and the report says so", async ({ page }) => {
+test("running straight through a full pause marks its dot red in the report, not on the stage", async ({ page }) => {
   test.setTimeout(45_000);
   await installFakeSpeech(page, [opening]);
   await page.goto("/#/talk/demo-student-review/rehearse");
   await page.getByRole("button", { name: "Start rehearsal" }).click();
-  await expect(stage(page).locator(".pulli.miss").first()).toBeVisible({ timeout: 8_000 });
-  await expect(page.getByRole("button", { name: /Stop and score/ })).toBeVisible({ timeout: 8_000 });
+  await expect(stage(page).locator(".w.ok", { hasText: "there" })).toBeVisible({ timeout: 8_000 });
+  await expect(stage(page).locator(".pulli.miss")).toHaveCount(0);
   await page.getByRole("button", { name: /Stop and score/ }).click();
+  await expect(page.locator(".rv-part", { hasText: "Part 1" }).locator(".pulli.miss-static")).toHaveCount(1);
+  await expect(page.locator(".rv-part", { hasText: "Part 1" })).toContainText("A full pause needs 0.6 s");
   const card = page.locator(".card", { hasText: "How you said it" });
   await expect(card).toContainText("Pauses at the dot");
   await expect(card).toContainText("Good morning");
   await expect(card).toContainText("Stress");
 });
 
-test("holding the full pause keeps the dot marigold", async ({ page }) => {
+test("holding the full pause keeps the dot marigold in the report", async ({ page }) => {
   test.setTimeout(45_000);
   await installFakeSpeech(page, ["Good morning.", "[pause 1200]", afterGreeting]);
   await page.goto("/#/talk/demo-student-review/rehearse");
   await page.getByRole("button", { name: "Start rehearsal" }).click();
-  await expect(stage(page).locator(".pulli.held").first()).toBeVisible({ timeout: 10_000 });
-  await expect(stage(page).locator(".pulli.miss")).toHaveCount(0);
+  await expect(stage(page).locator(".w.ok", { hasText: "there" })).toBeVisible({ timeout: 10_000 });
+  await page.getByRole("button", { name: /Stop and score/ }).click();
+  await expect(page.locator(".card", { hasText: "How you said it" })).toContainText("1 of 1 held");
+  await expect(page.locator(".rv-part .pulli.miss-static")).toHaveCount(0);
 });
 
-test("leaving a line unfinished turns its remaining words red, before you say anything else", async ({ page }) => {
+test("words left unsaid stay white on the stage, can still be said, and are red only in the report", async ({ page }) => {
   test.setTimeout(45_000);
   await installFakeSpeech(page, ["Good morning.", "[pause 800]", "Every class in our college starts with five minutes of roll call, and some students answer for friends who are"]);
   await page.goto("/#/talk/demo-student-review/rehearse");
   await page.getByRole("button", { name: "Start rehearsal" }).click();
-  await expect(page.getByRole("button", { name: /Stop and score/ })).toBeVisible({ timeout: 8_000 });
-  await expect(stage(page).locator(".w.bad", { hasText: "even" })).toBeVisible({ timeout: 8_000 });
-  await expect(stage(page).locator(".w.bad", { hasText: /^not$/ })).toBeVisible();
+  await expect(stage(page).locator(".w.ok", { hasText: "friends" })).toBeVisible({ timeout: 8_000 });
+  await page.waitForTimeout(4_500); // longer than the old "moved on" wait: still nothing red
+  await expect(stage(page).locator(".w.bad")).toHaveCount(0);
   await page.evaluate(() => (window as unknown as { __fakeSpeech: { say: (t: string) => void } }).__fakeSpeech.say("not even there."));
   await expect(stage(page).locator(".w.ok", { hasText: "even" })).toBeVisible({ timeout: 8_000 });
+  await page.getByRole("button", { name: /Stop and score/ }).click();
+  // Said late, still counted; the parts never said are red in the report.
+  await expect(page.locator(".rv-part", { hasText: "Part 1" }).locator(".rv-miss")).toHaveCount(0);
+  await expect(page.locator(".rv-part", { hasText: "Part 2" }).locator(".rv-miss", { hasText: "attendance" })).toBeVisible();
 });

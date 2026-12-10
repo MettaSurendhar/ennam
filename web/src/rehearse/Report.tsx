@@ -6,6 +6,7 @@ import { Icon } from "../ui/Icon";
 import { speak } from "../ui/speak";
 import { toast } from "../ui/toasts";
 import { fullRuns, useRuns, type FinishedRun } from "./runs";
+import { ScoringNote, TalkReview } from "./TalkReview";
 import type { ScoreParts, Slip } from "./types";
 
 const ROWS: [keyof ScoreParts, string][] = [["accuracy", "Accuracy"], ["key_terms", "Key terms"], ["pace", "Pace"], ["fluency", "Fluency"], ["timing", "Timing"]];
@@ -33,9 +34,11 @@ function SlipContext({ run, slip }: { run: FinishedRun; slip: Slip }): React.Rea
   );
 }
 
-// How it was said (REHEARSAL.md §6.2): full pauses and slow phrases, judged from timing. Stress isn't judged.
+// How it was said (REHEARSAL.md §6.2, §8.1): full pauses and slow phrases, judged from timing,
+// and stress, judged from the recording when there is one.
 function DeliveryCard({ run, onPractise }: { run: FinishedRun; onPractise: (segmentId: string) => void }): React.ReactElement | null {
   const { pauses, slows } = run.delivery;
+  const stress = run.review?.stress ?? null;
   if (pauses.length === 0 && slows.length === 0) return null;
   const words = run.script.words;
   const raw = (a: number, b: number): string => words.slice(Math.max(0, a), b + 1).map((w) => w.raw).join(" ");
@@ -74,8 +77,15 @@ function DeliveryCard({ run, onPractise }: { run: FinishedRun; onPractise: (segm
           </div>
         )}
         <div className="dl-row">
-          <div className="spread"><strong>Stress</strong><span className="tag">Not judged</span></div>
-          <p className="muted" style={{ fontSize: 14 }}>Ennam hears your words, not how strongly you say them. Read the bold words with weight.</p>
+          {stress && stress.length > 0
+            ? <>
+                <div className="spread"><strong>Stress</strong><span className={`tag ${stress.some((x) => x.status === "rushed") ? "bad" : "ok"}`}>{summary(stress.filter((x) => x.status === "held").length, stress.filter((x) => x.status !== "open").length, stress.length)}</span></div>
+                <p className="muted" style={{ fontSize: 14 }}>From the loudness of your recording: a bold word should stand out from the rest of its line.</p>
+              </>
+            : <>
+                <div className="spread"><strong>Stress</strong><span className="tag">Not judged</span></div>
+                <p className="muted" style={{ fontSize: 14 }}>Stress is judged from the recording when Ennam listens through Deepgram. Read the bold words with weight.</p>
+              </>}
         </div>
       </div>
     </section>
@@ -164,6 +174,7 @@ export function Report({ talkId, title, flow }: { talkId: string; title: string;
         </section>
       </div>
       <DeliveryCard run={run} onPractise={practise} />
+      <TalkReview run={run} />
       {r.slips.length > 0 && (
         <section className="card" style={{ marginTop: 20 }}>
           <div className="card-h"><h3><Icon name="flag" size="sm" /> Where you slipped</h3><span className="faint" style={{ fontSize: 13 }}>Missed words, in context</span></div>
@@ -184,6 +195,7 @@ export function Report({ talkId, title, flow }: { talkId: string; title: string;
           </div>
         </section>
       )}
+      <ScoringNote stressJudged={Boolean(run.review?.stress)} />
       <div className="sticky-foot">
         <button type="button" className="btn lg" onClick={() => navigate(`/talk/${talkId}/draft`)}>Back to Draft</button>
         <button type="button" className="btn voice lg" onClick={() => (isFocus ? practise(run.focusSegmentId!) : navigate(`/talk/${talkId}/rehearse`))}><Icon name="mic" /> {isFocus ? "Practise again" : "Rehearse again"}</button>

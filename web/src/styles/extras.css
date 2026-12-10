@@ -55,12 +55,21 @@
 
 /* Delivery on the stage (REHEARSAL.md §6.1–6.2) */
 .stage .w.skip { color: var(--stage-dim); }
-.stage .pulli { transition: background .2s, box-shadow .2s; }
-.stage .pulli.held { box-shadow: 0 0 0 4px rgba(255, 198, 92, .28); }
-.stage .pulli.miss { background: var(--stage-miss); box-shadow: 0 0 0 4px rgba(255, 122, 128, .28); }
-.stage .w.slow-miss { text-decoration: underline dashed var(--stage-miss); text-decoration-thickness: 2px; text-underline-offset: 10px; }
 .pulli.miss-static { background: var(--miss); }
 .dl-row { display: grid; gap: 6px; padding: 12px 0; border-top: 1px solid var(--line); }
 .dl-row:first-child { border-top: 0; padding-top: 0; }
 .dl-row .spread strong { font-size: 15px; }
 .dl-row .ctx { font-size: 16px; }
+
+/* The whole talk, marked (REHEARSAL.md §8.1) */
+.rv-key { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 13px; color: var(--ink-2); margin-bottom: 6px; }
+.rv-part { display: grid; gap: 8px; padding: 14px 0; border-top: 1px solid var(--line); }
+.rv-part:first-of-type { border-top: 0; }
+.rv-text p { margin: 0; font-size: 17px; line-height: 1.75; color: var(--ink-2); }
+.rv-miss { color: var(--miss-ink); background: var(--miss-soft); border-radius: 4px; text-decoration: underline wavy; text-decoration-color: var(--miss); text-decoration-thickness: 1.5px; text-underline-offset: 5px; }
+.rv-slow { text-decoration: underline dashed; text-decoration-color: var(--miss); text-decoration-thickness: 2px; text-underline-offset: 7px; }
+.rv-stress { color: var(--miss-ink); text-decoration: underline dotted; text-decoration-color: var(--miss); text-decoration-thickness: 2px; text-underline-offset: 5px; }
+.rv-notes { margin: 0; padding-left: 20px; display: grid; gap: 4px; font-size: 14px; color: var(--miss-ink); }
+.rv-clean { margin: 0; font-size: 14px; color: var(--ink-3); }
+.rv-how ul { margin: 12px 0 0; padding-left: 20px; display: grid; gap: 8px; font-size: 14px; color: var(--ink-2); }
+.rv-how summary { cursor: pointer; }

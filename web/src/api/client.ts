@@ -66,6 +66,20 @@ export const api = {
     }
     return body as { text: string };
   },
+  /** The careful pass after a run: the whole recording, once, to Deepgram through our server. Nothing is kept. */
+  transcribeRun: async (wav: Blob, terms: string[]): Promise<{ words: { word: string; startMs: number; endMs: number }[] }> => {
+    const form = new FormData();
+    form.append("audio", wav, "run.wav");
+    form.append("terms", JSON.stringify(terms));
+    const headers = new Headers();
+    headers.set("X-Client-Id", clientId());
+    const response = await fetch("/api/stt/deepgram/transcribe", { method: "POST", headers, body: form });
+    const body = await response.json();
+    if (!response.ok) {
+      throw new ApiClientError(body.error?.code ?? "INTERNAL", body.error?.message ?? "Scoring failed.");
+    }
+    return body as { words: { word: string; startMs: number; endMs: number }[] };
+  },
   /** A short-lived token for one live Deepgram connection, and the server's listening settings. */
   deepgramToken: () =>
     request<{ token: string; expiresIn: number; listenUrl: string; model: string; language: string }>("/api/stt/deepgram/token", { method: "POST" }),

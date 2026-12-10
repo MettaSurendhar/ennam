@@ -12,9 +12,7 @@ import { buildScript } from "./script";
 import { isListenSupported, LISTEN_MESSAGES } from "./speech";
 import type { ClipStats } from "./groqListener";
 import { useEngine } from "./engine";
-import { useListen, type Mode } from "./useListen";
-import type { DeliveryResult } from "./delivery";
-import type { MatchResult } from "./types";
+import { useListen, type ListenResult, type Mode } from "./useListen";
 
 const clipLine = (c: ClipStats | null): string =>
   c ? `groq · clips ${c.clips} · waiting ${c.waiting} · last ${c.lastMs ?? "–"} ms` : "groq";
@@ -49,7 +47,7 @@ export function Stage({ talkId, flow, brief, focusSegmentId }: Props): React.Rea
     return () => { painterRef.current = null; };
   }, [script]);
 
-  const onListened = (match: MatchResult, secs: number, delivery: DeliveryResult): void => {
+  const onListened = ({ match, secs, delivery, review }: ListenResult): void => {
     if (match.spoken === 0) {
       toast("Ennam didn't hear any words, so there's nothing to score. Check the microphone and try again.");
       listen.reset();
@@ -62,7 +60,7 @@ export function Stage({ talkId, flow, brief, focusSegmentId }: Props): React.Rea
       elapsedSec: secs, targetSec: focus ? null : targetSec, keyTerms, focus: Boolean(focus),
       prevScore: previous, lang: talkLanguage(brief),
     });
-    finishRun({ talkId, report, script, delivery, focusSegmentId: focus?.id ?? null, focusLabel: focus ? `part ${focusIndex + 1}, ${focus.title}` : "", secs });
+    finishRun({ talkId, report, script, delivery, review, focusSegmentId: focus?.id ?? null, focusLabel: focus ? `part ${focusIndex + 1}, ${focus.title}` : "", secs });
     navigate(`/talk/${talkId}/report`);
   };
 
@@ -156,7 +154,7 @@ export function Stage({ talkId, flow, brief, focusSegmentId }: Props): React.Rea
                           const w = script.words[wi]!;
                           return <span key={wi}>{k > 0 ? " " : ""}<span className={`w${w.stress ? " st" : ""}${w.slow ? " sl" : ""}`} data-w={wi}>{w.raw}</span></span>;
                         })}
-                        {full && <i className="pulli" data-pause={line.words[line.words.length - 1]} />}{" "}
+                        {full && <i className="pulli" />}{" "}
                       </span>
                     );
                   })}
@@ -196,7 +194,6 @@ export function Stage({ talkId, flow, brief, focusSegmentId }: Props): React.Rea
         <span><span className="sw">word</span>Coming up</span>
         <span><span className="sw" style={{ background: "var(--you)", color: "var(--on-you)" }}>word</span>You are here</span>
         <span><span className="sw" style={{ color: "var(--stage-said)" }}>word</span>Said</span>
-        <span><span className="sw" style={{ color: "var(--stage-miss)", textDecoration: "underline wavy", textUnderlineOffset: 4 }}>word</span>Missed or changed</span>
         <button type="button" className="btn sm ghost" onClick={() => setLegend(true)}><Icon name="info" size="sm" /> More</button>
       </div>
       <p className="note" style={{ marginTop: 10 }}><Icon name="info" size="sm" /><span>{engine === "groq" ? GROQ_PRIVACY_LINE : engine === "deepgram" ? DEEPGRAM_PRIVACY_LINE : PRIVACY_LINE}</span></p>

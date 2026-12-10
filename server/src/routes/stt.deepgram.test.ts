@@ -92,3 +92,59 @@ describe("Deepgram listening token", () => {
     expect(body.error.message).toContain("Member role");
   });
 });
+
+async function postRecording(terms = '["QR code","MongoDB"]', type = "audio/wav"): Promise<Response> {
+  const app = express();
+  app.use("/api/stt", createSttRouter());
+  server = app.listen(0);
+  await new Promise<void>((resolve) => server!.once("listening", resolve));
+  const { port } = server.address() as AddressInfo;
+  const form = new FormData();
+  form.append("audio", new Blob(["RIFF"], { type }), "run.wav");
+  form.append("terms", terms);
+  return fetch(`http://127.0.0.1:${port}/api/stt/deepgram/transcribe`, { method: "POST", headers: { "X-Client-Id": crypto.randomUUID() }, body: form });
+}
+
+describe("the careful pass on a run's recording", () => {
+  it("returns KEY_NOT_SET with no key", async () => {
+    for (const key of configKeys) delete process.env[key];
+    const response = await postRecording();
+    expect(response.status).toBe(503);
+    expect(await codeOf(response)).toBe("KEY_NOT_SET");
+  });
+
+  it("sends the WAV with the talk's words as key terms, and hands back each word with its time", async () => {
+    configure();
+    let url = "";
+    let type = "";
+    globalThis.fetch = async (input, init) => {
+      if (String(input).startsWith("https://api.deepgram.com/")) {
+        url = String(input);
+        type = new Headers(init?.headers).get("Content-Type") ?? "";
+        return Response.json({ results: { channels: [{ alternatives: [{ transcript: "stored in mongodb", words: [
+          { word: "stored", start: 1.2, end: 1.5, confidence: 0.9 },
+          { word: "mongodb", start: 1.62, end: 2.1, confidence: 0.8 },
+        ] }] }] } });
+      }
+      return originalFetch(input, init);
+    };
+    const response = await postRecording();
+    expect(response.status).toBe(200);
+    const sent = new URL(url);
+    expect(sent.pathname).toBe("/v1/listen");
+    expect(sent.searchParams.get("model")).toBe("nova-3");
+    expect(sent.searchParams.getAll("keyterm")).toEqual(["QR code", "MongoDB"]);
+    expect(type).toBe("audio/wav");
+    expect(await response.json()).toEqual({ words: [{ word: "stored", startMs: 1200, endMs: 1500 }, { word: "mongodb", startMs: 1620, endMs: 2100 }] });
+  });
+
+  it("rejects more than 100 terms, and anything but WAV", async () => {
+    configure();
+    const many = JSON.stringify(Array.from({ length: 101 }, (_, i) => `term${i}`));
+    expect((await postRecording(many)).status).toBe(400);
+    await new Promise<void>((resolve, reject) => server!.close((error) => (error ? reject(error) : resolve())));
+    server = undefined;
+    expect((await postRecording(undefined, "audio/webm")).status).toBe(415);
+  });
+});
+

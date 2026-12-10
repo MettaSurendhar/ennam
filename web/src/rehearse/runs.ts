@@ -5,6 +5,7 @@
 import { create } from "zustand";
 import { toMetrics } from "./metrics";
 import type { DeliveryResult } from "./delivery";
+import type { RunReview } from "./review";
 import type { RehearsalMetricsV2, RunReport, Script } from "./types";
 
 export type FinishedRun = {
@@ -12,6 +13,8 @@ export type FinishedRun = {
   report: RunReport;
   script: Script;
   delivery: DeliveryResult;
+  /** How the run was judged, word by word. Memory only: never saved. */
+  review?: RunReview;
   focusSegmentId: string | null;
   focusLabel: string;
   secs: number;

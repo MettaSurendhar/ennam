@@ -376,6 +376,35 @@ Can we test with any other model or any other approach for this to implement thi
 - **Changed:** a 403 now says the key needs the Member role or higher; the stage shows Deepgram's own reason, and says when the connection fails or drops. 1 server test.
 - **Checked:** server typecheck ✓ · server tests 41 ✓ · web typecheck ✓ · web tests 103 ✓
 
+### R3 trial: Deepgram's second mic test, and two questions
+- **Said:** "still missing words, struggling with the pace of the user, eventhough i'm talking normal speed. I have two questions to ask:
+1. It is still not up to the mark, and is there a way to improve this? Is there really a way that is effective to improve this rehearsal fully? It can be either using LLMs, models, or a browser, or, if it is needed, are we required to create a whole code or program for this rehearsal page? Or is there any open-source project that really is doing this, and are we missing out? I really wanted to know a correct way. I really wanted this rehearsal to work properly, up to the mark.
+2. I wanted to know how it is actually checking the slow pace, the pause, and other things, and how it is generating the report (because something has to be shown very clearly based on what it is generating those things)." (with 3 screenshots)
+- **Found:** Deepgram placed 171 of 172 words. The run never ended by itself (the last word, "now.", wasn't heard), so the clock ran from 1:49 to 3:07: pace 59 wpm and timing 0/15 came from that, not from the speaker.
+- **Said (next):** "then, from what you are mentioning, Deepgram needs these four fixes, and then it works better. Let's assume that it works better, and let's work on that for sure.
+
+The only thing I wanted to ask is, of course, during the talk, no word should be left out. It's either Deepgram or browser voice-to-text. It should work properly. They both can act as fallback or work in parallel or something. From the UI perspective, it should follow up with all the words properly, without any. Take for sure.
+
+After that, instead of directly going to the report, or let's say going to the report page, the report page should show the red lines of the factors like pass, slow, strength, and those things in the soundings, but only during the talk. During the rehearsal, it doesn't have to highlight red or mark it as a mistake. During the rehearsal, the flow or sound is not required to be noted. During rehearsal, the words are required to be noted so that the user follows the words exactly.
+
+Maybe after that, in the report, it should show the whole talk with highlighting the red colors where the pace is, highlighting the parts in red or something. It should show that here the pace is not correct, here the depth is not correct, and those kinds of things have to be shown in the report so that it is easy to process the audio. For the report, the whole audio will be there at the end, right? During the talk, the UI has to follow instantly with the user.
+
+Will this approach simplify and give us a better result? First, answer me."
+- **Answered:** yes. Live: words only (gold, no red). After Stop: a careful second pass on the run's recording (in memory only, sent once to Deepgram, never saved), and the report judges everything from it, stress included. No playback unless asked.
+- **Said (next):** "let's proceed with this approach."
+- **Changed (on `r3/stt-deepgram`):**
+  - **Live stage, words only:** a word not heard stays white (`bad` painted as `up`); the moved-on overlay, the live pause and slow marks and the stage's red styles are gone. The legends say red is in the report.
+  - **The run ends itself:** past the middle of the last line, 2 s with nothing new heard ends it (`END_QUIET_MS`).
+  - **Speaking time:** pace and timing use first word to last (`speechSecs`), not the time listening.
+  - **Vocabulary:** the must-say terms, then the talk's content words, go to Deepgram as key terms (`vocabulary()`, at most 100 terms and 250 words).
+  - **The careful pass:** the streamed audio is kept in browser memory; after Stop it goes once as a WAV to `POST /api/stt/deepgram/transcribe`, which relays it to Deepgram's pre-recorded `/v1/listen` and returns the words with times. It is dropped after scoring, never saved or logged. If it fails, the live words are used.
+  - **Review** (`review.ts`): match, word times (re-anchored words keep their own heard word's time, `wordTimes.ts`), pauses and slow phrases, stress from loudness (a bold phrase 2 dB above the median of its line), pace per part, what was heard in place of missed words.
+  - **Report:** "Your talk, marked" (`TalkReview.tsx`) shows every part with missed words, rushed dots, rushed slow phrases and unstressed bold words in red, a pace chip per part, and a note for each mark with its number. Stress joins "How you said it". "How this is scored" lists every rule.
+  - **Tests:** server 3 (the careful-pass route); web 14 (`review.test.ts` 11, `deepgram.test.ts` 3 new, and its address test now takes the vocabulary as given).
+  - **Playwright, changed with the design** (the developer asked for no red during the run): 4 tests in `qa/listen.spec.ts` that expected red on the stage now expect none there, and find the red in the report's marked talk instead. The other assertions are unchanged.
+  - **Docs:** REHEARSAL intro, principles, §4.2, §6.1 row 3 (removed), §6.2, §7, §8.1 (new), §10, §11; ARCHITECTURE diagram.
+- **Checked:** server typecheck ✓ · server tests 44 ✓ · web typecheck ✓ · web tests 117 ✓ · build ✓ · Playwright 33/33 ✓ (no key, so the browser engine) · Docker image builds ✓. Not checked: a real Deepgram run with the careful pass, which needs the developer's mic.
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"

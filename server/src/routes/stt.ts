@@ -2,7 +2,7 @@ import express, { type Request, type Response } from "express";
 import multer from "multer";
 import { z } from "zod";
 import { ApiError, sendError } from "../lib/errors.js";
-import { grantDeepgramToken, requireDeepgramConfig } from "../stt/deepgram.js";
+import { grantDeepgramToken, requireDeepgramConfig, transcribeRecording } from "../stt/deepgram.js";
 import { groqSttLanguageSchema, requireGroqSttConfig, transcribeWithGroq } from "../stt/groq.js";
 
 const maxAudioBytes = 25 * 1024 * 1024;
@@ -27,6 +27,10 @@ const maxClipsPerMinute = 20;
 const clipTermsSchema = z.string().max(500).optional();
 // One Deepgram token per run start or resume after a dropped connection.
 const maxDeepgramTokensPerMinute = 10;
+// The careful pass after a run: one recording per run, 16 kHz WAV (about 2 MB a minute).
+const maxRecordingBytes = 25 * 1024 * 1024;
+const maxRecordingsPerMinute = 6;
+const runTermsSchema = z.array(z.string().trim().min(1).max(60)).max(100);
 
 function isRateLimited(clientId: string, max = maxTranscriptionsPerMinute): boolean {
   const now = Date.now();
@@ -188,6 +192,56 @@ export function createSttRouter(): express.Router {
       .catch((grantError: unknown) => {
         sendError(response, grantError instanceof ApiError ? grantError : new ApiError(502, "STT_FAILED", "Deepgram token request failed."));
       });
+  });
+
+  // The careful pass (REHEARSAL.md §4.2): the run's recording, relayed once to Deepgram.
+  // Nothing is stored or logged: the audio and its words go straight back to the browser.
+  const recordingUpload = multer({ storage: multer.memoryStorage(), limits: { fileSize: maxRecordingBytes, files: 1 } });
+  router.post("/deepgram/transcribe", (request: Request, response: Response) => {
+    const clientId = request.header("X-Client-Id")?.trim();
+    if (!clientId) {
+      sendError(response, new ApiError(400, "VALIDATION_ERROR", "X-Client-Id is required."));
+      return;
+    }
+    if (isRateLimited(`deepgram-run:${clientId}`, maxRecordingsPerMinute)) {
+      sendError(response, new ApiError(429, "RATE_LIMITED", "Too many runs to score. Try again in a minute."));
+      return;
+    }
+    recordingUpload.single("audio")(request, response, (error: unknown) => {
+      if (error) {
+        const code = typeof error === "object" && error !== null && "code" in error ? error.code : "";
+        sendError(response, code === "LIMIT_FILE_SIZE" ? new ApiError(413, "UPLOAD_TOO_LARGE", "The recording is too long to score.") : uploadError(error));
+        return;
+      }
+      const file = request.file;
+      if (!file || file.size === 0) {
+        sendError(response, new ApiError(400, "VALIDATION_ERROR", "Add the run's recording."));
+        return;
+      }
+      if (!["audio/wav", "audio/x-wav"].includes(file.mimetype.split(";")[0] ?? "")) {
+        sendError(response, new ApiError(415, "UNSUPPORTED_FILE", "Send a WAV recording."));
+        return;
+      }
+      let terms: string[];
+      try {
+        terms = runTermsSchema.parse(JSON.parse(String(request.body?.terms ?? "[]")));
+      } catch {
+        sendError(response, new ApiError(400, "VALIDATION_ERROR", "The talk's words must be a list of up to 100 short terms."));
+        return;
+      }
+      let config: ReturnType<typeof requireDeepgramConfig>;
+      try {
+        config = requireDeepgramConfig();
+      } catch (configError) {
+        sendError(response, configError instanceof ApiError ? configError : new ApiError(500, "INTERNAL", "Something went wrong."));
+        return;
+      }
+      void transcribeRecording(file.buffer, config, terms)
+        .then((words) => response.json({ words }))
+        .catch((passError: unknown) => {
+          sendError(response, passError instanceof ApiError ? passError : new ApiError(502, "STT_FAILED", "Deepgram transcription failed."));
+        });
+    });
   });
 
   return router;

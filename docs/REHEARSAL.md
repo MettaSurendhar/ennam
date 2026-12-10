@@ -1,6 +1,8 @@
 # Rehearsal: Ennam listens while you speak
 
-The rehearsal is what makes Ennam different. While the speaker talks, every word lights up **gold** as it's said and turns **red** once they move past it without saying it. At the end they get a score with reasons, the parts to practise, and a line of encouragement.
+The rehearsal is what makes Ennam different. While the speaker talks, every word lights up **gold** as it's said, and "You are here" moves with them; nothing turns red while they speak. At the end they get a score with reasons, the whole talk marked in red where a word was missed or a pause, slow phrase or stressed word wasn't held, the parts to practise, and a line of encouragement.
+
+*Changed 10 Dec at the developer's request: red marks moved from the live stage to the report (§7, §8.1). During the run, the stage only follows the words.*
 
 This doc is the build spec for **K4** (listening) and **K5** (report). The behaviour is pinned down by a reference you can run:
 
@@ -32,8 +34,8 @@ Port it to TypeScript and keep its behaviour. Where this doc and the reference d
 |---|---|
 | The highlight follows the voice, not a clock | The current word moves only when a word is heard |
 | It keeps up | The gold reaches a spoken word within about 1 second |
-| Red means a real miss | A content word turns red only after the speaker has clearly moved past it. Small words ("the", "and", "of") never turn red. |
-| Mistakes can be fixed | Saying a red word again, soon after, turns it gold |
+| Red means a real miss | Red appears only in the report, after the whole run is judged. Small words ("the", "and", "of") never turn red. |
+| Mistakes can be fixed | Saying a skipped word again, soon after, turns it gold and it isn't counted as missed |
 | Recognition quirks don't punish the speaker | "sixty" matches "60", "node js" matches "Node.js", "attendence" matches "attendance" |
 | Nothing is stored that the speaker said | Only numbers and script text are saved; never audio or recognised words |
 | It never dead-ends | No speech support, a blocked mic or no internet falls back to the timer, with a clear reason |
@@ -180,18 +182,23 @@ export function createListener(opts: {
 - **How:** `deepgramListener.ts` has the browser listener's contract, plus `onWords`: the settled words with their times.
   - The mic is taken through the Web Audio API (`mic.ts`, shared with Groq) and streamed as 16 kHz 16-bit PCM over a WebSocket straight to Deepgram's `/v1/listen`.
   - The server never sees the audio. `POST /api/stt/deepgram/token` asks Deepgram's `/v1/auth/grant` for a 30-second token, and the browser opens the connection with it as the `bearer` subprotocol (browsers can't set headers on a WebSocket). The connection stays open after the token expires.
-  - The address asks for `interim_results`, `endpointing=300`, and the must-say terms as `keyterm` (at most 50, once each).
+  - The address asks for `interim_results`, `endpointing=300`, and the talk's vocabulary as `keyterm` (`vocabulary()`: the must-say terms first, then the talk's content words of 4 letters or more, once each; at most 100 terms and 250 words, inside Deepgram's 100-term, 500-token limit).
   - Settings: `DEEPGRAM_API_KEY`, and `DEEPGRAM_API_URL`, `DEEPGRAM_MODEL` (`nova-3`), `DEEPGRAM_LANGUAGE` (`en-IN`).
-- **Live words:** Deepgram sends guesses for the newest stretch of audio, then a final result for it (`deepgramResults.ts`). The heard text is the settled words plus the latest guess, so gold follows the voice within about a second. As with the browser, only settled words can turn a word red (§6.1).
-- **Delivery is judged from the audio** (`wordTimes.ts`):
-  - Each settled word is matched in turn; the script words it makes "ok" were said at its start time, and ended at its end time.
+- **Live words:** Deepgram sends guesses for the newest stretch of audio, then a final result for it (`deepgramResults.ts`; an empty final for silence changes nothing). The heard text is the settled words plus the latest guess, so gold follows the voice within about a second.
+- **The careful pass, after Stop** (`review.ts`, `POST /api/stt/deepgram/transcribe`):
+  - While you speak, the audio streamed to Deepgram is also kept **in the browser's memory** (16-bit PCM, about 2 MB a minute). Paused time isn't recorded.
+  - After Stop, it goes once, as a WAV, through our server to Deepgram's pre-recorded `/v1/listen`, with the same vocabulary. The whole recording at once is more accurate than the live stream, and every word comes back with its start and end.
+  - The recording is then dropped. It is never saved or logged, on the server or in the browser.
+  - The server allows 6 a minute per client and up to 25 MB (about 12 minutes).
+  - If the pass fails or hears nothing, the report uses the live words instead and says so.
+- **Word times** (`wordTimes.ts`): each word from the pass is matched in turn; the script words it makes "ok" take the start and end of the heard word with the same spelling (the matcher sometimes confirms a word only when the next is heard, so the newest word's time would be late).
   - A full pause is timed from the end of the line's last word to the start of the next line (`judgeDelivery`'s `endAt`), so the silence itself is measured.
-  - Slow phrases and pace use the start times.
-  - The times count only audio sent: while paused, no audio goes, so a pause in the run never looks like a pause in the talk.
+  - Slow phrases, pace and speaking time use these times.
 - **Pause and stop:**
   - Pause sends `Finalize` (the last words settle) and then `KeepAlive` every 4 s, since Deepgram closes a connection after about 12 s with no audio.
   - Stop sends `CloseStream` and waits up to 3 s for the last results, so the last words count in the score.
-- **Privacy line:** with Deepgram, the stage says that your voice streams from the browser to Deepgram.
+- **Privacy line:** with Deepgram, the stage says that your voice streams from the browser to Deepgram, and that after Stop the run's recording goes once more, through this app's server, for a careful check (`DEEPGRAM_PRIVACY_LINE`).
+- **Cost of the pass:** Nova-3 pre-recorded is billed by the second, with key terms added on, so a run uses roughly twice its length in Deepgram minutes.
 - **Cost:** Deepgram gives $200 of free credit. Nova-3 streaming is billed by the second, with key terms added on.
 
 ## 5. Words: `normalize.ts` and `script.ts`
@@ -279,7 +286,7 @@ export function createListener(opts: {
 |---|---|---|
 | 1 | `similar()`: the length shortcut adds a tiny epsilon | In the reference, `(1 − 0.8) × 5` is `0.9999…`, so a 5-letter word heard with one letter missing ("bilt" for "built") was rejected, against the rule in §5. After a skip, this stopped Ennam from catching up. |
 | 2 | **Catch up at a line start** (`LINE_CATCHUP_AFTER = 3`): after 3 heard words Ennam can't place, 2 words matching the start of a later line (up to two parts ahead) are enough. A pair of small words ("so we", "and the") counts only once clearly lost (`LOST_AFTER`). It is also tried when the only window match is a small word ahead. | People resume at the start of a phrase. The reference needs 3 words in a row, so one misheard word after a skip left everything white. |
-| 3 | **Moved on** (`MOVED_ON_MS = 4000`, in `useListen`, display only): if the pointer hasn't moved for 4 s mid-line, **and** the recogniser has been quiet for 1.5 s (`QUIET_MS`) with nothing unsettled, that line's remaining content words show red. They turn gold if you say them. Scoring is unchanged: words never reached are counted missed at the end, as before. *Was 2.5 s with no quiet check; the second real-mic test showed it firing while words were still arriving.* | Skipping the end of a line and then pausing left nothing red until you spoke again. |
+| 3 | **Removed 10 Dec** with red on the stage (§7). Was: **Moved on** (`MOVED_ON_MS = 4000`, in `useListen`, display only): if the pointer hasn't moved for 4 s mid-line, **and** the recogniser has been quiet for 1.5 s (`QUIET_MS`) with nothing unsettled, that line's remaining content words show red. They turn gold if you say them. Scoring is unchanged: words never reached are counted missed at the end, as before. *Was 2.5 s with no quiet check; the second real-mic test showed it firing while words were still arriving.* | Skipping the end of a line and then pausing left nothing red until you spoke again. |
 | 4 | **Dim, not gold:** a small word passed without being heard shows dim on the stage (display only). | Gold should always mean "said". |
 | 5 | **Sound-alike words** (`soundAlike`): words of 4+ letters with the same rough sound key (consonants after the first letter) match. | The browser writes "role" for "roll". Spelling alone rejects it. |
 | 6 | **Misheard, not missed** (`swaps`, `SWAP_MAX = 2`): when Ennam accepts a word after heard words it couldn't place, and the gap holds at most that many content words (up to 2), the gap counts as said. A gap with nothing heard in it stays red, and so does a longer stretch of different words. | The second real-mic test: "resistance" for register, "of your" for "a QR", "can" for scan. Each stalled the pointer and turned correctly read words red. |
@@ -287,18 +294,18 @@ export function createListener(opts: {
 
 *Changes 5 to 7 added 10 Dec after the second real-mic test.* Changes 5 and 6 are options of `matchHeard`, so without them the matcher still behaves exactly like the reference. The `?debug=1` readout also shows how many recognition sessions a run used, since words spoken while the browser restarts a session can be lost.
 
-### 6.2 Delivery: pauses and slow phrases, from timing
+### 6.2 Delivery: pauses, slow phrases and stress
 
-The browser gives Ennam words, not sound. So delivery is judged only where **timing** can show it (`delivery.ts`). Each script word's time is when it was **first heard**, on the run's own clock: it starts at the countdown and stops while paused.
+Delivery is judged **after the run**, in the report (`delivery.ts`, `review.ts`). With Deepgram, each script word's time comes from the careful pass on the recording (§4.2). With the browser's listening, it's when the word was **first heard**, on the run's own clock (it starts at the countdown and stops while paused). With Groq, timing isn't judged.
 
-| Mark | Judged when | Held if | On the stage | In the report |
-|---|---|---|---|---|
-| ` // ` full pause (the marigold dot) | Both words around it are said | The next line started at least `PAUSE_MIN_MS = 600` ms after the line before it | Dot turns **red** if rushed; a soft marigold ring if held | "How you said it": pauses held, the rushed ones in context, Practise this part |
-| `~slow~` phrase | The phrase and the word after it are said | Its time per word is at least `SLOW_RATIO = 1.15` × your usual (your usual leaves out breaths over 1 s; timed from the word before to the word after, unless a full pause sits between) | Dashed underline turns **red** if rushed | Slow phrases held, the rushed ones, Practise this part |
-| ` / ` short pause | Not judged | n/a | n/a | n/a |
-| `*stress*` | **Not judged** | n/a | n/a | "Stress: Not judged". Emphasis needs the sound, and a second microphone stream breaks listening on Android (§4). |
+| Mark | Judged when | Held if | In the report |
+|---|---|---|---|
+| ` // ` full pause (the marigold dot) | Both words around it are said | At least `PAUSE_MIN_MS = 600` ms from the end of the line to the start of the next (from first-heard times with the browser) | The dot red on the marked talk, with the measured gap; "How you said it": pauses held, the rushed ones in context, Practise this part |
+| `~slow~` phrase | The phrase and the word after it are said | Its time per word is at least `SLOW_RATIO = 1.15` × your usual (your usual leaves out breaths over 1 s; timed from the word before to the word after, unless a full pause sits between) | A red dashed line on the marked talk, with how much slower it was; slow phrases held, the rushed ones |
+| ` / ` short pause | Not judged | n/a | n/a |
+| `*stress*` | With a recording (Deepgram), every word of the bold phrase said, and 3 or more other words on its line timed | The phrase's loudness is at least `STRESS_DB = 2` dB above the median of the other words on its line (RMS over each word's span) | A red dotted line on the marked talk, with the measured dB; "Stress: n of m held". Without a recording: "Not judged". |
 
-- **The score formula doesn't change yet.** Delivery shows on the stage and in the report only.
+- **The score formula doesn't change.** Delivery shows in the report only, and "How this is scored" says so.
 - The thresholds are first guesses. They get tuned with real-mic runs, and the numbers are logged in `BUILD_LOG.md`.
 - Recognition results arrive in chunks, so short slow phrases (2 or 3 words) are the least reliable.
 
@@ -322,17 +329,21 @@ done ──► score (finals + any last interim) ──► report
 
 **On every `onText(text, finalText)`:** `matchHeard(words, heardTokens(text))` → paint.
 
+**Words only, no red** (changed 10 Dec, at the developer's request): during the run the stage shows words said (gold), "You are here", and the words to come. A word not heard yet stays white, even once you move past it: `bad` is painted as `up`. Missed words, pauses, slow phrases and stress are judged after Stop, in the report (§8.1).
+
 **Finishing**
-- **Auto-finish:** finish only when `matchHeard` on **`finalText`** reaches the end of the script. Interim text can change its mind, so it never ends a run. If the end is reached and then lost again (a revised result), cancel the pending finish.
-- **Stop and score:** `await listener.stop()`, so the last final result is included, then score.
+- **Auto-finish:** finish when `matchHeard` on **`finalText`** reaches the end of the script. Interim text can change its mind, so it never ends a run. If the end is reached and then lost again (a revised result), cancel the pending finish.
+- **Quiet at the end** (`END_QUIET_MS = 2000`): once you're past the middle of the last line, 2 s with nothing new heard ends the run, even if a word was missed. *Added after the developer's third mic test: the last word wasn't heard, so the run went on for 78 s after they had finished, and pace and timing were scored on that.*
+- **Stop and score:** `await listener.stop()`, so the last final result is included; then, with Deepgram, the careful pass (§4.2, "Scoring…"); then score.
+- **Speaking time:** pace and timing use the time from the first word said to the end of the last (`speechSecs`), not the time the stage was listening. Silence before you start and after you finish doesn't count.
 
 **Painting**
 - Render the words **once**, as spans with stable ids. On each result, update classes through refs; don't re-render React for every event.
 - Update only words whose display state changed.
-- Classes: `w` always, plus `st` (stress) and `sl` (slow) from the script, plus `ok`, `bad` or `cur`.
+- Classes: `w` always, plus `st` (stress) and `sl` (slow) from the script, plus `ok`, `skip` or `cur`.
 - **Current line:** the line containing `words[pos]` gets `now`. While live, other lines dim to 58% opacity.
 - **Centring:** when the current line changes, scroll the teleprompter so that line sits in the middle (smooth). If the speaker scrolls by hand, stop auto-scrolling for 4 s.
-- **Part dots:** one per segment. `now` holds `pos`; `miss` has a `bad` word; `done` is passed with none.
+- **Part dots:** one per segment. `now` holds `pos`; `done` is passed.
 - **HUD numbers** (time, words a minute, fillers) refresh at most 4 times a second.
   - Time counts only while listening, not while paused.
   - Words a minute = `spoken ÷ minutes listening`, shown after 10 s (before that, "–"). It turns marigold outside 100–165.
@@ -368,6 +379,21 @@ Targets: a full run uses the talk's `target_seconds`; a talk with no target (old
 **Verdict:** "Ready to present." (90+ and no slips), "Almost ready." (80+), "Nearly there." (65+), "Getting there." (50+), else "Keep going. It gets easier." Practice runs show "Every word said." or "A few words to go."
 
 **Slips:** runs of missed words inside one segment, script text only, at most 120 characters each and 10 in total. A slip includes the small words that open it and sit inside it, so it reads as the speaker would say it: "and at the end, the register is still wrong". Show each one in context: up to 6 words before and 4 after, with the missed words red and wavy.
+
+### 8.1 The whole talk, marked (`TalkReview.tsx`)
+
+After the score, the report shows **"Your talk, marked"**: every part with its lines and dots, as on the Flow view, with what went wrong in red:
+- **missed words** (red, wavy), from the slips
+- **a rushed full pause** (the dot red)
+- **a rushed slow phrase** (red dashed line)
+- **a bold word that didn't stand out** (red dotted line; Deepgram only)
+- **a part's pace**: a chip with its words a minute, red outside 100–165 (from the word times; parts with fewer than 5 timed words have none)
+
+Under each part, every red mark is listed with the number it was judged on: "Pause after "class": 0.3 s. A full pause needs 0.6 s.", "Slow phrase "…": 5% slower than your usual pace. It needs 15% slower.", "Stress on "…": 0.4 dB louder than the rest of its line. It needs 2 dB louder.", and for missed words what was heard in their place ("Heard instead: "mango d b""), from the careful pass. What was heard is kept in memory for this report only, never saved. A part with nothing wrong says so.
+
+The card says where its judgement came from: the careful pass on the recording, or what was heard during the run.
+
+**"How this is scored"** (a closed `details` at the end of the report) lists every rule above in plain words: the five scored parts with their points, and the three delivery checks, which aren't scored.
 
 **Remarks:** up to 3. The first is praise when one part was word-perfect. Then, in this order: missed key terms; pace; fillers; timing; the first slip. The wording is in the reference.
 
@@ -462,15 +488,15 @@ After the last line it fires `onend`. Expose `window.__fakeSpeech.say(text)` for
 2. Say part 1 exactly; say part 2 without its last sentence; say part 3.
 3. Expect:
    - gold words, and the current word moving
-   - a red word in part 2, and its part dot marked `miss`
-   - Stop and score → a report with a number, a verdict, "Practise part 2" and a slip from part 2
+   - nothing red on the stage, and part 2's dot `done`
+   - Stop and score → a report with a number, a verdict, "Practise part 2", a slip from part 2, and "register" red in part 2 of the marked talk
 4. Then Practise part 2, say it fully → "Every word said." → back to the full report, where the slip shows "Fixed in practice".
 
 **Also test:** with no `SpeechRecognition`, the stage shows the timer fallback message.
 
 ### 10.3 By hand, with a real mic (write results in `BUILD_LOG.md`)
-1. **Chrome desktop with a headset:** read the student demo normally. The gold lags speech by no more than about 1 s; nothing correct turns red.
-2. **Skip** the "It runs on Node.js" line: those words turn red when you reach "and every scan"; the report lists the slip and the missed terms.
+1. **Chrome desktop with a headset:** read the student demo normally. The gold lags speech by no more than about 1 s; nothing turns red on the stage; the run ends by itself about 2 s after the last line.
+2. **Skip** the "It runs on Node.js" line: those words stay white on the stage; the report marks them red, lists the slip and the missed terms, and (with Deepgram) what was heard instead.
 3. **Repair:** after skipping, say "Node.js" again: it turns gold.
 4. **Read fast** (about 180 wpm): pace turns marigold; the "You rushed" remark appears.
 5. **Say "basically" twice:** the filler chip shows, and fluency drops.
@@ -486,4 +512,4 @@ Say these honestly if a judge asks.
 - **Word-by-word only:** paraphrasing turns words red. A key-points mode for leaders who paraphrase comes after the finale.
 - **Short content words** of 3 letters or fewer must be heard exactly ("app" heard as "up" turns red). Key-term words are always judged.
 - **Pronunciation isn't scored.** Ennam scores only what it can measure: words said, terms, pace, fillers and time.
-- **Delivery is judged from timing only:** full pauses and slow phrases (§6.2). Stress and pronunciation aren't judged.
+- **Delivery is judged after the run:** full pauses and slow phrases from word times, and stress from loudness, with Deepgram only (§6.2). Loudness is a rough measure of stress (pitch isn't measured), and the 2 dB threshold is a first guess to tune with real runs. Pronunciation isn't judged.

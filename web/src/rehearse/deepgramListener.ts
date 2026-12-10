@@ -1,8 +1,9 @@
 // Listening through Deepgram's live streaming (REHEARSAL.md §4.2). Same contract as the browser
-// listener, plus the settled words with their times. The mic streams straight to Deepgram over a
-// WebSocket opened with a short-lived token from our server; nothing is stored or logged.
+// listener. The mic streams straight to Deepgram over a WebSocket opened with a short-lived token
+// from our server. The run's audio is also kept in memory, for the careful pass after Stop; it is
+// never saved, and is dropped once the report is made.
 import { api, ApiClientError } from "../api/client";
-import { LiveTranscript, listenAddress, type TimedWord } from "./deepgramResults";
+import { LiveTranscript, listenAddress } from "./deepgramResults";
 import { MicError, openMic, toPcm16, type Mic } from "./mic";
 import { LISTEN_MESSAGES, type ListenError, type Listener, type ListenState } from "./speech";
 
@@ -15,10 +16,9 @@ const STOP_WAIT_MS = 3000;
 export function createDeepgramListener(opts: {
   terms: string[];
   onText: (text: string, finalText: string) => void;
-  onWords: (finals: TimedWord[]) => void;
   onState: (state: ListenState) => void;
   onError: (kind: ListenError, message: string) => void;
-}): Listener {
+}): Listener & { recording(): ArrayBuffer[]; discard(): void } {
   let mic: Mic | null = null;
   let socket: WebSocket | null = null;
   let keepAlive: ReturnType<typeof setInterval> | null = null;
@@ -27,6 +27,7 @@ export function createDeepgramListener(opts: {
   let ended = false;
   let opened = false;
   const transcript = new LiveTranscript();
+  let chunks: ArrayBuffer[] = []; // 16 kHz 16-bit PCM, exactly what was streamed
 
   const send = (data: string | ArrayBuffer): void => { if (socket?.readyState === WebSocket.OPEN) socket.send(data); };
   const control = (type: "KeepAlive" | "Finalize" | "CloseStream"): void => send(JSON.stringify({ type }));
@@ -44,6 +45,7 @@ export function createDeepgramListener(opts: {
     ended = true;
     release();
     socket?.close();
+    chunks = [];
     opts.onError(kind, message);
   };
 
@@ -55,15 +57,18 @@ export function createDeepgramListener(opts: {
     } catch {
       return;
     }
-    const before = transcript.finals.length;
     if (!transcript.apply(message)) return;
     opts.onText(transcript.text(), transcript.finalText());
-    if (transcript.finals.length > before) opts.onWords(transcript.finals);
   };
 
   const connect = async (): Promise<void> => {
     try {
-      mic = await openMic((samples) => { if (capturing) send(toPcm16(samples)); });
+      mic = await openMic((samples) => {
+        if (!capturing) return;
+        const pcm = toPcm16(samples);
+        chunks.push(pcm);
+        send(pcm);
+      });
     } catch (error) {
       const kind = error instanceof MicError ? error.kind : "other";
       fail(kind, LISTEN_MESSAGES[kind]);
@@ -126,5 +131,7 @@ export function createDeepgramListener(opts: {
       ws?.close();
       opts.onState("stopped");
     },
+    recording: () => chunks,
+    discard: () => { chunks = []; },
   };
 }

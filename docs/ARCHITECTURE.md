@@ -36,6 +36,7 @@ Express server (one Docker container, Node 20)
 ├─ /api/health
 ├─ /api/stt/groq ────────────────────► Groq Whisper (optional)
 ├─ /api/stt/deepgram/token ──────────► Deepgram token; the browser streams to Deepgram (optional)
+├─ /api/stt/deepgram/transcribe ─────► Deepgram pre-recorded: the careful pass after a run (optional)
 ├─ /api/sessions/*
 │   ├─ generate (Draft) · revise (Fix) · understand (K2)
 │   │      └─ context builder → LLM chain: primary → fallback (WP2) → code checks

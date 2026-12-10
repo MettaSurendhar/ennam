@@ -285,7 +285,6 @@ textarea{resize:vertical;min-height:120px}
 .track i.done{background:var(--stage-said)}
 .track b{width:11px;height:11px;border-radius:50%;border:2px solid var(--stage-dim);flex:none;transition:all .3s}
 .track b.done{background:var(--stage-said);border-color:var(--stage-said)}
-.track b.miss{background:var(--stage-miss);border-color:var(--stage-miss)}
 .track b.now{border-color:var(--you);box-shadow:0 0 0 4px rgba(255,178,36,.2)}
 .sbanner{margin:12px 20px 0;padding:10px 14px;border-radius:14px;background:rgba(255,178,36,.12);display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:15px}
 .prompter{position:relative;flex:1;overflow-y:auto;padding:10vh clamp(18px,6vw,96px) 32vh;scrollbar-width:none;-webkit-mask-image:linear-gradient(transparent,#000 12%,#000 80%,transparent);mask-image:linear-gradient(transparent,#000 12%,#000 80%,transparent)}
@@ -300,7 +299,6 @@ textarea{resize:vertical;min-height:120px}
 .w.st{font-weight:760}
 .w.sl{font-stretch:125%}
 .stage .w.ok{color:var(--stage-said)}
-.stage .w.bad{color:var(--stage-miss);text-decoration:underline wavy;text-decoration-color:var(--stage-miss);text-decoration-thickness:2px;text-underline-offset:10px}
 .stage .w.cur{background:var(--you);color:var(--on-you);box-shadow:0 0 0 4px var(--you)}
 .heard{min-height:22px;padding:0 22px 2px;font-size:13px;color:var(--stage-dim);text-align:center}
 .controls{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;padding:14px 20px 18px;border-top:1px solid var(--stage-line)}
