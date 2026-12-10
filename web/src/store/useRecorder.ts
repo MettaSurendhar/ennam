@@ -174,7 +174,8 @@ export const useRecorder = create<RecorderState>((set, get) => ({
           }
 
           set({ status: "transcribing", level: 0, error: null });
-          void api.transcribeAudio(blob, language === "ta-IN" ? "ta" : "en").then(({ text }) => {
+          // "Tamil or Tanglish" is written down in English letters (server/src/stt/groq.ts).
+          void api.transcribeAudio(blob, language === "ta-IN" ? "ta-Latn" : "en").then(({ text }) => {
             if (generation !== recordingGeneration) return;
             finalTranscript = [finalTranscript.trim(), text.trim()].filter(Boolean).join(" ");
             set({ transcript: finalTranscript, status: "stopped", error: null });

@@ -410,6 +410,18 @@ Every prompt I gave, as I said it (dictated with Wispr Flow), with what changed 
   - Material upload is K1 (planned for Sunday); images weren't in the plan.
 - **Chose** (asked with options): Tanglish briefs in English letters (Whisper `en` plus a Tanglish style prompt; Groq documents `prompt` as steering "style… or how to spell"); images read by Groq's vision model `qwen/qwen3.8-27b` (configurable); two new branches from `r3/k3-draft-engine`: `r3/fix-tanglish-brief` and `r3/k1-material`.
 
+### R3 fix: Tanglish briefs in English letters (`r3/fix-tanglish-brief`, from `r3/k3-draft-engine`)
+- **Said:** see "R3 K3" above (the first of the two manual-test findings).
+- **Changed:**
+  - `server/src/stt/groq.ts` takes a new language `ta-Latn` (Tamil in Latin letters, the BCP 47 tag), sent to Whisper as `en` with a short Tanglish style prompt about no topic (`TANGLISH_PROMPT`; Groq: `prompt` steers "style or how to spell", max 224 tokens).
+  - `ta` and `en` behave as before, so the existing STT tests are unchanged; one of them already used "tanglish" as an unsupported value, which is why the new value is `ta-Latn`.
+  - The recorder sends `ta-Latn` for "Tamil or Tanglish"; the README says briefs are written in English letters.
+  - Not changed: the no-key browser recorder still uses `ta-IN` (Chrome's own service).
+  - B's `r3/stt-deepgram` also edits `groq.ts` (a `prompt` option for rehearsal clips); expect a small merge there.
+- **Tests:** `server/src/routes/stt.tanglish.test.ts` (2).
+- **Checked:** server typecheck ✓ · server tests 106 ✓ · web typecheck ✓ · web tests 94 ✓
+- **Not checked:** a real Tanglish recording. It needs the developer's mic on :5317. Watch for the style prompt's words appearing in a silent or very short recording (a known Whisper habit).
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"
