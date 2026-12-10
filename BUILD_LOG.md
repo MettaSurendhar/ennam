@@ -1043,6 +1043,9 @@ These were sent but not logged when they came; they belong where noted:
 - **Checked on the merged code:** server typecheck ✓ · server tests 185 ✓ · web typecheck ✓ · web tests 175 ✓ · build ✓ · Playwright 56/56 ✓ · Docker with no `.env` (on its own port): main page, both demos, `KEY_NOT_SET` on a keyless fix, a hand edit and Undo ✓.
 - **Merged** `r3/k6-device-link` into `dev` with `--no-ff`: it holds `r3/k6-hold-to-talk` and `r3/k6-hand-edits` too, so one merge brings all three packages and the conflicts stay resolved once.
 - **Still needs the developer:** hold left Shift to talk with a real microphone.
+- **Found at the merge:** `dev` is checked out in the main folder, which had 7 uncommitted lines in `BUILD_LOG.md` from the other session; asked before touching them.
+- **Said:** "proceed."
+- **Done:** committed those lines as they were ("R3: log the developer's prompt") in the main folder, then merged `r3/k6-device-link` into `dev` with `--no-ff`.
 
 <!-- Template for each step:
 ### R3 <id>: <summary>
