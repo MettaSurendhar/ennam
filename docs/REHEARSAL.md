@@ -142,6 +142,26 @@ export function createListener(opts: {
 - Never open a second microphone stream (no `getUserMedia` level meter). On some Android phones it fights with speech recognition.
 - **Read-aloud is off while listening:** the mic would hear it.
 
+### 4.1 Trial: listening through Groq (`?stt=groq`, branch `r3/stt-groq`)
+
+*Added 10 Dec at the developer's request, to compare with the browser's listening. Not merged.*
+
+- **How:** `groqListener.ts` has the same contract as the browser listener (text events only).
+  - It takes the mic through the Web Audio API.
+  - `clip.ts` cuts the audio into 16 kHz WAV clips at short breaks: 300 ms of quiet ends a clip of 1.2 s or more, and a clip is cut at 4.5 s anyway, at its quietest moment.
+  - Silence is never sent: it costs money, and Whisper invents words for it.
+  - Each clip goes to `POST /api/stt/groq/rehearse`, which relays it to Groq's `/audio/transcriptions` (the existing `LLM_API_KEY`, `LLM_BASE_URL` and `STT_MODEL`) with `language=en` and the must-say terms as Whisper's `prompt` (a spelling hint).
+  - Clips can return out of order; their text is committed in the order spoken.
+  - Nothing is stored or logged.
+- **Limits:**
+  - Gold lags by a clip plus the round trip, about 2 to 5 s, against about 1 s for the browser.
+  - Delivery is not judged, because words arrive a clip at a time.
+  - The moved-on overlay is off.
+  - Groq bills each clip as at least 10 s.
+  - The server allows 40 clips a minute for each client.
+- **Missing key:** the stage falls back to the timer and says "No Groq key is set on the server."
+- **`?debug=1`:** shows the clips sent, the clips still waiting, and the last round trip.
+
 ## 5. Words: `normalize.ts` and `script.ts`
 
 **Normalising a word** (`normWord`). Script words and heard words go through the same steps:

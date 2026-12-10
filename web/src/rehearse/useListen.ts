@@ -6,11 +6,14 @@ import { deliveryMarks, judgeDelivery, type DeliveryMarks, type DeliveryResult }
 import { PLAN_WPM } from "./normalize";
 import type { StagePainter } from "./paint";
 import { lineStartsOf } from "./script";
+import { createGroqListener, type ClipStats } from "./groqListener";
 import { createListener, type Listener } from "./speech";
 import { RunTracker } from "./tracker";
 import type { MatchResult, Script, WordState } from "./types";
 
 export type Mode = "listen" | "timer";
+/** Who turns speech into words: the browser (default), or Groq's Whisper through our server (trial, ?stt=groq). */
+export type Engine = "browser" | "groq";
 export type Phase = "idle" | "countdown" | "live" | "paused" | "done";
 export type Hud = { secs: number; wpm: number | null; fillers: number };
 
@@ -26,6 +29,8 @@ const QUIET_MS = 1500; // …and only once the recogniser has gone quiet with no
 type Options = {
   script: Script;
   mode: Mode;
+  engine: Engine;
+  terms: string[];
   painter: () => StagePainter | null;
   onListened: (match: MatchResult, secs: number, delivery: DeliveryResult) => void;
   onTimed: (secs: number) => void;
@@ -47,6 +52,7 @@ export function useListen(options: Options) {
   const run = useRef({
     phase: "idle" as Phase,
     listener: null as Listener | null,
+    clipStats: null as (() => ClipStats) | null,
     tracker: null as RunTracker | null,
     match: null as MatchResult | null,
     listenedMs: 0,
@@ -83,7 +89,9 @@ export function useListen(options: Options) {
     const now = performance.now();
     return now - r.clockStart - r.pausedTotal - (r.pausedSince !== null ? now - r.pausedSince : 0);
   };
-  const delivery = (states: WordState[]): DeliveryResult => judgeDelivery(run.current.marks, run.current.saidAt, states);
+  // Groq words arrive a clip at a time, so their times can't show pauses or pace: delivery isn't judged.
+  const delivery = (states: WordState[]): DeliveryResult =>
+    judgeDelivery(run.current.marks, opts.current.engine === "groq" ? [] : run.current.saidAt, states);
   const paint = (states: WordState[], pos: number, running: boolean): void => opts.current.painter()?.paint(states, pos, running);
 
   const clearTimers = (): void => {
@@ -113,7 +121,7 @@ export function useListen(options: Options) {
     const pos = m?.pos ?? 0;
     const now = performance.now();
     const quiet = !r.unsettled && now - r.lastTextAt >= QUIET_MS;
-    const movedOn = m !== null && m.spoken > 0 && quiet && pos < script.words.length && !r.lineStarts.has(pos) && now - r.lastProgressAt >= MOVED_ON_MS;
+    const movedOn = m !== null && opts.current.engine === "browser" && m.spoken > 0 && quiet && pos < script.words.length && !r.lineStarts.has(pos) && now - r.lastProgressAt >= MOVED_ON_MS;
     const pending = new Set<number>();
     if (movedOn) for (let i = pos; i <= (r.lineEnd[pos] ?? pos); i++) if (!script.words[i]!.small) pending.add(i);
     opts.current.painter()?.setPending(pending);
@@ -189,15 +197,14 @@ export function useListen(options: Options) {
     go("countdown");
     if (mode === "listen") {
       r.tracker = new RunTracker(script.words, () => void finish(), { lineStarts: r.lineStarts, soundAlike: true, swaps: true });
-      r.listener = createListener({
-        lang: "en-IN",
+      const handlers = {
         onText,
-        onState: (state) => {
+        onState: (state: "starting" | "listening" | "paused" | "stopped") => {
           if (state === "listening") run.current.sessions++;
           if (state === "starting") setStatus("Starting…");
           if (state === "listening" && run.current.phase === "live") setStatus("Listening");
         },
-        onError: (_kind, message) => {
+        onError: (_kind: string, message: string) => {
           clearTimers();
           run.current.listener = null;
           setCount(null);
@@ -205,7 +212,15 @@ export function useListen(options: Options) {
           setStatus("Ready");
           opts.current.onFallback(message);
         },
-      });
+      };
+      if (opts.current.engine === "groq") {
+        const groq = createGroqListener({ terms: opts.current.terms, ...handlers });
+        r.listener = groq;
+        r.clipStats = groq.stats;
+      } else {
+        r.listener = createListener({ lang: "en-IN", ...handlers });
+        r.clipStats = null;
+      }
       // Recognition starts with the countdown, so it is already listening at "Go".
       r.listener.start();
     }
@@ -270,6 +285,8 @@ export function useListen(options: Options) {
   const peek = (): MatchResult | null => run.current.match;
   /** For the ?debug=1 readout: how many recognition sessions this run used (words can fall in the gaps). */
   const sessions = (): number => run.current.sessions;
+  /** For the ?debug=1 readout with ?stt=groq: clips sent, still waiting, and the last round trip. */
+  const clips = (): ClipStats | null => run.current.clipStats?.() ?? null;
 
-  return { phase, count, status, hud, filler, heard, start, pause, resume, stop: () => void finish(), reset, peek, sessions };
+  return { phase, count, status, hud, filler, heard, start, pause, resume, stop: () => void finish(), reset, peek, sessions, clips };
 }

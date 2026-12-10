@@ -10,7 +10,11 @@ import { fullRuns, useRuns } from "./runs";
 import { focusTarget, scoreRun, talkLanguage } from "./score";
 import { buildScript } from "./script";
 import { isListenSupported, LISTEN_MESSAGES } from "./speech";
-import { useListen, type Mode } from "./useListen";
+import type { ClipStats } from "./groqListener";
+import { useListen, type Engine, type Mode } from "./useListen";
+
+const clipLine = (c: ClipStats | null): string =>
+  c ? `groq · clips ${c.clips} · waiting ${c.waiting} · last ${c.lastMs ?? "–"} ms` : "groq";
 import type { DeliveryResult } from "./delivery";
 import type { MatchResult } from "./types";
 
@@ -35,7 +39,9 @@ export function Stage({ talkId, flow, brief, focusSegmentId }: Props): React.Rea
   const stageRef = useRef<HTMLElement>(null);
   const prompterRef = useRef<HTMLDivElement>(null);
   const painterRef = useRef<StagePainter | null>(null);
-  const debug = new URLSearchParams(window.location.hash.split("?")[1] ?? "").get("debug") === "1";
+  const query = new URLSearchParams(window.location.hash.split("?")[1] ?? "");
+  const debug = query.get("debug") === "1";
+  const engine: Engine = query.get("stt") === "groq" ? "groq" : "browser";
 
   useEffect(() => {
     if (stageRef.current && prompterRef.current) painterRef.current = new StagePainter(stageRef.current, prompterRef.current, script);
@@ -62,6 +68,8 @@ export function Stage({ talkId, flow, brief, focusSegmentId }: Props): React.Rea
   const listen = useListen({
     script,
     mode,
+    engine,
+    terms: keyTerms,
     painter: () => painterRef.current,
     onListened,
     onTimed: (secs) => setTimerResult(secs),
@@ -172,7 +180,7 @@ export function Stage({ talkId, flow, brief, focusSegmentId }: Props): React.Rea
         {listen.count && <div className="countdown" role="status" aria-live="assertive">{listen.count}</div>}
         {debug && (
           <div className="debug" aria-hidden="true">
-            next “{script.words[m?.pos ?? 0]?.raw ?? "(end)"}” · word {m?.pos ?? 0}/{script.words.length} · unplaced {m?.lost ?? 0} · spoken {m?.spoken ?? 0} · sessions {listen.sessions()}<br />
+            next “{script.words[m?.pos ?? 0]?.raw ?? "(end)"}” · word {m?.pos ?? 0}/{script.words.length} · unplaced {m?.lost ?? 0} · spoken {m?.spoken ?? 0} · {engine === "groq" ? clipLine(listen.clips()) : `sessions ${listen.sessions()}`}<br />
             heard: {listen.heard.split(" ").slice(-8).join(" ") || "–"}
           </div>
         )}

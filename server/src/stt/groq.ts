@@ -11,6 +11,10 @@ export const groqSttLanguageSchema = z.enum(["ta", "en"]);
 export type GroqSttLanguage = z.infer<typeof groqSttLanguageSchema>;
 
 const transcriptionSchema = z.object({ text: z.string().trim().min(1) });
+const clipSchema = z.object({ text: z.string().trim() });
+
+/** Options for short rehearsal clips: a spelling hint, and silence may come back empty. */
+export type GroqClipOptions = { prompt?: string; allowEmpty?: boolean };
 
 export function requireGroqSttConfig(): GroqConfig {
   const apiKey = process.env.LLM_API_KEY?.trim() || "";
@@ -38,6 +42,7 @@ export async function transcribeWithGroq(
   mimeType: string,
   config: GroqConfig,
   language: GroqSttLanguage,
+  options: GroqClipOptions = {},
 ): Promise<string> {
   const audioBytes = new ArrayBuffer(audio.byteLength);
   new Uint8Array(audioBytes).set(audio);
@@ -46,6 +51,7 @@ export async function transcribeWithGroq(
   form.set("model", config.model);
   form.set("language", language);
   form.set("response_format", "json");
+  if (options.prompt) form.set("prompt", options.prompt);
 
   let response: Response;
   try {
@@ -69,7 +75,7 @@ export async function transcribeWithGroq(
   } catch {
     throw new ApiError(502, "STT_FAILED", "Groq returned an unreadable transcription response.");
   }
-  const result = transcriptionSchema.safeParse(body);
+  const result = (options.allowEmpty ? clipSchema : transcriptionSchema).safeParse(body);
   if (!result.success) {
     throw new ApiError(502, "STT_FAILED", "Groq returned an empty or invalid transcription.");
   }

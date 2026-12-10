@@ -299,6 +299,19 @@ Every prompt I gave, as I said it (dictated with Wispr Flow), with what changed 
   - the debug readout shows the number of recognition sessions
   - **Tests:** 4 in `matcher.port.test.ts`, built from the screenshots' heard words; 2 in `tracker.test.ts`
   - **Checked:** web typecheck ✓ · web tests 90 ✓ · build ✓ · Playwright 33/33 ✓ (on :3100) · parity with the reference ✓ (the new behaviour is behind options)
+- **Part 2, on `r3/stt-groq` (from `r3/ui-mock`): Groq Whisper as a second listening engine, for comparison** (REHEARSAL.md §4.1)
+  - **Server:** `POST /api/stt/groq/rehearse`. WAV only, up to 2 MB, 40 a minute per client. Sends `language=en` and the must-say terms as the `prompt`; an empty transcript is allowed.
+  - **Web:**
+    - `rehearse/clip.ts`: cuts at breaks, encodes WAV, never sends silence
+    - `rehearse/groqListener.ts`: commits clips in order
+    - `api.transcribeClip`
+    - `?stt=groq` picks the engine
+    - with Groq, delivery isn't judged and the moved-on overlay is off
+    - the debug readout shows clip stats
+  - No new dependency; the env vars are the existing `LLM_API_KEY`, `LLM_BASE_URL`, `STT_MODEL`
+  - **Tests:** `server/src/routes/stt.rehearse.test.ts` (4), `web/src/rehearse/clip.test.ts` (6)
+  - **Checked:** server typecheck ✓ · server tests 36 ✓ · web typecheck ✓ · web tests 96 ✓ · build ✓ · Playwright 33/33 ✓ (default browser engine)
+  - **Not checked:** a real Groq call. It needs the developer's key and mic.
 
 <!-- Template for each step:
 ### R3 <id>: <summary>

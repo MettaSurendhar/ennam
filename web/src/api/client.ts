@@ -52,6 +52,20 @@ export const api = {
     }
     return body as { text: string };
   },
+  // A short rehearsal clip (Groq trial). The must-say terms help Whisper spell them.
+  transcribeClip: async (wav: Blob, terms: string): Promise<{ text: string }> => {
+    const form = new FormData();
+    form.append("audio", wav, "clip.wav");
+    if (terms) form.append("terms", terms);
+    const headers = new Headers();
+    headers.set("X-Client-Id", clientId());
+    const response = await fetch("/api/stt/groq/rehearse", { method: "POST", headers, body: form });
+    const body = await response.json();
+    if (!response.ok) {
+      throw new ApiClientError(body.error?.code ?? "INTERNAL", body.error?.message ?? "Transcription failed.");
+    }
+    return body as { text: string };
+  },
   listSessions: () => request<Session[]>("/api/sessions"),
   createSession: (title: string) =>
     request<Session>("/api/sessions", {

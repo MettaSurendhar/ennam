@@ -1,5 +1,6 @@
 import express, { type Request, type Response } from "express";
 import multer from "multer";
+import { z } from "zod";
 import { ApiError, sendError } from "../lib/errors.js";
 import { groqSttLanguageSchema, requireGroqSttConfig, transcribeWithGroq } from "../stt/groq.js";
 
@@ -19,8 +20,12 @@ const allowedAudioTypes = new Set([
 ]);
 const transcriptionLimits = new Map<string, { count: number; resetAt: number }>();
 const maxTranscriptionsPerMinute = 10;
+// Rehearsal sends one short clip every few seconds while you speak.
+const maxClipBytes = 2 * 1024 * 1024;
+const maxClipsPerMinute = 40;
+const clipTermsSchema = z.string().max(500).optional();
 
-function isRateLimited(clientId: string): boolean {
+function isRateLimited(clientId: string, max = maxTranscriptionsPerMinute): boolean {
   const now = Date.now();
   for (const [id, limit] of transcriptionLimits) {
     if (limit.resetAt <= now) transcriptionLimits.delete(id);
@@ -30,7 +35,7 @@ function isRateLimited(clientId: string): boolean {
     transcriptionLimits.set(clientId, { count: 1, resetAt: now + 60000 });
     return false;
   }
-  if (limit.count >= maxTranscriptionsPerMinute) return true;
+  if (limit.count >= max) return true;
   limit.count += 1;
   return false;
 }
@@ -106,6 +111,53 @@ export function createSttRouter(): express.Router {
           } else {
             sendError(response, new ApiError(502, "STT_FAILED", "Groq transcription failed. Try again or type the transcript."));
           }
+        });
+    });
+  });
+
+  // Rehearsal clips (trial, REHEARSAL.md §4.1): 16 kHz WAV, English, the must-say terms as a spelling hint.
+  // Nothing is stored or logged: the clip and its words go straight back to the browser.
+  const clipUpload = multer({ storage: multer.memoryStorage(), limits: { fileSize: maxClipBytes, files: 1 } });
+  router.post("/groq/rehearse", (request: Request, response: Response) => {
+    const clientId = request.header("X-Client-Id")?.trim();
+    if (!clientId) {
+      sendError(response, new ApiError(400, "VALIDATION_ERROR", "X-Client-Id is required."));
+      return;
+    }
+    if (isRateLimited(`rehearse:${clientId}`, maxClipsPerMinute)) {
+      sendError(response, new ApiError(429, "RATE_LIMITED", "Too many clips. Try again in a minute."));
+      return;
+    }
+    clipUpload.single("audio")(request, response, (error: unknown) => {
+      if (error) {
+        sendError(response, uploadError(error));
+        return;
+      }
+      const file = request.file;
+      if (!file || file.size === 0) {
+        sendError(response, new ApiError(400, "VALIDATION_ERROR", "Add an audio clip."));
+        return;
+      }
+      if (!["audio/wav", "audio/x-wav"].includes(file.mimetype.split(";")[0] ?? "")) {
+        sendError(response, new ApiError(415, "UNSUPPORTED_FILE", "Send a WAV clip."));
+        return;
+      }
+      const terms = clipTermsSchema.safeParse(request.body?.terms);
+      if (!terms.success) {
+        sendError(response, new ApiError(400, "VALIDATION_ERROR", "Must-say terms are too long."));
+        return;
+      }
+      let config: ReturnType<typeof requireGroqSttConfig>;
+      try {
+        config = requireGroqSttConfig();
+      } catch (configError) {
+        sendError(response, configError instanceof ApiError ? configError : new ApiError(500, "INTERNAL", "Something went wrong."));
+        return;
+      }
+      void transcribeWithGroq(file.buffer, "audio/wav", config, "en", { prompt: terms.data, allowEmpty: true })
+        .then((text) => response.json({ text }))
+        .catch((clipError: unknown) => {
+          sendError(response, clipError instanceof ApiError ? clipError : new ApiError(502, "STT_FAILED", "Groq transcription failed."));
         });
     });
   });
