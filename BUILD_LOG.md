@@ -983,6 +983,13 @@ I have attached the second Gemini API key, and I have provided the screenshot to
 - **Checked:** server typecheck ✓ · server tests 177 ✓ · web typecheck ✓ · web tests 163 ✓ · build ✓ · Playwright 48/48 ✓ (keyless server on 3100).
 - **Not checked by hand:** a saved database row with your own run, which needs your rehearsal on a drafted talk.
 
+### R3: sharing across devices (asked, not started)
+- **Said:** "I want to confirm one thing: when it is being shared and opened on another device, it is able to see the content. Now it is required to store the content, the report, and everything which is being worked on for phase 2. Once phase 2 is done and merged with dev, you can start working on that.
+
+Make sure the database is not conflicting with phase 1's work and is properly implemented, so that once this is done, both phase 1 and phase 2 are done, and the full app is ready to test from start to end."
+- **Said (next):** "i meant similar to this : A "Use on another device" link (quick): opening the link on the other device shows the same talks. Anyone with the link can see them, which is probably fine for the hackathon."
+- **Decided:** a "Use on another device" link that carries this browser's talks to another device. Anyone with the link sees, and can edit, the same talks. To build after Phase 2 is merged into `dev`, with the full report stored (minus what was said) and a start-to-end test.
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"
