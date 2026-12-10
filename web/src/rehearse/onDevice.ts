@@ -1,5 +1,5 @@
-// Trial (?local=1, REHEARSAL.md §7.1): the browser's on-device speech recognition, which may hear
-// words sooner than its cloud service. Uses the Web Speech API's SpeechRecognition.available() and
+// The browser's on-device speech recognition (REHEARSAL.md §7.1), used by default where it already
+// has the language: in the developer's runs it kept up a little better than its cloud service. Uses the Web Speech API's SpeechRecognition.available() and
 // install() with processLocally (MDN). Where it's missing or the language pack isn't installed,
 // the stage keeps the cloud service.
 import { recognitionCtor } from "./speech";

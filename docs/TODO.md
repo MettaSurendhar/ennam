@@ -5,7 +5,7 @@
 - **Claude:** read this file and the last `BUILD_LOG.md` entry at the start of every session. Tick an item only when its "Done when" in ROUND3.md passes. Lines starting **You:** need the developer, so ask them; don't tick those yourself.
 - **Legend:** `[ ]` not started · `[~]` in progress · `[x]` done · `[-]` cut, moved after the finale
 
-**Now:** Phase 2 so far is merged into `dev` (11 Dec): K3, K1, the K6 dock and revise core, WP2's fallback chain and Files. The rehearsal and report trials (B's Phase 1 branches, `r3/stt-groq` through `r3/report-string`) are merged into `dev` too: hybrid listening (the browser's recogniser on the stage, Deepgram's careful pass for the report), and a report with part rows and each line as a string beside a model voice (Gemini, keys in turn). The rest of K6 is on `r3/k6-hand-edits` (hold left Shift to talk, hand edits, the word diff, "Looks good"), with `dev` merged in; being fixed there: Undo and the Changes list, and the Draft and Flow voices moving to Gemini. Open: K5's server part (metrics saved through the API, the seeded sample runs), WP1, K2, WP2's live check with a Cerebras key, the eval's human rating, and the real-mic tests on a phone, with a blocked mic and in a noisy room.
+**Now:** Phase 2 so far is in `dev` (11 Dec): K3, K1, K6 (the dock and revise core, hold left Shift to talk, hand edits, the word diff, "Looks good", Undo that steps back with labelled versions, the Gemini voice on Draft and Flow), WP2's fallback chain, Files, and "Use on another device". B's work is in `dev` too: hybrid listening (on-device by default where Chrome has the language, Deepgram's careful pass for the report), the report with part rows and each line as a string beside Gemini's model voice, and K5's server part (runs saved through the API, the demo's sample runs, 52 then 74). Open: WP1, K2, WP2's live check with a Cerebras key, the eval's human rating, hold-to-talk with a real microphone, and the real-mic tests on a phone, with a blocked mic and in a noisy room.
 **Blocker:** the organisers haven't confirmed that work before the finale is allowed. Until they do, everything goes to `dev` (one `r3/<id>-<slug>` branch per package), and `main` stays as Round 2.
 
 ---
@@ -52,10 +52,10 @@
   - [~] You: real mic in Chrome on the laptop, REHEARSAL.md §10.3 tests 1–6, logged (test 1: gold within about 1 s ✓)
   - [ ] You: an Android phone (test 7), a blocked mic (test 8), a noisy room (test 9)
 - [~] **K5. The report**
-  - [ ] `migrate.ts` adds `metrics_json`; the rehearsals route takes wpm 0–400 and `metrics`; metrics in the session detail
+  - [x] `migrate.ts` adds `metrics_json`; the rehearsals route takes wpm 0–400 and `metrics`; metrics in the session detail
   - [x] `Report.tsx`: the ring, verdict and one next step; your runs and "Copy summary"; the breakdown; remarks and "Ennam says"; where you slipped
-  - [~] Practice runs and "Fixed in practice" done; `runs.ts` saves to localStorage for every talk so far (the API for your own talks comes with the server part)
-  - [ ] The two seeded sample runs (52, then 74)
+  - [x] Practice runs and "Fixed in practice"; `runs.ts` saves your own talks' runs through the API and demos' in localStorage
+  - [x] The two seeded sample runs (52, then 74)
   - [ ] You: a saved database row contains no heard words
 
 ## Fri 11

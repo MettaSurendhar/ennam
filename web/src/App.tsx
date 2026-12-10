@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { HashRouter, Navigate, Route, Routes, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { api } from "./api/client";
 import type { Session, SessionDetail } from "./api/types";
@@ -7,7 +7,7 @@ import { Flow } from "./flow/Flow";
 import { Lines } from "./flow/Lines";
 import { Prepare } from "./prepare/Prepare";
 import { Report } from "./rehearse/Report";
-import { useRuns } from "./rehearse/runs";
+import { loadTalkRuns, useRuns } from "./rehearse/runs";
 import { Stage } from "./rehearse/Stage";
 import { Header } from "./shell/Header";
 import { Home } from "./shell/Home";
@@ -155,6 +155,8 @@ function TalkPage({ onDuplicate }: { onDuplicate: (session: Session) => void }):
 }
 
 function StepView({ detail, step, part, onDuplicate }: { detail: SessionDetail; step: Step; part: string | null; onDuplicate: () => void }): React.ReactElement {
+  // The talk's saved runs, before Rehearse or Report reads them (K5).
+  useMemo(() => loadTalkRuns(detail), [detail]);
   const flow = detail.latest_flow;
   const brief = detail.messages.find((m) => m.kind === "transcript")?.content ?? null;
   if (step === "prepare") return <Prepare key={detail.session.id} detail={detail} />;

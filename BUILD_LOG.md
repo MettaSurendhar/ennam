@@ -957,6 +957,31 @@ I have attached the second Gemini API key, and I have provided the screenshot to
     - server typecheck ✓ · server tests 171 ✓ · web typecheck ✓ · web tests 161 ✓ · build ✓
     - Playwright 48/48 ✓ (keyless server on 3100)
     - A clean clone's Docker image runs with no `.env` and serves the main screen (below).
+- **Said (next):** "before merging to dev, have you made sure that, because there are already changes of phase 2, the draft and flow were merged to dev? Have you made sure that those things are not disturbed? And I'm positive about the 1 and 3."
+- **Checked, after the fact:** the merge's changes outside the rehearsal and report (`git diff` against `dev` before the merge):
+  - additions to health, config, compose, the env example, README and the API client
+  - the rehearsal's own legend (in `flow/`) and stage styles
+  - five removed style classes, none used by Draft, Flow or Prepare
+  - `HearButton` still used by Draft and Flow
+  - Phase 2's tests passed on the merge: server 171, including K3, K6 and WP2; Playwright 48, including `draft-fix` and `files`
+- **Item 3, on-device listening by default** (branch `r3/stage-local`): the stage checks on load and uses it where the browser already has the language; `?local=0` turns it off; only `?local=1` downloads a pack. The debug line shows `local …` or `local off`. Docs: REHEARSAL §7.1.
+
+### R3 K5: runs saved through the API, and the demo's sample runs
+- **Asked for:** item 1 of the wrap-up ("I'm positive about the 1 and 3"); the prompt is logged with item 3 on `r3/stage-local`.
+- **Server:**
+  - `migrate.ts` adds `rehearsals.metrics_json`.
+  - `POST /rehearsals` takes `wpm` from 0 to 400 and an optional `metrics`, validated strictly: numbers and script text only, with filler words from the fixed list.
+  - The run's message gets `score` and `mode`. The session detail returns the last 20 runs with `metrics` parsed.
+  - Duplicating copies `metrics_json`. The student demo seeds its two `sample_runs` (52 two days ago, 74 yesterday) on its flow version.
+- **Web:**
+  - `runs.ts`: `loadTalkRuns` (wired in `App.tsx`) reads a talk's runs when it opens. Runs on your own talks are posted (`api.addRehearsal`); demos keep theirs in localStorage, after the sample runs.
+  - `last_rehearsals` is typed.
+- **Tests:**
+  - `routes/rehearsals.test.ts`, 6: the sample runs and reseeding; save and read back; wpm 0–400; an extra field or an off-list filler refused, with nothing stored; a duplicate keeps its runs; demos read-only.
+  - `runsServer.test.ts`, 2: the demo trend 52, 74, then the new run; an own-talk run is posted, not put in localStorage.
+- **Docs:** REHEARSAL §9; TODO ticked.
+- **Checked:** server typecheck ✓ · server tests 177 ✓ · web typecheck ✓ · web tests 163 ✓ · build ✓ · Playwright 48/48 ✓ (keyless server on 3100).
+- **Not checked by hand:** a saved database row with your own run, which needs your rehearsal on a drafted talk.
 - **Said:** "in the K6 fixes by voice and by hand, the fixes: since it is a voice app, it mostly requires voice to use as the input source. When clicking Fix and enabling voice, let's say we use the Shift key on the keyboard to click the Shift key for a longer time, and by clicking the Shift key, the user talks. It has to be typed on the input. After the user releases the Shift key, it has to be converted into text mode and typed on the input, right? On a phone, it is simpler: we can simply click the icon on top. On the laptop or other devices, it will be better if we have this option of clicking the Shift key and talking, which will be similar to Wispr Flow, where users click Caps Lock and talk. For the WP 28 AI fallback, for now, I won't be able to get the server's API key, so the live check won't be possible. We don't know what has to be done on WP 1 quick fixes and K2 Yennam understands fixes, so first, brief me on that part."
 
 - **Answered:** WP1, small fixes (the garbled "A−", SVG uploads refused, safe asset headers, security headers); K2, a new call that reads the brief and fills the profile chips, finds the terms, and asks up to 3 questions with answer cards. Hold-to-talk on left Shift only (holding the right Shift 8 s turns on Windows Filter Keys), and only when Shift is held alone, so capitals still type.

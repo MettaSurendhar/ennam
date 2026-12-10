@@ -45,9 +45,12 @@ export function Stage({ talkId, flow, brief, focusSegmentId }: Props): React.Rea
   const debug = query.get("debug") === "1";
   const [engine, setEngine] = useEngine(query.get("stt"));
   // The ?local=1 trial: the browser's on-device recognition, when it has the language (§7.1).
-  const trialLocal = query.get("local") === "1";
+  // On-device listening is the default where the browser already has the language (§7.1);
+  // ?local=1 also lets Start download a language pack, ?local=0 turns it off.
+  const local = query.get("local");
+  const useLocal = local !== "0";
   const [onDevice, setOnDevice] = useState<OnDevice | null>(null);
-  useEffect(() => { if (trialLocal) void checkOnDevice().then(setOnDevice); }, [trialLocal]);
+  useEffect(() => { if (useLocal) void checkOnDevice().then(setOnDevice); }, [useLocal]);
 
   useEffect(() => {
     if (stageRef.current && prompterRef.current) painterRef.current = new StagePainter(stageRef.current, prompterRef.current, script);
@@ -95,7 +98,7 @@ export function Stage({ talkId, flow, brief, focusSegmentId }: Props): React.Rea
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     stageRef.current?.scrollIntoView({ block: "nearest", behavior: reduce ? "auto" : "smooth" });
     // A language pack can download only from a click; this run uses the cloud, a later one the device.
-    if (onDevice?.status === "downloadable") installOnDevice();
+    if (local === "1" && onDevice?.status === "downloadable") installOnDevice();
     listen.start();
   };
 
@@ -193,7 +196,7 @@ export function Stage({ talkId, flow, brief, focusSegmentId }: Props): React.Rea
         {listen.count && <div className="countdown" role="status" aria-live="assertive">{listen.count}</div>}
         {debug && (
           <div className="debug" aria-hidden="true">
-            next “{script.words[m?.pos ?? 0]?.raw ?? "(end)"}” · word {m?.pos ?? 0}/{script.words.length} · unplaced {m?.lost ?? 0} · spoken {m?.spoken ?? 0} · {engine === "groq" ? clipLine(listen.clips()) : engine === "deepgram" ? `deepgram · lag ${lagLine(listen.lag())}` : `${engine} · sessions ${listen.sessions()} · ahead ${listen.lead()}${trialLocal ? ` · local ${onDevice?.lang ?? onDevice?.status ?? "checking"}` : ""}`}<br />
+            next “{script.words[m?.pos ?? 0]?.raw ?? "(end)"}” · word {m?.pos ?? 0}/{script.words.length} · unplaced {m?.lost ?? 0} · spoken {m?.spoken ?? 0} · {engine === "groq" ? clipLine(listen.clips()) : engine === "deepgram" ? `deepgram · lag ${lagLine(listen.lag())}` : `${engine} · sessions ${listen.sessions()} · ahead ${listen.lead()}${useLocal ? ` · local ${onDevice?.lang ?? onDevice?.status ?? "checking"}` : " · local off"}`}<br />
             heard: {listen.heard.split(" ").slice(-8).join(" ") || "–"}
           </div>
         )}
