@@ -422,6 +422,18 @@ Every prompt I gave, as I said it (dictated with Wispr Flow), with what changed 
 - **Checked:** server typecheck ✓ · server tests 106 ✓ · web typecheck ✓ · web tests 94 ✓
 - **Not checked:** a real Tanglish recording. It needs the developer's mic on :5317. Watch for the style prompt's words appearing in a silent or very short recording (a known Whisper habit).
 
+### R3 manual test of K3 on :5317: the draft ignored the résumé, and the chips are too fixed
+- **Said** (with screenshots of an interview draft about "XYZ Corp" and "ABC Ltd", and of Prepare): "here is a screenshot of the draft created. I have uploaded my resume and given the context, but it seems it was created out of hallucination without using my resume. And regarding what kind of talk, who will listen, style, and how long, these things are so fixed. It is kind of good to have, but it is too restricting. For example, the style has only three options, and how long has only four options. Similarly, what kind of talk has only five options. Who will listen is better because it is getting input from the user. It would be better if those things get reframed.
+
+The main issue is that the draft is not following the context, which means the context I gave, the resume I gave, and the file I gave. From the image, you can see that it gave it as a presentation talk, but for an interview talk, it is not supposed to be for an interview. "Tell me about yourself" is not supposed to be like that. Hope you understand."
+
+- **Found:**
+  - The résumé went in through the Slides upload (one PNG), and nothing in the app reads files yet (that's K1). The model had only "I have provided my resume…", so it invented a career.
+  - K3's length push ("too short fails") made inventing likelier, and the number guard doesn't check names.
+  - The prompt shapes every talk as a presentation (hook question, "thank you"), even an interview answer.
+- **Plan agreed:** 1. K1, so Ennam reads files, images included; 2. faithfulness (facts before length, a name guard, a shape for each talk type, a new golden case for a thin brief); 3. flexible chips (your own talk type, any length, a style note).
+- **Said:** "okay then, let's proceed with the recommendations."
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"
