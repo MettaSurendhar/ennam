@@ -515,6 +515,9 @@ The main issue is that the draft is not following the context, which means the c
 - **Tests:** `draft/fixes.test.ts` (4); Playwright `draft-fix.spec.ts` (5): two parts keep their words and one Apply sends both, with the right part ids; removing a chip; the notice goes by itself but stays while hovered (Playwright clock); the mic is there; Hear → Pause → Resume → Stop.
 - **Checked:** web typecheck ✓ · web tests 102 ✓ · build ✓ · Playwright 42/42 ✓ (keyless server on its own port). :5317 reloaded with no page errors.
 
+- **Said** (with a screenshot of a 429 in the dock while applying 3 fixes): "I am able to see the fixes, and it's better than before. While writing the feedback in the draft, I got this error. I attached the screenshot for that. Please check and let me know in brief why I got that error."
+- **Found:** Groq's free tier allows gpt-oss-120b 200,000 tokens a day. Today's five 120b eval runs (7 cases, up to 2 attempts each) used most of it, so the fix call hit the daily cap. The dock showed Groq's raw message, organisation id included: WP2's `PROVIDER_BUSY` should replace it.
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"
