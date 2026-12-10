@@ -55,20 +55,26 @@ describe("validateFlowOutput v2 (docs/AI.md §4)", () => {
     expect(failuresOf(flow)).toEqual(["Part 2 has 4 sentences; the most allowed is 3."]);
   });
 
-  it("allows 2 stress marks per sentence and 4 per part", () => {
+  it("tidies extra marks in parts the AI wrote, instead of failing the talk", () => {
     const flow = talk();
-    flow.segments[1]!.text = "The *teacher* shows a *QR code* now. The *students* scan it with their *phones* today.";
-    expect(failuresOf(flow)).toEqual([]);
-    flow.segments[1]!.text = "The *teacher* shows a *QR* *code* now and the students scan it with their phones.";
-    expect(failuresOf(flow)).toEqual(["Part 2 has a sentence with more than 2 stress marks."]);
-    flow.segments[1]!.text = "The *a* *b* shows. The *c* *d* scans. The *e* app checks the ID card now.";
-    expect(failuresOf(flow)).toContain("Part 2 has more than 4 stress marks.");
+    flow.segments[1]!.text = "The *teacher* shows a *QR* *code* now. // Students ~scan~ it, // and the app ~checks~ the ID.";
+    const result = validateFlowOutput(flow, limits);
+    expect(result.ok && result.flow.segments[1]!.text).toBe("The *teacher* shows a *QR* code now. // Students ~scan~ it, / and the app checks the ID.");
   });
 
-  it("limits slow marks and full pauses to 1 per part, and rejects broken marks", () => {
+  it("leaves the marks of grandfathered and hand-edited parts alone", () => {
+    const previous = talk();
+    previous.segments[1]!.text = "The *a* *b* *c* shows a code to all the students in the class today.";
+    const same = validateFlowOutput(structuredClone(previous), limits, previous);
+    expect(same.ok && same.flow.segments[1]!.text).toBe(previous.segments[1]!.text);
+    const edited = talk();
+    edited.segments[1] = { ...edited.segments[1]!, text: previous.segments[1]!.text, edited_by_user: true };
+    const kept = validateFlowOutput(edited, limits);
+    expect(kept.ok && kept.flow.segments[1]!.text).toBe(previous.segments[1]!.text);
+  });
+
+  it("rejects broken marks", () => {
     const flow = talk();
-    flow.segments[1]!.text = "The teacher ~shows~ a code. // Students ~scan~ it with phones. // The app checks it.";
-    expect(failuresOf(flow)).toEqual(["Part 2 has more than 1 slow mark.", "Part 2 has more than 1 full pause."]);
     flow.segments[1]!.text = "The teacher shows a *QR code to the class and the students scan it.";
     expect(failuresOf(flow)).toEqual(["Part 2: Stray stress or slow marker."]);
   });

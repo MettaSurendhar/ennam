@@ -368,6 +368,38 @@ Every prompt I gave, as I said it (dictated with Wispr Flow), with what changed 
   - **Why they fail:** talks come out short (120b: 165/195, 118/260, 162/260 words), and Meera's Tamil-script board talk breaks the stress limits. That's the prompt and model, not the code.
   - **Human rating:** not done yet; it needs the developer (reports in `server/eval/out/`).
 - **Not merged into `dev`:** K3's "Done when" needs the pass bar and the developer's rating.
+- **Said (on the eval):** "my question is here: whether changing the model leads to better performance, and is there anything else that I can do?"
+- **Answered:** not by itself. Both models write about 120–165 words whatever the target (60 s talks pass; 120 s and 180 s talks come out at about 60%). Proposed: part-by-part targets in the prompt, code tidying extra marks, Groq's strict JSON mode, then rerun both models.
+- **Said:** "you can proceed with your recommendation."
+- **Changed:**
+  - **Prompt** (AI.md §6.1, with its history noted there):
+    - "Write about {parts} parts" became "Write {parts} parts".
+    - "Length" gives each middle part a word and sentence target (`partWords`, `partSentences` in the budget: the middle parts share the target after 20 words each for the hook and close).
+    - It asks to reach the length "by saying more about what the sources give… never by adding facts".
+    - The final self-check names the targets, and the length retry line adds "Make each middle part about N words".
+    - A new test renders the code's prompt with the doc's `{…}` placeholders and checks it against AI.md §6.1, line by line.
+  - **Marks tidied by code** (`llm/tidy.ts`): in parts the AI wrote, extra stress, slow marks and full pauses are dropped instead of failing the talk. Words never change.
+  - **Strict JSON mode** (`llm/jsonSchema.ts`, `LLM_JSON_MODE`): Groq's `json_schema` with `strict: true`, using only keywords Groq documents for strict mode. Empty means `schema` for gpt-oss models.
+  - **Number guard:** in the sources, a range's unit counts for both numbers ("21-ல இருந்து 19 percent"), across connecting words only. That false flag came up in Meera's talk.
+  - **Defaults:** `.env.example` suggests `openai/gpt-oss-120b`. The eval names its reports by JSON mode.
+- **Eval after the changes** (10 Dec, Groq free tier, `reasoning_effort: low`):
+
+  | | 20b object | 120b object | 20b schema | 120b schema (1) | 120b schema (2) | Pass bar |
+  |---|---|---|---|---|---|---|
+  | Schema | 5/6 | 5/6 | 4/6 | **6/6** | **6/6** | 6/6 |
+  | Length ±15% | 2/6 | 4/6 | 2/6 | **5/6** | **5/6** | 5/6 |
+  | Every must-say term | 5/6 | 5/6 | 4/6 | **6/6** | **6/6** | 5/6 |
+  | No forbidden term | 5/6 | 5/6 | 6/6 | 6/6 | 5/6 ("accuracy") | n/a |
+  | Every automatic check | 2/6 | 3/6 | 2/6 | 5/6 | 4/6 | n/a |
+
+  - **gpt-oss-120b with strict JSON meets the automatic pass bar on both runs.** 20b doesn't move.
+  - **Every invented number was flagged with its sentence**, none unflagged:
+    - Kavya: "nine minutes" for "anju nimisham"
+    - Arun: "200 ms", "85 percent", "three times"
+    - Meera: "10 percent", "2 percent", "5 crore", with an invented "Historical data shows…"
+    - Longer talks invite more of these: the developer's Faithful rating has to judge this.
+  - **Still for the developer:** rate the talks in `server/eval/out/` (Faithful and Fits ≥ 4.0), put `LLM_MODEL=openai/gpt-oss-120b` in `.env`, and try Technical vs Business on a real draft.
+- **Checked:** server typecheck ✓ · server tests 104 ✓
 
 <!-- Template for each step:
 ### R3 <id>: <summary>

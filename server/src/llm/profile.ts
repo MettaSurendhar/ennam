@@ -118,7 +118,13 @@ export type Budget = {
   maxPartWords: 45 | 60 | 90;
   maxSentences: 3 | 4 | 6;
   parts: number;
+  /** What each middle part should hold so the parts add up to the target (models can't count a whole talk). */
+  partWords: number;
+  partSentences: number;
 };
+
+const EDGE_WORDS = 20; // about what the hook and the close each hold
+const WORDS_PER_SENTENCE = 14;
 
 /** The length budget of docs/AI.md §4: the prompt and the validator both use these numbers. */
 export function budgetFor(targetSeconds: number, structure: readonly Role[]): Budget {
@@ -128,6 +134,7 @@ export function budgetFor(targetSeconds: number, structure: readonly Role[]): Bu
   const middleRoles = Math.max(1, structure.length - 2);
   const wanted = Math.ceil((targetWords - 40) / (0.8 * maxPartWords));
   const parts = 2 + Math.min(8, Math.max(middleRoles, wanted));
+  const partWords = Math.min(maxPartWords, Math.max(12, Math.round((targetWords - 2 * EDGE_WORDS) / (parts - 2))));
   return {
     targetWords,
     // Rounded as in the §4 table: 90 s gives 166–224, 180 s gives 332–448.
@@ -136,5 +143,7 @@ export function budgetFor(targetSeconds: number, structure: readonly Role[]): Bu
     maxPartWords,
     maxSentences,
     parts,
+    partWords,
+    partSentences: Math.min(maxSentences, Math.ceil(partWords / WORDS_PER_SENTENCE)),
   };
 }

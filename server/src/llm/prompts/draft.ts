@@ -18,6 +18,8 @@ export type DraftPromptValues = {
   hasMustSay: boolean;
   maxPartWords: number;
   maxSentences: number;
+  partWords: number;
+  partSentences: number;
 };
 
 const MUST_SAY_GIVEN = "MUST_SAY in the user message lists terms this audience listens for. Use each at least once, exactly as written.";
@@ -41,7 +43,7 @@ ${v.levelRule}
 ${v.hookRule}
 
 ## Structure
-Write about ${v.parts} parts. Use these roles, in this order: ${v.structure}.
+Write ${v.parts} parts. Use these roles, in this order: ${v.structure}.
 For a longer talk, split a middle role into more parts with the same role (for example two "how" parts). If the sources have nothing for a middle role, merge or drop it. Never pad.
 Each part flows into the next. The hook earns attention in its first sentence. The close says what to remember or do, then thanks the audience.
 
@@ -74,7 +76,9 @@ List the terms each part uses in that part's "key_terms", and all of them in the
 - "delivery.pace": "slow" for the key result and the close, otherwise "normal".
 
 ## Length
-Hook and close: 8 to 30 words each. Other parts: 12 to ${v.maxPartWords} words, 1 to ${v.maxSentences} sentences. The whole talk: about ${v.targetWords} words.
+Hook and close: 8 to 30 words each. Every other part: about ${v.partWords} words in ${v.partSentences} sentences, never more than ${v.maxPartWords} words or ${v.maxSentences} sentences.
+${v.parts} parts at these lengths make the whole talk about ${v.targetWords} words. A talk that is too short fails, just like one that is too long.
+Reach the length by saying more about what the sources give (how it works, what happened, why it matters to this audience), never by adding facts.
 
 ## Output
 JSON only, in exactly the shape given. Segment ids s1, s2, … in order. "kind" is "opening" for the hook, "closing" for the close, "point" for the rest. "role" is one of: hook, story, problem, solution, how, proof, impact, point, next, ask, close. "title" is 1 to 4 words. "slide_hint" is a slide number only if the speaker mentions one; otherwise null.
@@ -87,7 +91,7 @@ Bad part: "We tested it in five colleges and cut waiting time by 80 percent." Th
 ## Check before you answer
 - Every number and name in the talk appears in the sources.
 - Every must-say term is used.
-- The talk is about ${v.targetWords} words.
+- The talk is about ${v.targetWords} words: ${v.parts} parts, the middle ones about ${v.partWords} words each.
 - The marks follow the limits.`;
 }
 

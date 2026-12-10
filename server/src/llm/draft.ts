@@ -2,6 +2,7 @@ import { ApiError } from "../lib/errors.js";
 import { lengthFailure, missingTerms, numberGuard, talkWords, type DraftChecks } from "./checks.js";
 import { buildDraftContext, cleanTerms, sourcesOf, type DraftInput } from "./context.js";
 import type { LlmProvider } from "./index.js";
+import { DRAFT_JSON_SCHEMA, dropNullQuotes } from "./jsonSchema.js";
 import { draftRetryMessage } from "./prompts/draft.js";
 import type { Flow } from "./schema.js";
 import { validateFlowOutput } from "./validate.js";
@@ -45,7 +46,9 @@ export async function runDraft(provider: LlmProvider, input: DraftInput): Promis
     const user = attempt === 0 ? context.user : `${context.user}\n\n${draftRetryMessage(failures)}`;
     let raw: unknown;
     try {
-      raw = await provider.generateJson({ system: context.system, user, schemaHint: context.schemaHint });
+      raw = dropNullQuotes(await provider.generateJson({
+        system: context.system, user, schemaHint: context.schemaHint, jsonSchema: { name: "talk", schema: DRAFT_JSON_SCHEMA },
+      }));
     } catch (error) {
       if (error instanceof ApiError) throw error;
       failures = ["The answer was not valid JSON."];

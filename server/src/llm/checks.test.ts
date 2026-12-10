@@ -32,7 +32,7 @@ describe("length check (§7.2)", () => {
     const words = (n: number) => talkOf(Array.from({ length: n }, () => "word").join(" "));
     expect(lengthFailure(words(195), budget)).toBeNull();
     expect(lengthFailure(words(166), budget)).toBeNull();
-    expect(lengthFailure(words(262), budget)).toBe("Your talk has 262 words. It must have about 195 (between 166 and 224).");
+    expect(lengthFailure(words(262), budget)).toBe("Your talk has 262 words. It must have about 195 (between 166 and 224). Make each middle part about 31 words.");
   });
 });
 
@@ -61,6 +61,13 @@ describe("number guard (§7.4)", () => {
     expect(numbersIn("anju nimisham, arubathu students", { sourceWords: true }).map((n) => n.value)).toEqual(["5", "60"]);
     expect(numbersIn("அறுபது மாணவர்கள், ஐந்து நிமிடம்.", { sourceWords: true }).map((n) => n.value)).toEqual(["60", "5"]);
     expect(numbersIn("anju nimisham")).toEqual([]);
+  });
+
+  it("gives a range's unit to both numbers in the sources, across connecting words only", () => {
+    expect(numbersIn("EBITDA margin 21-ல இருந்து 19 percent-க்கு", { sourceWords: true })).toEqual([{ value: "21", unit: "percent" }, { value: "19", unit: "percent" }]);
+    expect(numbersIn("from 5 to 6 lakh", { sourceWords: true })[0]).toEqual({ value: "5", unit: "lakh" });
+    expect(numbersIn("60 students got 91 percent", { sourceWords: true })[0]).toEqual({ value: "60", unit: null });
+    expect(numbersIn("from 21 to 19 percent")[0]).toEqual({ value: "21", unit: null });
   });
 
   it("accepts numbers the brief supports, in any language, and ignores 1", () => {

@@ -20,8 +20,9 @@ describe("buildDraftContext (docs/AI.md §5)", () => {
     expect(system).toContain("- Language style: technical");
     expect(system).toContain("about 90 seconds, which is about 195 words (between 166 and 224)");
     expect(system).toContain("Use the field's terms precisely");
-    expect(system).toContain("Write about 7 parts. Use these roles, in this order: hook → problem → solution → how → proof → close.");
-    expect(system).toContain("Other parts: 12 to 45 words, 1 to 3 sentences.");
+    expect(system).toContain("Write 7 parts. Use these roles, in this order: hook → problem → solution → how → proof → close.");
+    expect(system).toContain("Every other part: about 31 words in 3 sentences, never more than 45 words or 3 sentences.");
+    expect(system).toContain("7 parts at these lengths make the whole talk about 195 words.");
     expect(system).toContain("MUST_SAY in the user message lists terms");
     expect(system).not.toMatch(/\{[a-z ]+\}/i);
   });

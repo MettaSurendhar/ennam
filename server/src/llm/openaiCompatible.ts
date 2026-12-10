@@ -18,6 +18,19 @@ export class BadJsonOutputError extends Error {
  * effort they returned no answer in JSON mode in our eval; "low" answered every time. LLM_REASONING_EFFORT
  * overrides it; "none" sends nothing.
  */
+export type JsonMode = "object" | "schema";
+
+/**
+ * LLM_JSON_MODE: "schema" sends Groq's strict structured outputs when a call has a schema; "object" sends json_object.
+ * Empty: "schema" for openai/gpt-oss models (Groq documents strict mode for both; on the eval, 120b passed 5/6 in
+ * schema mode against 3/6 in object mode), "object" for other models.
+ */
+export function jsonModeFor(model: string, configured: string | undefined): JsonMode {
+  const value = configured?.trim().toLowerCase();
+  if (value === "schema" || value === "object") return value;
+  return model.startsWith("openai/gpt-oss") ? "schema" : "object";
+}
+
 export function reasoningEffortFor(model: string, configured: string | undefined): string | null {
   const value = configured?.trim().toLowerCase();
   if (value === "none") return null;
@@ -52,6 +65,7 @@ export class OpenAiCompatibleProvider implements LlmProvider {
     private readonly model: string,
     private readonly baseUrl: string,
     private readonly reasoningEffort: string | null = null,
+    private readonly jsonMode: JsonMode = "object",
   ) {}
 
   async generateJson(args: LlmArgs): Promise<unknown> {
@@ -69,7 +83,9 @@ export class OpenAiCompatibleProvider implements LlmProvider {
           { role: "user", content: args.user },
         ],
         temperature: 0.2,
-        response_format: { type: "json_object" },
+        response_format: this.jsonMode === "schema" && args.jsonSchema
+          ? { type: "json_schema", json_schema: { name: args.jsonSchema.name, strict: true, schema: args.jsonSchema.schema } }
+          : { type: "json_object" },
         ...(this.reasoningEffort ? { reasoning_effort: this.reasoningEffort } : {}),
       }),
       signal: AbortSignal.timeout(60000),

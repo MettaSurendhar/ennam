@@ -10,6 +10,7 @@ import { buildDraftContext, type DraftInput } from "../src/llm/context.js";
 import { BadDraftError, runDraft, type DraftResult } from "../src/llm/draft.js";
 import { goldenFileSchema, scoreCase, type CaseScore, type GoldenCase } from "../src/llm/evalScore.js";
 import { resolveProfile, type TalkProfile } from "../src/llm/profile.js";
+import { jsonModeFor, reasoningEffortFor } from "../src/llm/openaiCompatible.js";
 import { createProvider } from "../src/llm/provider.js";
 
 const serverDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -133,8 +134,10 @@ async function main(): Promise<void> {
   const date = new Date().toISOString().slice(0, 10);
   const outDir = path.join(serverDir, "eval", "out");
   fs.mkdirSync(outDir, { recursive: true });
-  const outFile = path.join(outDir, `${date}-${model.replace(/[^a-z0-9.-]+/gi, "_")}.md`);
-  const report = [`# Draft eval: ${model}, ${date}`, "", ...summary, "", "```text", ...runs.map(summaryLine), "```", "", ...runs.map(caseReport)].join("\n");
+  const jsonMode = jsonModeFor(model, process.env.LLM_JSON_MODE);
+  const effort = reasoningEffortFor(model, process.env.LLM_REASONING_EFFORT) ?? "not sent";
+  const outFile = path.join(outDir, `${date}-${model.replace(/[^a-z0-9.-]+/gi, "_")}-${jsonMode}.md`);
+  const report = [`# Draft eval: ${model}, ${date}`, "", `JSON mode ${jsonMode} · reasoning effort ${effort}`, "", ...summary, "", "```text", ...runs.map(summaryLine), "```", "", ...runs.map(caseReport)].join("\n");
   fs.writeFileSync(outFile, report);
   console.log(`\nReport: ${path.relative(serverDir, outFile)}`);
 }

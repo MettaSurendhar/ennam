@@ -5,7 +5,7 @@
 - **Claude:** read this file and the last `BUILD_LOG.md` entry at the start of every session. Tick an item only when its "Done when" in ROUND3.md passes. Lines starting **You:** need the developer, so ask them; don't tick those yourself.
 - **Legend:** `[ ]` not started · `[~]` in progress · `[x]` done · `[-]` cut, moved after the finale
 
-**Now:** `r3/ui-mock` is merged into `dev` (10 Dec, at your request). Phase 2 has started in parallel on `r3/k3-draft-engine`: K3 is built and tested, and the eval runs. Neither model meets the pass bar yet (both 2/6; talks come out short). Waiting for your rating of the eval reports and your choice of next step before merging K3. Phase 1 (real-mic tests, K5's server part) continues on its own branches.
+**Now:** `r3/ui-mock` is merged into `dev` (10 Dec, at your request). Phase 2 has started in parallel on `r3/k3-draft-engine`: K3 is built and tested. After the prompt's part targets, tidied marks and strict JSON, gpt-oss-120b meets the automatic pass bar (2 runs). Waiting for your rating of the eval reports before merging K3 into `dev`. Phase 1 (real-mic tests, K5's server part) continues on its own branches.
 **Blocker:** the organisers haven't confirmed that work before the finale is allowed. Until they do, everything goes to `dev` (one `r3/<id>-<slug>` branch per package), and `main` stays as Round 2.
 
 ---
@@ -68,8 +68,8 @@
   - [x] Profile chips on Prepare; the must-say checklist and length meter on Draft
   - [x] The eval runner, as `npm run eval:draft`
   - [x] gpt-oss needs `reasoning_effort: low` to answer in JSON mode (`LLM_REASONING_EFFORT`, AI.md §8)
-  - [~] The eval on gpt-oss-20b and gpt-oss-120b: run (both 2/6 automatic); the pass bar isn't met yet
-  - [ ] You: rate the talks in `server/eval/out/`, pick one, and decide how to fix the short talks (a prompt change needs a rerun)
+  - [x] The eval on gpt-oss-20b and gpt-oss-120b, then the prompt's part targets, code-tidied marks and strict JSON: 120b meets the automatic pass bar (schema 6/6, length 5/6, must-say 6/6, twice)
+  - [ ] You: rate the talks in `server/eval/out/` (Faithful and Fits ≥ 4.0), and set `LLM_MODEL=openai/gpt-oss-120b` in your `.env`
   - [ ] You: switch Style between Technical and Business on a real draft, and see the jargon change
 - [ ] **K6. Fixes by voice and by hand**
   - [ ] `prompts/revise.ts`, envelope parsing, `resolveTargets`, the scope guard, `{ ask }`

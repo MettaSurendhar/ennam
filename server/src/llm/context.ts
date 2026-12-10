@@ -79,6 +79,8 @@ export function buildDraftContext(input: DraftInput): DraftContext {
     hasMustSay: mustSay.length > 0,
     maxPartWords: budget.maxPartWords,
     maxSentences: budget.maxSentences,
+    partWords: budget.partWords,
+    partSentences: budget.partSentences,
   });
 
   const user = JSON.stringify({

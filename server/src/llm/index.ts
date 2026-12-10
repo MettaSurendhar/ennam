@@ -4,6 +4,8 @@ export type LlmArgs = {
   system: string;
   user: string;
   schemaHint: string;
+  /** A strict JSON Schema for the answer, used when the provider runs in "schema" mode (LLM_JSON_MODE). */
+  jsonSchema?: { name: string; schema: Record<string, unknown> };
 };
 
 export interface LlmProvider {

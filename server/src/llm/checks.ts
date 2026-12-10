@@ -16,7 +16,7 @@ export const talkWords = (flow: Flow): number => flow.segments.reduce((sum, s) =
 export function lengthFailure(flow: Flow, budget: Budget): string | null {
   const words = talkWords(flow);
   if (words >= budget.minWords && words <= budget.maxWords) return null;
-  return `Your talk has ${words} words. It must have about ${budget.targetWords} (between ${budget.minWords} and ${budget.maxWords}).`;
+  return `Your talk has ${words} words. It must have about ${budget.targetWords} (between ${budget.minWords} and ${budget.maxWords}). Make each middle part about ${budget.partWords} words.`;
 }
 
 /** §7.3: a term is used when its normalised words appear in order in the talk's plain text. */
@@ -49,6 +49,9 @@ const STRICT_UNITS: Record<string, string> = {
 
 export type FoundNumber = { value: string; unit: string | null };
 
+// Words that join two numbers into a range; "x" stands for a Tamil-script word.
+const RANGE_WORDS = new Set(["to", "from", "and", "or", "x"]);
+
 const SYMBOL_UNITS: Record<string, string> = { rupeesign: "rupees", dollarsign: "dollars" };
 
 /**
@@ -70,10 +73,18 @@ export function numbersIn(text: string, { sourceWords = false } = {}): FoundNumb
     })
     .join("");
   const tokens = heardTokens(prepared);
+  const isNumber = (token: string | undefined): boolean => /^\d+(?:point\d+)?$/.test(token ?? "");
+  const unitAt = (i: number): string | null => STRICT_UNITS[tokens[i + 1] ?? ""] ?? SYMBOL_UNITS[tokens[i - 1] ?? ""] ?? null;
   const found: FoundNumber[] = [];
   tokens.forEach((token, i) => {
-    if (!/^\d+(?:point\d+)?$/.test(token)) return;
-    const unit = STRICT_UNITS[tokens[i + 1] ?? ""] ?? SYMBOL_UNITS[tokens[i - 1] ?? ""] ?? null;
+    if (!isNumber(token)) return;
+    let unit = unitAt(i);
+    // In the sources, "from 21 to 19 percent" gives 21 the unit too: across connecting words only.
+    if (!unit && sourceWords) {
+      let j = i + 1;
+      while (j < tokens.length && RANGE_WORDS.has(tokens[j] ?? "")) j += 1;
+      if (j > i + 1 && isNumber(tokens[j])) unit = unitAt(j);
+    }
     found.push({ value: token.replace("point", "."), unit });
   });
   return found;

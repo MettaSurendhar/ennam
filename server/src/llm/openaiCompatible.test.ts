@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { BadJsonOutputError, OpenAiCompatibleProvider, reasoningEffortFor } from "./openaiCompatible.js";
+import { BadJsonOutputError, jsonModeFor, OpenAiCompatibleProvider, reasoningEffortFor } from "./openaiCompatible.js";
 
 const originalFetch = globalThis.fetch;
 
@@ -65,5 +65,27 @@ describe("OpenAI-compatible provider and gpt-oss", () => {
     expect(reasoningEffortFor("llama-3.3-70b-versatile", undefined)).toBeNull();
     expect(reasoningEffortFor("openai/gpt-oss-20b", "medium")).toBe("medium");
     expect(reasoningEffortFor("openai/gpt-oss-20b", "none")).toBeNull();
+  });
+});
+
+describe("strict JSON mode (LLM_JSON_MODE)", () => {
+  const args = { system: "s", user: "u", schemaHint: "{}", jsonSchema: { name: "talk", schema: { type: "object" } } };
+  const sentFormat = async (mode: "object" | "schema") => {
+    let body: Record<string, unknown> = {};
+    globalThis.fetch = async (_url, init) => {
+      body = JSON.parse(String(init?.body));
+      return Response.json({ choices: [{ message: { content: "{}" } }] });
+    };
+    await new OpenAiCompatibleProvider("k", "m", "https://example.test/v1", null, mode).generateJson(args);
+    return body.response_format;
+  };
+
+  it("sends the schema in strict mode only when asked", async () => {
+    expect(await sentFormat("schema")).toEqual({ type: "json_schema", json_schema: { name: "talk", strict: true, schema: { type: "object" } } });
+    expect(await sentFormat("object")).toEqual({ type: "json_object" });
+    expect(jsonModeFor("openai/gpt-oss-120b", undefined)).toBe("schema");
+    expect(jsonModeFor("openai/gpt-oss-120b", "object")).toBe("object");
+    expect(jsonModeFor("llama-3.3-70b-versatile", "")).toBe("object");
+    expect(jsonModeFor("llama-3.3-70b-versatile", "schema")).toBe("schema");
   });
 });

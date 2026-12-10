@@ -31,7 +31,7 @@ describe("length budget (docs/AI.md §4)", () => {
   const review = PRESETS.project_review.structure;
 
   it("matches the table for each band", () => {
-    expect(budgetFor(90, review)).toEqual({ targetWords: 195, minWords: 166, maxWords: 224, maxPartWords: 45, maxSentences: 3, parts: 7 });
+    expect(budgetFor(90, review)).toEqual({ targetWords: 195, minWords: 166, maxWords: 224, maxPartWords: 45, maxSentences: 3, parts: 7, partWords: 31, partSentences: 3 });
     expect(budgetFor(60, review)).toMatchObject({ targetWords: 130, minWords: 111, maxWords: 149, parts: 6 });
     expect(budgetFor(91, review)).toMatchObject({ targetWords: 197, minWords: 167, maxPartWords: 60, maxSentences: 4 });
     expect(budgetFor(180, review)).toMatchObject({ targetWords: 390, maxWords: 448, maxPartWords: 60 });
@@ -42,6 +42,16 @@ describe("length budget (docs/AI.md §4)", () => {
     expect([60, 90, 91, 120, 180, 181, 240, 300].map((s) => budgetFor(s, review).parts)).toEqual([6, 7, 6, 7, 10, 7, 9, 10]);
     expect(budgetFor(60, PRESETS.interview_about_me.structure).parts).toBe(5);
     for (let seconds = 60; seconds <= 300; seconds += 5) expect(budgetFor(seconds, review).parts).toBeLessThanOrEqual(10);
+  });
+
+  it("gives each middle part a share that adds up to the target, within the part limits", () => {
+    expect([60, 90, 120, 180, 300].map((s) => [budgetFor(s, review).partWords, budgetFor(s, review).partSentences])).toEqual([[23, 2], [31, 3], [44, 4], [44, 4], [76, 6]]);
+    for (let seconds = 60; seconds <= 300; seconds += 5) {
+      const b = budgetFor(seconds, review);
+      const planned = 2 * 20 + (b.parts - 2) * b.partWords;
+      expect(planned).toBeGreaterThanOrEqual(b.minWords);
+      expect(planned).toBeLessThanOrEqual(b.maxWords);
+    }
   });
 
   it("can hold the most words allowed, and the fewest can still fill the parts", () => {
