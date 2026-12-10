@@ -400,6 +400,9 @@ Every prompt I gave, as I said it (dictated with Wispr Flow), with what changed 
     - Longer talks invite more of these: the developer's Faithful rating has to judge this.
   - **Still for the developer:** rate the talks in `server/eval/out/` (Faithful and Fits ≥ 4.0), put `LLM_MODEL=openai/gpt-oss-120b` in `.env`, and try Technical vs Business on a real draft.
 - **Checked:** server typecheck ✓ · server tests 104 ✓
+- **Said:** "let me test it manually. Brief me on what to do and how to test it manually. And also, brief me on what you did in very few lines, what the flow is, and what the current approach you did is."
+- **Said:** "okay, then do one thing: run both the server and UI separately for this branch, because I am already running it for another branch, which I wanted to have, by the way, as good as it is. You better run it in a separate terminal on a separate port and give the link to that port. I'll open and check it."
+- **Changed:** `web/vite.config.ts` reads `ENNAM_API` (through Vite's `loadEnv`; default `http://localhost:3000`), so a second branch's UI can talk to its own server. This branch runs on API :3317 and UI :5317, with gpt-oss-120b and its own `data/`; the other branch's :3000 and :5173 are untouched.
 
 <!-- Template for each step:
 ### R3 <id>: <summary>
