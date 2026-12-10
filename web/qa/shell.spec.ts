@@ -144,3 +144,31 @@ test("material: a sample talk is read only", async ({ page }) => {
   await expect(page.getByText("No files for this sample.")).toBeVisible();
   await expect(page.getByLabel("Add material")).toHaveCount(0);
 });
+
+test("the chips take your own talk type, any length and a style note (K3 chips)", async ({ page }) => {
+  let sent: Record<string, unknown> | null = null;
+  await page.route("**/api/sessions/*/generate", async (route) => {
+    sent = route.request().postDataJSON() as Record<string, unknown>;
+    await route.fulfill({ status: 503, json: { error: { code: "KEY_NOT_SET", message: "No AI key is set." } } });
+  });
+  await page.goto("/");
+  await page.getByRole("button", { name: /Tap and tell Ennam/ }).click();
+  await page.getByRole("button", { name: "Type" }).click();
+  await page.getByRole("textbox", { name: "Your brief" }).fill("Viva ku answer venum. Namma thesis la crop disease detection CNN la pannom, 91 percent accuracy vandhuchu.");
+  await page.getByRole("button", { name: "Save brief" }).click();
+
+  await page.getByRole("group", { name: "What kind of talk" }).getByRole("button", { name: "Something else…" }).click();
+  await page.getByRole("textbox", { name: "What kind of talk, in your words" }).fill("viva answer");
+  await page.getByRole("textbox", { name: "Who will listen" }).fill("external examiner");
+  await page.getByRole("textbox", { name: "Anything about the style" }).fill("calm and confident");
+  await page.getByRole("group", { name: "How long" }).getByRole("button", { name: "Other…" }).click();
+  await page.getByRole("spinbutton", { name: "Length in minutes" }).fill("2.5");
+  await expect(page.getByText("minutes · 2:30 · 1 to 5")).toBeVisible();
+
+  await page.getByRole("button", { name: /Draft my talk/ }).click();
+  await expect(page.getByRole("alert")).toContainText("No AI key is set");
+  expect(sent).toMatchObject({
+    target_seconds: 150,
+    profile: { talk_type: "other", purpose: "viva answer", audience: "external examiner", style_note: "calm and confident", target_seconds: 150 },
+  });
+});

@@ -5,7 +5,7 @@
 - **Claude:** read this file and the last `BUILD_LOG.md` entry at the start of every session. Tick an item only when its "Done when" in ROUND3.md passes. Lines starting **You:** need the developer, so ask them; don't tick those yourself.
 - **Legend:** `[ ]` not started · `[~]` in progress · `[x]` done · `[-]` cut, moved after the finale
 
-**Now:** `r3/ui-mock` is merged into `dev`. Phase 2 runs in parallel, branch on branch: `r3/k3-draft-engine` (K3; gpt-oss-120b meets the automatic pass bar) → `r3/fix-tanglish-brief` (Tanglish briefs in English letters) → `r3/k1-material` (files read for the draft, images too). Next: `r3/k3-faithful` (facts before length, a name guard, a shape for each talk type), then `r3/k3-chips`. The developer is testing on :5317. Phase 1 continues on its own branches.
+**Now:** `r3/ui-mock` is merged into `dev`. Phase 2 runs in parallel, branch on branch: `r3/k3-draft-engine` → `r3/fix-tanglish-brief` → `r3/k1-material` → `r3/k3-faithful` → `r3/k3-chips` (all on :5317 for the developer's test). The eval swings between runs (6/7, then 2/7), so the next decision is how to make drafting steadier. None of this is merged into `dev` yet.
 **Blocker:** the organisers haven't confirmed that work before the finale is allowed. Until they do, everything goes to `dev` (one `r3/<id>-<slug>` branch per package), and `main` stays as Round 2.
 
 ---

@@ -59,8 +59,12 @@ export type TalkProfile = {
   jargon: Jargon;
   target_seconds: number;  // 60–300 in the MVP (see §4)
   hook_style: HookStyle;
+  purpose?: string;        // 0–80 chars, the speaker's own talk type when no preset fits: "viva answer" (K3 chips)
+  style_note?: string;     // 0–120 chars: "friendly, no jargon" (K3 chips)
 };
 ```
+
+`purpose` and `style_note` are the speaker's own words, so they go in the user message's `profile`, never in the system prompt (§5).
 
 **Defaults** when nothing is chosen: `other`, "your audience", "", "", `intermediate`, `plain`, the session's target (or 120), `auto`.
 
@@ -211,6 +215,7 @@ You write a short talk this speaker will say out loud, in their own voice, to th
 - Length: about {target_seconds} seconds, which is about {targetWords} words (between {minWords} and {maxWords})
 - Opening: {hook style label}
 - Who is speaking, who is listening and the field are in PROFILE, in the user message. Write for that speaker and that audience.
+- PROFILE may also give "purpose" (what kind of talk this is, in the speaker's words) and "style_note" (how they want it to sound). Follow them for form and tone only: they never add facts.
 
 ## Fit the audience
 {jargon rule}
@@ -299,7 +304,7 @@ Bad part: "We tested it in five colleges and cut waiting time by 80 percent." Th
 
 With thin sources, a talk that is too short is not retried for length (`llm/draft.ts`).
 
-**Prompt history:** K3 (10 Dec) changed "Write about {parts} parts" to "Write {parts} parts", gave each middle part a word and sentence target in "Length" and "Check before you answer", and asked to reach the length without adding facts. Why: on the first eval both models wrote 120–165 words whatever the target. Then, after the developer's manual test (an interview answer invented "XYZ Corp" from a brief with no facts): the form, opening and close rules for each talk type, and the length rule for thin sources. Results in `BUILD_LOG.md`.
+**Prompt history:** K3 (10 Dec) changed "Write about {parts} parts" to "Write {parts} parts", gave each middle part a word and sentence target in "Length" and "Check before you answer", and asked to reach the length without adding facts. Why: on the first eval both models wrote 120–165 words whatever the target. Then, after the developer's manual test (an interview answer invented "XYZ Corp" from a brief with no facts): the form, opening and close rules for each talk type, and the length rule for thin sources. Then (K3 chips) the line under "The talk" about PROFILE's "purpose" and "style_note". Results in `BUILD_LOG.md`.
 
 **Retry message** (second attempt only), appended to the user message:
 `Your previous answer failed these checks: {numbered list from §7}. Fix exactly these and return valid JSON only.`

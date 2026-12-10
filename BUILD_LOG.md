@@ -477,6 +477,20 @@ The main issue is that the draft is not following the context, which means the c
 
 - **Said:** "continue."
 
+### R3 K3 chips: your own talk type, any length, a style note (`r3/k3-chips`, from `r3/k3-faithful`)
+- **Said:** "continue." (the third of the agreed steps)
+- **Changed:**
+  - **Profile:** optional `purpose` (≤ 80 chars, your own talk type) and `style_note` (≤ 120). Both are cleaned and sent only in the user message's `profile`. One prompt line under "The talk" says to follow them "for form and tone only: they never add facts" (AI.md §3, §6.1).
+  - **Prepare:** "Something else…" with a text box for the talk type; "Other…" with a minutes box for the length (1–5 minutes, to the nearest 15 s); "Anything else?" for a style note. A preset clears your own type.
+- **Tests:** context (own type and style note stay data, cleaned, dropped when empty); web `profile` (any length, own type); Playwright "the chips take your own talk type, any length and a style note"
+- **Checked:** server typecheck ✓ · server tests 129 ✓ · web typecheck ✓ · web tests 98 ✓ · Playwright 37/37 ✓
+- **Eval after the prompt line** (gpt-oss-120b, strict JSON): **2/7**, against 6/7 on the run before.
+  - Meera hit Groq's free-tier limit twice: infrastructure, not the model.
+  - Kavya ×2 short (155/195, 105/130).
+  - Arun: the model invented AuthService, Twilio, Redis, Kafka and "Friday"; all 8 names flagged, but "Friday" is forbidden.
+  - Thin interview: no names or numbers invented, but vague invented claims and no question asked.
+  - **Reading:** the line is about fields no golden case uses, so this is mostly run-to-run noise: one run per change can't decide. Proposed to the developer: several runs per change on the Developer tier, and invented names and numbers as a hard check on the first attempt (retry, naming them).
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"

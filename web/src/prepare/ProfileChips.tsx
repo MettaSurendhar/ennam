@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { addTerm, applyPreset, LENGTHS, MAX_TERMS, PRESETS, STYLES, type TalkProfile } from "../lib/profile";
+import { addTerm, applyPreset, chooseOwnType, LENGTHS, MAX_TERMS, PRESETS, secondsFromMinutes, STYLES, type TalkProfile } from "../lib/profile";
 import { fmt } from "../talk/model";
 import { Icon } from "../ui/Icon";
 
@@ -12,6 +12,9 @@ export function ProfileChips({ profile, onProfile, terms, onTerms }: {
   onTerms: (terms: string[]) => void;
 }): React.ReactElement {
   const set = (patch: Partial<TalkProfile>) => onProfile({ ...profile, ...patch });
+  const presetLength = (LENGTHS as readonly number[]).includes(profile.target_seconds);
+  const [ownType, setOwnType] = useState(profile.talk_type === "other" && Boolean(profile.purpose));
+  const [ownLength, setOwnLength] = useState(!presetLength);
   return (
     <div className="profile">
       <div>
@@ -19,9 +22,16 @@ export function ProfileChips({ profile, onProfile, terms, onTerms }: {
         <div className="chips" role="group" aria-labelledby="pf-type">
           {PRESETS.map((p) => (
             <button type="button" key={p.type} className={`chip${profile.talk_type === p.type ? " on" : ""}`} aria-pressed={profile.talk_type === p.type}
-              onClick={() => onProfile(applyPreset(profile, p.type))}>{p.label}</button>
+              onClick={() => { setOwnType(false); onProfile(applyPreset(profile, p.type)); }}>{p.label}</button>
           ))}
+          <button type="button" className={`chip${ownType ? " on" : ""}`} aria-pressed={ownType}
+            onClick={() => { setOwnType(true); onProfile(chooseOwnType(profile, profile.purpose ?? "")); }}>Something else…</button>
         </div>
+        {ownType && (
+          <input className="input" type="text" maxLength={80} aria-label="What kind of talk, in your words" style={{ marginTop: 10 }}
+            placeholder="For example: viva answer, demo day pitch, wedding toast" autoFocus
+            value={profile.purpose ?? ""} onChange={(e) => onProfile(chooseOwnType(profile, e.target.value))} />
+        )}
       </div>
       <div>
         <div className="subh"><h3><label htmlFor="pf-audience">Who will listen</label></h3></div>
@@ -34,12 +44,25 @@ export function ProfileChips({ profile, onProfile, terms, onTerms }: {
           <div className="seg" role="group" aria-labelledby="pf-style">
             {STYLES.map((s) => <button type="button" key={s.value} className={profile.jargon === s.value ? "on" : ""} aria-pressed={profile.jargon === s.value} onClick={() => set({ jargon: s.value })}>{s.label}</button>)}
           </div>
+          <input className="input" type="text" maxLength={120} aria-label="Anything about the style" style={{ marginTop: 10 }}
+            placeholder="Anything else? For example: friendly, no jargon" value={profile.style_note ?? ""} onChange={(e) => set({ style_note: e.target.value })} />
         </div>
         <div>
           <div className="subh"><h3 id="pf-length">How long</h3><span className="faint" style={{ fontSize: 13 }}>At a calm pace</span></div>
           <div className="seg" role="group" aria-labelledby="pf-length">
-            {LENGTHS.map((s) => <button type="button" key={s} className={profile.target_seconds === s ? "on" : ""} aria-pressed={profile.target_seconds === s} onClick={() => set({ target_seconds: s })}>{fmt(s)}</button>)}
+            {LENGTHS.map((s) => {
+              const on = !ownLength && profile.target_seconds === s;
+              return <button type="button" key={s} className={on ? "on" : ""} aria-pressed={on} onClick={() => { setOwnLength(false); set({ target_seconds: s }); }}>{fmt(s)}</button>;
+            })}
+            <button type="button" className={ownLength ? "on" : ""} aria-pressed={ownLength} onClick={() => setOwnLength(true)}>Other…</button>
           </div>
+          {ownLength && (
+            <div className="row" style={{ marginTop: 10, gap: 8, alignItems: "center" }}>
+              <input className="input" type="number" min={1} max={5} step={0.25} style={{ width: 110 }} aria-label="Length in minutes"
+                defaultValue={profile.target_seconds / 60} onChange={(e) => set({ target_seconds: secondsFromMinutes(e.target.valueAsNumber) })} />
+              <span className="faint" style={{ fontSize: 14 }}>minutes · {fmt(profile.target_seconds)} · 1 to 5</span>
+            </div>
+          )}
         </div>
       </div>
       <div>
