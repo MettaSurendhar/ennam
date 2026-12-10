@@ -591,6 +591,22 @@ The main issue is that the draft is not following the context, which means the c
 - **Checked first:** Docker with no `.env` (image built by compose, run on its own port beside the developer's app): health, the main page, the seeded demos, demos read-only, and `KEY_NOT_SET` for drafting and fixing. The tests at the last commit: server 153, web 102, Playwright 46/46.
 - **Merged** with `--no-ff`, in order: `r3/k3-draft-engine`, `r3/fix-tanglish-brief`, `r3/k1-material`, `r3/k3-faithful`, `r3/k3-chips`, `r3/k6-fix-dock`. Each branch contains the one before, so there were no conflicts.
 
+- **Said:** "in the K6 fixes by voice and by hand, the fixes: since it is a voice app, it mostly requires voice to use as the input source. When clicking Fix and enabling voice, let's say we use the Shift key on the keyboard to click the Shift key for a longer time, and by clicking the Shift key, the user talks. It has to be typed on the input. After the user releases the Shift key, it has to be converted into text mode and typed on the input, right? On a phone, it is simpler: we can simply click the icon on top. On the laptop or other devices, it will be better if we have this option of clicking the Shift key and talking, which will be similar to Wispr Flow, where users click Caps Lock and talk. For the WP 28 AI fallback, for now, I won't be able to get the server's API key, so the live check won't be possible. We don't know what has to be done on WP 1 quick fixes and K2 Yennam understands fixes, so first, brief me on that part."
+
+- **Answered:** WP1, small fixes (the garbled "A−", SVG uploads refused, safe asset headers, security headers); K2, a new call that reads the brief and fills the profile chips, finds the terms, and asks up to 3 questions with answer cards. Hold-to-talk on left Shift only (holding the right Shift 8 s turns on Windows Filter Keys), and only when Shift is held alone, so capitals still type.
+- **Said:** "first, answer me whether we can merge whatever we did till now into the dev branch and then start working on these features, or whether it is better to start working on the incomplete things and then merge together on dev."
+- **Answered:** it's already merged (the merge above), and that's the better way: finished, tested work goes into `dev` now; each new piece gets its own branch from `dev` and merges when it's checked.
+
+### R3: short prompts missed in this log (Phase 2 session)
+These were sent but not logged when they came; they belong where noted:
+- **Said** (after the Phase 2 setup prompt, before "merge R3 UI mock to the dev"): "Continue from where you left off."
+- **Said** (after a session restart, while the revise core was being finished): "Continue from where you left off."
+- **Said** (after another session restart, once the revise core was committed): "Continue."
+
+### R3 K6 (part): hold left Shift to talk in the fix dock (`r3/k6-hold-to-talk`, from `dev`)
+- **Said:** "okay, but what I must say is there is a file called BUILD_LOG.md, which is supposed to have whatever prompts I use by this voice-to-text. I am giving a prompt using voice-to-text conversion using Wispr Flow, so I wanted to save those voice inputs in the chat as a log file. That's why I'm using build log. Now, is it possible to store whatever has been done in this chat in this session in the build log properly? I'm doing that for the other session, but missed it for this session. As you mentioned, you can start working on the things."
+- **Found:** this session's prompts were logged as they came, in this worktree's BUILD_LOG.md (now in `dev`); the main checkout is on B's `r3/report-string`, which doesn't have `dev` yet, so its copy of the log doesn't show them. Three short prompts were missing; added above.
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"
