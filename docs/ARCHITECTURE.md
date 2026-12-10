@@ -90,8 +90,17 @@ web/qa/ui.spec.ts         Playwright
 **Round 3 adds.** New code goes in new modules; `App.tsx` changes are wiring only.
 
 ```text
-web/src/rehearse/         normalize · script · heard · matcher · score · speech · useListen
-                          · Stage.tsx · FlowView.tsx · Report.tsx · runs.ts      (K4, K5, K8)
+web/src/App.tsx           hash routes (#/, #/talk/:id/:step) and wiring only
+web/src/styles/app.css    the mock's stylesheet, kept as written · extras.css     (UI)
+web/src/ui/               Icon (the mock's icons) · Sheet · toasts · speak         (UI)
+web/src/shell/            Header · Home · TalkHead (steps) · Tour · progress      (UI)
+web/src/talk/model.ts     helpers shared by every screen                          (UI)
+web/src/prepare/Prepare.tsx · web/src/draft/Draft.tsx · LengthCard.tsx             (UI)
+web/src/flow/             Flow · Lines · Legend                                    (K8)
+web/src/slides/Slides.tsx                                                         (UI)
+web/src/rehearse/         normalize · script · heard · matcher · score · metrics   (K4a)
+                          · speech · tracker · paint · useListen · Stage           (K4b)
+                          · Report · runs                                          (K5)
 web/src/draft/            FixDock.tsx · wordDiff.ts · EditPart.tsx                (K6)
 web/src/prepare/          ProfileChips.tsx (K3) · EnnamAsks.tsx (K2) · materials.ts (K1)
 web/src/lib/profile.ts    presets and types                                       (K3)

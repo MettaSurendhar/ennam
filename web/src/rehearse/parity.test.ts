@@ -22,10 +22,15 @@ type Reference = {
   scoreRun: (input: ScoreInput) => ReturnType<typeof scoreRun>;
 };
 
+// The one documented fix applied to the in-memory copy (REHEARSAL.md §6.1): the reference's length
+// shortcut in similar() loses to floating point, (1 − 0.8) × 5 = 0.9999…. The file itself is untouched.
+const SHORTCUT = "(1 - SIM) * longer) return false";
+const patchedSource = referenceSource.replace(SHORTCUT, "(1 - SIM) * longer + 1e-9) return false");
+
 function loadReference(): Reference {
   const module = { exports: {} };
   const noRequire = Object.assign(() => { throw new Error("the reference needs nothing outside its self-tests"); }, { main: undefined });
-  new Function("module", "exports", "require", referenceSource)(module, module.exports, noRequire);
+  new Function("module", "exports", "require", patchedSource)(module, module.exports, noRequire);
   return module.exports as Reference;
 }
 
@@ -55,6 +60,11 @@ const cases: { name: string; segments: SegmentInput[]; terms: string[]; heard: s
 ];
 
 describe("parity with the reference engine", () => {
+  it("patches exactly one line of the reference, in memory", () => {
+    expect(referenceSource.split(SHORTCUT)).toHaveLength(2);
+    expect(patchedSource).not.toBe(referenceSource);
+  });
+
   it.each(cases)("$name", ({ segments, terms, heard }) => {
     const mine = buildScript(segments, terms);
     expect(mine).toEqual(ref.buildScript(segments, terms));

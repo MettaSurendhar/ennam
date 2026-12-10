@@ -7,7 +7,7 @@ How Ennam looks and why. This is the build spec for **K0** (re-skin), plus the s
 2. [Colour roles](#2-colour-roles)
 3. [Tokens and the re-skin (K0)](#3-tokens-and-the-re-skin-k0)
 4. [Type](#4-type)
-5. [Tabs and names in the MVP](#5-tabs-and-names-in-the-mvp)
+5. [The layout: built from the mock](#5-the-layout-built-from-the-mock)
 6. [The rehearsal stage](#6-the-rehearsal-stage)
 7. [The report](#7-the-report)
 8. [The talk as a score](#8-the-talk-as-a-score)
@@ -84,19 +84,26 @@ The mark is a kolam loop drawn around two dots: two thoughts joined into one lin
 | Body | 16 px; small print 13–14 px |
 | Score in the ring | 58 px, 780 |
 
-## 5. Tabs and names in the MVP
+## 5. The layout: built from the mock
 
-Keep the four tabs; rename two. Steps use the speaker's own words.
+*Changed on 10 Dec: the developer asked for every screen to be built from the mock's own components, not the Round 1 ones. The mock's stylesheet is `web/src/styles/app.css`, kept as written; its colour names are aliases of the tokens.*
 
-| Today | MVP | Holds |
+- **Addresses** like the mock's: `#/` (Home) and `#/talk/<id>/<step>`, with `?part=s3` for "Practise this part". A reload keeps your place.
+- **Header** (`shell/Header.tsx`, the mock's `Header`): the logo (all talks), the talk's name, a "Sample · read only" pill on samples, New talk, theme; a menu sheet on mobile.
+- **Home** (`shell/Home.tsx`): the hero, the dark "Tap and tell Ennam" card (starts a talk), two tiles (the demo talk, the tour), and Your talks as cards with progress dots, the step reached and the last score.
+- **Talk header** (`shell/TalkHead.tsx`): crumb, title, details, then Slides, Duplicate or Rename, Export; and the steps on the curved thread:
+
+| Step | From the mock | Open when |
 |---|---|---|
-| Chat | **Prepare** | Recorder, brief, transcript, profile chips (K3), Ennam asks (K2), material (K1) |
-| Flow | **Draft** | The talk with marks, "Check before presenting", the fix dock (K6), hand edits |
-| Slides | Slides | Unchanged |
-| Rehearse | **Rehearse** | Three states: **Flow** (the marked talk + "i" legend + Start, K8) → **Stage** (listening, K4) → **Report** (K5) |
+| **Prepare** | `Prepare`: You (Speak or Type, with the real recorder) and Ennam (what to include, the length, Draft my talk) | Always |
+| **Draft** | `Draft`: the parts as knots on a thread, role tags, must-say terms underlined, flags; the panel (length, must-say ticks, to confirm, changes); the dock (typed changes, one part or the whole talk) | The talk is drafted |
+| **Flow** | `Flow`: the talk as a score, Full script or Key words, the "i" legend, Hear, Start rehearsal | The talk is drafted |
+| **Rehearse** | `Rehearse`: the stage (§6) | The talk is drafted |
+| **Report** | `Report` (§7) | After a run |
 
-- Update the guided tour's copy and targets, and `web/qa/ui.spec.ts`.
-- The mock's separate Report step and the Questions pill come after the finale.
+- **Slides** opens from the talk header; it isn't a step. Each slide pairs with a part there.
+- **Still to come, shown as the mock's empty state, never as a button that does nothing:** Material (K1), "What Ennam understood" and Ennam asks (K2), Fix by voice and hand edits (K6). After the finale: Questions, Memory, own script.
+- The guided tour's targets: `record-talk` (the Tap card), `draft-step`, `slides-tab`, `rehearse-tab`, `rehearse-play`.
 
 ## 6. The rehearsal stage
 

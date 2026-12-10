@@ -5,7 +5,7 @@ export default defineConfig({
   timeout: 30000,
   outputDir: "../../qa/test-results",
   use: {
-    baseURL: "http://localhost:3000",
+    baseURL: process.env.E2E_BASE_URL ?? "http://localhost:3000",
     headless: true,
     channel: "msedge",
   },

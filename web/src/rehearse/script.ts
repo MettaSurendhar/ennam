@@ -61,3 +61,7 @@ export function buildScript(segments: SegmentInput[], keyTerms: string[] = []): 
   }
   return { words, segs };
 }
+
+/** Where each phrase (line) starts: the matcher can catch up there (REHEARSAL.md §6.1). */
+export const lineStartsOf = (script: Script): Set<number> =>
+  new Set(script.segs.flatMap((g) => g.lines.flatMap((l) => (l.words[0] === undefined ? [] : [l.words[0]]))));

@@ -148,6 +148,176 @@ Every prompt I gave, as I said it (dictated with Wispr Flow), with what changed 
   - reference `node docs/reference/listen-engine.js` ✓, untouched
 - **Notes:** no UI yet; K4b paints with this engine.
 
+### R3 K0b: the mock's layout
+- **Said:** "The UI has to be fully done, but the thing is, the changes you made are not the actual expected changes that the design screens have…" (in "Planning: the full UI, K9, K4a and K4b" above), with the Slides decision in "Decisions" above.
+- **Plan changes:**
+  - DESIGN.md §5 kept the four tabs; the developer asked for the mock's layout, so §5 now describes the top bar, Home, the talk header and the stepper.
+  - Flow (K8) and Report (K5) are shown in the stepper but not clickable until they're built.
+  - "What Ennam understood" (K2), the Material card (K1), must-say ticks (K3) and the fix dock (K6) come with their packages. No buttons that do nothing.
+- **Changed:**
+  - **New modules:**
+    - `web/src/shell/` (`TopBar`, `Home`, `TalkHeader`, `Stepper`, `tabs`, `format`)
+    - `web/src/prepare/PrepareLayout.tsx` (You and Ennam columns; "You said · Tamil or Tanglish" through `talkLanguage`)
+    - `web/src/draft/` (`DraftView`, `TalkCheck`, `flowText`)
+    - `styles/shell.css`
+  - **`App.tsx`:** the sidebar and drawer, tabs, bottom nav and the old FlowTab are gone (1,269 → 899 lines); it now wires the new modules.
+  - **`layout.css`:** the rules for removed parts are deleted. The demo banner no longer stretches (the Round 2 bug), and the mobile recorder sheet and toast now sit at the bottom edge.
+  - **Marks:** stress is now the marigold band and slow the wide letters (DESIGN §8). Prepare's "Rehearse" is marigold, and its part count counts every part.
+  - **Fixed:** during the tour, clicking Slides flipped back to Draft (React re-renders between the capture and bubble listeners); the Slides button now only opens Slides.
+  - **Tests:**
+    - `ui.spec.ts`: the sidebar test became a top-bar test, and the tab loop and tour follow the stepper
+    - `demos.spec.ts`: Home cards
+    - `no-green.spec.ts`: selectors updated
+    - new: `shell.spec.ts` (3) and `draft/TalkCheck.test.ts`, `shell/format.test.ts`
+  - Docs: DESIGN.md §5, ARCHITECTURE.md code map
+- **Checked:** web typecheck ✓ · web tests 62 ✓ · build ✓ · qa:ui 26/26 ✓ (no green in light or dark at 390 and 1440) · Home, Prepare and Draft screenshots compared with the mock at 1440 and 390, light and dark · docker: not run (Docker Desktop off)
+- **Waiting for:** the developer's visual check against the mock.
+
+### R3 fix: the web dev server's /api proxy
+- **Said:** "here , buttons are not working , i  ran the server too which is running in 3000" (with a screenshot: Home showing `Unexpected token '<', "<!doctype "... is not valid JSON`, and "The demo talk is unavailable")
+- **Cause:** a Round 2 bug. The README says `npm run dev` in `web` proxies `/api` to :3000, but `vite.config.ts` had no proxy, so every API call in dev got `index.html`. Docker and the live site were never affected, because Express serves both. My earlier answer ("you didn't run the backend") was wrong.
+- **Changed:** `web/vite.config.ts`: `server.proxy` for `/api` → `http://localhost:3000`. Committed on `r3/fix-dev-proxy`, merged into `dev`, then `dev` into `r3/k0b-mock-layout`.
+- **Checked:** web typecheck ✓. Started a second Vite dev server on :5199 against the developer's running API on :3000: `/api/health` and `/api/sessions` came back as JSON through the proxy.
+
+### Feedback on K0b: build from the mock, and make Rehearse listen
+- **Said** (with 6 screenshots: Home light and dark, Prepare, Draft, and Rehearse still showing the old clock-driven teleprompter): "see, the issue here is that you should understand the mock HTML file which is given and how the whole UI is there, because the UI is totally different from what was there in version 1. Using the version 1 components is not helpful here.
+  For all the pages, whatever is in the mock.html file, that is how the components have to be designed. Take the mockup HTML file for references and design the components accordingly.
+  The two, mainly on the rehearsal and listening engine core, have to work on given user talks, but now it's currently working like it's playing a video. It's not supposed to."
+- **Read as:** rebuild every page's components from the mock's own markup and CSS, not by restyling the Round 1 parts (chat timeline, Teleprompter). Rehearse must listen (K4b, using the K4a engine), not advance on a clock.
+- **Outcome:** studied the mock's code (612 lines of CSS, every render function) and planned the rebuild: the mock's CSS and icons; Header, Home, Talk header, Prepare, Draft, Flow (K8 pulled forward), Rehearse (K4b, listening), the Report screen (K5's screen); Timer as a mode of the new stage; hash addresses.
+
+### R3 UI: the screens rebuilt from the mock
+- **Said:** "I'm fine with all the recommendations. Go and implement everything properly, whatever is necessary."
+- **Decisions:** Timer becomes a mode of the new stage (fallback only); Flow and the Report screen are pulled forward; hash addresses like the mock's.
+- **Changed:**
+  - **Foundation:**
+    - `styles/app.css`: the mock's stylesheet as written, with its colour names aliased to the tokens (two tokens added: `--text-4`, `--thread`)
+    - `extras.css`, plus a minimal `base.css`
+    - `ui/` (the mock's icon set, Sheet, toasts, read-aloud), `talk/model.ts`
+    - `App.tsx` now holds only hash routes and wiring (899 → 190 lines)
+  - **Screens, one component per mock view:**
+    - `shell/` (Header, Home, TalkHead with the curved-thread steps, Tour, progress)
+    - `prepare/Prepare.tsx`: Speak or Type with the real recorder, length, Draft my talk, "key not set" message
+    - `draft/Draft.tsx`: thread, panel, dock with typed changes through `revise`, one part via `segment_id`, Undo through versions, answering questions with AI.md §6.3's instruction
+    - `flow/` (Flow, Lines, Legend), `slides/Slides.tsx`
+  - **K4b, the listening stage:**
+    - `rehearse/speech.ts` (REHEARSAL §4), `tracker.ts` (auto-finish on final text only)
+    - `paint.ts` (classes through the DOM), `useListen.ts`, `Stage.tsx`
+    - Timer as a mode of the stage
+  - **K5's screen:** `rehearse/Report.tsx`, `runs.ts` (the last report in memory; metrics in localStorage)
+  - **Removed:**
+    - the Round 1 Teleprompter, KolamWave, timing, markup and duration libraries (with their own tests)
+    - the K0b shell components, `layout.css`, `shell.css`, the unused `BrandLogo` and `api.saveRehearsal`
+    - the `lucide-react` dependency (the mock's icons replace it)
+  - **Tests:**
+    - new: `speech.test.ts` (7), `tracker.test.ts` (4), `runs.test.ts` (3), `talk/model.test.ts` (4), `flow/Lines.test.ts` (2)
+    - `web/qa/fakeSpeech.ts` and `listen.spec.ts` (3)
+    - `ui`, `demos`, `shell` and `no-green` specs rewritten for the new screens
+    - Playwright's base address can be set with `E2E_BASE_URL`
+  - Docs: DESIGN.md §5, REHEARSAL.md §3/§7, ARCHITECTURE.md code map, TODO.md
+- **Bugs found while building:**
+  - A run finished before "Go" was dropped; it now ends at "Go".
+  - A saved typed brief kept showing the textarea; it now shows the "You said" bubble.
+- **Checked:**
+  - server typecheck ✓, tests 32 ✓
+  - web typecheck ✓, tests 72 ✓, build ✓
+  - Playwright 30/30 ✓, against a no-key server on :3100. This includes REHEARSAL §10.2:
+    - gold and red, the part-2 dot missed
+    - Stop and score → report with "Practise part 2"
+    - a clean practice → "Fixed in practice"
+    - pause keeps every gold word
+    - the Timer fallback with its reason
+    - the tour, and no green on any screen
+  - Reference engine: 25 passed.
+  - Screenshots of every screen compared with the mock at 1440 light and 390 dark.
+- **Waiting for the developer:** a visual check against the mock, and the real-mic tests in REHEARSAL §10.3 (Chrome with a headset; Android; a blocked mic; a noisy room).
+
+### Feedback on the real-mic test: missed words, and checking the delivery
+- **Said** (with screenshots of Flow and the stage): "its able to recognize the words and highlight gold  within a second, this is good. but have problem in words that i'm misssing, which it struggles to get red .
+  the main thing here is not just recognizing the words , recognizing the flow that was mentioned and practiced , here the flow means the stress , pause, slow , etc has to be followed. this is also should be checked by rehersal and red if its not said correctly. And I would also expect you to explore many flow legends, because here we are only using two, three, or four, if I'm not wrong. It would be better to use more and use these mentionings appropriately in the flow, so the user will put that correctly. Here, since it has been focused on the set first, we'll fix it first, then go to flow next."
+- **Read as:** "the set" → the stage. Fix the stage first: missed words must turn red reliably, and the delivery marks (pauses, slow-downs, stress) must be checked, with the miss shown. Then the Flow marks: more of them, used where they help.
+- **Real-mic result:** gold follows the voice within about 1 s ✓ (REHEARSAL §10.3 test 1, first half).
+- **Diagnosis** (Kavya's talk through the engine):
+  - Red works when you skip mid-line, skip whole parts, or say a different word.
+  - It fails when you skip the end of a line and then pause, and when the words after a skip are misheard. Red waits until the engine hears you clearly carry on.
+- **Plan:**
+  - a debug readout of what was heard (screen only)
+  - catch up at the next line's start after 3 unplaced words
+  - end-of-line words turn red after about 2 s of moving on
+  - skipped small words shown dim, not gold
+  - pauses and slow phrases checked from word timing
+  - stress kept as guidance
+
+### R3 stage: missed words and delivery checks
+- **Said:** "go."
+- **Decisions:**
+  - The port may differ from the reference in the documented ways; the reference file stays untouched.
+  - Delivery misses show as red on the stage and as remarks; the score formula doesn't change yet.
+  - Stress is guidance only.
+- **Said (later):** "continue."
+- **Found:** a bug in the reference itself. Its `similar()` length shortcut loses to floating point, `(1 − 0.8) × 5 = 0.9999…`, so "bilt" never matched "built". Together with the strict 3-in-a-row re-sync, this is why one misheard word after a skip kept everything white.
+- **Changed:**
+  - **The matcher:**
+    - the epsilon fix
+    - optional `lineStarts` for catching up at a line start (`LINE_CATCHUP_AFTER = 3`; small-word pairs only once lost; also tried past a weak small-word match)
+    - `lineStartsOf` in `script.ts`
+  - **Delivery:** `rehearse/delivery.ts`. Pauses are held at 600 ms or more; slow phrases at 1.15 × or more your usual time per word, which leaves breaths out.
+  - **The run:** `useListen` keeps a run clock (stops while paused), the time each word was first heard, live delivery, and the moved-on overlay (2.5 s).
+  - **Display:** the painter shows skipped small words dim, rushed dots red (held ones get a ring), and rushed slow phrases with a red dashed underline.
+  - **Report:** a "How you said it" card (pauses, slow phrases, stress not judged).
+  - **Legend:** the new signals, and an honest stress line.
+  - **The `?debug=1` readout:** the next expected word, unplaced words, and the last words heard (screen only).
+  - **Tests:**
+    - `parity.test.ts` patches only the fixed line in its in-memory copy of the reference and checks that exactly one line changed
+    - new `matcher.port.test.ts` (5), `delivery.test.ts` (6)
+    - `fakeSpeech.ts` can pause between lines (`[pause 1200]`)
+    - 3 new `listen.spec.ts` tests (rushed dot, held dot, moved-on red)
+    - `runs.test.ts` passes the new `delivery` field: a signature change in a test from this session
+  - Docs: REHEARSAL.md §3, §6.1, §6.2, §11; TODO.md
+- **Checked:**
+  - server 32 ✓ · web typecheck ✓ · web tests 84 ✓ · build ✓ · Playwright 33/33 ✓ (on :3100)
+  - reference `listen-engine.js`: 25 passed, file untouched
+- **Waiting for:** the developer's real-mic run with `?debug=1`, to tune the thresholds. Then the Flow marks.
+
+### R3 stage: real-mic test, false reds
+- **Said:** "it is not working as expected. When I read it properly, it is not able to follow my pace, and it is marking red wrongly. I have attached the screenshots of the time when I read properly, but I am still getting errors. I think the problem is with voice recognition and matching with the words and matching . Before making any changes, first brief me on how this is being implemented." (with 3 screenshots)
+- **Found** (a simulation of the demo talk with the words from the screenshots):
+  - the recogniser writes words that sound the same but are spelled differently ("role" for roll, "resistance" for register, "your" for QR, "can" for scan), and the matcher compares spelling only
+  - one unmatched word stalls the cursor, and after 2.5 s the moved-on overlay paints the rest of the line red while you're still reading it
+- **Changed:** nothing yet; briefed the developer first, as asked.
+- **Said (next):** "here, I think the voice recognition and voice-to-text conversion using the browser's voice-to-text could be a reason for getting errors. Instead, if we depend on any other voice-to-text model like Wispr Flow, it could be beneficial. Check whether we can use Wispr Flow using Grok for this purpose. Check and let me know first. Don't make any changes."
+- **Checked:** the current docs of the Wispr Flow API, xAI Grok speech-to-text and Groq speech-to-text. No code changed.
+
+### R3 stage: matching fixes, then a Groq trial
+- **Said:** "okay, as you recommended, fixing the match first is fine for now, but I mentioned your OQ Croc and using any speech-to-text model from your OQ Croc. I would recommend to you once: the fixing-the-match-first recommendation is done in this branch. Take a subbranch and try using Grok with some speech-to-text model. Let's see which works better or which is actually working better."
+- **Said (resent, corrected):** "okay, as you recommended, fixing the match first is fine for now, but I mentioned your GROQ and using any speech-to-text model from your groq. I would recommend to you once: the fixing-the-match-first recommendation is done in this branch. Take a subbranch and try using Grok with some speech-to-text model. Let's see which works better or which is actually working better."
+- **Part 1, on `r3/ui-mock`: the matching fixes** (REHEARSAL.md §6.1, changes 3, 5, 6, 7)
+  - sound-alike words match (`soundsAlike` in `normalize.ts`, option `soundAlike`)
+  - misheard, not missed: a short gap filled by unplaced heard words counts as said (option `swaps`, `SWAP_MAX = 2`)
+  - red only from final text (`tracker.ts`)
+  - moved-on now waits 4 s and for the recogniser to go quiet (`useListen.ts`)
+  - the debug readout shows the number of recognition sessions
+  - **Tests:** 4 in `matcher.port.test.ts`, built from the screenshots' heard words; 2 in `tracker.test.ts`
+  - **Checked:** web typecheck ✓ · web tests 90 ✓ · build ✓ · Playwright 33/33 ✓ (on :3100) · parity with the reference ✓ (the new behaviour is behind options)
+
+### R3 fix: the Docker build
+- **Said** (pasted from the terminal):
+  ```
+  [+] up 0/1
+   - Image ennam-build... Building 23.0s
+  Dockerfile:6
+     4 |     RUN npm ci
+     5 |     COPY web/ ./
+     6 | >>> RUN npm run build
+     8 |     FROM node:20-bookworm-slim AS server-build
+  failed to solve: process "/bin/sh -c npm run build" did not complete successfully: exit code: 1
+  ```
+- **Found:** the web build typechecks the tests too, and four of them import `server/src/seed/student-talk.json`, which the web stage of the image didn't copy. `dev` has the same problem (`score.test.ts`).
+- **Changed:** the `Dockerfile` copies that seed file into the web stage.
+- **Checked:**
+  - `docker build` ✓
+  - the image runs with no `.env`: the home page 200 ✓, `/api/health` reports no keys ✓
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"

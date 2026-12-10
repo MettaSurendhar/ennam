@@ -128,16 +128,6 @@ export const api = {
     }
     return response.blob();
   },
-  saveRehearsal: (sessionId: string, input: {
-    version_id: string;
-    wpm: number;
-    duration_ms: number;
-    target_ms: number | null;
-    per_segment: { segment_id: string; ms: number }[];
-  }) => request<unknown>(`/api/sessions/${sessionId}/rehearsals`, {
-    method: "POST",
-    body: JSON.stringify(input),
-  }),
   assetUrl: (id: string) => {
     const idForRequest = localStorage.getItem("ennam-client-id") ?? clientId();
     return `/api/assets/${id}/file?client=${encodeURIComponent(idForRequest)}`;

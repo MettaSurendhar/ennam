@@ -17,6 +17,7 @@ Port it to TypeScript and keep its behaviour. Where this doc and the reference d
 4. [Listening in the browser: `speech.ts`](#4-listening-in-the-browser-speechts)
 5. [Words: `normalize.ts` and `script.ts`](#5-words-normalizets-and-scriptts)
 6. [The matcher: `matcher.ts`](#6-the-matcher-matcherts)
+   - [6.1 Where the port differs from the reference](#61-where-the-port-differs-from-the-reference) · [6.2 Delivery](#62-delivery-pauses-and-slow-phrases-from-timing)
 7. [The live stage: `useListen.ts` and `Stage.tsx`](#7-the-live-stage-uselistents-and-stagetsx)
 8. [Score and report: `score.ts` and `Report.tsx`](#8-score-and-report-scorets-and-reporttsx)
 9. [Saving runs](#9-saving-runs)
@@ -74,14 +75,18 @@ All new web code goes in `web/src/rehearse/`. Keep `App.tsx` changes to wiring o
 | `metrics.ts` | `toMetrics`: a report → `RehearsalMetricsV2`, with the caps in §9 | K4a |
 | `*.test.ts` | Vitest, ported from the reference self-tests plus §10.1. `parity.test.ts` runs the reference itself (loaded as text, untouched) and requires identical output. | K4a |
 | `speech.ts` | `createListener`: the `SpeechRecognition` wrapper | K4b |
-| `useListen.ts` | The run's state machine, timer, painting | K4b |
-| `Stage.tsx` | The dark stage UI | K4b |
-| `FlowView.tsx` | The marked talk before you start, with the "i" legend | K4b, K8 |
-| `Report.tsx` | The report | K5 |
-| `runs.ts` | Save and load runs: the API for your own talks, localStorage for demos | K5 |
+| `tracker.ts` | `RunTracker`: one run's matching and the auto-finish rule | K4b |
+| `delivery.ts` | Full pauses and slow phrases judged from word timing (§6.2) | K4b |
+| `matcher.port.test.ts`, `delivery.test.ts` | Where the port differs from the reference (§6.1), and the delivery checks | K4b |
+| `paint.ts` | `StagePainter`: word classes, the current line, centring and the part dots, through the DOM | K4b |
+| `useListen.ts` | The run's states, clock, HUD and filler chip; Listen or Timer | K4b |
+| `Stage.tsx` | The dark stage, from the mock's Rehearse view | K4b |
+| `web/src/flow/Flow.tsx`, `Lines.tsx`, `Legend.tsx` | The marked talk before you start, and the "i" legend | K8 |
+| `Report.tsx` | The report screen, from the mock's Report view | K5 |
+| `runs.ts` | The last report in memory; metrics saved in localStorage (K5 adds the server for your own talks) | K5 |
 | `web/qa/fakeSpeech.ts`, `web/qa/listen.spec.ts` | Playwright fake recogniser and test | K4b |
 
-The existing clock-driven `components/Teleprompter.tsx` stays as the **Timer** fallback. Don't rewrite it.
+**Timer** is a mode of the same stage (changed 10 Dec, at the developer's request: the Round 1 Teleprompter is gone). The highlight moves by the clock at 130 words a minute, nothing is scored, and the stage says so.
 
 ## 4. Listening in the browser: `speech.ts`
 
@@ -214,6 +219,37 @@ export function createListener(opts: {
 
 **`displayState(states, words, i)`**, for display only: a `skip` word shows as red when the next content word in its segment is `bad` (at the end of a segment, the previous one), so a skipped phrase like "and at the end, the register is still wrong" reads as one red run. Otherwise it shows as gold.
 
+### 6.1 Where the port differs from the reference
+
+*Added 10 Dec, approved by the developer after the first real-mic test: missed words often didn't turn red.* The reference file stays untouched. `parity.test.ts` still requires identical output, with fix 1 applied to its in-memory copy (and a check that exactly that one line was patched). All 25 reference self-tests still pass. Changes 2 and 3 apply only when the stage passes the script's line starts, so `matchHeard(words, heard)` alone behaves exactly like the reference.
+
+| # | Change | Why |
+|---|---|---|
+| 1 | `similar()`: the length shortcut adds a tiny epsilon | In the reference, `(1 − 0.8) × 5` is `0.9999…`, so a 5-letter word heard with one letter missing ("bilt" for "built") was rejected, against the rule in §5. After a skip, this stopped Ennam from catching up. |
+| 2 | **Catch up at a line start** (`LINE_CATCHUP_AFTER = 3`): after 3 heard words Ennam can't place, 2 words matching the start of a later line (up to two parts ahead) are enough. A pair of small words ("so we", "and the") counts only once clearly lost (`LOST_AFTER`). It is also tried when the only window match is a small word ahead. | People resume at the start of a phrase. The reference needs 3 words in a row, so one misheard word after a skip left everything white. |
+| 3 | **Moved on** (`MOVED_ON_MS = 4000`, in `useListen`, display only): if the pointer hasn't moved for 4 s mid-line, **and** the recogniser has been quiet for 1.5 s (`QUIET_MS`) with nothing unsettled, that line's remaining content words show red. They turn gold if you say them. Scoring is unchanged: words never reached are counted missed at the end, as before. *Was 2.5 s with no quiet check; the second real-mic test showed it firing while words were still arriving.* | Skipping the end of a line and then pausing left nothing red until you spoke again. |
+| 4 | **Dim, not gold:** a small word passed without being heard shows dim on the stage (display only). | Gold should always mean "said". |
+| 5 | **Sound-alike words** (`soundAlike`): words of 4+ letters with the same rough sound key (consonants after the first letter) match. | The browser writes "role" for "roll". Spelling alone rejects it. |
+| 6 | **Misheard, not missed** (`swaps`, `SWAP_MAX = 2`): when Ennam accepts a word after heard words it couldn't place, and the gap holds at most that many content words (up to 2), the gap counts as said. A gap with nothing heard in it stays red, and so does a longer stretch of different words. | The second real-mic test: "resistance" for register, "of your" for "a QR", "can" for scan. Each stalled the pointer and turned correctly read words red. |
+| 7 | **Red waits for final text** (`RunTracker.update`): an interim guess can turn words gold, but a word shows red (or dim) only when the final text agrees. | The browser revises interim guesses; red flickered on words that were then heard. |
+
+*Changes 5 to 7 added 10 Dec after the second real-mic test.* Changes 5 and 6 are options of `matchHeard`, so without them the matcher still behaves exactly like the reference. The `?debug=1` readout also shows how many recognition sessions a run used, since words spoken while the browser restarts a session can be lost.
+
+### 6.2 Delivery: pauses and slow phrases, from timing
+
+The browser gives Ennam words, not sound. So delivery is judged only where **timing** can show it (`delivery.ts`). Each script word's time is when it was **first heard**, on the run's own clock: it starts at the countdown and stops while paused.
+
+| Mark | Judged when | Held if | On the stage | In the report |
+|---|---|---|---|---|
+| ` // ` full pause (the marigold dot) | Both words around it are said | The next line started at least `PAUSE_MIN_MS = 600` ms after the line before it | Dot turns **red** if rushed; a soft marigold ring if held | "How you said it": pauses held, the rushed ones in context, Practise this part |
+| `~slow~` phrase | The phrase and the word after it are said | Its time per word is at least `SLOW_RATIO = 1.15` × your usual (your usual leaves out breaths over 1 s; timed from the word before to the word after, unless a full pause sits between) | Dashed underline turns **red** if rushed | Slow phrases held, the rushed ones, Practise this part |
+| ` / ` short pause | Not judged | n/a | n/a | n/a |
+| `*stress*` | **Not judged** | n/a | n/a | "Stress: Not judged". Emphasis needs the sound, and a second microphone stream breaks listening on Android (§4). |
+
+- **The score formula doesn't change yet.** Delivery shows on the stage and in the report only.
+- The thresholds are first guesses. They get tuned with real-mic runs, and the numbers are logged in `BUILD_LOG.md`.
+- Recognition results arrive in chunks, so short slow phrases (2 or 3 words) are the least reliable.
+
 ## 7. The live stage: `useListen.ts` and `Stage.tsx`
 
 **States of a run**
@@ -228,7 +264,7 @@ done ──► score (finals + any last interim) ──► report
 ```
 
 **Start**
-- Start shows a 3-2-1 countdown (`.countdown-overlay`, as the Teleprompter has today).
+- Start shows a 3-2-1 countdown (`.countdown`, over the stage).
 - Recognition starts when the countdown starts, so it's already listening at "Go". The run's clock starts at "Go".
 - The Start button keeps `data-tour-target="rehearse-play"`: the guided demo tour and its Playwright test click it.
 
@@ -257,7 +293,7 @@ done ──► score (finals + any last interim) ──► report
 - **Right:** "Stop and score".
 - There's no mid-run part navigation in the MVP. "Practise this part" (§8) covers that.
 
-**Timer fallback:** the mode toggle on the stage is **Listen | Timer**. Listen is the default when supported. Any listening error switches to Timer, keeps the reason on screen, and opens the existing `Teleprompter` for the same flow.
+**Timer fallback:** the mode toggle on the stage is **Listen | Timer**. Listen is the default when supported. Any listening error switches to Timer and keeps the reason on screen. A Timer run shows its time against the target and no score.
 
 **Privacy line** (in the "i" sheet and under the toggle): "Ennam listens through your browser's speech service. It saves your scores, never your voice or your words."
 
@@ -398,3 +434,4 @@ Say these honestly if a judge asks.
 - **Word-by-word only:** paraphrasing turns words red. A key-points mode for leaders who paraphrase comes after the finale.
 - **Short content words** of 3 letters or fewer must be heard exactly ("app" heard as "up" turns red). Key-term words are always judged.
 - **Pronunciation isn't scored.** Ennam scores only what it can measure: words said, terms, pace, fillers and time.
+- **Delivery is judged from timing only:** full pauses and slow phrases (§6.2). Stress and pronunciation aren't judged.
