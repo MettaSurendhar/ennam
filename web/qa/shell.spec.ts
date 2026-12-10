@@ -75,3 +75,44 @@ test("a new talk opens Prepare, and drafting without a key says so", async ({ pa
   await page.getByRole("button", { name: /Draft my talk/ }).click();
   await expect(page.getByRole("alert")).toContainText("No AI key is set");
 });
+
+test("Prepare's profile chips set the talk, and Draft my talk sends them (K3)", async ({ page }) => {
+  let sent: Record<string, unknown> | null = null;
+  await page.route("**/api/sessions/*/generate", async (route) => {
+    sent = route.request().postDataJSON() as Record<string, unknown>;
+    await route.fulfill({ status: 503, json: { error: { code: "KEY_NOT_SET", message: "No AI key is set." } } });
+  });
+  await page.goto("/");
+  await page.getByRole("button", { name: /Tap and tell Ennam/ }).click();
+  await page.getByRole("button", { name: "Type" }).click();
+  await page.getByRole("textbox", { name: "Your brief" }).fill("Principal kitta namma QR attendance app pathi oru one minute talk venum. Sixty students vechu class la test pannom, proxy illa.");
+  await page.getByRole("button", { name: "Save brief" }).click();
+  await expect(page.locator(".bubble.you")).toContainText("Tamil or Tanglish");
+
+  const types = page.getByRole("group", { name: "What kind of talk" });
+  await types.getByRole("button", { name: "Client or leadership talk" }).click();
+  await expect(types.getByRole("button", { name: "Client or leadership talk" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("textbox", { name: "Who will listen" })).toHaveValue("leadership");
+  await expect(page.getByRole("group", { name: "Style" }).getByRole("button", { name: "Business" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("group", { name: "How long" }).getByRole("button", { name: "2:00" })).toHaveAttribute("aria-pressed", "true");
+
+  await page.getByRole("textbox", { name: "Who will listen" }).fill("the college principal");
+  await page.getByRole("group", { name: "How long" }).getByRole("button", { name: "1:00" }).click();
+  const terms = page.getByRole("group", { name: "Must-say terms" });
+  for (const term of ["proxy attendance", "60 students", "typo"]) {
+    await terms.getByRole("button", { name: "Add term" }).click();
+    await page.getByRole("textbox", { name: "New must-say term" }).fill(term);
+    await page.keyboard.press("Enter");
+  }
+  await terms.getByRole("button", { name: "Remove typo" }).click();
+  await expect(terms.locator(".chip.term")).toHaveText(["proxy attendance", "60 students"]);
+
+  await page.getByRole("button", { name: /Draft my talk/ }).click();
+  await expect(page.getByRole("alert")).toContainText("No AI key is set");
+  expect(sent).toMatchObject({
+    target_seconds: 60,
+    language: "ta",
+    key_terms: ["proxy attendance", "60 students"],
+    profile: { talk_type: "client_talk", audience: "the college principal", jargon: "business", target_seconds: 60 },
+  });
+});

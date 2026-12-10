@@ -5,7 +5,7 @@
 - **Claude:** read this file and the last `BUILD_LOG.md` entry at the start of every session. Tick an item only when its "Done when" in ROUND3.md passes. Lines starting **You:** need the developer, so ask them; don't tick those yourself.
 - **Legend:** `[ ]` not started · `[~]` in progress · `[x]` done · `[-]` cut, moved after the finale
 
-**Now:** the screens rebuilt from the mock, with K4b (listening), K8 (Flow) and K5's Report screen, on `r3/ui-mock`. Matching fixed after the second real-mic test (sound-alike words, misheard-not-missed, red from final text). A Groq speech-to-text trial is on `r3/stt-groq`, to compare. Waiting for your visual check and real-mic tests before merging into `dev`. Then K5's server part, K3, K6.
+**Now:** `r3/ui-mock` is merged into `dev` (10 Dec, at your request). Phase 2 has started in parallel on `r3/k3-draft-engine`: K3 is built and tested, and the eval runs. Neither model meets the pass bar yet (both 2/6; talks come out short). Waiting for your rating of the eval reports and your choice of next step before merging K3. Phase 1 (real-mic tests, K5's server part) continues on its own branches.
 **Blocker:** the organisers haven't confirmed that work before the finale is allowed. Until they do, everything goes to `dev` (one `r3/<id>-<slug>` branch per package), and `main` stays as Round 2.
 
 ---
@@ -60,14 +60,17 @@
 
 ## Fri 11
 - [x] **K8. The Flow view:** the marked talk, Full script | Key words, the "i" sheet, Start rehearsal (pulled forward into the UI rebuild)
-- [ ] **K3. The draft engine**
-  - [ ] `profile.ts`, `context.ts`, and `prompts/draft.ts` with the exact text
-  - [ ] Schema v2 and validator v2 (unchanged parts grandfathered), with the tests updated
-  - [ ] `checks.ts` (length, must-say terms, the number guard with units) and `lib/words.ts`
-  - [ ] The generate route takes the profile, key terms, answers and language; stores `profile_json`; returns `checks`
-  - [ ] Profile chips on Prepare; the must-say checklist and length meter on Draft
-  - [ ] The eval runner, as `npm run eval:draft`
-  - [ ] You: run the eval on gpt-oss-20b and gpt-oss-120b, rate the talks, pick one, log the numbers
+- [~] **K3. The draft engine** (on `r3/k3-draft-engine`)
+  - [x] `profile.ts`, `context.ts`, and `prompts/draft.ts` with the exact text
+  - [x] Schema v2 and validator v2 (unchanged parts grandfathered), with the tests updated
+  - [x] `checks.ts` (length, must-say terms, the number guard with units) and `lib/words.ts`
+  - [x] The generate route takes the profile, key terms, answers and language; stores `profile_json`; returns `checks`
+  - [x] Profile chips on Prepare; the must-say checklist and length meter on Draft
+  - [x] The eval runner, as `npm run eval:draft`
+  - [x] gpt-oss needs `reasoning_effort: low` to answer in JSON mode (`LLM_REASONING_EFFORT`, AI.md §8)
+  - [~] The eval on gpt-oss-20b and gpt-oss-120b: run (both 2/6 automatic); the pass bar isn't met yet
+  - [ ] You: rate the talks in `server/eval/out/`, pick one, and decide how to fix the short talks (a prompt change needs a rerun)
+  - [ ] You: switch Style between Technical and Business on a real draft, and see the jargon change
 - [ ] **K6. Fixes by voice and by hand**
   - [ ] `prompts/revise.ts`, envelope parsing, `resolveTargets`, the scope guard, `{ ask }`
   - [ ] `FixDock`, `wordDiff`, the change notice with Undo, the ask-back card

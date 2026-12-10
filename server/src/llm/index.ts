@@ -19,8 +19,8 @@ export function getLlmConfig(): { provider: string; apiKey: string; model: strin
   };
 }
 
-export function requireLlmConfig(): { provider: string; apiKey: string; model: string; baseUrl: string } {
-  const config = getLlmConfig();
+export function requireLlmConfig(model?: string): { provider: string; apiKey: string; model: string; baseUrl: string } {
+  const config = { ...getLlmConfig(), ...(model ? { model } : {}) };
   if (!config.apiKey) {
     throw new ApiError(503, "KEY_NOT_SET", "No AI key is set.");
   }

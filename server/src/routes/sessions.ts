@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { z } from "zod";
 import type { EnnamDatabase } from "../db/index.js";
-import { createSession, deleteSession, duplicateSession, getSession, listSessions, updateSession } from "../db/repo/sessions.js";
+import { createSession, deleteSession, duplicateSession, getSession, listSessions, setSessionProfile, updateSession } from "../db/repo/sessions.js";
 import { addMessage, listMessages } from "../db/repo/messages.js";
 import { addFlowVersion, getLatestFlow, listFlowVersions } from "../db/repo/flows.js";
 import { listAssets, listSegmentAssets } from "../db/repo/assets.js";
@@ -11,11 +11,11 @@ import { addRehearsal, listRehearsals } from "../db/repo/rehearsals.js";
 import { ApiError, sendError } from "../lib/errors.js";
 import { createId } from "../lib/ids.js";
 import { flowSchema } from "../llm/schema.js";
-import { transformSystemPrompt, transformUserPrompt, reviseSystemPrompt, reviseUserPrompt } from "../llm/prompts.js";
-import { requireLlmConfig, type LlmProvider } from "../llm/index.js";
-import { GeminiProvider } from "../llm/gemini.js";
-import { OpenAiCompatibleProvider } from "../llm/openaiCompatible.js";
-import { validateMarkup } from "../lib/markup.js";
+import { reviseSystemPrompt, reviseUserPrompt } from "../llm/prompts.js";
+import { runDraft } from "../llm/draft.js";
+import { budgetFor, PRESETS, profileInputSchema, resolveProfile, type TalkProfile } from "../llm/profile.js";
+import { validateFlowOutput } from "../llm/validate.js";
+import { createProvider } from "../llm/provider.js";
 import multer from "multer";
 import crypto from "node:crypto";
 import { addAsset, deleteAsset, reorderAssets, assignAsset, type AssetRow } from "../db/repo/assets.js";
@@ -53,6 +53,13 @@ const rehearsalSchema = z.object({
 const generateSchema = z.object({
   transcript: z.string().trim().min(1).max(30000),
   target_seconds: z.number().int().min(60).max(900).nullable().optional(),
+  profile: profileInputSchema.optional(),
+  key_terms: z.array(z.string().trim().min(1).max(60)).max(8).optional(),
+  answers: z.array(z.object({
+    question: z.string().trim().min(1).max(300),
+    answer: z.string().trim().min(1).max(1000),
+  })).max(3).optional(),
+  language: z.enum(["ta", "en"]).optional(),
 });
 
 const reviseSchema = z.object({
@@ -71,34 +78,6 @@ const assignAssetSchema = z.object({
 });
 
 const generateRateLimit = new Map<string, { count: number; resetAt: number }>();
-
-function createProvider(): LlmProvider {
-  const config = requireLlmConfig();
-  if (config.provider === "openai-compatible") {
-    if (!config.baseUrl) throw new ApiError(503, "LLM_FAILED", "LLM_BASE_URL is not set.");
-    return new OpenAiCompatibleProvider(config.apiKey, config.model, config.baseUrl);
-  }
-  return new GeminiProvider(config.apiKey, config.model, config.baseUrl);
-}
-
-function validateFlowOutput(value: unknown): z.infer<typeof flowSchema> {
-  const result = flowSchema.safeParse(value);
-  if (!result.success) throw new Error(`Flow schema: ${result.error.issues.map((issue) => issue.message).join(", ")}`);
-
-  const flow = result.data;
-  for (const segment of flow.segments) {
-    const markup = validateMarkup(segment.text);
-    if (!markup.ok) throw new Error(markup.error);
-
-    const wordCount = markup.plainText.split(/\s+/).filter(Boolean).length;
-    if (wordCount < 12 || wordCount > 45) throw new Error(`Segment ${segment.id} must contain 12 to 45 words.`);
-    if ((markup.plainText.match(/[.!?]/g) ?? []).length > 3) throw new Error(`Segment ${segment.id} has too many sentences.`);
-    if ((segment.text.match(/\*[^*~]+\*/g) ?? []).length > 2) throw new Error(`Segment ${segment.id} has too many stress marks.`);
-    if ((segment.text.match(/~[^*~]+~/g) ?? []).length > 1) throw new Error(`Segment ${segment.id} has too many slow marks.`);
-    if ((segment.text.match(/\/\//g) ?? []).length > 1) throw new Error(`Segment ${segment.id} has too many long pauses.`);
-  }
-  return flow;
-}
 
 function clientId(request: Request): string {
   const value = request.header("X-Client-Id")?.trim();
@@ -162,6 +141,7 @@ export function createSessionsRouter(db: EnnamDatabase, dataDir: string): expres
       session,
       messages: listMessages(db, session.id),
       latest_flow: latest ? { ...latest, flow: JSON.parse(latest.flow_json) } : null,
+      profile: session.profile_json ? JSON.parse(session.profile_json) as TalkProfile : null,
       assets: listAssets(db, session.id),
       segment_assets: listSegmentAssets(db, session.id),
       last_rehearsals: listRehearsals(db, session.id).slice(0, 5),
@@ -363,65 +343,36 @@ export function createSessionsRouter(db: EnnamDatabase, dataDir: string): expres
       rate.count += 1;
     }
 
-    const targetSeconds = input.target_seconds ?? session.target_seconds ?? null;
-    const slideCount = listAssets(db, session.id).length;
-    const userPrompt = transformUserPrompt(input.transcript, targetSeconds, slideCount);
-    const schemaHint = JSON.stringify({
-      title: "short talk title",
-      language: "en",
-      target_seconds: targetSeconds,
-      segments: [{ id: "s1", kind: "opening", title: "Hook", text: "Short speakable text.", slide_hint: null, delivery: { pace: "normal", cue: "Short coaching cue." } }],
-      questions: ["Missing detail?"],
-      flags: [{ segment_id: "s1", note: "Wording was inferred." }],
-    });
+    const requestedSeconds = input.profile?.target_seconds ?? input.target_seconds ?? undefined;
+    const profile = resolveProfile({ ...input.profile, target_seconds: requestedSeconds }, session.target_seconds);
+    const keyTerms = input.key_terms ?? [];
+    const answers = input.answers ?? [];
 
     const run = async (): Promise<void> => {
-      let validationError = "";
-      let lastBadOutput = false;
+      const result = await runDraft(provider, {
+        brief: input.transcript,
+        profile,
+        keyTerms,
+        answers,
+        materials: [],
+        slideCount: listAssets(db, session.id).length,
+      });
 
-      for (let attempt = 0; attempt < 2; attempt += 1) {
-        try {
-          const args = attempt === 0
-            ? { system: transformSystemPrompt, user: userPrompt, schemaHint }
-            : { system: transformSystemPrompt, user: `${userPrompt}\n\nPrevious output failed validation: ${validationError}. Correct it and return valid JSON only.`, schemaHint };
-          const raw = await provider.generateJson(args);
-          const flow = validateFlowOutput(raw);
-
-          if (targetSeconds !== flow.target_seconds) {
-            db.prepare("UPDATE sessions SET target_seconds = ? WHERE id = ?").run(targetSeconds, session.id);
-          }
-
-          const transcriptMessage = addMessage(db, session.id, {
-            role: "user",
-            kind: "transcript",
-            content: input.transcript,
-            meta: { duration_ms: null, source: "generate" },
-          });
-          const flowMessage = addMessage(db, session.id, {
-            role: "assistant",
-            kind: "flow",
-            content: "Talk created",
-            meta: { transcript_message_id: transcriptMessage.id },
-          });
-          const version = addFlowVersion(db, session.id, JSON.stringify(flow), "llm", flowMessage.id);
-          response.status(201).json({
-            version,
-            flow,
-            message: flowMessage,
-          });
-          return;
-        } catch (error) {
-          if (error instanceof ApiError) {
-            throw error;
-          }
-          validationError = error instanceof Error ? error.message : "Invalid LLM JSON.";
-          lastBadOutput = true;
-        }
-      }
-
-      if (lastBadOutput) {
-        throw new ApiError(502, "LLM_BAD_OUTPUT", "The AI returned invalid talk output. Try again.");
-      }
+      setSessionProfile(db, session.id, profile);
+      const transcriptMessage = addMessage(db, session.id, {
+        role: "user",
+        kind: "transcript",
+        content: input.transcript,
+        meta: { duration_ms: null, source: "generate", language: input.language, key_terms: keyTerms, answers },
+      });
+      const flowMessage = addMessage(db, session.id, {
+        role: "assistant",
+        kind: "flow",
+        content: "Talk created",
+        meta: { transcript_message_id: transcriptMessage.id },
+      });
+      const version = addFlowVersion(db, session.id, JSON.stringify(result.flow), "llm", flowMessage.id);
+      response.status(201).json({ version, flow: result.flow, message: flowMessage, checks: result.checks });
     };
 
     void run().catch((error: unknown) => {
@@ -504,6 +455,8 @@ export function createSessionsRouter(db: EnnamDatabase, dataDir: string): expres
     if (!latest) throw new ApiError(404, "NOT_FOUND", "No flow to revise.");
     const currentFlow = JSON.parse(latest.flow_json) as z.infer<typeof flowSchema>;
     const targetSeconds = session.target_seconds;
+    const profile = resolveProfile(session.profile_json ? JSON.parse(session.profile_json) as TalkProfile : undefined, targetSeconds);
+    const limits = budgetFor(profile.target_seconds, PRESETS[profile.talk_type].structure);
 
     if (input.segment_id && !currentFlow.segments.some((segment) => segment.id === input.segment_id)) {
       throw new ApiError(404, "NOT_FOUND", "Flow segment not found.");
@@ -526,7 +479,9 @@ export function createSessionsRouter(db: EnnamDatabase, dataDir: string): expres
                 schemaHint,
               };
           const raw = await provider.generateJson(args);
-          const flow = validateFlowOutput(raw);
+          const validation = validateFlowOutput(raw, limits, currentFlow);
+          if (!validation.ok) throw new Error(validation.failures.join(" "));
+          const flow = validation.flow;
           const currentIds = currentFlow.segments.map((segment) => segment.id).sort();
           const nextIds = flow.segments.map((segment) => segment.id).sort();
           if (JSON.stringify(currentIds) !== JSON.stringify(nextIds)) {

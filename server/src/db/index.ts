@@ -2,6 +2,7 @@ import Database from "better-sqlite3";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { migrate } from "./migrate.js";
 
 export type EnnamDatabase = Database.Database;
 
@@ -16,5 +17,6 @@ export function openDatabase(dataDir: string): EnnamDatabase {
   const moduleDir = path.dirname(fileURLToPath(import.meta.url));
   const schemaPath = path.resolve(moduleDir, "schema.sql");
   db.exec(fs.readFileSync(schemaPath, "utf8"));
+  migrate(db);
   return db;
 }

@@ -64,6 +64,7 @@ The app and offline demo work without any keys. To use Groq for both transcripti
 | `LLM_API_KEY` | Server-side key for Groq transcription and AI steps | Empty (feature shows "key not set") |
 | `LLM_MODEL` | Talk-generation model | `openai/gpt-oss-20b` |
 | `LLM_BASE_URL` | OpenAI-compatible provider base URL | `https://api.groq.com/openai/v1` |
+| `LLM_REASONING_EFFORT` | `reasoning_effort` sent to the model (`low`, `medium`, `high`, or `none` to send nothing). gpt-oss models answer drafts reliably only at `low`. | Empty: `low` for `openai/gpt-oss-*`, nothing for other models |
 | `STT_MODEL` | Audio transcription model | `whisper-large-v3-turbo` |
 | `MAX_UPLOAD_MB` | Per-file upload limit | `15` |
 

@@ -25,6 +25,7 @@ type DemoData = {
   target_seconds: number;
   language?: "ta" | "en";
   transcript: string;
+  profile?: unknown;
   flow: unknown;
   slides: DemoSlide[];
 };
@@ -49,18 +50,19 @@ export function seedDemoSessions(db: EnnamDatabase, dataDir: string): void {
 
 function seedDemo(db: EnnamDatabase, id: string, demo: DemoData, index: number, seedDir: string, uploadsDir: string): void {
   const updatedAt = `-${index} seconds`;
+  const profileJson = demo.profile === undefined ? null : JSON.stringify(demo.profile);
   const existing = db.prepare("SELECT id FROM sessions WHERE id = ?").get(id) as { id: string } | undefined;
   if (!existing) {
     db.prepare(`
-      INSERT INTO sessions (id, client_id, title, mode, target_seconds, is_demo, updated_at)
-      VALUES (?, NULL, ?, ?, ?, 1, datetime('now', ?))
-    `).run(id, demo.session_title, demo.mode, demo.target_seconds, updatedAt);
+      INSERT INTO sessions (id, client_id, title, mode, target_seconds, profile_json, is_demo, updated_at)
+      VALUES (?, NULL, ?, ?, ?, ?, 1, datetime('now', ?))
+    `).run(id, demo.session_title, demo.mode, demo.target_seconds, profileJson, updatedAt);
   } else {
     db.prepare(`
       UPDATE sessions
-      SET title = ?, mode = ?, target_seconds = ?, is_demo = 1, updated_at = datetime('now', ?)
+      SET title = ?, mode = ?, target_seconds = ?, profile_json = ?, is_demo = 1, updated_at = datetime('now', ?)
       WHERE id = ?
-    `).run(demo.session_title, demo.mode, demo.target_seconds, updatedAt, id);
+    `).run(demo.session_title, demo.mode, demo.target_seconds, profileJson, updatedAt, id);
   }
 
   db.prepare("DELETE FROM segment_assets WHERE session_id = ?").run(id);

@@ -5,10 +5,11 @@ import type { SessionDetail } from "../api/types";
 import { talkLanguage } from "../rehearse/score";
 import { useRecorder } from "../store/useRecorder";
 import { useSessions } from "../store/useSessions";
+import { DEFAULT_PROFILE, type TalkProfile } from "../lib/profile";
 import { fmt } from "../talk/model";
 import { Icon } from "../ui/Icon";
+import { ProfileChips } from "./ProfileChips";
 
-const LENGTHS = [60, 90, 120, 180, 300];
 const DRAFT_STEPS = ["Reading your brief", "Writing for your audience", "Checking every number"];
 const EXAMPLE = "Final review ku oru one and half minute talk venum, professors munnadi. Namma QR attendance app pathi…";
 
@@ -18,7 +19,7 @@ const listening = (label: string): React.ReactElement => (
 );
 
 // Prepare (from the mock): what you give Ennam on the left, what Ennam needs on the right.
-// Material (K1) and "What Ennam understood" (K2) arrive later; until then the right column says what to include.
+// Material (K1) and "What Ennam understood" (K2) arrive later; until then the speaker sets the profile chips (K3).
 export function Prepare({ detail }: { detail: SessionDetail }): React.ReactElement {
   const navigate = useNavigate();
   const recorder = useRecorder();
@@ -28,7 +29,8 @@ export function Prepare({ detail }: { detail: SessionDetail }): React.ReactEleme
   const [mode, setMode] = useState<"speak" | "type">(recorder.supported ? "speak" : "type");
   const [editing, setEditing] = useState(false);
   const [text, setText] = useState(saved);
-  const [target, setTarget] = useState(detail.session.target_seconds ?? 120);
+  const [profile, setProfile] = useState<TalkProfile>(() => detail.profile ?? { ...DEFAULT_PROFILE, target_seconds: detail.session.target_seconds ?? 120 });
+  const [terms, setTerms] = useState<string[]>(() => savedTerms(detail));
   const [drafting, setDrafting] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const recording = recorder.status === "recording" || recorder.status === "paused";
@@ -65,8 +67,13 @@ export function Prepare({ detail }: { detail: SessionDetail }): React.ReactEleme
     const ticker = window.setInterval(() => setDrafting((n) => (n === null ? null : Math.min(DRAFT_STEPS.length - 1, n + 1))), 1400);
     try {
       if (brief !== saved) await saveBrief(brief);
-      await api.setTargetSeconds(talkId, target);
-      await api.generateTalk(talkId, { transcript: brief, target_seconds: target });
+      await api.generateTalk(talkId, {
+        transcript: brief,
+        target_seconds: profile.target_seconds,
+        profile,
+        key_terms: terms,
+        language: talkLanguage(brief),
+      });
       await useSessions.getState().openSession(talkId);
       navigate(`/talk/${talkId}/draft`);
     } catch (e) {
@@ -110,14 +117,7 @@ export function Prepare({ detail }: { detail: SessionDetail }): React.ReactEleme
           <p style={{ fontSize: 17, color: "var(--ink)" }}>Ennam listens for four things. Say them in any order, in any language.</p>
           <ul className="hints"><li>What the talk is for</li><li>Who will listen</li><li>How long it should be</li><li>Anything it must include</li></ul>
           {!brief && <p className="example">“{EXAMPLE}”</p>}
-          {brief && !readOnly && (
-            <div>
-              <div className="subh"><h3>How long</h3><span className="faint" style={{ fontSize: 13 }}>At a calm pace</span></div>
-              <div className="seg" role="group" aria-label="Length">
-                {LENGTHS.map((s) => <button type="button" key={s} className={target === s ? "on" : ""} aria-pressed={target === s} onClick={() => setTarget(s)}>{fmt(s)}</button>)}
-              </div>
-            </div>
-          )}
+          {brief && !readOnly && <ProfileChips profile={profile} onProfile={setProfile} terms={terms} onTerms={setTerms} />}
           {drafting !== null && (
             <div className="drafting thread">
               {DRAFT_STEPS.slice(0, drafting).map((s) => <div className="part done" key={s}><span className="knot" />{s}</div>)}
@@ -137,6 +137,18 @@ export function Prepare({ detail }: { detail: SessionDetail }): React.ReactEleme
       </section>
     </div>
   );
+}
+
+/** The must-say terms sent with the last draft, kept in the brief's meta (docs/ARCHITECTURE.md §4). */
+function savedTerms(detail: SessionDetail): string[] {
+  const meta = detail.messages.find((m) => m.kind === "transcript")?.meta_json;
+  if (!meta) return [];
+  try {
+    const terms = (JSON.parse(meta) as { key_terms?: unknown }).key_terms;
+    return Array.isArray(terms) ? terms.filter((t): t is string => typeof t === "string") : [];
+  } catch {
+    return [];
+  }
 }
 
 function BriefBody({ readOnly, mode, saved, text, setText, editing, setEditing, onSave }: {

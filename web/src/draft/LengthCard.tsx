@@ -16,6 +16,11 @@ export function LengthCard({ flow }: { flow: Flow }): React.ReactElement {
           <s style={{ left: `${Math.round((f.target / max) * 100)}%` }} title="Target" />
         </div>
       )}
+      {f.target && !f.fits && (
+        <p className="faint" style={{ fontSize: 14, marginTop: 8 }}>
+          About {fmt(f.secs)} at a calm pace, {f.off > 0 ? "longer" : "shorter"} than your {fmt(f.target)} target. Say “make it {f.off > 0 ? "shorter" : "longer"}”.
+        </p>
+      )}
     </div>
   );
 }
