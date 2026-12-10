@@ -365,6 +365,18 @@ done ──► score (finals + any last interim) ──► report
 - **Filler chip:** when the filler count rises, show `Filler: "um" ×2` at the top of the teleprompter for 1.3 s.
 - **Status chip** (`aria-live="polite"`): "Starting…", "Listening", "Paused", "Didn't catch that. Keep going." (while `lost ≥ 5` for 3 s), and on fallback the reason in §4.
 
+### 7.1 "You are here" follows your voice (`follow.ts`, hybrid only)
+
+*Added 10 Dec, after the developer's mic test: the browser's recogniser confirms a word only after hearing the next one or two, so gold trailed the voice by 1 to 3 words.*
+
+- **Syllables, heard on the device:** in hybrid, the recorder hands each block of audio to a `SyllableCounter`: 10 ms loudness frames, smoothed; a syllable is a rise of `RISE_DB = 6` dB out of a dip, at least 12 dB above the room and `MIN_GAP_MS = 130` after the last one. On a synthetic reading of the demo talk it counted 244 syllables against about 243 by spelling.
+- **The marker:** on every recogniser update, Ennam notes the syllables heard up to `RECOGNISER_LAG_MS = 700` ms ago (the recogniser's usual delay). Syllables after that move "You are here" on through the words still to confirm, a word once half its syllables (`syllablesOf`, vowel groups) are heard, at most `MAX_LEAD = 3` words ahead (`leadPosition`).
+- **Gold still waits for the recogniser.** Words the marker passes stay white until heard.
+- **Silence moves nothing:** no syllables, no lead. Sounds during the countdown and before a resume don't count.
+- **Going back to re-read a line:** the matcher keeps "You are here" at your next new word while you repeat words already said (nothing turns red), and moves on when you pass it. While heard words can't be placed (`lost > 0`), the lead is held, so repeated syllables don't push the marker ahead.
+- `?follow=off` turns it off, to compare. `?debug=1` shows `lead n`.
+- **Limits:** syllables are counted from loudness, so noise can add one and a soft syllable can be missed; the marker corrects itself with each word the recogniser confirms. The thresholds are first guesses, tuned on a synthetic voice.
+
 **Controls** (as in the mock)
 - **Left:** "Back to Flow" before starting; "Restart" after.
 - **Centre:** a round marigold Start/Pause button. Space toggles it.

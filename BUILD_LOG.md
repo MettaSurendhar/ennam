@@ -480,6 +480,20 @@ Now we were able to see the gaps. Now we were able to play viewers and play the 
   - The HUD's pace counts from the first word said.
   - Playwright: the check on the timeline's part dots now checks the progress bar (the timeline was removed at the developer's request).
 - **Checked:** web typecheck ✓ · web tests 128 ✓ · build ✓ · Playwright 35/35 ✓ · a screenshot of the stage mid-run at 1366×768: the whole box, controls included, fits ✓.
+- **Answered:** the remaining delay is the recogniser's own (the matcher sits at the last word heard). Proposed: "You are here" follows the speaker's syllables, heard on the device, at most 2 to 3 words ahead; gold still waits for the recogniser; `?follow=off` to compare.
+- **Said (next):** "this approach, what you're recommending, might work, so we can try it out once and check whether this works properly, and we can compare with.
+
+The other thing to mention is that, while rehearsing, the user might accidentally stop at a point, like a second word of the line, and you want to start from the first word again. This seems to mean that the marker has to make sure that, when the user starts from the first word (which is already highlighted by the time) and goes to the second word, and then goes to the next word, the marker has to stay at the second word and move along with the user, I guess.
+
+Or else, the marker can still go to the first word and then move along. I don't know which one would work. Think about this along with the implementation."
+- **Checked first:** the matcher already handles going back: for "every class every class in our", "You are here" stays on "in", nothing turns red, and it moves on at "in our". Kept: the marker means "your next new word"; jumping back would un-gold words already said.
+- **Changed:**
+  - `follow.ts`: `SyllableCounter` (loudness rises), `syllablesOf` (vowel groups), `leadPosition` (half a word's syllables passes it, at most 3 words ahead).
+  - Hybrid: the recorder taps its audio to the counter; on each recogniser update the lead counts syllables since 700 ms ago; the lead is held while heard words can't be placed (a re-read); countdown and resume reset it. `?follow=off` to compare; `?debug=1` shows the lead.
+  - Thresholds tuned on the Windows-voice reading of the demo talk: 288 syllables counted at first against about 243 by spelling; with a 6 dB rise and 130 ms apart, about 244.
+  - Tests: `follow.test.ts` 7.
+  - Docs: REHEARSAL §7.1 (new).
+- **Checked:** web typecheck ✓ · web tests 135 ✓ · build ✓ · Playwright 35/35 ✓. Not checked: following a real voice (needs the mic).
 
 <!-- Template for each step:
 ### R3 <id>: <summary>

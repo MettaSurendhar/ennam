@@ -70,6 +70,7 @@ export function Stage({ talkId, flow, brief, focusSegmentId }: Props): React.Rea
     script,
     mode,
     engine,
+    follow: query.get("follow") !== "off",
     terms: keyTerms,
     painter: () => painterRef.current,
     onListened,
@@ -185,7 +186,7 @@ export function Stage({ talkId, flow, brief, focusSegmentId }: Props): React.Rea
         {listen.count && <div className="countdown" role="status" aria-live="assertive">{listen.count}</div>}
         {debug && (
           <div className="debug" aria-hidden="true">
-            next “{script.words[m?.pos ?? 0]?.raw ?? "(end)"}” · word {m?.pos ?? 0}/{script.words.length} · unplaced {m?.lost ?? 0} · spoken {m?.spoken ?? 0} · {engine === "groq" ? clipLine(listen.clips()) : engine === "deepgram" ? `deepgram · lag ${lagLine(listen.lag())}` : `${engine} · sessions ${listen.sessions()}`}<br />
+            next “{script.words[m?.pos ?? 0]?.raw ?? "(end)"}” · word {m?.pos ?? 0}/{script.words.length} · unplaced {m?.lost ?? 0} · spoken {m?.spoken ?? 0} · {engine === "groq" ? clipLine(listen.clips()) : engine === "deepgram" ? `deepgram · lag ${lagLine(listen.lag())}` : `${engine} · sessions ${listen.sessions()}${engine === "hybrid" ? ` · lead ${listen.lead()}` : ""}`}<br />
             heard: {listen.heard.split(" ").slice(-8).join(" ") || "–"}
           </div>
         )}
