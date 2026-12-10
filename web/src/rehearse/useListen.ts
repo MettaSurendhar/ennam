@@ -35,8 +35,11 @@ const COUNTDOWN: [string, number][] = [["3", 0], ["2", 1000], ["1", 2000], ["Go"
 const LIVE_AT_MS = 3600;
 const END_QUIET_MS = 2000; // on the last line, this long with nothing new heard ends the run
 
-/** A finished listening run: the match, the review, and the speaking time in seconds. */
-export type ListenResult = Reviewed & { secs: number };
+/**
+ * A finished listening run: the match, the review, the speaking time in seconds, and the recording
+ * (Deepgram only) for "Play yours" in the report. The recording lives in memory only.
+ */
+export type ListenResult = Reviewed & { secs: number; audio: Int16Array | null };
 // During the run, a word not heard yet stays white: missed words are shown in the report.
 const liveStates = (states: WordState[]): WordState[] => states.map((s) => (s === "bad" ? "up" : s));
 
@@ -68,6 +71,7 @@ export function useListen(options: Options) {
     listener: null as Listener | null,
     clipStats: null as (() => ClipStats) | null,
     recording: null as { chunks: () => ArrayBuffer[]; discard: () => void } | null,
+    lag: null as (() => number | null) | null,
     terms: [] as string[],
     tracker: null as RunTracker | null,
     match: null as MatchResult | null,
@@ -185,16 +189,16 @@ export function useListen(options: Options) {
 
   // With a recording (Deepgram), the careful pass judges the run; if it fails, the live words do.
   // Groq's words arrive a clip at a time, so their times can't show pauses or pace: not judged.
-  async function review(live: MatchResult): Promise<Reviewed> {
+  async function review(live: MatchResult): Promise<Reviewed & { audio: Int16Array | null }> {
     const r = run.current;
     const { script, engine } = opts.current;
-    const fromLive = (): Reviewed => reviewLive(script, live, r.saidAt, engine !== "groq");
+    const fromLive = (): Reviewed & { audio: null } => ({ ...reviewLive(script, live, r.saidAt, engine !== "groq"), audio: null });
     const chunks = r.recording?.chunks() ?? [];
     if (!chunks.length) return fromLive();
     try {
       const pcm = joinPcm(chunks);
       const { words } = await api.transcribeRun(new Blob([encodePcmWav(pcm)], { type: "audio/wav" }), r.terms);
-      return words.length ? reviewPass(script, words, pcm, matchOptions()) : fromLive();
+      return words.length ? { ...reviewPass(script, words, pcm, matchOptions()), audio: pcm } : fromLive();
     } catch {
       return fromLive();
     } finally {
@@ -238,12 +242,14 @@ export function useListen(options: Options) {
       };
       r.clipStats = null;
       r.recording = null;
+      r.lag = null;
       const engine = opts.current.engine;
       if (engine === "deepgram") {
         r.terms = vocabulary(script, opts.current.terms);
         const deepgram = createDeepgramListener({ terms: r.terms, ...handlers });
         r.listener = deepgram;
         r.recording = { chunks: deepgram.recording, discard: deepgram.discard };
+        r.lag = deepgram.lag;
       } else if (engine === "groq") {
         const groq = createGroqListener({ terms: opts.current.terms, ...handlers });
         r.listener = groq;
@@ -316,8 +322,10 @@ export function useListen(options: Options) {
   const peek = (): MatchResult | null => run.current.match;
   /** For the ?debug=1 readout: how many recognition sessions this run used (words can fall in the gaps). */
   const sessions = (): number => run.current.sessions;
+  /** For the ?debug=1 readout with Deepgram: how far the last word heard is behind your voice. */
+  const lag = (): number | null => run.current.lag?.() ?? null;
   /** For the ?debug=1 readout with ?stt=groq: clips sent, still waiting, and the last round trip. */
   const clips = (): ClipStats | null => run.current.clipStats?.() ?? null;
 
-  return { phase, count, status, hud, filler, heard, start, pause, resume, stop: () => void finish(), reset, peek, sessions, clips };
+  return { phase, count, status, hud, filler, heard, start, pause, resume, stop: () => void finish(), reset, peek, sessions, clips, lag };
 }

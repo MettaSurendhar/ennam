@@ -86,6 +86,12 @@ export class LiveTranscript {
     return changed;
   }
 
+  /** The end of the last word in a results message (ms), or null: for measuring the lag. */
+  lastEndMs(message: unknown): number | null {
+    const words = wordsOf(message);
+    return words?.length ? words[words.length - 1]!.endMs : null;
+  }
+
   text(): string {
     return [...this.finals, ...this.guess].map((w) => w.word).join(" ");
   }

@@ -15,6 +15,8 @@ export type FinishedRun = {
   delivery: DeliveryResult;
   /** How the run was judged, word by word. Memory only: never saved. */
   review?: RunReview;
+  /** The run's recording (Deepgram only), for "Play yours". Memory only: never saved, and replaced by the next run. */
+  audio?: Int16Array | null;
   focusSegmentId: string | null;
   focusLabel: string;
   secs: number;

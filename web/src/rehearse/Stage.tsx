@@ -14,6 +14,7 @@ import type { ClipStats } from "./groqListener";
 import { useEngine } from "./engine";
 import { useListen, type ListenResult, type Mode } from "./useListen";
 
+const lagLine = (ms: number | null): string => (ms === null ? "–" : `${(ms / 1000).toFixed(1)} s`);
 const clipLine = (c: ClipStats | null): string =>
   c ? `groq · clips ${c.clips} · waiting ${c.waiting} · last ${c.lastMs ?? "–"} ms` : "groq";
 
@@ -47,7 +48,7 @@ export function Stage({ talkId, flow, brief, focusSegmentId }: Props): React.Rea
     return () => { painterRef.current = null; };
   }, [script]);
 
-  const onListened = ({ match, secs, delivery, review }: ListenResult): void => {
+  const onListened = ({ match, secs, delivery, review, audio }: ListenResult): void => {
     if (match.spoken === 0) {
       toast("Ennam didn't hear any words, so there's nothing to score. Check the microphone and try again.");
       listen.reset();
@@ -60,7 +61,7 @@ export function Stage({ talkId, flow, brief, focusSegmentId }: Props): React.Rea
       elapsedSec: secs, targetSec: focus ? null : targetSec, keyTerms, focus: Boolean(focus),
       prevScore: previous, lang: talkLanguage(brief),
     });
-    finishRun({ talkId, report, script, delivery, review, focusSegmentId: focus?.id ?? null, focusLabel: focus ? `part ${focusIndex + 1}, ${focus.title}` : "", secs });
+    finishRun({ talkId, report, script, delivery, review, audio, focusSegmentId: focus?.id ?? null, focusLabel: focus ? `part ${focusIndex + 1}, ${focus.title}` : "", secs });
     navigate(`/talk/${talkId}/report`);
   };
 
@@ -184,7 +185,7 @@ export function Stage({ talkId, flow, brief, focusSegmentId }: Props): React.Rea
         {listen.count && <div className="countdown" role="status" aria-live="assertive">{listen.count}</div>}
         {debug && (
           <div className="debug" aria-hidden="true">
-            next “{script.words[m?.pos ?? 0]?.raw ?? "(end)"}” · word {m?.pos ?? 0}/{script.words.length} · unplaced {m?.lost ?? 0} · spoken {m?.spoken ?? 0} · {engine === "groq" ? clipLine(listen.clips()) : engine === "deepgram" ? "deepgram" : `sessions ${listen.sessions()}`}<br />
+            next “{script.words[m?.pos ?? 0]?.raw ?? "(end)"}” · word {m?.pos ?? 0}/{script.words.length} · unplaced {m?.lost ?? 0} · spoken {m?.spoken ?? 0} · {engine === "groq" ? clipLine(listen.clips()) : engine === "deepgram" ? `deepgram · lag ${lagLine(listen.lag())}` : `sessions ${listen.sessions()}`}<br />
             heard: {listen.heard.split(" ").slice(-8).join(" ") || "–"}
           </div>
         )}

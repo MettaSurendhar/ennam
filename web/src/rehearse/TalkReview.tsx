@@ -1,7 +1,10 @@
 // The whole talk, marked (REHEARSAL.md §8.1): after the run, every part is shown with what went
 // wrong in red — missed words, rushed pauses, rushed slow phrases, unstressed bold words, and a
-// part's pace — and each mark is listed under its part with the number it was judged on.
+// part's pace. Missed words and pace are listed under the part; every line not said as marked gets
+// its own card (§8.2), with its numbers, your pitch line, and your voice beside a model's.
 import { PAUSE_MIN_MS, SLOW_RATIO } from "./delivery";
+import { LineCoach, lineIssues } from "./LineCoach";
+import { MONOTONE_ST, STRESS_ST, TRAIL_DB } from "./prosody";
 import { heardInstead, STRESS_DB } from "./review";
 import type { FinishedRun } from "./runs";
 
@@ -21,12 +24,10 @@ function marksOf(run: FinishedRun): Marks {
   return { missed, slow, stress, pauses };
 }
 
-/** The notes under one part: each red mark, with what it was judged on. */
+/** The notes under one part: its pace, and the words missed. */
 function partNotes(run: FinishedRun, seg: number): string[] {
   const words = run.script.words;
   const g = run.script.segs[seg]!;
-  const inPart = (i: number): boolean => i >= g.start && i < g.end;
-  const text = (a: number, b: number): string => words.slice(a, b + 1).map((w) => w.raw).join(" ").replace(/[.,;:!?]+$/, "");
   const review = run.review;
   const notes: string[] = [];
   const pace = review?.pace.find((p) => p.segmentId === g.segmentId)?.wpm ?? null;
@@ -40,21 +41,6 @@ function partNotes(run: FinishedRun, seg: number): string[] {
     const states = words.map((_, i) => (slip.words.includes(i) ? "bad" : "ok"));
     const heard = review?.source === "pass" ? heardInstead(review.times, states, review.heard, a, b) : "";
     notes.push(`Missed: “${slip.text}”${heard ? `. Heard instead: “${heard}”` : ". Not heard"}.`);
-  }
-  for (const p of run.delivery.pauses) {
-    if (p.status !== "rushed" || !inPart(p.mark.after)) continue;
-    notes.push(`Pause after “${text(p.mark.after, p.mark.after)}”: ${p.gapMs === null ? "none" : secs1(Math.max(0, p.gapMs))}. A full pause needs ${secs1(PAUSE_MIN_MS)}.`);
-  }
-  for (const s of run.delivery.slows) {
-    if (s.status !== "rushed" || s.ratio === null || !inPart(s.mark.start)) continue;
-    const pct = Math.round((s.ratio - 1) * 100);
-    const said = pct >= 0 ? `${pct}% slower than your usual pace` : `${-pct}% faster than your usual pace`;
-    notes.push(`Slow phrase “${text(s.mark.start, s.mark.end)}”: ${said}. It needs ${Math.round((SLOW_RATIO - 1) * 100)}% slower.`);
-  }
-  for (const s of review?.stress ?? []) {
-    if (s.status !== "rushed" || s.db === null || !inPart(s.mark.start)) continue;
-    const said = s.db >= 0 ? `${s.db} dB louder than the rest of its line` : `${-s.db} dB quieter than the rest of its line`;
-    notes.push(`Stress on “${text(s.mark.start, s.mark.end)}”: ${said}. It needs ${STRESS_DB} dB louder.`);
   }
   return notes;
 }
@@ -77,6 +63,11 @@ export function TalkReview({ run }: { run: FinishedRun }): React.ReactElement {
       </div>
       {script.segs.map((g, si) => {
         const notes = partNotes(run, si);
+        const coached = g.lines.flatMap((line) => {
+          const prosody = run.review?.lines?.find((l) => l.words[0] === line.words[0]);
+          const issues = lineIssues(run, line.words, prosody);
+          return issues.length ? [{ words: line.words, issues, prosody }] : [];
+        });
         const pace = run.review?.pace.find((p) => p.segmentId === g.segmentId)?.wpm ?? null;
         const offPace = pace !== null && (pace < PACE_LOW || pace > PACE_HIGH);
         return (
@@ -101,9 +92,9 @@ export function TalkReview({ run }: { run: FinishedRun }): React.ReactElement {
                 );
               })}
             </div>
-            {notes.length > 0
-              ? <ul className="rv-notes">{notes.map((n, k) => <li key={k}>{n}</li>)}</ul>
-              : <p className="rv-clean">Clean: every word said, and every mark held that could be judged.</p>}
+            {notes.length > 0 && <ul className="rv-notes">{notes.map((n, k) => <li key={k}>{n}</li>)}</ul>}
+            {coached.map((c) => <LineCoach key={c.words[0]} run={run} words={c.words} issues={c.issues} prosody={c.prosody} />)}
+            {notes.length === 0 && coached.length === 0 && <p className="rv-clean">Clean: every word said, and every mark held that could be judged.</p>}
           </div>
         );
       })}
@@ -124,7 +115,9 @@ export function ScoringNote({ stressJudged }: { stressJudged: boolean }): React.
         <li><strong>Timing (15):</strong> your speaking time against the talk's target. Full marks within 15%, 0 at 50% off.</li>
         <li><strong>Pauses (not scored):</strong> at each dot, the silence from the end of the line to the start of the next. {secs1(PAUSE_MIN_MS)} or more is held.</li>
         <li><strong>Slow phrases (not scored):</strong> time per word across the phrase against your usual time per word in this run. At least {Math.round((SLOW_RATIO - 1) * 100)}% slower is held.</li>
-        <li><strong>Stress (not scored):</strong> {stressJudged ? `each bold word's loudness against the other words on its line. ${STRESS_DB} dB or more louder is stressed.` : "judged from the recording when Ennam listens through Deepgram. With the browser's listening there is no recording, so it isn't judged."}</li>
+        <li><strong>Stress (not scored):</strong> {stressJudged ? `each bold word against the other words on its line: ${STRESS_DB} dB louder or ${STRESS_ST} semitones higher is stressed.` : "judged from the recording when Ennam listens through Deepgram. With the browser's listening there is no recording, so it isn't judged."}</li>
+        <li><strong>Flat lines (not scored):</strong> {stressJudged ? `how far your pitch moves across a line (from its 10th to its 90th percentile). Less than ${MONOTONE_ST} semitones is flat.` : "judged from the recording, with Deepgram."}</li>
+        <li><strong>Trailing off (not scored):</strong> {stressJudged ? `a sentence's last word ${TRAIL_DB} dB or more quieter than the rest of its line.` : "judged from the recording, with Deepgram."}</li>
       </ul>
     </details>
   );

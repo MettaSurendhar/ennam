@@ -1,0 +1,134 @@
+// Modulation from the run's recording (REHEARSAL.md §8.2). Pure: no DOM, no network.
+// Pitch is tracked with a small YIN detector on 8 kHz audio (a speaking voice sits between 75 and
+// 400 Hz). With each word's time from the careful pass, every line gets its pitch range (a flat
+// line is monotone), its last word's loudness (trailing off), and a pitch line to draw.
+import type { WordTimes } from "./wordTimes";
+import type { Script, WordState } from "./types";
+
+export const MONOTONE_ST = 3; // a line whose pitch moves less than this (10th to 90th percentile) is flat
+export const TRAIL_DB = 6; // a sentence's last word this much quieter than the rest of its line trails off
+export const STRESS_ST = 1.5; // a bold word this much higher than its line is stressed (or STRESS_DB louder)
+
+const IN_RATE = 16_000;
+const RATE = 8_000;
+const FRAME = 240; // 30 ms
+const HOP = 160; // 20 ms
+const MIN_HZ = 75;
+const MAX_HZ = 400;
+const YIN_THRESHOLD = 0.15;
+const MIN_RMS = 0.01;
+const MIN_LINE_WORDS = 5;
+const MIN_VOICED_FRAMES = 10;
+const CONTOUR_POINTS = 120;
+
+/** Pitch every 20 ms in semitones above 100 Hz, or null where there's no voice. */
+export type PitchTrack = { hopMs: number; st: (number | null)[] };
+
+export function pitchTrack(pcm: Int16Array): PitchTrack {
+  const n = Math.floor(pcm.length / 2);
+  const x = new Float32Array(n);
+  for (let i = 0; i < n; i++) x[i] = (pcm[2 * i]! + pcm[2 * i + 1]!) / 65536;
+  const minTau = Math.floor(RATE / MAX_HZ);
+  const maxTau = Math.ceil(RATE / MIN_HZ);
+  const d = new Float32Array(maxTau + 1);
+  const st: (number | null)[] = [];
+  for (let at = 0; at + FRAME + maxTau <= n; at += HOP) {
+    let energy = 0;
+    for (let k = 0; k < FRAME; k++) energy += x[at + k]! ** 2;
+    if (Math.sqrt(energy / FRAME) < MIN_RMS) { st.push(null); continue; }
+    // Cumulative mean normalised difference, lag by lag. The period is the bottom of the first dip
+    // under the threshold, so the search stops as soon as that dip turns back up.
+    let running = 0;
+    let tau = -1;
+    for (let t = 1; t <= maxTau; t++) {
+      let sum = 0;
+      for (let k = 0; k < FRAME; k++) { const diff = x[at + k]! - x[at + k + t]!; sum += diff * diff; }
+      running += sum;
+      d[t] = running > 0 ? (sum * t) / running : 1;
+      if (tau < 0) { if (t >= minTau && d[t]! < YIN_THRESHOLD) tau = t; }
+      else if (d[t]! < d[tau]!) tau = t;
+      else break;
+    }
+    if (tau < 0) { st.push(null); continue; }
+    st.push(12 * Math.log2(RATE / tau / 100));
+  }
+  return { hopMs: (HOP / RATE) * 1000, st };
+}
+
+/** The pitch values heard between two times (ms). */
+export function pitchIn(track: PitchTrack, fromMs: number, toMs: number): number[] {
+  const a = Math.max(0, Math.floor(fromMs / track.hopMs));
+  const b = Math.min(track.st.length, Math.ceil(toMs / track.hopMs));
+  const out: number[] = [];
+  for (let i = a; i < b; i++) { const v = track.st[i]; if (v !== null && v !== undefined) out.push(v); }
+  return out;
+}
+
+const quantile = (xs: number[], q: number): number => {
+  const s = [...xs].sort((a, b) => a - b);
+  return s[Math.min(s.length - 1, Math.max(0, Math.round(q * (s.length - 1))))]!;
+};
+export const median = (xs: number[]): number => quantile(xs, 0.5);
+
+/** Loudness of a stretch of 16 kHz PCM, in dB (relative). */
+export function levelDb(pcm: Int16Array, startMs: number, endMs: number): number | null {
+  const a = Math.max(0, Math.floor((startMs * IN_RATE) / 1000));
+  const b = Math.min(pcm.length, Math.ceil((endMs * IN_RATE) / 1000));
+  if (b - a < IN_RATE / 100) return null; // under 10 ms
+  let sum = 0;
+  for (let k = a; k < b; k++) sum += (pcm[k]! / 32768) ** 2;
+  const rms = Math.sqrt(sum / (b - a));
+  return rms > 0 ? 20 * Math.log10(rms) : null;
+}
+
+export type LineProsody = {
+  seg: number;
+  /** Script word indices of the line. */
+  words: number[];
+  startMs: number;
+  endMs: number;
+  /** Pitch range in semitones (10th to 90th percentile), and whether that's flat. */
+  rangeSt: number;
+  monotone: boolean;
+  /** How much quieter the sentence's last word was than the rest of the line (dB), when it trailed off. */
+  trailDb: number | null;
+  /** The pitch line to draw: x from 0 to 1 across the line, y in semitones (null: no voice). */
+  contour: { x: number; st: number | null }[];
+  /** Where each word sits on the pitch line, from 0 to 1. */
+  spans: { i: number; from: number; to: number }[];
+};
+
+/** Each line said with enough words and voice to judge. */
+export function lineProsody(script: Script, times: WordTimes, states: WordState[], pcm: Int16Array, track: PitchTrack): LineProsody[] {
+  const out: LineProsody[] = [];
+  script.segs.forEach((g, seg) => {
+    for (const line of g.lines) {
+      const timed = line.words.filter((i) => states[i] === "ok" && times.saidAt[i] !== undefined && times.endAt[i] !== undefined);
+      if (timed.length < MIN_LINE_WORDS) continue;
+      const startMs = times.saidAt[timed[0]!]!;
+      const endMs = times.endAt[timed[timed.length - 1]!]!;
+      const pitch = pitchIn(track, startMs, endMs);
+      if (endMs <= startMs || pitch.length < MIN_VOICED_FRAMES) continue;
+      const rangeSt = Math.round((quantile(pitch, 0.9) - quantile(pitch, 0.1)) * 10) / 10;
+      const last = line.words[line.words.length - 1]!;
+      let trailDb: number | null = null;
+      if (/[.!?]$/.test(script.words[last]!.raw) && timed.includes(last)) {
+        const lastDb = levelDb(pcm, times.saidAt[last]!, times.endAt[last]!);
+        const others = timed.filter((i) => i !== last).flatMap((i) => { const l = levelDb(pcm, times.saidAt[i]!, times.endAt[i]!); return l === null ? [] : [l]; });
+        const drop = lastDb !== null && others.length ? median(others) - lastDb : 0;
+        if (drop >= TRAIL_DB) trailDb = Math.round(drop * 10) / 10;
+      }
+      const span = endMs - startMs;
+      const step = Math.max(1, Math.ceil(span / track.hopMs / CONTOUR_POINTS));
+      const contour: LineProsody["contour"] = [];
+      for (let f = Math.floor(startMs / track.hopMs); f * track.hopMs < endMs; f += step) {
+        contour.push({ x: (f * track.hopMs - startMs) / span, st: track.st[f] ?? null });
+      }
+      out.push({
+        seg, words: line.words, startMs, endMs, rangeSt, monotone: rangeSt < MONOTONE_ST, trailDb, contour,
+        spans: timed.map((i) => ({ i, from: (times.saidAt[i]! - startMs) / span, to: (times.endAt[i]! - startMs) / span })),
+      });
+    }
+  });
+  return out;
+}

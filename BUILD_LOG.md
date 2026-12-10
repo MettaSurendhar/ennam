@@ -405,6 +405,27 @@ Will this approach simplify and give us a better result? First, answer me."
   - **Docs:** REHEARSAL intro, principles, §4.2, §6.1 row 3 (removed), §6.2, §7, §8.1 (new), §10, §11; ARCHITECTURE diagram.
 - **Checked:** server typecheck ✓ · server tests 44 ✓ · web typecheck ✓ · web tests 117 ✓ · build ✓ · Playwright 33/33 ✓ (no key, so the browser engine) · Docker image builds ✓. Not checked: a real Deepgram run with the careful pass, which needs the developer's mic.
 
+### R3 trial: the stage lags, and modulation
+- **Said:** "it's working, but still, the UI is not following the user at the pace.
+
+We're able to find the report page UI changes, which are good, but still not sure whether the flow and stress are properly judged or not. This is because, for a few lines, I am speaking in a way that might not be engaging or that might not be the exact flow or the exact modulation needed during a presentation talk.
+
+The thing is, the rehearsal component has to find out, "Okay, here, this modulation is not good." Better, what we can do is point out the modulation and have the voice recorded, or, whether it is in memory, that particular clip where the modulation is wrong can be played and shown as, "Okay, this modulation is not correct, and can play a modulation for the user to follow."
+
+It is like what is wrong in the modulation and what is the correct way to do it. Two voice clips can be there in the report so that the user can do that, but for this, should be able to find out the mistakes in the modulations. That is critical."
+- **Answered:** a plan: measure the lag, then a hybrid if needed; pitch, monotone and trailing-off checks; "Play yours" and "Play a model" (Deepgram Aura-2) per flagged line.
+- **Said (next):** "Before starting on this plan, I wanted to clarify: what is the other way that we can implement that "play yours, play a model"? The pitch line and the engaging threshold, which I mentioned earlier, can be done. Is there a way? I want you to look through all the options and let me know if there is a way or not."
+- **Answered:** options for the model voice (Gemini TTS, Google Cloud TTS, Azure, Deepgram Aura-2, ElevenLabs, the browser's voice, Kokoro), for "Play yours" (memory or this device), and for judging (Ennam's own measures, Gemini listening, Azure prosody). Recommended: Ennam measures pitch, stress and trailing off itself; "Play yours" from memory; "Play a model" with Gemini TTS, and the browser's voice without a key.
+- **Said (next):** "we can proceed with the recommendations you gave, and just let me know what you need from my side related to Gemini TTS, API keys, or something else. We'll start implementing your recommendations."
+- **Changed (on `r3/modulation`, from `r3/stt-deepgram`):**
+  - **Modulation from the recording** (`prosody.ts`): a YIN pitch tracker (8 kHz, 20 ms), flat lines (under 3 semitones), trailing off (last word 6 dB quieter), stress by pitch (1.5 semitones) or loudness (2 dB). About 0.3 s for 3 minutes.
+  - **A card per line not said as marked** (`LineCoach.tsx`): what was wrong, with numbers; your pitch line (SVG); "Play yours" from the in-memory recording; "Play a model".
+  - **Model voice** (`voices.ts`, `server/src/tts/gemini.ts`, `POST /api/tts/line`): Gemini TTS through the Interactions API, bold words in capitals and slow phrases in the style; the WAV is checked before it plays. Without a key, the browser's voice, piece by piece. New settings: `GEMINI_API_KEY`, `GEMINI_API_URL`, `GEMINI_TTS_MODEL`, `GEMINI_TTS_VOICE`.
+  - **Lag readout** in `?debug=1` with Deepgram.
+  - **Tests:** server 3 (`tts.test.ts`); web 8 (`prosody.test.ts`); Playwright: one more check in the pause test (the line's card, no "Play yours" without a recording, the browser voice without a key), and its copy assertion now reads "Hold it for 0.6 s or more".
+  - **Docs:** REHEARSAL §4.2, §6.2, §8.2 (new), §11; ARCHITECTURE; README; `.env.example`; `docker-compose.yml`.
+- **Checked:** server typecheck ✓ · server tests 47 ✓ · web typecheck ✓ · web tests 125 ✓ · build ✓ · Playwright 33/33 ✓ (no keys) · `/api/tts/line` returns `KEY_NOT_SET` with no key ✓. Not checked: a real Gemini voice (needs the developer's key) and the modulation checks on a real voice (needs the mic).
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"

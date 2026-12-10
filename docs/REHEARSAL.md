@@ -198,6 +198,7 @@ export function createListener(opts: {
   - Pause sends `Finalize` (the last words settle) and then `KeepAlive` every 4 s, since Deepgram closes a connection after about 12 s with no audio.
   - Stop sends `CloseStream` and waits up to 3 s for the last results, so the last words count in the score.
 - **Privacy line:** with Deepgram, the stage says that your voice streams from the browser to Deepgram, and that after Stop the run's recording goes once more, through this app's server, for a careful check (`DEEPGRAM_PRIVACY_LINE`).
+- **`?debug=1`** shows the lag: how far the end of the last word Deepgram sent back is behind the audio streamed so far.
 - **Cost of the pass:** Nova-3 pre-recorded is billed by the second, with key terms added on, so a run uses roughly twice its length in Deepgram minutes.
 - **Cost:** Deepgram gives $200 of free credit. Nova-3 streaming is billed by the second, with key terms added on.
 
@@ -303,7 +304,7 @@ Delivery is judged **after the run**, in the report (`delivery.ts`, `review.ts`)
 | ` // ` full pause (the marigold dot) | Both words around it are said | At least `PAUSE_MIN_MS = 600` ms from the end of the line to the start of the next (from first-heard times with the browser) | The dot red on the marked talk, with the measured gap; "How you said it": pauses held, the rushed ones in context, Practise this part |
 | `~slow~` phrase | The phrase and the word after it are said | Its time per word is at least `SLOW_RATIO = 1.15` × your usual (your usual leaves out breaths over 1 s; timed from the word before to the word after, unless a full pause sits between) | A red dashed line on the marked talk, with how much slower it was; slow phrases held, the rushed ones |
 | ` / ` short pause | Not judged | n/a | n/a |
-| `*stress*` | With a recording (Deepgram), every word of the bold phrase said, and 3 or more other words on its line timed | The phrase's loudness is at least `STRESS_DB = 2` dB above the median of the other words on its line (RMS over each word's span) | A red dotted line on the marked talk, with the measured dB; "Stress: n of m held". Without a recording: "Not judged". |
+| `*stress*` | With a recording (Deepgram), every word of the bold phrase said, and 3 or more other words on its line timed | The phrase is at least `STRESS_DB = 2` dB louder (RMS over each word's span) **or** `STRESS_ST = 1.5` semitones higher (median pitch) than the other words on its line | A red dotted line on the marked talk; the line's card gives both numbers; "Stress: n of m held". Without a recording: "Not judged". |
 
 - **The score formula doesn't change.** Delivery shows in the report only, and "How this is scored" says so.
 - The thresholds are first guesses. They get tuned with real-mic runs, and the numbers are logged in `BUILD_LOG.md`.
@@ -392,6 +393,24 @@ After the score, the report shows **"Your talk, marked"**: every part with its l
 Under each part, every red mark is listed with the number it was judged on: "Pause after "class": 0.3 s. A full pause needs 0.6 s.", "Slow phrase "…": 5% slower than your usual pace. It needs 15% slower.", "Stress on "…": 0.4 dB louder than the rest of its line. It needs 2 dB louder.", and for missed words what was heard in their place ("Heard instead: "mango d b""), from the careful pass. What was heard is kept in memory for this report only, never saved. A part with nothing wrong says so.
 
 The card says where its judgement came from: the careful pass on the recording, or what was heard during the run.
+
+### 8.2 Modulation, and two voices to compare (`prosody.ts`, `LineCoach.tsx`, `voices.ts`)
+
+*Added 10 Dec at the developer's request: the report must say where the modulation was wrong, and let you hear yours beside the right way.*
+
+**Measured from the recording** (Deepgram runs only; nothing leaves the browser for this):
+- **Pitch** is tracked every 20 ms with a small YIN detector on the recording, taken down to 8 kHz (75 to 400 Hz, in semitones above 100 Hz). About 0.3 s for a 3-minute run on a laptop.
+- **Flat line** (`MONOTONE_ST = 3`): a line of 5 or more timed words whose pitch, from its 10th to its 90th percentile, moves less than 3 semitones.
+- **Trailing off** (`TRAIL_DB = 6`): a line that ends a sentence, whose last word is 6 dB or more quieter than the median of its other words.
+- **Stress** now uses pitch or loudness (§6.2).
+- The thresholds are first guesses, to tune with real runs; they are named constants.
+
+**A card for every line not said as marked**, under its part in "Your talk, marked": the line, what was wrong with its number (flat, a bold word that didn't stand out, a rushed slow phrase, trailing off, no full pause at its dot), and:
+- **Your pitch line:** an SVG of the line's pitch, with the bold words shaded and named. The scale is at least 8 semitones, so a flat line looks flat.
+- **Play yours:** the line, cut from the run's recording (150 ms either side). The recording is kept **in memory only**, with the last run; the next run replaces it and a reload drops it. It is never saved or sent anywhere for this. Runs without a recording (the browser's listening) have no "Play yours".
+- **Play a model:** the line read as its marks ask.
+  - With `GEMINI_API_KEY`: `POST /api/tts/line` sends the line's text, bold words in capitals (Gemini stresses those), and the slow phrases, to Gemini TTS (the Interactions API, `gemini-3.8-flash-tts`, voice `Charon`). The style asks for "a confident presenter speaking to a live audience: clear, warm and varied in pitch, giving the words in capitals extra weight", and to speak slowly on the slow phrases. The server checks the reply is a WAV of a sensible length before playing it (`LLM_BAD_OUTPUT` otherwise). 20 lines a minute per client. Only the text is sent; nothing is stored or logged.
+  - Without a key, or if Gemini fails: the browser's own voice, piece by piece, bold words higher and a little slower, slow phrases slower. The card says it's the browser's voice.
 
 **"How this is scored"** (a closed `details` at the end of the report) lists every rule above in plain words: the five scored parts with their points, and the three delivery checks, which aren't scored.
 
@@ -512,4 +531,5 @@ Say these honestly if a judge asks.
 - **Word-by-word only:** paraphrasing turns words red. A key-points mode for leaders who paraphrase comes after the finale.
 - **Short content words** of 3 letters or fewer must be heard exactly ("app" heard as "up" turns red). Key-term words are always judged.
 - **Pronunciation isn't scored.** Ennam scores only what it can measure: words said, terms, pace, fillers and time.
-- **Delivery is judged after the run:** full pauses and slow phrases from word times, and stress from loudness, with Deepgram only (§6.2). Loudness is a rough measure of stress (pitch isn't measured), and the 2 dB threshold is a first guess to tune with real runs. Pronunciation isn't judged.
+- **Delivery is judged after the run:** full pauses and slow phrases from word times; stress, flat lines and trailing off from the recording's pitch and loudness, with Deepgram only (§6.2, §8.2). These are measurable signs, not a judgement of how engaging you are, and the thresholds are first guesses to tune with real runs. Pronunciation isn't judged.
+- **The model voice** is Gemini's, not a person's: it can't be told exactly how much to stress a word, and no Indian English accent is guaranteed.

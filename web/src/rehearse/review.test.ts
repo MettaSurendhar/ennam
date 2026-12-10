@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { encodePcmWav } from "./clip";
 import type { TimedWord } from "./deepgramResults";
-import { heardInstead, joinPcm, levelDb, partPace, reviewLive, reviewPass, speechSecs, stressMarks } from "./review";
+import { levelDb } from "./prosody";
+import { heardInstead, joinPcm, partPace, reviewLive, reviewPass, speechSecs, stressMarks } from "./review";
 import { buildScript } from "./script";
 import { matchHeard } from "./matcher";
 import { heardTokens } from "./normalize";

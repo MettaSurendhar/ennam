@@ -18,7 +18,7 @@ export function createDeepgramListener(opts: {
   onText: (text: string, finalText: string) => void;
   onState: (state: ListenState) => void;
   onError: (kind: ListenError, message: string) => void;
-}): Listener & { recording(): ArrayBuffer[]; discard(): void } {
+}): Listener & { recording(): ArrayBuffer[]; discard(): void; lag(): number | null } {
   let mic: Mic | null = null;
   let socket: WebSocket | null = null;
   let keepAlive: ReturnType<typeof setInterval> | null = null;
@@ -28,6 +28,8 @@ export function createDeepgramListener(opts: {
   let opened = false;
   const transcript = new LiveTranscript();
   let chunks: ArrayBuffer[] = []; // 16 kHz 16-bit PCM, exactly what was streamed
+  let sentMs = 0; // audio streamed so far
+  let heardToMs: number | null = null; // the end of the last word Deepgram has sent back
 
   const send = (data: string | ArrayBuffer): void => { if (socket?.readyState === WebSocket.OPEN) socket.send(data); };
   const control = (type: "KeepAlive" | "Finalize" | "CloseStream"): void => send(JSON.stringify({ type }));
@@ -57,6 +59,8 @@ export function createDeepgramListener(opts: {
     } catch {
       return;
     }
+    const end = transcript.lastEndMs(message);
+    if (end !== null) heardToMs = Math.max(heardToMs ?? 0, end);
     if (!transcript.apply(message)) return;
     opts.onText(transcript.text(), transcript.finalText());
   };
@@ -67,6 +71,7 @@ export function createDeepgramListener(opts: {
         if (!capturing) return;
         const pcm = toPcm16(samples);
         chunks.push(pcm);
+        sentMs += (samples.length / 16000) * 1000;
         send(pcm);
       });
     } catch (error) {
@@ -133,5 +138,6 @@ export function createDeepgramListener(opts: {
     },
     recording: () => chunks,
     discard: () => { chunks = []; },
+    lag: () => (heardToMs === null ? null : Math.max(0, sentMs - heardToMs)),
   };
 }

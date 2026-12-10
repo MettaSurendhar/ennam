@@ -6,6 +6,7 @@ import { readProviderConfig } from "./config.js";
 import type { EnnamDatabase } from "./db/index.js";
 import { createSessionsRouter } from "./routes/sessions.js";
 import { createSttRouter } from "./routes/stt.js";
+import { createTtsRouter } from "./routes/tts.js";
 import { ApiError, sendError } from "./lib/errors.js";
 import { deleteAsset } from "./db/repo/assets.js";
 
@@ -22,11 +23,13 @@ export function createApp(db: EnnamDatabase, dataDir: string): express.Express {
       version: "0.1.0",
       llm: { configured: providers.llmConfigured },
       stt: { groqConfigured: providers.groqSttConfigured, deepgramConfigured: providers.deepgramConfigured },
+      tts: { geminiConfigured: providers.geminiTtsConfigured },
       wispr: { configured: providers.wisprConfigured },
     });
   });
 
   app.use("/api/stt", createSttRouter());
+  app.use("/api/tts", createTtsRouter());
   app.use("/api/sessions", createSessionsRouter(db, dataDir));
 
   app.get("/api/assets/:id/file", (request, response) => {

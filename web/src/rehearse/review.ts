@@ -1,22 +1,24 @@
 // The review of a finished run (REHEARSAL.md §8.1). Pure: no DOM, no network.
 // With Deepgram, the run's recording is transcribed once more after Stop (the careful pass): every
-// word then has its time in the audio, and the audio itself shows which bold words were stressed.
+// word then has its time in the audio, and the audio itself shows modulation: which bold words were
+// stressed, which lines were flat, and which sentences trailed off (prosody.ts).
 // Without it (the browser's listening, or the pass failed), the live words and their arrival times
 // are used, and stress isn't judged.
 import { deliveryMarks, judgeDelivery, type DeliveryResult, type Judged } from "./delivery";
 import type { TimedWord } from "./deepgramResults";
 import { matchHeard, type MatchOptions } from "./matcher";
 import { heardTokens } from "./normalize";
+import { levelDb, lineProsody, median, pitchIn, pitchTrack, STRESS_ST, type LineProsody, type PitchTrack } from "./prosody";
 import type { MatchResult, Script, WordState } from "./types";
 import { WordClock, type WordTimes } from "./wordTimes";
 
-export const STRESS_DB = 2; // a stressed word: at least this much louder than its line's other words
+export const STRESS_DB = 2; // a stressed word: at least this much louder than its line's other words (or STRESS_ST higher)
 const MIN_COMPARE_WORDS = 3;
 const MIN_PACE_WORDS = 5;
-const PCM_RATE = 16_000;
 
 export type StressMark = { start: number; end: number };
-export type StressResult = { mark: StressMark; status: Judged; db: number | null };
+/** db: louder than the rest of its line; st: higher, in semitones (null when there was no voice to track). */
+export type StressResult = { mark: StressMark; status: Judged; db: number | null; st: number | null };
 export type PartPace = { segmentId: string; wpm: number | null };
 export type RunReview = {
   /** "pass": from the careful pass on the recording; "live": from what was heard during the run. */
@@ -24,6 +26,8 @@ export type RunReview = {
   times: WordTimes;
   /** null when stress can't be judged (no recording). */
   stress: StressResult[] | null;
+  /** Each line's modulation, from the recording; null without one. */
+  lines: LineProsody[] | null;
   pace: PartPace[];
   /** Speaking time, from the first word heard to the last; null when too little was heard. */
   speechSecs: number | null;
@@ -46,25 +50,8 @@ export function stressMarks(script: Script): StressMark[] {
   return marks;
 }
 
-/** Loudness of a stretch of 16 kHz PCM, in dB (relative). */
-export function levelDb(pcm: Int16Array, startMs: number, endMs: number): number | null {
-  const a = Math.max(0, Math.floor((startMs * PCM_RATE) / 1000));
-  const b = Math.min(pcm.length, Math.ceil((endMs * PCM_RATE) / 1000));
-  if (b - a < PCM_RATE / 100) return null; // under 10 ms
-  let sum = 0;
-  for (let k = a; k < b; k++) sum += (pcm[k]! / 32768) ** 2;
-  const rms = Math.sqrt(sum / (b - a));
-  return rms > 0 ? 20 * Math.log10(rms) : null;
-}
-
-const median = (xs: number[]): number => {
-  const s = [...xs].sort((x, y) => x - y);
-  const m = Math.floor(s.length / 2);
-  return s.length % 2 ? s[m]! : (s[m - 1]! + s[m]!) / 2;
-};
-
-/** Each bold phrase against the other words on its line: louder by STRESS_DB or more is "held". */
-export function judgeStress(script: Script, times: WordTimes, states: WordState[], pcm: Int16Array): StressResult[] {
+/** Each bold phrase against the other words on its line: STRESS_DB louder or STRESS_ST higher is "held". */
+export function judgeStress(script: Script, times: WordTimes, states: WordState[], pcm: Int16Array, track: PitchTrack): StressResult[] {
   const level = (i: number): number | null => {
     const a = times.saidAt[i];
     const b = times.endAt[i];
@@ -72,21 +59,23 @@ export function judgeStress(script: Script, times: WordTimes, states: WordState[
   };
   const lineOf = new Map<number, number[]>();
   for (const g of script.segs) for (const line of g.lines) for (const w of line.words) lineOf.set(w, line.words);
+  const pitchOf = (words: number[]): number[] => words.flatMap((i) => pitchIn(track, times.saidAt[i]!, times.endAt[i]!));
   return stressMarks(script).map((mark) => {
-    const open = { mark, status: "open" as Judged, db: null };
+    const open = { mark, status: "open" as Judged, db: null, st: null };
     const own: number[] = [];
     for (let i = mark.start; i <= mark.end; i++) {
       const l = level(i);
       if (l === null) return open;
       own.push(l);
     }
-    const others = (lineOf.get(mark.start) ?? []).filter((i) => !script.words[i]!.stress).flatMap((i) => {
-      const l = level(i);
-      return l === null ? [] : [l];
-    });
-    if (others.length < MIN_COMPARE_WORDS) return open;
-    const db = own.reduce((x, y) => x + y, 0) / own.length - median(others);
-    return { mark, status: db >= STRESS_DB ? "held" : "rushed", db: Math.round(db * 10) / 10 };
+    const plain = (lineOf.get(mark.start) ?? []).filter((i) => !script.words[i]!.stress && level(i) !== null);
+    if (plain.length < MIN_COMPARE_WORDS) return open;
+    const db = own.reduce((x, y) => x + y, 0) / own.length - median(plain.map((i) => level(i)!));
+    const ownPitch = pitchOf(Array.from({ length: mark.end - mark.start + 1 }, (_, k) => mark.start + k));
+    const linePitch = pitchOf(plain);
+    const st = ownPitch.length && linePitch.length ? median(ownPitch) - median(linePitch) : null;
+    const held = db >= STRESS_DB || (st !== null && st >= STRESS_ST);
+    return { mark, status: held ? "held" : "rushed", db: Math.round(db * 10) / 10, st: st === null ? null : Math.round(st * 10) / 10 };
   });
 }
 
@@ -128,13 +117,15 @@ export function reviewPass(script: Script, heard: TimedWord[], pcm: Int16Array, 
   const match = matchHeard(script.words, heardTokens(heard.map((w) => w.word).join(" ")), options);
   const times = new WordClock(script.words, options).update(heard);
   const delivery = judgeDelivery(deliveryMarks(script), times.saidAt, match.states, times.endAt);
+  const track = pitchTrack(pcm);
   return {
     match,
     delivery,
     review: {
       source: "pass",
       times,
-      stress: judgeStress(script, times, match.states, pcm),
+      stress: judgeStress(script, times, match.states, pcm, track),
+      lines: lineProsody(script, times, match.states, pcm, track),
       pace: partPace(script, times, match.states),
       speechSecs: speechSecs(times),
       heard,
@@ -148,7 +139,7 @@ export function reviewLive(script: Script, match: MatchResult, saidAt: (number |
   return {
     match,
     delivery: judgeDelivery(deliveryMarks(script), times.saidAt, match.states),
-    review: { source: "live", times, stress: null, pace: partPace(script, times, match.states), speechSecs: speechSecs({ saidAt, endAt: [] }), heard: [] },
+    review: { source: "live", times, stress: null, lines: null, pace: partPace(script, times, match.states), speechSecs: speechSecs({ saidAt, endAt: [] }), heard: [] },
   };
 }
 

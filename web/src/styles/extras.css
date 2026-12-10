@@ -73,3 +73,11 @@
 .rv-clean { margin: 0; font-size: 14px; color: var(--ink-3); }
 .rv-how ul { margin: 12px 0 0; padding-left: 20px; display: grid; gap: 8px; font-size: 14px; color: var(--ink-2); }
 .rv-how summary { cursor: pointer; }
+
+/* A line not said as marked (REHEARSAL.md §8.2) */
+.coach { display: grid; gap: 8px; margin-top: 4px; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line); }
+.coach-line { margin: 0; font-size: 15px; color: var(--ink); font-weight: 600; }
+.pitch { width: 100%; height: 90px; display: block; }
+.pitch-line { fill: none; stroke: var(--ennam); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.pitch-st { fill: var(--you-band); }
+.pitch-w { font-size: 11px; fill: var(--ink-2); }
