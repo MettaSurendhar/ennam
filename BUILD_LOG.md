@@ -496,6 +496,9 @@ The main issue is that the draft is not following the context, which means the c
 - **Found:** the :5317 dev server still held a cached resolution of `./Materials` to `prepare/materials.ts`, which was renamed to `materialFiles.ts` while it ran (Windows treats it and `Materials.tsx` as one name), so the app's script failed and only the first-paint hero showed. The code was fine: build and Playwright passed on a fresh server.
 - **Fixed:** restarted only this worktree's :5317 Vite server, with its cache cleared. A headless check: Home and Prepare render, the Material block shows, and the console has no errors. The developer's other servers were untouched.
 
+### R3 manual test on :5317: the fix dock and Hear
+- **Said** (with screenshots of a one-part fix, its change notice, and the Flow view): "here, for the fix, it is missing voice input. It's supposed to have voice input. Attach the first screenshot. For the changes, if I click a particular part (let's say I click part 2, story), and I type a fix, and then I click another part (part 4), then the earlier click (part 2) and its fix are missing. The fixture must support, or the user feedback component must support, multiple parts fixing, like multiple parts fix chips and their remarks, or their fix text or content from the user. Next thing is, once the fix is done, it is showing a small tooltip that shows that the change is done, but it is staying for a long time. It should not. It should just show, and it should itself vanish. Unless the user lays the mouse pointer on that particular tooltip, it should vanish. For the voice playing, for each word, there is an option to play the text or the content. Not able to pause or play that part, so should enable pause/play instead of a simple mic icon."
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"
