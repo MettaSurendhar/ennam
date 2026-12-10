@@ -590,6 +590,7 @@ Better take some time and plan this thing. Think as a UI/UX developer from this 
   - **Found:** a word's end, as heard, often runs on to the next word's start, so a pause measured from it reads about 0 s. The same stretch put silence into a line's last word, so it looked quieter: false "trailed off".
   - **Changed:** `trimToVoice` (`prosody.ts`) moves each word's end back to where the voice stops in the recording, before anything is judged. Docs: REHEARSAL §8.2.
   - **Tests:** `pauses.test.ts`, 4: silences of 0.2, 0.8 and 1.5 s at a dot, with word ends running into the silence, are measured to within 0.1 s; a last word as loud as its line doesn't trail off. Without the fix, 3 of the 4 fail.
+- **Step 2, "What's this?" on "How you said it":** a button (`aria-expanded`) shows one plain line on what the section is, and under each tile what it checks; the pace tile now gives your time. Docs: REHEARSAL §8.
 
 <!-- Template for each step:
 ### R3 <id>: <summary>

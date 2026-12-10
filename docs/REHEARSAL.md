@@ -485,7 +485,7 @@ The card says where its judgement came from: the careful pass on the recording, 
 - **Breakdown:** five bars, each with its reason.
 - **Reports from this session** (above the hero, once a part has been practised since the last full run): chips for "Full talk · Run n" and each practised part's latest report ("Part 2 practice ✓" when clean). They're kept in memory, and the next full run clears the practice chips.
 - **Work on these:** the remarks, plus an indigo "Ennam says" card with the motivation.
-- **How you said it:** one tile each for pace, pauses at the dot, slow phrases, stress and voice range, each with its tally ("2 of 3 held") and a line. The pauses tile names the first two rushed ones.
+- **How you said it:** one tile each for pace, pauses at the dot, slow phrases, stress and voice range, each with its tally ("2 of 3 held") and a line. The pauses tile names the first two rushed ones. "What's this?" (with an ⓘ) shows what the section is and, under each tile, what it checks, in plain words.
 - **Your talk, marked** (§8.1, §8.2). It replaces "Where you slipped": slips are in their part's row.
 - **Footer:** "Back to Draft" · "Rehearse again".
 

@@ -64,6 +64,7 @@
 .dl-tile { display: grid; gap: 6px; align-content: start; justify-items: start; padding: 12px 14px; border-radius: 16px; background: var(--surface-2); }
 .dl-tile strong { font-size: 14px; }
 .dl-tile p { margin: 0; font-size: 13px; color: var(--ink-2); line-height: 1.4; }
+.dl-tile p.dl-what { padding-top: 6px; border-top: 1px solid var(--line); color: var(--ink); }
 
 /* The whole talk, marked (REHEARSAL.md §8.1) */
 .rv-key { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 13px; color: var(--ink-2); margin-bottom: 6px; }

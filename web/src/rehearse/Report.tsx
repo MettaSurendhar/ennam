@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import type { Flow } from "../api/types";
 import { BrandMark } from "../components/BrandMark";
@@ -14,8 +15,10 @@ const ROWS: [keyof ScoreParts, string][] = [["accuracy", "Accuracy"], ["key_term
 const one = (v: number): string => (Number.isInteger(v) ? String(v) : v.toFixed(1));
 
 // How it was said, at a glance (REHEARSAL.md §8): one tile each for pace, pauses, slow phrases,
-// stress and your voice's range. The lines behind each are in the part rows below.
+// stress and your voice's range. The lines behind each are in the part rows below. "What's this?"
+// says, in one line each, what every tile checks.
 function DeliveryStrip({ run }: { run: FinishedRun }): React.ReactElement {
+  const [explain, setExplain] = useState(false);
   const { pauses, slows } = run.delivery;
   const stress = run.review?.stress ?? null;
   const words = run.script.words;
@@ -29,7 +32,7 @@ function DeliveryStrip({ run }: { run: FinishedRun }): React.ReactElement {
   const usual = usualRange(run.review?.lines ?? []);
   const wpm = run.report.wpm;
   const tiles: { label: string; tag: string; bad: boolean; note: string }[] = [];
-  if (wpm !== null) tiles.push({ label: "Pace", tag: paceWord(wpm), bad: paceWord(wpm) !== "Good pace", note: "From your first word to your last, against a calm pace." });
+  if (wpm !== null) tiles.push({ label: "Pace", tag: paceWord(wpm), bad: paceWord(wpm) !== "Good pace", note: `You took ${fmt(run.secs)} for the talk.` });
   if (pauses.length) {
     const rushed = pauses.filter((p) => p.status === "rushed").slice(0, 2);
     tiles.push({ label: "Pauses at the dot", ...tally(pauses), note: rushed.length ? `Rushed after ${rushed.map((p) => `“${raw(p.mark.after - 2, p.mark.after)}”`).join(" and ")}.` : "Every full pause held." });
@@ -43,20 +46,36 @@ function DeliveryStrip({ run }: { run: FinishedRun }): React.ReactElement {
     tiles.push({ label: "Voice range", tag: narrow ? "Narrow" : "Lively", bad: narrow, note: narrow ? `Your pitch moved about ${usual} semitones a line. Let it rise and fall more.` : `Your pitch moved about ${usual} semitones a line.` });
   }
   return (
-    <section className="card" style={{ marginTop: 20 }}>
-      <div className="card-h"><h3>How you said it</h3><span className="faint" style={{ fontSize: 13 }}>The lines behind each are marked below</span></div>
-      <div className="dl-strip">
+    <section className="card" style={{ marginTop: 20 }} aria-labelledby="how-h">
+      <div className="card-h">
+        <h3 id="how-h">How you said it</h3>
+        <button type="button" className="btn sm ghost" aria-expanded={explain} aria-controls="how-strip" onClick={() => setExplain(!explain)}>
+          <Icon name="info" size="sm" /> {explain ? "Hide the explanations" : "What's this?"}
+        </button>
+      </div>
+      {explain && <p className="muted" style={{ fontSize: 14, margin: "0 0 12px" }}>Not how many words you said, but how you said them: the marks in your talk, checked against your recording. Each line that needs work is marked in your talk below.</p>}
+      <div className="dl-strip" id="how-strip">
         {tiles.map((t) => (
           <div className="dl-tile" key={t.label}>
             <strong>{t.label}</strong>
             <span className={`tag ${t.bad ? "bad" : "ok"}`}>{t.tag}</span>
             <p>{t.note}</p>
+            {explain && <p className="dl-what">{WHAT[t.label]}</p>}
           </div>
         ))}
       </div>
     </section>
   );
 }
+
+/** What each tile checks, in plain words. */
+const WHAT: Record<string, string> = {
+  "Pace": "How fast you spoke, from your first word to your last. Good is a calm, steady speed, a little over 2 words a second.",
+  "Pauses at the dot": "At each • in your talk, did you stop for at least half a second? That pause lets a point land and gives you a breath.",
+  "Slow phrases": "The phrases in wider letters. Did you say them clearly slower than the rest, so they stand out?",
+  "Stress": "The bold words. Did you say each a little louder or higher than the words around it?",
+  "Voice range": "How much your voice rises and falls across a line. A lively voice keeps people listening; one note sounds flat.",
+};
 
 /** The reports you can open: the full talk, and each part practised since. */
 function RunSwitch({ talkId, run, flow }: { talkId: string; run: FinishedRun; flow: Flow }): React.ReactElement | null {
