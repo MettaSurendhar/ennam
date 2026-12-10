@@ -1038,6 +1038,12 @@ These were sent but not logged when they came; they belong where noted:
   - No server change: the server already keeps every talk, version, brief, profile and material under the key. ARCHITECTURE.md ("Whose talks"), DESIGN.md.
 - **Tests:** `deviceLink.test.ts` (2); Playwright `device-link.spec.ts` (2: a talk made on the "laptop" isn't on the "phone", opens there after the link, and the phone can go back; a bad link goes home).
 
+### R3 merge: K6 and "Use on another device" into `dev`
+- **Before:** `dev` had moved again (B's K5 server part and on-device listening). Merged `dev` into `r3/k6-device-link`; three conflicts, all additions on both sides (a migration column each, TODO's Now line, this log), both kept.
+- **Checked on the merged code:** server typecheck ✓ · server tests 185 ✓ · web typecheck ✓ · web tests 175 ✓ · build ✓ · Playwright 56/56 ✓ · Docker with no `.env` (on its own port): main page, both demos, `KEY_NOT_SET` on a keyless fix, a hand edit and Undo ✓.
+- **Merged** `r3/k6-device-link` into `dev` with `--no-ff`: it holds `r3/k6-hold-to-talk` and `r3/k6-hand-edits` too, so one merge brings all three packages and the conflicts stay resolved once.
+- **Still needs the developer:** hold left Shift to talk with a real microphone.
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"
