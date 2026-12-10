@@ -3,7 +3,7 @@ import type { Flow } from "../api/types";
 import { BrandMark } from "../components/BrandMark";
 import { fmt, plainText } from "../talk/model";
 import { Icon } from "../ui/Icon";
-import { speak } from "../ui/speak";
+import { HearButton } from "../ui/HearButton";
 import { toast } from "../ui/toasts";
 import { fullRuns, useRuns, type FinishedRun } from "./runs";
 import type { ScoreParts, Slip } from "./types";
@@ -176,7 +176,7 @@ export function Report({ talkId, title, flow }: { talkId: string; title: string;
                   <SlipContext run={run} slip={slip} />
                   <div className="row">
                     <button type="button" className="btn sm voice" onClick={() => practise(slip.segmentId)}><Icon name="mic" size="sm" /> Practise this part</button>
-                    <button type="button" className="btn sm" onClick={() => speak(partText(slip.segmentId))}><Icon name="volume" size="sm" /> Hear it</button>
+                    <HearButton id={`report-${slip.segmentId}-${i}`} text={partText(slip.segmentId)} label="Hear it" className="btn sm" what={`part ${partNumber(slip.segmentId)}`} />
                   </div>
                 </div>
               );

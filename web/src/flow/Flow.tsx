@@ -4,7 +4,8 @@ import type { Flow as FlowData } from "../api/types";
 import { LengthCard } from "../draft/LengthCard";
 import { estSecs, pad2, plainText, roleLabel } from "../talk/model";
 import { Icon } from "../ui/Icon";
-import { canSpeak, speak, stopSpeaking } from "../ui/speak";
+import { HearButton } from "../ui/HearButton";
+import { stopSpeaking } from "../ui/speak";
 import { LegendRows, LegendSheet } from "./Legend";
 import { Lines } from "./Lines";
 
@@ -15,7 +16,7 @@ export function Flow({ talkId, flow }: { talkId: string; flow: FlowData }): Reac
   const [legend, setLegend] = useState(false);
   useEffect(() => stopSpeaking, []);
   const rehearse = (part?: string) => navigate(`/talk/${talkId}/rehearse${part ? `?part=${part}` : ""}`);
-  const hearAll = () => speak(flow.segments.map((s) => plainText(s.text)).join(" "));
+  const allText = flow.segments.map((s) => plainText(s.text)).join(" ");
 
   return (
     <div className="split">
@@ -44,7 +45,7 @@ export function Flow({ talkId, flow }: { talkId: string; flow: FlowData }): Reac
                     <h3>{segment.title}</h3>
                     <span className="pt">~{estSecs(segment.text)}s</span>
                     <span className="ptools always">
-                      {canSpeak() && <button type="button" className="tbtn" title="Hear it" onClick={() => speak(plainText(segment.text))}><Icon name="volume" size="sm" /><span className="only-d">Hear</span></button>}
+                      <HearButton id={`flow-${segment.id}`} text={plainText(segment.text)} what={`part ${i + 1}`} />
                       <button type="button" className="tbtn you" title="Rehearse this part" onClick={() => rehearse(segment.id)}><Icon name="mic" size="sm" /><span className="only-d">Rehearse</span></button>
                     </span>
                   </header>
@@ -56,14 +57,14 @@ export function Flow({ talkId, flow }: { talkId: string; flow: FlowData }): Reac
           </div>
         </section>
         <div className="sticky-foot dup">
-          {canSpeak() && <button type="button" className="btn lg" onClick={hearAll}><Icon name="volume" /> Hear it all</button>}
+          <HearButton id="flow-all" text={allText} label="Hear it all" className="btn lg" what="the whole talk" stop={false} />
           <button type="button" className="btn voice lg" onClick={() => rehearse()}><Icon name="mic" /> Start rehearsal</button>
         </div>
       </div>
       <aside className="panel" aria-label="How to read the marks">
         <div className="pcard"><div className="pc-h"><span className="eyebrow">Reading the marks</span><button type="button" className="btn sm ghost" onClick={() => setLegend(true)}>More</button></div><LegendRows /></div>
         <LengthCard flow={flow} />
-        {canSpeak() && <button type="button" className="btn lg w100" onClick={hearAll}><Icon name="volume" /> Hear the whole talk</button>}
+        <HearButton id="flow-all" text={allText} label="Hear the whole talk" className="btn lg w100" what="the whole talk" stop={false} />
         <button type="button" className="btn voice lg w100" onClick={() => rehearse()}><Icon name="mic" /> Start rehearsal</button>
       </aside>
       {legend && <LegendSheet onClose={() => setLegend(false)} />}

@@ -499,6 +499,22 @@ The main issue is that the draft is not following the context, which means the c
 ### R3 manual test on :5317: the fix dock and Hear
 - **Said** (with screenshots of a one-part fix, its change notice, and the Flow view): "here, for the fix, it is missing voice input. It's supposed to have voice input. Attach the first screenshot. For the changes, if I click a particular part (let's say I click part 2, story), and I type a fix, and then I click another part (part 4), then the earlier click (part 2) and its fix are missing. The fixture must support, or the user feedback component must support, multiple parts fixing, like multiple parts fix chips and their remarks, or their fix text or content from the user. Next thing is, once the fix is done, it is showing a small tooltip that shows that the change is done, but it is staying for a long time. It should not. It should just show, and it should itself vanish. Unless the user lays the mouse pointer on that particular tooltip, it should vanish. For the voice playing, for each word, there is an option to play the text or the content. Not able to pause or play that part, so should enable pause/play instead of a simple mic icon."
 
+### R3 K6 (part): the fix dock: voice, several parts at once, a notice that goes, play and pause (`r3/k6-fix-dock`, from `r3/k3-chips`)
+- **Said:** see the manual test above.
+- **Changed:**
+  - **Voice in the dock** (`draft/VoiceInput.tsx`): a marigold mic in the composer using Prepare's recorder, so Tanglish comes back in English letters. What you say is added to the active fix.
+  - **Several parts at once** (`draft/fixes.ts`, `draft/FixDock.tsx`):
+    - Each part's Fix adds a chip that keeps its own words. Pick a chip to edit it; × drops it.
+    - "Apply N" runs the fixes in talk order, one revise call each.
+    - One notice names every part changed and quotes what you said; one Undo goes back to before the first.
+    - If a call fails, the fixes not yet applied stay in the dock.
+  - **The change notice goes by itself** after 6 s, and stays while the pointer or keyboard focus is on it.
+  - **Hear plays, pauses and resumes** (`ui/HearButton.tsx`, `ui/speak.ts`): one shared player for the Draft and Flow parts, "Hear it all" and "Hear the whole talk" (Flow) and the report's "Hear it". The small buttons also get Stop.
+  - The dock moved out of `Draft.tsx` into `FixDock.tsx`, as K6 planned; `Draft.tsx` keeps the batch runner.
+- **Not in this step** (rest of K6): the revise prompt and scope guard, the ask-back card, the word-diff highlight, hand edits.
+- **Tests:** `draft/fixes.test.ts` (4); Playwright `draft-fix.spec.ts` (5): two parts keep their words and one Apply sends both, with the right part ids; removing a chip; the notice goes by itself but stays while hovered (Playwright clock); the mic is there; Hear → Pause → Resume → Stop.
+- **Checked:** web typecheck ✓ · web tests 102 ✓ · build ✓ · Playwright 42/42 ✓ (keyless server on its own port). :5317 reloaded with no page errors.
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"

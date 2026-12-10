@@ -8,14 +8,15 @@ import { useSessions } from "../store/useSessions";
 import { estSecs, fmt, hasTerm, keyTermsOf, lengthFit, pad2, plainText, roleLabel } from "../talk/model";
 import { Icon } from "../ui/Icon";
 import { Sheet } from "../ui/Sheet";
-import { canSpeak, speak, stopSpeaking } from "../ui/speak";
+import { HearButton } from "../ui/HearButton";
+import { stopSpeaking } from "../ui/speak";
+import { FixDock, type Receipt } from "./FixDock";
+import { NO_FIXES, pickPart, ready, withoutApplied, type Fix, type Fixes } from "./fixes";
 import { LengthCard } from "./LengthCard";
 
 type Check = { kind: "flag"; index: number; note: string; quote?: string } | { kind: "question"; text: string };
-type Receipt = { title: string; said: string; undoTo: number | null };
 type Version = { id: string; version: number; created_by: string };
 const CREATED_BY: Record<string, string> = { llm: "Drafted by Ennam", user: "Edited by you", restore: "Restored an earlier version", demo: "Sample draft" };
-const TRIES = ["Make the opening a question", "Shorter, by 20 seconds", "Simpler words"];
 
 // Words of a part, with must-say terms underlined (the mock's proseHtml).
 function Prose({ text, terms }: { text: string; terms: string[] }): React.ReactElement {
@@ -46,9 +47,8 @@ export function Draft({ detail, onDuplicate }: { detail: SessionDetail & { lates
   const readOnly = detail.session.is_demo === 1;
   const terms = keyTermsOf(flow);
   const [check, setCheck] = useState<Check | null>(null);
-  const [target, setTarget] = useState<number | null>(null);
-  const [input, setInput] = useState("");
-  const [working, setWorking] = useState(false);
+  const [fixes, setFixes] = useState<Fixes>(NO_FIXES);
+  const [working, setWorking] = useState<string | null>(null);
   const [receipt, setReceipt] = useState<Receipt | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [versions, setVersions] = useState<Version[]>([]);
@@ -66,26 +66,36 @@ export function Draft({ detail, onDuplicate }: { detail: SessionDetail & { lates
     return () => { live = false; };
   }, [talkId, readOnly, detail.latest_flow.id]);
 
-  const apply = async (instruction: string, segmentIndex: number | null = target): Promise<void> => {
-    const said = instruction.trim();
-    if (!said || readOnly || working) return;
+  /** Runs the fixes one by one (each a revise call), then one notice; Undo goes back to before the first. */
+  const apply = async (list: Fix[]): Promise<void> => {
+    if (!list.length || readOnly || working) return;
     const before = detail.latest_flow.version;
-    const segment = segmentIndex !== null ? flow.segments[segmentIndex] : undefined;
-    setWorking(true);
+    const done: Fix[] = [];
     setError(null);
     try {
-      await api.reviseTalk(talkId, segment ? { instruction: said, segment_id: segment.id } : { instruction: said });
-      await useSessions.getState().openSession(talkId);
-      setReceipt({ title: segment ? `Changed part ${segmentIndex! + 1}, ${segment.title}.` : "Ennam changed the talk.", said, undoTo: before });
-      setInput("");
-      setTarget(null);
+      for (const [n, fix] of list.entries()) {
+        const segment = fix.part !== null ? flow.segments[fix.part] : undefined;
+        setWorking(list.length > 1 ? `Ennam is changing the talk (${n + 1} of ${list.length})…` : "Ennam is changing the talk…");
+        await api.reviseTalk(talkId, segment ? { instruction: fix.text.trim(), segment_id: segment.id } : { instruction: fix.text.trim() });
+        done.push(fix);
+      }
     } catch (e) {
       setError(e instanceof ApiClientError && e.code === "KEY_NOT_SET"
         ? "No AI key is set, so Ennam can't change the talk. Add your keys to .env and restart, or try the sample talks."
-        : e instanceof Error ? e.message : "Ennam couldn't change the talk. Try again.");
+        : `${done.length ? `Changed ${done.length} of ${list.length}. ` : ""}${e instanceof Error ? e.message : "Ennam couldn't change the talk. Try again."}`);
     } finally {
-      setWorking(false);
+      setWorking(null);
     }
+    if (!done.length) return;
+    await useSessions.getState().openSession(talkId);
+    const parts = done.flatMap((f) => (f.part !== null ? [`part ${f.part + 1}, ${flow.segments[f.part]?.title ?? ""}`] : []));
+    const whole = done.some((f) => f.part === null);
+    setReceipt({
+      title: parts.length ? `Changed ${parts.join(" and ")}${whole ? ", and the whole talk" : ""}.` : "Ennam changed the talk.",
+      said: done.map((f) => f.text.trim()),
+      undoTo: before,
+    });
+    setFixes((current) => withoutApplied(current, done));
   };
 
   const undo = async (version: number): Promise<void> => {
@@ -95,7 +105,7 @@ export function Draft({ detail, onDuplicate }: { detail: SessionDetail & { lates
     useSessions.setState({ status: "Undone. You're back to the previous version." });
   };
 
-  const fixPart = (index: number) => { setTarget(index); setCheck(null); inputRef.current?.focus(); };
+  const fixPart = (index: number) => { setFixes((f) => pickPart(f, index)); setCheck(null); inputRef.current?.focus(); };
 
   return (
     <div className="split">
@@ -114,7 +124,7 @@ export function Draft({ detail, onDuplicate }: { detail: SessionDetail & { lates
                 segment={segment}
                 index={i}
                 flagged={flow.flags.some((f) => f.segment_id === segment.id)}
-                targeted={target === i}
+                targeted={fixes.list.some((f) => f.part === i)}
                 terms={terms}
                 readOnly={readOnly}
                 onFix={() => fixPart(i)}
@@ -131,31 +141,8 @@ export function Draft({ detail, onDuplicate }: { detail: SessionDetail & { lates
               <div className="ask"><p className="q"><span className="who ennam" style={{ marginRight: 8 }}><i />Sample</span>This sample is read only.</p><div className="row"><button type="button" className="btn sm primary" onClick={onDuplicate}><Icon name="copy" size="sm" /> Duplicate to edit</button></div></div>
             ) : (
               <>
-                {working && <div className="working"><span className="spin" />Ennam is changing the talk…</div>}
-                {!working && error && <div className="alert" role="alert"><Icon name="info" size="sm" /><span>{error}</span></div>}
-                {!working && !error && receipt && (
-                  <div className="receipt" role="status">
-                    <span className="rc-ic"><Icon name="check" size="sm" /></span>
-                    <div className="rc-body"><p className="rc-t">{receipt.title}</p><p className="rc-said">You said <q>{receipt.said}</q></p></div>
-                    <div className="rc-act">
-                      {receipt.undoTo !== null && <button type="button" className="btn sm ghost" onClick={() => void undo(receipt.undoTo!)}><Icon name="undo" size="sm" /><span className="only-d">Undo</span></button>}
-                      <button type="button" className="icon-btn" aria-label="Dismiss" style={{ width: 34, height: 34 }} onClick={() => setReceipt(null)}><Icon name="x" size="sm" /></button>
-                    </div>
-                  </div>
-                )}
-                {!working && !receipt && (
-                  <div className="tries"><span className="faint" style={{ fontSize: 13, flex: "none" }}>Try saying</span>
-                    {TRIES.map((t) => <button type="button" className="chip" key={t} onClick={() => { setInput(t); inputRef.current?.focus(); }}>{t}</button>)}
-                  </div>
-                )}
-                <form className="composer" onSubmit={(e) => { e.preventDefault(); void apply(input); }}>
-                  {target !== null && (
-                    <span className="tchip">Part {target + 1} · {flow.segments[target]?.title}<button type="button" aria-label="Change the whole talk instead" onClick={() => setTarget(null)}><Icon name="x" size="sm" /></button></span>
-                  )}
-                  <input ref={inputRef} type="text" aria-label="Change the talk" value={input} onChange={(e) => setInput(e.target.value)}
-                    placeholder={target !== null ? "What should change in this part?" : "Change the talk: type it, in any language"} />
-                  <button type="submit" className="btn primary" disabled={!input.trim() || working}>Apply</button>
-                </form>
+                <FixDock ref={inputRef} flow={flow} fixes={fixes} onFixes={setFixes} working={working} error={error} receipt={receipt}
+                  onApply={() => void apply(ready(fixes))} onUndo={(v) => void undo(v)} onDismiss={() => setReceipt(null)} />
               </>
             )}
           </div>
@@ -187,7 +174,7 @@ export function Draft({ detail, onDuplicate }: { detail: SessionDetail & { lates
         )}
         <button type="button" className="btn primary lg w100" onClick={confirm}><Icon name="check" /> Looks good. Practise the flow</button>
       </aside>
-      {check && <CheckSheet check={check} flow={flow} readOnly={readOnly} onClose={() => setCheck(null)} onFix={fixPart} onAnswer={(instruction) => { setCheck(null); void apply(instruction, null); }} />}
+      {check && <CheckSheet check={check} flow={flow} readOnly={readOnly} onClose={() => setCheck(null)} onFix={fixPart} onAnswer={(instruction) => { setCheck(null); void apply([{ part: null, text: instruction }]); }} />}
     </div>
   );
 }
@@ -215,7 +202,7 @@ function PartRow({ segment, index, flagged, targeted, terms, readOnly, onFix, on
         {segment.edited_by_user && <span className="tag">Your words</span>}
         <span className="ptools">
           {!readOnly && <button type="button" className="tbtn you" title="Change this part" onClick={onFix}><Icon name="wand" size="sm" /><span className="only-d">Fix</span></button>}
-          {canSpeak() && <button type="button" className="tbtn" title="Hear it" aria-label={`Hear part ${index + 1}`} onClick={() => speak(plainText(segment.text))}><Icon name="volume" size="sm" /></button>}
+          <HearButton id={`draft-${segment.id}`} text={plainText(segment.text)} what={`part ${index + 1}`} />
         </span>
       </header>
       <Prose text={segment.text} terms={terms} />

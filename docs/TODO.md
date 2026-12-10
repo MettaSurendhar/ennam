@@ -5,7 +5,7 @@
 - **Claude:** read this file and the last `BUILD_LOG.md` entry at the start of every session. Tick an item only when its "Done when" in ROUND3.md passes. Lines starting **You:** need the developer, so ask them; don't tick those yourself.
 - **Legend:** `[ ]` not started · `[~]` in progress · `[x]` done · `[-]` cut, moved after the finale
 
-**Now:** `r3/ui-mock` is merged into `dev`. Phase 2 runs in parallel, branch on branch: `r3/k3-draft-engine` → `r3/fix-tanglish-brief` → `r3/k1-material` → `r3/k3-faithful` → `r3/k3-chips` (all on :5317 for the developer's test). The eval swings between runs (6/7, then 2/7), so the next decision is how to make drafting steadier. None of this is merged into `dev` yet.
+**Now:** `r3/ui-mock` is merged into `dev`. Phase 2 runs in parallel, branch on branch: `r3/k3-draft-engine` → `r3/fix-tanglish-brief` → `r3/k1-material` → `r3/k3-faithful` → `r3/k3-chips` → `r3/k6-fix-dock` (all on :5317 for the developer's test). Open: the eval swings between runs; the rest of K6 (revise prompt, scope guard, ask-back, word diff, hand edits). None of this is merged into `dev` yet.
 **Blocker:** the organisers haven't confirmed that work before the finale is allowed. Until they do, everything goes to `dev` (one `r3/<id>-<slug>` branch per package), and `main` stays as Round 2.
 
 ---
@@ -71,7 +71,7 @@
   - [x] The eval on gpt-oss-20b and gpt-oss-120b, then the prompt's part targets, code-tidied marks and strict JSON: 120b meets the automatic pass bar (schema 6/6, length 5/6, must-say 6/6, twice)
   - [ ] You: rate the talks in `server/eval/out/` (Faithful and Fits ≥ 4.0), and set `LLM_MODEL=openai/gpt-oss-120b` in your `.env`
   - [ ] You: switch Style between Technical and Business on a real draft, and see the jargon change
-- [ ] **K6. Fixes by voice and by hand**
+- [~] **K6. Fixes by voice and by hand** (dock part done on `r3/k6-fix-dock`: voice, several parts at once, a notice that goes, play and pause)
   - [ ] `prompts/revise.ts`, envelope parsing, `resolveTargets`, the scope guard, `{ ask }`
   - [ ] `FixDock`, `wordDiff`, the change notice with Undo, the ask-back card
   - [ ] Hand edits through `PUT /segments/:segmentId`, "Edited by you", "Looks good" on flags
