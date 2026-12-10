@@ -403,6 +403,12 @@ Every prompt I gave, as I said it (dictated with Wispr Flow), with what changed 
 - **Said:** "let me test it manually. Brief me on what to do and how to test it manually. And also, brief me on what you did in very few lines, what the flow is, and what the current approach you did is."
 - **Said:** "okay, then do one thing: run both the server and UI separately for this branch, because I am already running it for another branch, which I wanted to have, by the way, as good as it is. You better run it in a separate terminal on a separate port and give the link to that port. I'll open and check it."
 - **Changed:** `web/vite.config.ts` reads `ENNAM_API` (through Vite's `loadEnv`; default `http://localhost:3000`), so a second branch's UI can talk to its own server. This branch runs on API :3317 and UI :5317, with gpt-oss-120b and its own `data/`; the other branch's :3000 and :5173 are untouched.
+- **Said** (after testing on :5317, with a screenshot of a garbled Tamil-script brief): "1. When I talk in Tamil or Tunglish, it's not supposed to show in Tamil font. It has to show in the English or Tunglish font, which is actually using English alphabets only. By the way I talk, it has to be in Tunglish format, not Tamil at all, because it is not. I use both English and Tamil words, and this particular font or this particular Tamil script is not following that.
+2. I am supposed to be able to upload a PPT, PDF, or an image, some file, and the drafting has to work with the context I gave and the file I gave, not just with the context alone I gave. It has to work with both of them, which is missing here."
+- **Found:**
+  - The recorder sends `language: "ta"` to Groq Whisper for "Tamil or Tanglish", and that forces Tamil script; on mixed speech it then invented words.
+  - Material upload is K1 (planned for Sunday); images weren't in the plan.
+- **Chose** (asked with options): Tanglish briefs in English letters (Whisper `en` plus a Tanglish style prompt; Groq documents `prompt` as steering "style… or how to spell"); images read by Groq's vision model `qwen/qwen3.8-27b` (configurable); two new branches from `r3/k3-draft-engine`: `r3/fix-tanglish-brief` and `r3/k1-material`.
 
 <!-- Template for each step:
 ### R3 <id>: <summary>
