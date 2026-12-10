@@ -137,6 +137,13 @@ export function duplicateSession(db: EnnamDatabase, id: string, clientId: string
       }
     }
 
+    for (const material of db.prepare("SELECT name, kind, text, words, created_at FROM materials WHERE session_id = ? ORDER BY created_at, rowid").all(source.id) as Array<{ name: string; kind: string; text: string; words: number; created_at: string }>) {
+      db.prepare(`
+        INSERT INTO materials (id, session_id, name, kind, text, words, created_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
+      `).run(createId(), newId, material.name, material.kind, material.text, material.words, material.created_at);
+    }
+
     for (const rehearsal of db.prepare("SELECT * FROM rehearsals WHERE session_id = ?").all(source.id) as Array<{ wpm: number; duration_ms: number; target_ms: number | null; per_segment_json: string }>) {
       db.prepare(`
         INSERT INTO rehearsals (id, session_id, wpm, duration_ms, target_ms, per_segment_json)

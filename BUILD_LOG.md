@@ -434,6 +434,24 @@ The main issue is that the draft is not following the context, which means the c
 - **Plan agreed:** 1. K1, so Ennam reads files, images included; 2. faithfulness (facts before length, a name guard, a shape for each talk type, a new golden case for a thin brief); 3. flexible chips (your own talk type, any length, a style note).
 - **Said:** "okay then, let's proceed with the recommendations."
 
+### R3 K1: material, files read for the draft (`r3/k1-material`, from `r3/fix-tanglish-brief`)
+- **Said:** see the manual test above ("okay then, let's proceed with the recommendations.").
+- **Changed:**
+  - **Server:**
+    - `materials` table (in `migrate.ts`; `image` added to the kinds)
+    - `db/repo/materials.ts`; `lib/extract.ts` (PPTX slide text and speaker notes in slide order, DOCX paragraphs; jszip only)
+    - `llm/vision.ts`: images through Groq vision, `VISION_MODEL`, default `qwen/qwen3.8-27b`. The prompt asks only to write down text and chart values; code cleans and caps the reply.
+    - `routes/materials.ts`: JSON text for PDF, MD and TXT; uploads for PPTX, DOCX and images. 3 files a talk, 30,000 words kept per file, demos read-only, 10 image reads a minute.
+    - The session detail lists `materials`; duplicating a talk copies them; generate passes them to the draft, which reads at most 6,000 words (K3's context builder).
+  - **Web:** `prepare/Materials.tsx` and `materialFiles.ts` (pdf.js `getTextContent`): the mock's "Material" block above the brief, with the drop zone, file rows, "Ennam read N words", remove, and notes on privacy and on the 6,000-word budget.
+  - `VISION_MODEL` is listed in `.env.example`, `docker-compose.yml`, the README and ARCHITECTURE.md.
+- **Probed first:** Groq's `qwen/qwen3.8-27b` read a demo slide's text exactly, in 0.2 s, with no thinking text in the reply.
+- **Tests:**
+  - server: `extract` (3), `vision` (3), `materials` route (6), including "the draft's user message carries the résumé"
+  - web: `materialFiles` (2); Playwright "a text file is read for the draft, and can be removed" and "a sample talk is read only"
+- **Checked:** server typecheck ✓ · server tests 118 ✓ · web typecheck ✓ · web tests ✓ · Playwright 36/36 ✓ (keyless server on its own port)
+- **Not checked:** a real résumé PDF, image or deck through to a draft. The developer is testing on :5317.
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"

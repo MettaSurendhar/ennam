@@ -13,8 +13,23 @@ function hasColumn(db: EnnamDatabase, table: string, column: string): boolean {
   return columns.some((c) => c.name === column);
 }
 
+// K1: what the speaker gave Ennam to read. Only text is kept (never the file), for that browser's talk.
+const TABLES = `
+CREATE TABLE IF NOT EXISTS materials (
+  id TEXT PRIMARY KEY,
+  session_id TEXT NOT NULL REFERENCES sessions(id) ON DELETE CASCADE,
+  name TEXT NOT NULL,
+  kind TEXT NOT NULL CHECK (kind IN ('pdf','pptx','docx','md','txt','image')),
+  text TEXT NOT NULL,
+  words INTEGER NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_materials_session ON materials(session_id, created_at);
+`;
+
 export function migrate(db: EnnamDatabase): void {
   for (const { table, column, definition } of COLUMNS) {
     if (!hasColumn(db, table, column)) db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition}`);
   }
+  db.exec(TABLES);
 }

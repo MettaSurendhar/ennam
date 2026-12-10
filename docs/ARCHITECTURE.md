@@ -102,7 +102,7 @@ web/src/rehearse/         normalize · script · heard · matcher · score · me
                           · speech · tracker · paint · useListen · Stage           (K4b)
                           · Report · runs                                          (K5)
 web/src/draft/            FixDock.tsx · wordDiff.ts · EditPart.tsx                (K6)
-web/src/prepare/          ProfileChips.tsx (K3) · EnnamAsks.tsx (K2) · materials.ts (K1)
+web/src/prepare/          ProfileChips.tsx (K3) · EnnamAsks.tsx (K2) · Materials.tsx · materialFiles.ts (K1)
 web/src/lib/profile.ts    presets and types                                       (K3)
 web/qa/fakeSpeech.ts · listen.spec.ts                                             (K4)
 server/src/db/migrate.ts                                                          (K5, K3)
@@ -110,7 +110,7 @@ server/src/llm/profile.ts · context.ts · checks.ts · validate.ts · draft.ts 
 server/src/llm/provider.ts · evalScore.ts · chain.ts                              (K3, WP2)
 server/src/llm/prompts/draft.ts · revise.ts · understand.ts                       (K3, K6, K2)
 server/src/lib/words.ts   normWord and friends, shared with the checks            (K3)
-server/src/lib/extract.ts PPTX/DOCX text                                          (K1)
+server/src/lib/extract.ts PPTX/DOCX text · routes/materials.ts · llm/vision.ts (images)  (K1)
 server/src/seed/student-talk.json                                                 (K9)
 server/eval/golden-briefs.json · server/scripts/eval-draft.ts                     (K3)
 ```
@@ -134,7 +134,7 @@ CREATE TABLE IF NOT EXISTS materials (
   id TEXT PRIMARY KEY,
   session_id TEXT NOT NULL REFERENCES sessions(id) ON DELETE CASCADE,
   name TEXT NOT NULL,
-  kind TEXT NOT NULL CHECK (kind IN ('pdf','pptx','docx','md','txt')),
+  kind TEXT NOT NULL CHECK (kind IN ('pdf','pptx','docx','md','txt','image')),
   text TEXT NOT NULL,
   words INTEGER NOT NULL,
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
@@ -170,7 +170,7 @@ Errors always look like `{ "error": { "code", "message" } }`. Every input is val
 **Rules:**
 - **Demo sessions** return 403 `READ_ONLY_DEMO` for every write.
 - **Rate limits** are per browser: 10 a minute each for generate, revise and understand.
-- **Material limits:** 3 files per session; 6,000 words in total; `MAX_UPLOAD_MB`.
+- **Material limits:** 3 files per session; up to 30,000 words kept per file; the draft reads at most 6,000 words in all, shared across files by size (AI.md §5); `MAX_UPLOAD_MB`. Images (PNG, JPG, WebP) are read by Groq's vision model (`VISION_MODEL`) into text; only text is stored. 10 image reads a minute per browser.
 
 ## 6. Request flows
 
@@ -207,6 +207,7 @@ Errors always look like `{ "error": { "code", "message" } }`. Every input is val
 | `LLM_PROVIDER`, `LLM_API_KEY`, `LLM_MODEL`, `LLM_BASE_URL` | Primary LLM | `openai-compatible`, empty, `openai/gpt-oss-120b` in `.env.example` (chosen by the K3 eval), Groq's URL | Existing |
 | `LLM_REASONING_EFFORT` | `reasoning_effort` for the primary LLM (`low`, `medium`, `high`, `none`) | empty: `low` for `openai/gpt-oss-*` | New (K3; [AI.md §8](./AI.md#8-retries-fallback-and-limits)) |
 | `LLM_JSON_MODE` | `schema` for strict structured outputs, `object` for `json_object` | empty: `schema` for `openai/gpt-oss-*`, `object` for others | New (K3; [AI.md §8](./AI.md#8-retries-fallback-and-limits)) |
+| `VISION_MODEL` | Groq vision model that reads images given as material | empty: `qwen/qwen3.8-27b` | New (K1) |
 | `STT_MODEL` | Groq Whisper model | `whisper-large-v3-turbo` | Existing |
 | `WISPR_API_KEY`, `WISPR_API_BASE` | Unused in the MVP | empty | Existing |
 | `LLM_FALLBACK_PROVIDER`, `LLM_FALLBACK_API_KEY`, `LLM_FALLBACK_MODEL`, `LLM_FALLBACK_BASE_URL` | Fallback LLM | empty (no fallback) | New (WP2) |

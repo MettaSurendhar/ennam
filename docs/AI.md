@@ -185,6 +185,8 @@ type Budget = {
   }
   ```
 
+**Material (K1):** PDF, Markdown and text are read in the browser; PPTX (slide text and speaker notes) and DOCX on the server; images by Groq's vision model, asked only to write down the text and the values a chart shows, "Do not interpret, summarise, explain or add anything" (`llm/vision.ts`). Only text is stored.
+
 **Material budget (K1):** at most 6,000 words in total.
 - Share the budget across files by size, keeping each file's opening words (the title, headings and introduction carry the most meaning).
 - Mark `truncated: true` on any file that was cut.
