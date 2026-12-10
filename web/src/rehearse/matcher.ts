@@ -1,5 +1,5 @@
 // Ported from docs/reference/listen-engine.js. Keep the behaviour identical.
-import { BACK, BIG_JUMP, COMPARE, FILLERS, IGNORE, LINE_CATCHUP_AFTER, LOST_AFTER, REPAIR_BACK, RUN, WINDOW, similar } from "./normalize";
+import { BACK, BIG_JUMP, COMPARE, FILLERS, IGNORE, LINE_CATCHUP_AFTER, LOST_AFTER, REPAIR_BACK, RUN, SWAP_MAX, WINDOW, similar, soundsAlike } from "./normalize";
 import type { MatchResult, ScriptWord, WordState } from "./types";
 
 // End (exclusive) of the segment `ahead` segments after the one holding `pos`.
@@ -25,6 +25,11 @@ export type MatchOptions = {
    *  start on 2 words once LINE_CATCHUP_AFTER heard words couldn't be placed. A documented difference
    *  from the reference (REHEARSAL.md §6.1); without them the matcher behaves exactly like the reference. */
   lineStarts?: ReadonlySet<number>;
+  /** Words that sound the same match ("role" for "roll"). */
+  soundAlike?: boolean;
+  /** Misheard, not missed: when heard words Ennam couldn't place sit between two matched words,
+   *  they stand in for up to SWAP_MAX content words there, which count as said. */
+  swaps?: boolean;
 };
 
 export function matchHeard(words: ScriptWord[], heard: string[], options: MatchOptions = {}): MatchResult {
@@ -37,20 +42,21 @@ export function matchHeard(words: ScriptWord[], heard: string[], options: MatchO
   let spoken = 0;
   const heardAt = (j: number): string => heard[j] ?? "";
   const scriptAt = (k: number): ScriptWord => words[k]!;
+  const like = (a: string, b: string): boolean => similar(a, b) || (options.soundAlike === true && soundsAlike(a, b));
 
   // A filler or unit word that isn't the script word being matched can be stepped over.
   const skippable = (j: number, k: number): boolean =>
-    (FILLERS.has(heardAt(j)) || IGNORE.has(heardAt(j))) && !(k < N && similar(heardAt(j), scriptAt(k).n));
+    (FILLERS.has(heardAt(j)) || IGNORE.has(heardAt(j))) && !(k < N && like(heardAt(j), scriptAt(k).n));
   // How many heard words from j (1, or 2–3 joined: "mongo db", "o t p") match script word k. 0 = no match.
   const take = (j: number, k: number): number => {
     if (j >= H || k >= N) return 0;
     const target = scriptAt(k).n;
-    if (similar(heardAt(j), target)) return 1;
+    if (like(heardAt(j), target)) return 1;
     let joined = heardAt(j);
     for (let u = 2; u <= 3 && j + u - 1 < H; u++) {
       joined += heardAt(j + u - 1);
       if (joined.length > target.length + 2) break;
-      if (similar(joined, target)) return u;
+      if (like(joined, target)) return u;
     }
     return 0;
   };
@@ -141,8 +147,11 @@ export function matchHeard(words: ScriptWord[], heard: string[], options: MatchO
       }
     }
 
-    // 5. Accept.
-    for (let k = pos; k < found; k++) states[k] = scriptAt(k).small ? "skip" : "bad";
+    // 5. Accept. With swaps, a short gap filled by unplaced heard words was misheard, not missed.
+    let content = 0;
+    for (let k = pos; k < found; k++) if (!scriptAt(k).small) content++;
+    const swapped = options.swaps === true && content > 0 && content <= Math.min(lost, SWAP_MAX) && found - pos <= SWAP_MAX + 2;
+    for (let k = pos; k < found; k++) states[k] = swapped ? "ok" : scriptAt(k).small ? "skip" : "bad";
     states[found] = "ok";
     pos = found + 1;
     if (used > 1) { spoken += used - 1; h += used - 1; }

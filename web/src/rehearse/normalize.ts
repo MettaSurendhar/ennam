@@ -11,6 +11,7 @@ export const COMPARE = 6; // words compared when deciding "re-read or jump ahead
 export const MIN_PACE_SECS = 10; // shorter runs don't get a pace (too little to judge)
 export const PLAN_WPM = 130; // planning pace, used for targets when a talk has none
 export const LINE_CATCHUP_AFTER = 3; // unplaced heard words before 2 words at a later line's start are enough to catch up (port only)
+export const SWAP_MAX = 2; // content words a misheard stretch can stand in for, between two matched words (port only)
 
 export const STOP = new Set((
   "a an the of to in on at is are was were be been being and or but it its this that thats these those " +
@@ -155,6 +156,20 @@ export function similar(a: string, b: string): boolean {
     simCache.set(key, hit);
   }
   return hit;
+}
+
+// A rough sound key: consonants after the first letter, doubles collapsed. "roll" and "role" both give "rl".
+export function soundKey(word: string): string {
+  const s = word.replace(/ph/g, "f").replace(/ck/g, "k").replace(/c(?=[eiy])/g, "s").replace(/[cq]/g, "k")
+    .replace(/x/g, "ks").replace(/z/g, "s");
+  return (s.charAt(0) + s.slice(1).replace(/[aeiouyhw]/g, "")).replace(/(.)\1+/g, "$1");
+}
+
+/** Port only (REHEARSAL.md §6.1): words of 4+ letters that sound the same, as recognisers swap spellings. */
+export function soundsAlike(a: string, b: string): boolean {
+  if (a.length < 4 || b.length < 4 || /\d/.test(a + b)) return false;
+  const key = soundKey(a);
+  return key.length >= 2 && key === soundKey(b);
 }
 
 export function findSeq(hay: string[], needle: string[], from = 0): number {

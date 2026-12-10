@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import studentTalk from "../../../server/src/seed/student-talk.json";
 import { displayState, matchHeard } from "./matcher";
-import { heardTokens, similar } from "./normalize";
+import { heardTokens, similar, soundsAlike } from "./normalize";
 import { buildScript, lineStartsOf, parseMarks } from "./script";
 
 // Where the port deliberately differs from docs/reference/listen-engine.js (REHEARSAL.md §6.1).
@@ -46,5 +46,40 @@ describe("where the port differs from the reference", () => {
     const r = matchHeard(W, heardTokens(all), { lineStarts });
     expect(r.pos).toBe(W.length);
     expect(r.states.includes("bad")).toBe(false);
+  });
+});
+
+// The developer's real-mic runs of 10 Dec, read properly, with the words the browser actually wrote.
+describe("misheard, not missed (swaps and sound-alike words)", () => {
+  const port = { lineStarts, soundAlike: true, swaps: true };
+  const redWith = (heard: string, options: object): string[] => {
+    const r = matchHeard(W, heardTokens(heard), options);
+    return W.filter((_, i) => displayState(r.states, W, i) === "bad").map((w) => w.raw.replace(/[.,]$/, ""));
+  };
+  const run1 = "good morning every class in our college starts with 5 minutes of role call and some students answer for friends who are not even there";
+  const run2 = "that is proxy attendants role call waste time in every single class and at the end the resistance is still wrong";
+  const run3 = "so we built a QR code attendance app the teacher shows of your code on the screen students can it with their phones and attendance is marked automatically";
+
+  it("words that sound the same match", () => {
+    expect(soundsAlike("role", "roll")).toBe(true);
+    expect(soundsAlike("rule", "roll")).toBe(true);
+    expect(soundsAlike("can", "scan")).toBe(false);
+    expect(soundsAlike("teacher", "roll")).toBe(false);
+  });
+
+  it("the reference turns these runs red; with the fixes they are all gold", () => {
+    const heard = `${run1} ${run2} ${run3}`;
+    expect(redWith(heard, { lineStarts })).toEqual(expect.arrayContaining(["roll", "Roll", "register", "QR"]));
+    expect(redWith(heard, port)).toEqual([]);
+  });
+
+  it("a word left out with nothing heard in its place is still red", () => {
+    const heard = `${run1} that is proxy attendance roll call wastes time in every single class and at the end the is still wrong`;
+    expect(redWith(heard, port)).toEqual(["register"]);
+  });
+
+  it("a whole phrase replaced by other words is still red", () => {
+    const heard = `${run1} ${run2} so we made something nice for the college the teacher shows a QR code on the screen`;
+    expect(redWith(heard, port)).toEqual(expect.arrayContaining(["built", "QR", "code", "attendance", "app"]));
   });
 });

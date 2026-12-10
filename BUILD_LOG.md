@@ -279,6 +279,27 @@ Every prompt I gave, as I said it (dictated with Wispr Flow), with what changed 
   - reference `listen-engine.js`: 25 passed, file untouched
 - **Waiting for:** the developer's real-mic run with `?debug=1`, to tune the thresholds. Then the Flow marks.
 
+### R3 stage: real-mic test, false reds
+- **Said:** "it is not working as expected. When I read it properly, it is not able to follow my pace, and it is marking red wrongly. I have attached the screenshots of the time when I read properly, but I am still getting errors. I think the problem is with voice recognition and matching with the words and matching . Before making any changes, first brief me on how this is being implemented." (with 3 screenshots)
+- **Found** (a simulation of the demo talk with the words from the screenshots):
+  - the recogniser writes words that sound the same but are spelled differently ("role" for roll, "resistance" for register, "your" for QR, "can" for scan), and the matcher compares spelling only
+  - one unmatched word stalls the cursor, and after 2.5 s the moved-on overlay paints the rest of the line red while you're still reading it
+- **Changed:** nothing yet; briefed the developer first, as asked.
+- **Said (next):** "here, I think the voice recognition and voice-to-text conversion using the browser's voice-to-text could be a reason for getting errors. Instead, if we depend on any other voice-to-text model like Wispr Flow, it could be beneficial. Check whether we can use Wispr Flow using Grok for this purpose. Check and let me know first. Don't make any changes."
+- **Checked:** the current docs of the Wispr Flow API, xAI Grok speech-to-text and Groq speech-to-text. No code changed.
+
+### R3 stage: matching fixes, then a Groq trial
+- **Said:** "okay, as you recommended, fixing the match first is fine for now, but I mentioned your OQ Croc and using any speech-to-text model from your OQ Croc. I would recommend to you once: the fixing-the-match-first recommendation is done in this branch. Take a subbranch and try using Grok with some speech-to-text model. Let's see which works better or which is actually working better."
+- **Said (resent, corrected):** "okay, as you recommended, fixing the match first is fine for now, but I mentioned your GROQ and using any speech-to-text model from your groq. I would recommend to you once: the fixing-the-match-first recommendation is done in this branch. Take a subbranch and try using Grok with some speech-to-text model. Let's see which works better or which is actually working better."
+- **Part 1, on `r3/ui-mock`: the matching fixes** (REHEARSAL.md §6.1, changes 3, 5, 6, 7)
+  - sound-alike words match (`soundsAlike` in `normalize.ts`, option `soundAlike`)
+  - misheard, not missed: a short gap filled by unplaced heard words counts as said (option `swaps`, `SWAP_MAX = 2`)
+  - red only from final text (`tracker.ts`)
+  - moved-on now waits 4 s and for the recogniser to go quiet (`useListen.ts`)
+  - the debug readout shows the number of recognition sessions
+  - **Tests:** 4 in `matcher.port.test.ts`, built from the screenshots' heard words; 2 in `tracker.test.ts`
+  - **Checked:** web typecheck ✓ · web tests 90 ✓ · build ✓ · Playwright 33/33 ✓ (on :3100) · parity with the reference ✓ (the new behaviour is behind options)
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"

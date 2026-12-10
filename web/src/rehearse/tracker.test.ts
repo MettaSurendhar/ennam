@@ -44,3 +44,22 @@ describe("auto-finish", () => {
     expect(tracker.final().pos).toBe(script.words.length);
   });
 });
+
+// REHEARSAL.md §6.1: only final text may turn a word red.
+describe("red waits for final text", () => {
+  const talk = buildScript([{ id: "s1", title: "T", text: "So we built a QR code attendance app." }]);
+  const bad = (states: string[]): number => states.filter((s) => s === "bad").length;
+
+  it("an interim guess that skips words shows them white, not red", () => {
+    const tracker = new RunTracker(talk.words, () => undefined);
+    const live = tracker.update("so we code attendance app", "");
+    expect(bad(live.states)).toBe(0);
+  });
+
+  it("once the final text agrees, they turn red", () => {
+    const tracker = new RunTracker(talk.words, () => undefined);
+    const live = tracker.update("so we code attendance app", "so we code attendance app");
+    expect(bad(live.states)).toBeGreaterThan(0);
+  });
+});
+

@@ -20,7 +20,8 @@ const LOST_SHOW_MS = 3000;
 const FILLER_SHOW_MS = 1300;
 const COUNTDOWN: [string, number][] = [["3", 0], ["2", 1000], ["1", 2000], ["Go", 3000]];
 const LIVE_AT_MS = 3600;
-const MOVED_ON_MS = 2500; // after this long without progress, words left on the line show red (§6.1)
+const MOVED_ON_MS = 4000; // after this long without progress, words left on the line show red (§6.1)
+const QUIET_MS = 1500; // …and only once the recogniser has gone quiet with nothing left unsettled
 
 type Options = {
   script: Script;
@@ -63,6 +64,9 @@ export function useListen(options: Options) {
     saidAt: [] as (number | undefined)[],
     lastPos: 0,
     lastProgressAt: 0,
+    lastTextAt: 0,
+    unsettled: false,
+    sessions: 0,
     marks: { pauses: [], slows: [] } as DeliveryMarks,
     lineStarts: new Set<number>(),
     lineEnd: [] as number[],
@@ -107,7 +111,9 @@ export function useListen(options: Options) {
     if (r.phase !== "live") return;
     // Moved on from a line without finishing it: its remaining content words show red until said.
     const pos = m?.pos ?? 0;
-    const movedOn = m !== null && m.spoken > 0 && pos < script.words.length && !r.lineStarts.has(pos) && performance.now() - r.lastProgressAt >= MOVED_ON_MS;
+    const now = performance.now();
+    const quiet = !r.unsettled && now - r.lastTextAt >= QUIET_MS;
+    const movedOn = m !== null && m.spoken > 0 && quiet && pos < script.words.length && !r.lineStarts.has(pos) && now - r.lastProgressAt >= MOVED_ON_MS;
     const pending = new Set<number>();
     if (movedOn) for (let i = pos; i <= (r.lineEnd[pos] ?? pos); i++) if (!script.words[i]!.small) pending.add(i);
     opts.current.painter()?.setPending(pending);
@@ -123,6 +129,8 @@ export function useListen(options: Options) {
     const before = r.match?.fillers.length ?? 0;
     const m = r.tracker.update(text, finalText);
     r.match = m;
+    r.lastTextAt = performance.now();
+    r.unsettled = text.trim() !== finalText.trim();
     const now = clock();
     m.states.forEach((s, i) => { if (s === "ok" && r.saidAt[i] === undefined) r.saidAt[i] = now; });
     if (m.pos !== r.lastPos) { r.lastPos = m.pos; r.lastProgressAt = performance.now(); }
@@ -171,7 +179,7 @@ export function useListen(options: Options) {
     r.finishWhenLive = false;
     r.listenedMs = 0;
     r.match = null;
-    Object.assign(r, { clockStart: performance.now(), pausedTotal: 0, pausedSince: null, saidAt: [], lastPos: 0, lastProgressAt: performance.now() });
+    Object.assign(r, { clockStart: performance.now(), pausedTotal: 0, pausedSince: null, saidAt: [], lastPos: 0, lastProgressAt: performance.now(), lastTextAt: 0, unsettled: false, sessions: 0 });
     r.marks = deliveryMarks(script);
     r.lineStarts = lineStartsOf(script);
     r.lineEnd = [];
@@ -180,11 +188,12 @@ export function useListen(options: Options) {
     setHud({ secs: 0, wpm: null, fillers: 0 });
     go("countdown");
     if (mode === "listen") {
-      r.tracker = new RunTracker(script.words, () => void finish(), { lineStarts: r.lineStarts });
+      r.tracker = new RunTracker(script.words, () => void finish(), { lineStarts: r.lineStarts, soundAlike: true, swaps: true });
       r.listener = createListener({
         lang: "en-IN",
         onText,
         onState: (state) => {
+          if (state === "listening") run.current.sessions++;
           if (state === "starting") setStatus("Starting…");
           if (state === "listening" && run.current.phase === "live") setStatus("Listening");
         },
@@ -259,6 +268,8 @@ export function useListen(options: Options) {
   }, []);
 
   const peek = (): MatchResult | null => run.current.match;
+  /** For the ?debug=1 readout: how many recognition sessions this run used (words can fall in the gaps). */
+  const sessions = (): number => run.current.sessions;
 
-  return { phase, count, status, hud, filler, heard, start, pause, resume, stop: () => void finish(), reset, peek };
+  return { phase, count, status, hud, filler, heard, start, pause, resume, stop: () => void finish(), reset, peek, sessions };
 }
