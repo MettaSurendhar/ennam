@@ -7,8 +7,18 @@ type GroqConfig = {
   model: string;
 };
 
-export const groqSttLanguageSchema = z.enum(["ta", "en"]);
+export const groqSttLanguageSchema = z.enum(["ta", "en", "ta-Latn"]);
 export type GroqSttLanguage = z.infer<typeof groqSttLanguageSchema>;
+
+// "ta-Latn" (Tamil in Latin letters, the BCP 47 tag) is Tanglish: Tamil and English mixed, in English letters.
+// Whisper's "ta" forces Tamil script, and on mixed speech it invents words. So Tanglish goes as "en" with a style
+// prompt, which Groq documents as steering "style or how to spell unfamiliar words" (max 224 tokens).
+// The prompt is about no topic, so its words can't leak into a brief.
+export const TANGLISH_PROMPT = "Naan oru talk pannanum. Indha project pathi konjam sollren. Namma team la ellarum nalla work pannom, result um nalla vandhuchu. Next enna pannanum na, adha kadaisi la solren.";
+
+export function whisperRequest(language: GroqSttLanguage): { language: "ta" | "en"; prompt: string | null } {
+  return language === "ta-Latn" ? { language: "en", prompt: TANGLISH_PROMPT } : { language, prompt: null };
+}
 
 const transcriptionSchema = z.object({ text: z.string().trim().min(1) });
 
@@ -44,7 +54,9 @@ export async function transcribeWithGroq(
   const form = new FormData();
   form.set("file", new Blob([audioBytes], { type: mimeType }), `recording.${audioExtension(mimeType)}`);
   form.set("model", config.model);
-  form.set("language", language);
+  const whisper = whisperRequest(language);
+  form.set("language", whisper.language);
+  if (whisper.prompt) form.set("prompt", whisper.prompt);
   form.set("response_format", "json");
 
   let response: Response;
