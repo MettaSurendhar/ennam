@@ -50,15 +50,10 @@ describe("modulation per line", () => {
     const line = read((k) => [110, 150, 190, 130, 170, 120][k % 6]!).review.lines![0]!;
     expect(line.rangeSt).toBeGreaterThan(MONOTONE_ST);
     expect(line.monotone).toBe(false);
-    // Each word's own pitch against the line: the 190 Hz word sits highest, the 110 Hz word lowest.
-    const st = (k: number): number => line.wordSt.find((w) => w.i === k)!.st!;
-    expect(st(2)).toBeGreaterThan(st(1));
-    expect(st(0)).toBeLessThan(0);
-    expect(st(2)).toBeGreaterThan(0);
   });
 
   it("flat is judged against your own usual line, so a calm speaker isn't flagged on every line", () => {
-    const at = (rangeSt: number): LineProsody => ({ seg: 0, words: [], startMs: 0, endMs: 1, rangeSt, monotone: rangeSt < MONOTONE_ST, trailDb: null, wordSt: [] });
+    const at = (rangeSt: number): LineProsody => ({ seg: 0, words: [], startMs: 0, endMs: 1, rangeSt, monotone: rangeSt < MONOTONE_ST, trailDb: null });
     const calm = [at(2.6), at(2.8), at(2.4), at(1.2)];
     const usual = usualRange(calm);
     expect(usual).toBeCloseTo(2.6, 1);

@@ -591,6 +591,16 @@ Better take some time and plan this thing. Think as a UI/UX developer from this 
   - **Changed:** `trimToVoice` (`prosody.ts`) moves each word's end back to where the voice stops in the recording, before anything is judged. Docs: REHEARSAL §8.2.
   - **Tests:** `pauses.test.ts`, 4: silences of 0.2, 0.8 and 1.5 s at a dot, with word ends running into the silence, are measured to within 0.1 s; a last word as loud as its line doesn't trail off. Without the fix, 3 of the 4 fail.
 - **Step 2, "What's this?" on "How you said it":** a button (`aria-expanded`) shows one plain line on what the section is, and under each tile what it checks; the pace tile now gives your time. Docs: REHEARSAL §8.
+- **Step 3, the voice-note wave:**
+  - **Changed:** each line card shows your line as a wave of bars (loudness), above the model's.
+    - Words are named under yours; bold words are shaded, red when not stressed; the pause at a dot is drawn as the gap; a playhead moves while playing.
+    - New modules: `waveform.ts` (pure) and `Wave.tsx`. `voices.ts` gained `progress` and `modelWave`.
+    - Removed the words lifted by pitch and per-word pitch (`wordSt`). They also clashed with the stage's `.sw` chip style, which made the words dark pills in the developer's screenshot.
+  - **Tests:** `waveform.test.ts`, 3. One check of `wordSt` that I wrote the day before is removed from `prosody.test.ts`.
+  - **Checked:**
+    - web typecheck ✓ · web tests 142 ✓ · Playwright 35/35 ✓ (keyless server on 3100)
+    - A screenshot with Chromium's fake microphone and made-up word times (a throwaway spec, deleted): the waves, labels, shaded bold words and the red "pause 0.1 s, too short" gap draw.
+    - Not checked: the model's wave (it needs the Gemini key) and real speech.
 
 <!-- Template for each step:
 ### R3 <id>: <summary>

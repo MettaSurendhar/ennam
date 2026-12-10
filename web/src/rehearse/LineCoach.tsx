@@ -1,17 +1,20 @@
 // One line of the talk that wasn't said as marked (REHEARSAL.md §8.2): at most two things to fix,
-// each in plain words with the number it was judged on; the line as you said it, each word raised or
-// lowered by your pitch; and two voices to compare, yours and a model's.
-import { useEffect, useState } from "react";
+// each in plain words with the number it was judged on; your line as a voice-note wave above the
+// model's; and the two voices to play.
+import { useEffect, useMemo, useState } from "react";
 import { Icon } from "../ui/Icon";
 import { PAUSE_MIN_MS, SLOW_RATIO } from "./delivery";
 import { flatForYou, MONOTONE_ST, STRESS_ST, TRAIL_DB, type LineProsody } from "./prosody";
 import { STRESS_DB } from "./review";
 import type { FinishedRun } from "./runs";
-import { modelLine, playModel, playYours, stopVoices } from "./voices";
+import { modelLine, modelWave, playModel, playYours, progress, stopVoices } from "./voices";
+import { Wave, type WavePause, type WaveWord } from "./Wave";
+import { BARS, envelope, heights, loudLevel, pcmSample } from "./waveform";
 
 export const MAX_ISSUES = 2;
-const PX_PER_ST = 2.5;
-const MAX_LIFT_PX = 14;
+const EDGE_MS = 150; // a little room either side of the line
+const AFTER_PAUSE_MS = 250; // after a dot, the wave runs on into the next word, to show the gap
+const RATE = 16_000;
 
 const secs1 = (ms: number): string => `${(ms / 1000).toFixed(1)} s`;
 
@@ -60,44 +63,80 @@ export function lineIssues(run: FinishedRun, words: number[], prosody: LineProso
   return out.slice(0, MAX_ISSUES);
 }
 
-/** The line as you said it: each word lifted or lowered by its pitch against the line. */
-function SaidLine({ run, words, prosody, flagged }: { run: FinishedRun; words: number[]; prosody: LineProsody; flagged: Set<number> }): React.ReactElement {
-  const st = new Map(prosody.wordSt.map((w) => [w.i, w.st]));
-  return (
-    <p className="said" aria-label={`How you said it: higher words were said at a higher pitch. Your pitch moved ${prosody.rangeSt} semitones across the line.`}>
-      {words.map((i) => {
-        const w = run.script.words[i]!;
-        const v = st.get(i);
-        const lift = v == null ? 0 : Math.max(-MAX_LIFT_PX, Math.min(MAX_LIFT_PX, v * PX_PER_ST));
-        const cls = ["sw", w.stress ? "st" : "", v == null ? "quiet" : "", flagged.has(i) ? "rv-stress" : ""].filter(Boolean).join(" ");
-        return <span key={i} className={cls} style={{ transform: `translateY(${(-lift).toFixed(1)}px)` }}>{w.raw}</span>;
-      })}
-    </p>
-  );
+// One loud level per recording, so every line's wave is on the same scale.
+const levels = new WeakMap<Int16Array, number>();
+const loudOf = (pcm: Int16Array): number => {
+  let v = levels.get(pcm);
+  if (v === undefined) { v = loudLevel(pcmSample(pcm), pcm.length); levels.set(pcm, v); }
+  return v;
+};
+
+type YourWave = { startMs: number; endMs: number; bars: number[]; words: WaveWord[]; pause: WavePause | null };
+
+/** Your wave for a line: its timed words, and the pause after it when it ends at a dot. */
+function yourWave(run: FinishedRun, words: number[], audio: Int16Array, flagged: Set<number>): YourWave | null {
+  const times = run.review?.times;
+  if (!times) return null;
+  const timed = words.filter((i) => times.saidAt[i] !== undefined && times.endAt[i] !== undefined);
+  if (timed.length === 0) return null;
+  const last = words[words.length - 1]!;
+  const dot = run.delivery.pauses.find((p) => p.mark.after === last && p.status !== "open");
+  const next = dot ? times.saidAt[dot.mark.before] : undefined;
+  const startMs = Math.max(0, times.saidAt[timed[0]!]! - EDGE_MS);
+  const endMs = next !== undefined ? next + AFTER_PAUSE_MS : times.endAt[timed[timed.length - 1]!]! + EDGE_MS;
+  if (endMs <= startMs) return null;
+  const x = (ms: number): number => Math.min(1, Math.max(0, (ms - startMs) / (endMs - startMs)));
+  const bars = heights(envelope(pcmSample(audio), (startMs * RATE) / 1000, (endMs * RATE) / 1000, BARS), loudOf(audio));
+  const said: WaveWord[] = timed.map((i) => {
+    const w = run.script.words[i]!;
+    return { from: x(times.saidAt[i]!), to: x(times.endAt[i]!), text: w.raw.replace(/[.,;:!?]+$/, ""), stress: w.stress ? (flagged.has(i) ? "missed" : "held") : null };
+  });
+  let pause: WavePause | null = null;
+  if (dot && dot.gapMs !== null && next !== undefined) {
+    const gap = Math.max(0, dot.gapMs) / 1000;
+    pause = { from: x(next - Math.max(0, dot.gapMs)), to: x(next), held: dot.status === "held", text: dot.status === "held" ? `pause ${gap.toFixed(1)} s` : gap < 0.05 ? "no pause" : `pause ${gap.toFixed(1)} s, too short` };
+  }
+  return { startMs, endMs, bars, words: said, pause };
 }
 
-export function LineCoach({ run, words, issues, prosody, flagged }: { run: FinishedRun; words: number[]; issues: Issue[]; prosody: LineProsody | undefined; flagged: Set<number> }): React.ReactElement {
+export function LineCoach({ run, words, issues, flagged }: { run: FinishedRun; words: number[]; issues: Issue[]; flagged: Set<number> }): React.ReactElement {
   const [playing, setPlaying] = useState<"yours" | "model" | null>(null);
   const [usedBrowser, setUsedBrowser] = useState(false);
-  useEffect(() => () => stopVoices(), []);
+  const [at, setAt] = useState<number | null>(null);
+  const [model, setModel] = useState<number[] | null>(null);
   const audio = run.audio ?? null;
+  const line = useMemo(() => modelLine(run.script, words), [run, words]);
+  const yours = useMemo(() => (audio ? yourWave(run, words, audio, flagged) : null), [run, words, audio, flagged]);
+  useEffect(() => () => stopVoices(), []);
+  // The model's wave, once its clip is here (fetched ahead, or after the first play).
+  useEffect(() => { if (playing === null && !model) void modelWave(line).then(setModel); }, [playing, line, model]);
+  // The playhead, while a clip plays.
+  useEffect(() => {
+    if (!playing) { setAt(null); return; }
+    let frame = requestAnimationFrame(function tick() { setAt(progress()); frame = requestAnimationFrame(tick); });
+    return () => cancelAnimationFrame(frame);
+  }, [playing]);
   const done = (): void => setPlaying(null);
   const toggle = (which: "yours" | "model"): void => {
     if (playing) { stopVoices(); if (playing === which) return; }
     setPlaying(which);
-    if (which === "yours" && audio && prosody) playYours(audio, prosody.startMs, prosody.endMs, done);
-    if (which === "model") void playModel(modelLine(run.script, words), done).then((v) => setUsedBrowser(v === "browser"));
+    if (which === "yours" && audio && yours) playYours(audio, yours.startMs, yours.endMs, done);
+    if (which === "model") void playModel(line, done).then((v) => setUsedBrowser(v === "browser"));
   };
   return (
     <div className="coach">
-      {prosody
-        ? <SaidLine run={run} words={words} prosody={prosody} flagged={flagged} />
-        : <p className="coach-line">{words.map((i) => run.script.words[i]!.raw).join(" ")}</p>}
+      <p className="coach-line">{words.map((i) => run.script.words[i]!.raw).join(" ")}</p>
       <ul className="coach-issues">
         {issues.map((n, k) => <li key={k}><span>{n.text}</span><small>{n.numbers}</small></li>)}
       </ul>
+      {yours && (
+        <div className="waves" role="img" aria-label="Your line as a sound wave: taller bars are louder, gaps are silence. Bold words are shaded, red where they didn't stand out.">
+          <Wave who="You" bars={yours.bars} words={yours.words} pause={yours.pause} progress={playing === "yours" ? at : null} />
+          {model && <Wave who="Model" bars={model} words={[]} pause={null} progress={playing === "model" ? at : null} />}
+        </div>
+      )}
       <div className="row">
-        {audio && prosody && (
+        {audio && yours && (
           <button type="button" className="btn sm" aria-pressed={playing === "yours"} onClick={() => toggle("yours")}>
             <Icon name={playing === "yours" ? "pause" : "play"} size="sm" /> {playing === "yours" ? "Stop" : "Play yours"}
           </button>
@@ -106,6 +145,7 @@ export function LineCoach({ run, words, issues, prosody, flagged }: { run: Finis
           <Icon name={playing === "model" ? "pause" : "volume"} size="sm" /> {playing === "model" ? "Stop" : "Play a model"}
         </button>
       </div>
+      {yours && <p className="wave-key">Taller bars are louder; gaps are silence. A bold word should stand taller than the words around it, and a dot needs a clear gap.</p>}
       {usedBrowser && <p className="faint" style={{ fontSize: 13, margin: 0 }}>Read by your browser's voice: no Gemini key is set, so it is rougher than a real model.</p>}
     </div>
   );

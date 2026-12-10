@@ -459,10 +459,17 @@ The card says where its judgement came from: the careful pass on the recording, 
   4. trailing off
   5. flat
 - Each says what to do in plain words, with the numbers it was judged on in smaller text under it.
-- **The line as you said it** (with a recording): each word raised or lowered by its own pitch against the line's median, 2.5 px a semitone, at most 14 px (`wordSt`). Bold words are bold, and bold words that didn't stand out are red dotted. Words with no voice heard are grey.
-  - *Changed 10 Dec:* this replaces the pitch graph, which the developer found hard to read.
+- **Your line as a voice-note wave** (with a recording; `Wave.tsx`, `waveform.ts`), the model's wave under it:
+  - **Bars** are as tall as the voice is loud: 80 bars across the line, the square root of the loudness, on one scale for the whole run (its loud level is the 95th percentile of 20 ms frames).
+  - **Words** are named under your wave, each at its time. Bold words are shaded marigold, or red and dashed when they didn't stand out.
+  - **A line that ends at a dot** runs on into the next word, so the pause shows as a gap: shaded indigo when it was held, red when it was too short ("no pause", "pause 0.1 s, too short").
+  - **The model's wave** appears once its clip is here (fetched ahead, or after the first play). It has no word labels: Gemini doesn't give word times.
+  - **While a clip plays,** a playhead moves across its wave and the bars behind it turn indigo.
+  - A one-line key under the waves: taller bars are louder; gaps are silence.
+  - Pitch isn't drawn. A flat line is a note in words.
+  - *Changed 11 Dec:* this replaces the pitch graph (10 Dec) and then the words lifted by pitch (10 Dec), which the developer found hard to read. A voice note is a picture everyone knows.
 - Without a recording, the card shows the line as plain text.
-- **Play yours:** the line, cut from the run's recording (150 ms either side). The recording is kept **in memory only**, with the last run; the next run replaces it and a reload drops it. It is never saved or sent anywhere for this. Runs without a recording (the browser's listening) have no "Play yours".
+- **Play yours:** the wave's stretch of the run's recording (the line, 150 ms either side, and the gap after it at a dot). The recording is kept **in memory only**, with the last run; the next run replaces it and a reload drops it. It is never saved or sent anywhere for this. Runs without a recording (the browser's listening) have no "Play yours".
 - **Play a model:** the line read as its marks ask.
   - With `GEMINI_API_KEY`: `POST /api/tts/line` sends the line's text, bold words in capitals (Gemini stresses those), and the slow phrases, to Gemini TTS (the Interactions API, `gemini-3.8-flash-tts`, voice `Charon`). The style asks for "a confident presenter speaking to a live audience: clear, warm and varied in pitch, giving the words in capitals extra weight", and to speak slowly on the slow phrases. The server checks the reply is a WAV of a sensible length before playing it (`LLM_BAD_OUTPUT` otherwise). 20 lines a minute per client. Only the text is sent; nothing is stored or logged.
   - Without a key, or if Gemini fails: the browser's own voice, piece by piece, bold words higher and a little slower, slow phrases slower. The card says it's the browser's voice.

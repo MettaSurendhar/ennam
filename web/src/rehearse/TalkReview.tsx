@@ -6,7 +6,7 @@ import { useEffect } from "react";
 import { Icon } from "../ui/Icon";
 import { PAUSE_MIN_MS, SLOW_RATIO } from "./delivery";
 import { LineCoach, lineIssues, type Issue } from "./LineCoach";
-import { FLAT_OF_YOURS, MONOTONE_ST, STRESS_ST, TRAIL_DB, usualRange, type LineProsody } from "./prosody";
+import { FLAT_OF_YOURS, MONOTONE_ST, STRESS_ST, TRAIL_DB, usualRange } from "./prosody";
 import { heardInstead, STRESS_DB } from "./review";
 import { PACE_HIGH, PACE_LOW, paceWord } from "./pace";
 import type { FinishedRun } from "./runs";
@@ -48,7 +48,7 @@ function partNotes(run: FinishedRun, seg: number): string[] {
   return notes;
 }
 
-type Coached = { words: number[]; issues: Issue[]; prosody: LineProsody | undefined };
+type Coached = { words: number[]; issues: Issue[] };
 
 /** Each part's lines that need a card. */
 function coachedLines(run: FinishedRun): Coached[][] {
@@ -56,7 +56,7 @@ function coachedLines(run: FinishedRun): Coached[][] {
   return run.script.segs.map((g) => g.lines.flatMap((line) => {
     const prosody = run.review?.lines?.find((l) => l.words[0] === line.words[0]);
     const issues = lineIssues(run, line.words, prosody, usual);
-    return issues.length ? [{ words: line.words, issues, prosody }] : [];
+    return issues.length ? [{ words: line.words, issues }] : [];
   }));
 }
 
@@ -132,7 +132,7 @@ export function TalkReview({ run, onPractise }: { run: FinishedRun; onPractise: 
             <div className="spread">{header}</div>
             {text}
             {notes.length > 0 && <ul className="rv-notes">{notes.map((n, k) => <li key={k}>{n}</li>)}</ul>}
-            {lines.map((c) => <LineCoach key={c.words[0]} run={run} words={c.words} issues={c.issues} prosody={c.prosody} flagged={marks.stress} />)}
+            {lines.map((c) => <LineCoach key={c.words[0]} run={run} words={c.words} issues={c.issues} flagged={marks.stress} />)}
             <div className="row"><button type="button" className="btn sm voice" onClick={() => onPractise(g.segmentId)}><Icon name="mic" size="sm" /> Practise this part</button></div>
           </div>
         );

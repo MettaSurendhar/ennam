@@ -1,8 +1,7 @@
 // Modulation from the run's recording (REHEARSAL.md §8.2). Pure: no DOM, no network.
 // Pitch is tracked with a small YIN detector on 8 kHz audio (a speaking voice sits between 75 and
 // 400 Hz). With each word's time from the careful pass, every line gets its pitch range (a flat
-// line is monotone), its last word's loudness (trailing off), and each word's pitch, so the report
-// can lift the words that rose and drop the ones that fell.
+// line is monotone) and its last word's loudness (trailing off).
 import type { WordTimes } from "./wordTimes";
 import type { Script, WordState } from "./types";
 
@@ -94,8 +93,6 @@ export type LineProsody = {
   monotone: boolean;
   /** How much quieter the sentence's last word was than the rest of the line (dB), when it trailed off. */
   trailDb: number | null;
-  /** Each timed word's pitch, in semitones above the line's median (null: no voice heard on it). */
-  wordSt: { i: number; st: number | null }[];
 };
 
 /** Each line said with enough words and voice to judge. */
@@ -118,12 +115,7 @@ export function lineProsody(script: Script, times: WordTimes, states: WordState[
         const drop = lastDb !== null && others.length ? median(others) - lastDb : 0;
         if (drop >= TRAIL_DB) trailDb = Math.round(drop * 10) / 10;
       }
-      const mid = median(pitch);
-      const wordSt = timed.map((i) => {
-        const own = pitchIn(track, times.saidAt[i]!, times.endAt[i]!);
-        return { i, st: own.length >= 2 ? Math.round((median(own) - mid) * 10) / 10 : null };
-      });
-      out.push({ seg, words: line.words, startMs, endMs, rangeSt, monotone: rangeSt < MONOTONE_ST, trailDb, wordSt });
+      out.push({ seg, words: line.words, startMs, endMs, rangeSt, monotone: rangeSt < MONOTONE_ST, trailDb });
     }
   });
   return out;

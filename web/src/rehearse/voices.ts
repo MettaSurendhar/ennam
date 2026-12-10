@@ -3,9 +3,9 @@
 // when the server has a key, else with the browser's own voice.
 import { api, ApiClientError } from "../api/client";
 import type { Script } from "./types";
+import { BARS, envelope, heights, loudLevel } from "./waveform";
 
 const PCM_RATE = 16_000;
-const EDGE_MS = 150; // a little room either side of the line
 
 /** The line as the model should say it: bold words in capitals (Gemini stresses those), and the slow phrases. */
 export type ModelLine = { text: string; slow: string[]; pieces: { text: string; stress: boolean; slow: boolean }[] };
@@ -26,13 +26,17 @@ export function modelLine(script: Script, words: number[]): ModelLine {
 }
 
 let stopCurrent: (() => void) | null = null;
-const stop = (): void => { stopCurrent?.(); stopCurrent = null; };
+let position: (() => number) | null = null;
+const stop = (): void => { stopCurrent?.(); stopCurrent = null; position = null; };
 
-/** Plays part of the recording. */
+/** How far through the clip playing now, from 0 to 1, or null when nothing plays. */
+export const progress = (): number | null => position?.() ?? null;
+
+/** Plays part of the recording, from startMs to endMs. */
 export function playYours(pcm: Int16Array, startMs: number, endMs: number, onEnd: () => void): void {
   stop();
-  const a = Math.max(0, Math.floor(((startMs - EDGE_MS) * PCM_RATE) / 1000));
-  const b = Math.min(pcm.length, Math.ceil(((endMs + EDGE_MS) * PCM_RATE) / 1000));
+  const a = Math.max(0, Math.floor((startMs * PCM_RATE) / 1000));
+  const b = Math.min(pcm.length, Math.ceil((endMs * PCM_RATE) / 1000));
   const context = new AudioContext();
   const buffer = context.createBuffer(1, Math.max(1, b - a), PCM_RATE);
   const data = buffer.getChannelData(0);
@@ -40,8 +44,10 @@ export function playYours(pcm: Int16Array, startMs: number, endMs: number, onEnd
   const source = context.createBufferSource();
   source.buffer = buffer;
   source.connect(context.destination);
-  source.onended = () => { void context.close(); onEnd(); };
+  source.onended = () => { position = null; void context.close(); onEnd(); };
   stopCurrent = () => { source.onended = null; source.stop(); void context.close(); onEnd(); };
+  const began = context.currentTime;
+  position = () => Math.min(1, (context.currentTime - began) / buffer.duration);
   source.start();
 }
 
@@ -50,8 +56,9 @@ const cache = new Map<string, Promise<string>>();
 
 function playUrl(url: string, onEnd: () => void): void {
   const audio = new Audio(url);
-  audio.onended = onEnd;
+  audio.onended = () => { position = null; onEnd(); };
   stopCurrent = () => { audio.onended = null; audio.pause(); onEnd(); };
+  position = () => (audio.duration > 0 ? Math.min(1, audio.currentTime / audio.duration) : 0);
   void audio.play();
 }
 
@@ -96,6 +103,21 @@ export async function prefetchModels(lines: ModelLine[]): Promise<void> {
   for (const line of lines) {
     if (geminiMissing) return;
     try { await modelClip(line); } catch { /* tried again when played */ }
+  }
+}
+
+/** The model's wave for a line, once its clip has been fetched (by prefetching or playing it). */
+export async function modelWave(line: ModelLine): Promise<number[] | null> {
+  const clip = cache.get(keyOf(line));
+  if (!clip) return null;
+  try {
+    const bytes = await (await fetch(await clip)).arrayBuffer();
+    const context = new OfflineAudioContext(1, 1, PCM_RATE);
+    const data = (await context.decodeAudioData(bytes)).getChannelData(0);
+    const sample = (k: number): number => data[k] ?? 0;
+    return heights(envelope(sample, 0, data.length, BARS), loudLevel(sample, data.length));
+  } catch {
+    return null;
   }
 }
 
