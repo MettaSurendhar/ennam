@@ -8,6 +8,7 @@ import { addMessage, listMessages } from "../db/repo/messages.js";
 import { addFlowVersion, getLatestFlow, listFlowVersions } from "../db/repo/flows.js";
 import { listAssets, listSegmentAssets } from "../db/repo/assets.js";
 import { addRehearsal, listRehearsals } from "../db/repo/rehearsals.js";
+import { listMaterials, listMaterialTexts } from "../db/repo/materials.js";
 import { ApiError, sendError } from "../lib/errors.js";
 import { createId } from "../lib/ids.js";
 import { flowSchema } from "../llm/schema.js";
@@ -142,6 +143,7 @@ export function createSessionsRouter(db: EnnamDatabase, dataDir: string): expres
       messages: listMessages(db, session.id),
       latest_flow: latest ? { ...latest, flow: JSON.parse(latest.flow_json) } : null,
       profile: session.profile_json ? JSON.parse(session.profile_json) as TalkProfile : null,
+      materials: listMaterials(db, session.id).map(({ id, name, kind, words }) => ({ id, name, kind, words })),
       assets: listAssets(db, session.id),
       segment_assets: listSegmentAssets(db, session.id),
       last_rehearsals: listRehearsals(db, session.id).slice(0, 5),
@@ -354,7 +356,7 @@ export function createSessionsRouter(db: EnnamDatabase, dataDir: string): expres
         profile,
         keyTerms,
         answers,
-        materials: [],
+        materials: listMaterialTexts(db, session.id),
         slideCount: listAssets(db, session.id).length,
       });
 

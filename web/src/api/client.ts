@@ -1,5 +1,5 @@
 import type { TalkProfile } from "../lib/profile";
-import type { DraftChecks, Session, SessionDetail } from "./types";
+import type { DraftChecks, Material, Session, SessionDetail } from "./types";
 
 export class ApiClientError extends Error {
   constructor(public readonly code: string, message: string) {
@@ -75,6 +75,22 @@ export const api = {
     if (!response.ok) throw new ApiClientError(body.error?.code ?? "INTERNAL", body.error?.message ?? "Upload failed.");
     return body as unknown[];
   },
+  /** PDF, Markdown and text are read in the browser and sent as text. */
+  addMaterialText: (sessionId: string, input: { name: string; kind: "pdf" | "md" | "txt"; text: string }) =>
+    request<{ material: Material }>(`/api/sessions/${sessionId}/materials`, { method: "POST", body: JSON.stringify(input) }),
+  /** PPTX, DOCX and images are read on the server. */
+  uploadMaterial: async (sessionId: string, file: File): Promise<{ material: Material }> => {
+    const form = new FormData();
+    form.append("file", file);
+    const headers = new Headers();
+    headers.set("X-Client-Id", clientId());
+    const response = await fetch(`/api/sessions/${sessionId}/materials`, { method: "POST", headers, body: form });
+    const body = await response.json();
+    if (!response.ok) throw new ApiClientError(body.error?.code ?? "INTERNAL", body.error?.message ?? "Upload failed.");
+    return body as { material: Material };
+  },
+  deleteMaterial: (sessionId: string, materialId: string) =>
+    request<void>(`/api/sessions/${sessionId}/materials/${materialId}`, { method: "DELETE" }),
   reorderAssets: (sessionId: string, rows: { id: string; position: number; label: string | null }[]) =>
     request<unknown[]>(`/api/sessions/${sessionId}/assets`, {
       method: "PATCH",

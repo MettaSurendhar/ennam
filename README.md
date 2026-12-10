@@ -67,6 +67,7 @@ The app and offline demo work without any keys. To use Groq for both transcripti
 | `LLM_REASONING_EFFORT` | `reasoning_effort` sent to the model (`low`, `medium`, `high`, or `none` to send nothing). gpt-oss models answer drafts reliably only at `low`. | Empty: `low` for `openai/gpt-oss-*`, nothing for other models |
 | `LLM_JSON_MODE` | `schema` sends the talk's JSON Schema in strict mode; `object` uses JSON object mode | Empty: `schema` for `openai/gpt-oss-*`, `object` for other models |
 | `STT_MODEL` | Audio transcription model | `whisper-large-v3-turbo` |
+| `VISION_MODEL` | Reads images you add as material (Groq vision) | Empty: `qwen/qwen3.8-27b` |
 | `MAX_UPLOAD_MB` | Per-file upload limit | `15` |
 
 ## Develop without Docker

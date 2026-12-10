@@ -70,6 +70,10 @@ export type Asset = {
   created_at: string;
 };
 
+/** A file the speaker gave Ennam to read (K1): only its text is kept, on the server. */
+export type MaterialKind = "pdf" | "pptx" | "docx" | "md" | "txt" | "image";
+export type Material = { id: string; name: string; kind: MaterialKind; words: number };
+
 /** What the server's code checks found in a new draft (docs/AI.md §7.7). */
 export type DraftChecks = { words: number; target_words: number; missing_terms: string[]; unverified_numbers: string[] };
 
@@ -81,4 +85,5 @@ export type SessionDetail = {
   segment_assets: { session_id: string; segment_id: string; asset_id: string }[];
   last_rehearsals: unknown[];
   profile?: TalkProfile | null;
+  materials?: Material[];
 };

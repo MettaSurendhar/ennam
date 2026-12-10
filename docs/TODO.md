@@ -5,7 +5,7 @@
 - **Claude:** read this file and the last `BUILD_LOG.md` entry at the start of every session. Tick an item only when its "Done when" in ROUND3.md passes. Lines starting **You:** need the developer, so ask them; don't tick those yourself.
 - **Legend:** `[ ]` not started · `[~]` in progress · `[x]` done · `[-]` cut, moved after the finale
 
-**Now:** `r3/ui-mock` is merged into `dev` (10 Dec, at your request). Phase 2 has started in parallel on `r3/k3-draft-engine`: K3 is built and tested. After the prompt's part targets, tidied marks and strict JSON, gpt-oss-120b meets the automatic pass bar (2 runs). Waiting for your rating of the eval reports before merging K3 into `dev`. Phase 1 (real-mic tests, K5's server part) continues on its own branches.
+**Now:** `r3/ui-mock` is merged into `dev`. Phase 2 runs in parallel, branch on branch: `r3/k3-draft-engine` (K3; gpt-oss-120b meets the automatic pass bar) → `r3/fix-tanglish-brief` (Tanglish briefs in English letters) → `r3/k1-material` (files read for the draft, images too). Next: `r3/k3-faithful` (facts before length, a name guard, a shape for each talk type), then `r3/k3-chips`. The developer is testing on :5317. Phase 1 continues on its own branches.
 **Blocker:** the organisers haven't confirmed that work before the finale is allowed. Until they do, everything goes to `dev` (one `r3/<id>-<slug>` branch per package), and `main` stays as Round 2.
 
 ---
@@ -88,7 +88,7 @@
 ## Sun 13 (live)
 - [ ] Anything that slipped
 - [ ] **K2. Ennam understands:** `prompts/understand.ts` and `POST /understand`; the profile chips filled in, with the summary line; "Ennam asks" cards; answers going into the draft; "Check before presenting" questions answered through Fix
-- [ ] **K1. Material:** PDF, Markdown and text read in the browser and posted to `/materials`; then PPTX and DOCX on the server; "Ennam read…"; material fed into Understand and Draft (up to 6,000 words)
+- [~] **K1. Material** (pulled forward at the developer's request, on `r3/k1-material`): PDF, Markdown and text read in the browser; PPTX and DOCX on the server; images by Groq vision; "Ennam read…"; material fed into Draft (up to 6,000 words). Waiting for the developer's test with a real résumé. Understand (K2) will use it too.
 - [ ] One mentor suggestion
 - [ ] You: freeze 2 hours before your pitch slot
 

@@ -4,6 +4,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { readProviderConfig } from "./config.js";
 import type { EnnamDatabase } from "./db/index.js";
+import { createMaterialsRouter } from "./routes/materials.js";
 import { createSessionsRouter } from "./routes/sessions.js";
 import { createSttRouter } from "./routes/stt.js";
 import { ApiError, sendError } from "./lib/errors.js";
@@ -27,6 +28,7 @@ export function createApp(db: EnnamDatabase, dataDir: string): express.Express {
   });
 
   app.use("/api/stt", createSttRouter());
+  app.use("/api/sessions/:id/materials", createMaterialsRouter(db));
   app.use("/api/sessions", createSessionsRouter(db, dataDir));
 
   app.get("/api/assets/:id/file", (request, response) => {

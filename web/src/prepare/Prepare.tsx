@@ -8,6 +8,7 @@ import { useSessions } from "../store/useSessions";
 import { DEFAULT_PROFILE, type TalkProfile } from "../lib/profile";
 import { fmt } from "../talk/model";
 import { Icon } from "../ui/Icon";
+import { Materials } from "./Materials";
 import { ProfileChips } from "./ProfileChips";
 
 const DRAFT_STEPS = ["Reading your brief", "Writing for your audience", "Checking every number"];
@@ -19,7 +20,7 @@ const listening = (label: string): React.ReactElement => (
 );
 
 // Prepare (from the mock): what you give Ennam on the left, what Ennam needs on the right.
-// Material (K1) and "What Ennam understood" (K2) arrive later; until then the speaker sets the profile chips (K3).
+// "What Ennam understood" (K2) arrives later; until then the speaker sets the profile chips (K3).
 export function Prepare({ detail }: { detail: SessionDetail }): React.ReactElement {
   const navigate = useNavigate();
   const recorder = useRecorder();
@@ -92,7 +93,8 @@ export function Prepare({ detail }: { detail: SessionDetail }): React.ReactEleme
   return (
     <div className="prep">
       <section className="prep-col you">
-        <div className="sec-h"><span className="who you"><i />You</span><h2>Your brief</h2></div>
+        <div className="sec-h"><span className="who you"><i />You</span><h2>Your material and your brief</h2></div>
+        <Materials talkId={talkId} materials={detail.materials ?? []} readOnly={readOnly} />
         <div className="block">
           <div className="block-h">
             <h3>Tell Ennam about the talk</h3>
