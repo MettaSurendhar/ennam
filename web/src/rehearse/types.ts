@@ -28,7 +28,11 @@ export type ScriptSegment = {
 
 export type Script = { words: ScriptWord[]; segs: ScriptSegment[] };
 
-export type MatchResult = { states: WordState[]; pos: number; fillers: string[]; spoken: number; lost: number };
+export type MatchResult = {
+  states: WordState[]; pos: number; fillers: string[]; spoken: number; lost: number;
+  /** With the stage option: what the live stage shows, and where "You are here" sits (≥ pos). */
+  shown?: WordState[]; ahead?: number;
+};
 
 export type RecognitionResult = { transcript: string; isFinal: boolean };
 

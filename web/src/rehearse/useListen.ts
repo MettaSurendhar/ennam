@@ -10,7 +10,6 @@ import { createDeepgramListener } from "./deepgramListener";
 import { vocabulary } from "./deepgramResults";
 import { createGroqListener, type ClipStats } from "./groqListener";
 import type { MatchOptions } from "./matcher";
-import { leadPosition, RECOGNISER_LAG_MS, SyllableCounter } from "./follow";
 import { createRecorder, type Recorder } from "./mic";
 import { PLAN_WPM } from "./normalize";
 import type { StagePainter } from "./paint";
@@ -50,8 +49,6 @@ type Options = {
   script: Script;
   mode: Mode;
   engine: Engine;
-  /** Hybrid only: "You are here" follows your syllables ahead of the recogniser (§7.1). */
-  follow: boolean;
   terms: string[];
   painter: () => StagePainter | null;
   onListened: (result: ListenResult) => void;
@@ -78,9 +75,7 @@ export function useListen(options: Options) {
     recording: null as { chunks: () => ArrayBuffer[]; discard: () => void } | null,
     lag: null as (() => number | null) | null,
     recorder: null as Recorder | null,
-    // Following your voice: syllables heard, and where the recogniser last put you.
-    syllables: null as SyllableCounter | null,
-    anchorSyl: 0,
+    // "You are here": never moves back during a run (§7.1).
     cursor: 0,
     terms: [] as string[],
     tracker: null as RunTracker | null,
@@ -115,23 +110,13 @@ export function useListen(options: Options) {
     const now = performance.now();
     return now - r.clockStart - r.pausedTotal - (r.pausedSince !== null ? now - r.pausedSince : 0);
   };
-  const matchOptions = (): MatchOptions => ({ lineStarts: run.current.lineStarts, soundAlike: true, swaps: true });
+  const matchOptions = (): MatchOptions => ({ lineStarts: run.current.lineStarts, soundAlike: true, swaps: true, stage: true });
   const paint = (states: WordState[], pos: number, running: boolean): void => opts.current.painter()?.paint(liveStates(states), pos, running);
-  // "You are here": the recogniser's position, moved on by the syllables heard since (§7.1). While
-  // heard words can't be placed (you went back to re-read a line), it waits at your next new word.
-  const cursorOf = (m: MatchResult): number => {
+  // "You are here" sits on your next word, and never moves back (a re-read holds it): §7.1.
+  const show = (m: MatchResult): void => {
     const r = run.current;
-    if (!r.syllables || m.lost > 0 || r.phase !== "live") return m.pos;
-    return Math.max(m.pos, leadPosition(opts.current.script.words, m.pos, r.syllables.count - r.anchorSyl));
-  };
-  const follow = (): void => {
-    const r = run.current;
-    const m = r.match;
-    if (!m) return;
-    const cursor = cursorOf(m);
-    if (cursor === r.cursor) return;
-    r.cursor = cursor;
-    paint(m.states, cursor, true);
+    r.cursor = Math.max(r.cursor, m.ahead ?? m.pos);
+    paint(m.shown ?? m.states, r.cursor, true);
   };
   const clearTimers = (): void => {
     const r = run.current;
@@ -179,10 +164,7 @@ export function useListen(options: Options) {
     r.lastTextAt = performance.now();
     const now = clock();
     m.states.forEach((s, i) => { if (s === "ok" && r.saidAt[i] === undefined) r.saidAt[i] = now; });
-    // The recogniser's words are about RECOGNISER_LAG_MS behind your voice: syllables since then lead.
-    if (r.syllables) r.anchorSyl = r.syllables.countAt(performance.now() - RECOGNISER_LAG_MS);
-    r.cursor = cursorOf(m);
-    paint(m.states, r.cursor, true);
+    show(m);
     setHeard(text.trim().split(/\s+/).slice(-12).join(" "));
     if (m.fillers.length > before) {
       const word = m.fillers[m.fillers.length - 1] ?? "";
@@ -246,6 +228,7 @@ export function useListen(options: Options) {
     r.finishWhenLive = false;
     r.listenedMs = 0;
     r.match = null;
+    r.cursor = 0;
     Object.assign(r, { clockStart: performance.now(), pausedTotal: 0, pausedSince: null, saidAt: [], lastTextAt: 0, sessions: 0 });
     r.lineStarts = lineStartsOf(script);
     const lines = script.segs[script.segs.length - 1]?.lines ?? [];
@@ -278,7 +261,6 @@ export function useListen(options: Options) {
       r.recording = null;
       r.lag = null;
       r.recorder = null;
-      r.syllables = null;
       const engine = opts.current.engine;
       if (engine === "deepgram") {
         r.terms = vocabulary(script, opts.current.terms);
@@ -292,13 +274,7 @@ export function useListen(options: Options) {
         r.clipStats = groq.stats;
       } else if (engine === "hybrid") {
         // The stage follows the browser's quick guesses; the recording makes the report.
-        const syllables = opts.current.follow ? new SyllableCounter() : null;
-        r.syllables = syllables;
-        const recorder = createRecorder(syllables ? (samples) => {
-          const before = syllables.count;
-          syllables.push(samples, performance.now());
-          if (syllables.count !== before) follow();
-        } : undefined);
+        const recorder = createRecorder();
         const browser = createListener({ lang: "en-IN", ...handlers });
         r.recorder = recorder;
         r.recording = { chunks: recorder.chunks, discard: recorder.discard };
@@ -319,11 +295,10 @@ export function useListen(options: Options) {
       if (run.current.phase !== "countdown") return;
       setCount(null);
       run.current.liveSince = performance.now();
-      // Sounds during the countdown don't move the marker.
-      run.current.anchorSyl = run.current.syllables?.count ?? 0;
       go("live");
       setStatus(mode === "listen" ? "Listening" : "Timer");
-      paint(run.current.match?.states ?? empty(), run.current.match?.pos ?? 0, true);
+      if (run.current.match) show(run.current.match);
+      else paint(empty(), 0, true);
       run.current.hudTimer = setInterval(tick, HUD_MS);
       if (run.current.finishWhenLive) void finish();
     }, LIVE_AT_MS));
@@ -347,7 +322,6 @@ export function useListen(options: Options) {
     if (r.pausedSince !== null) r.pausedTotal += performance.now() - r.pausedSince;
     r.pausedSince = null;
     r.lastTextAt = performance.now();
-    r.anchorSyl = r.syllables?.count ?? 0;
     r.listener?.resume();
     go("live");
     setStatus(opts.current.mode === "listen" ? "Listening" : "Timer");
@@ -359,7 +333,7 @@ export function useListen(options: Options) {
     void r.listener?.stop();
     r.recorder?.close();
     r.recording?.discard();
-    Object.assign(r, { listener: null, clipStats: null, recording: null, recorder: null, syllables: null, anchorSyl: 0, cursor: 0, tracker: null, match: null, liveSince: null, lostSince: null, listenedMs: 0, finishing: false, finishWhenLive: false });
+    Object.assign(r, { listener: null, clipStats: null, recording: null, recorder: null, cursor: 0, tracker: null, match: null, liveSince: null, lostSince: null, listenedMs: 0, finishing: false, finishWhenLive: false });
     setCount(null);
     setFiller(null);
     setHeard("");
@@ -380,7 +354,7 @@ export function useListen(options: Options) {
   const peek = (): MatchResult | null => run.current.match;
   /** For the ?debug=1 readout: how many recognition sessions this run used (words can fall in the gaps). */
   const sessions = (): number => run.current.sessions;
-  /** For the ?debug=1 readout in hybrid: how many words "You are here" is ahead of the last word heard. */
+  /** For the ?debug=1 readout: how many words "You are here" is ahead of the last word accepted. */
   const lead = (): number => Math.max(0, run.current.cursor - (run.current.match?.pos ?? 0));
   /** For the ?debug=1 readout with Deepgram: how far the last word heard is behind your voice. */
   const lag = (): number | null => run.current.lag?.() ?? null;

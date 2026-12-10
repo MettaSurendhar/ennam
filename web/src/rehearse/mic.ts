@@ -49,8 +49,7 @@ export function toPcm16(samples: Float32Array): ArrayBuffer {
  */
 export type Recorder = { pause(): void; resume(): void; close(): void; chunks(): ArrayBuffer[]; discard(): void };
 
-/** tap: each block of audio as it's recorded (for "You are here" following your voice). */
-export function createRecorder(tap?: (samples: Float32Array) => void): Recorder {
+export function createRecorder(): Recorder {
   let chunks: ArrayBuffer[] = [];
   let capturing = true;
   let closed = false;
@@ -58,7 +57,6 @@ export function createRecorder(tap?: (samples: Float32Array) => void): Recorder 
   void openMic((samples) => {
     if (!capturing || closed) return;
     chunks.push(toPcm16(samples));
-    tap?.(samples);
   })
     .then((m) => { if (closed) m.close(); else mic = m; }, () => { closed = true; });
   return {

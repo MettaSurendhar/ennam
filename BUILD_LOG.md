@@ -495,6 +495,48 @@ Or else, the marker can still go to the first word and then move along. I don't 
   - Docs: REHEARSAL §7.1 (new).
 - **Checked:** web typecheck ✓ · web tests 135 ✓ · build ✓ · Playwright 35/35 ✓. Not checked: following a real voice (needs the mic).
 
+### R3 trial: syllable-follow against follow=off, first mic test
+- **Said:** "the first screenshot attached shows how the guessing marker works. It is way ahead of what the user is actually saying.
+
+The second screenshot is tested with the follow-off, which is the old behavior, where you can see it is way behind. I was saying the next paragraph, the next line, and it still got stuck in the previous one's last word.
+
+Because of that, you can see the third screenshot. When it comes back to the position where the user is actually speaking, it misses the in-between words while highlighting, which might be noted for the report, but it's not good when looking at the UI.
+
+How can this mismatch between these two things be fixed?" (with 3 screenshots)
+- **Found** (from the debug lines in the screenshots):
+  - **Follow on:** the recogniser had already heard "…not even there", so it was up to date. The marker was 3 words ahead ("lead 3") on syllables it had wrongly counted as new.
+  - **Follow off:** the recogniser *had* heard the next line ("still from so we will code"), so the delay wasn't the recogniser. The matcher was holding back on purpose:
+    - "wrong" was heard as "from".
+    - "so" and "we" are small words, which never move the marker.
+    - "built" was heard as "will".
+    - "code" is 6 words ahead, so it waits for the next word to confirm it.
+  - **Third screenshot:** when the marker caught up, the words it passed were drawn as "not said yet" (the stage doesn't show red), so they looked like untouched white words left behind.
+- **Answered:** proposed three changes for the stage only (the report keeps its careful pass):
+  1. "You are here" follows the newest heard word's tentative place, while gold still waits for confirmation.
+  2. Words the marker passes are never left white.
+  3. Remove the syllable lead.
+
+  Waiting for the developer's go-ahead.
+- **Said (next):** "okay, then I'm fine with the recommendation. I'm making sure I understood what you said: the marker follows the newest heard word. Actually, the marker has to follow the next word, right, if I'm not wrong, or the word that I have to speak. Then the gold line or the red line has to be on the words already spoken, right?
+Make sure of these things:
+- Of course, no words are left white behind the marker unless the words are actually not spoken, not mentioned by the user, or skipped by the user.
+- Otherwise, if the user mentioned it wrongly, then it will be red, I'm guessing.
+- Similarly, if the user actually spelled it correctly, then it will be green.
+- The marker has to be placed on the board which the user has to speak now or next."
+- **Asked:** should a word said wrongly or skipped turn red during the run? **Answer:** no red during the run. Said words are gold; misheard words, where something was heard in their place, are gold; words really skipped stay white; red appears only in the report.
+- **Changed:**
+  - `matcher.ts`: a `stage` option that returns `ahead` and `shown` and changes nothing else.
+    - "You are here" moves past a word heard just ahead, straight away: a small word only as the next word or the one after, and not while re-reading.
+    - Passed words go gold when about as many heard words stood in for them.
+  - `useListen.ts`: paints `shown`, and the marker never moves back.
+  - Removed the syllable lead (`follow.ts`, its tests, the recorder's tap, `?follow=off`).
+  - `?debug=1` shows `ahead n`.
+  - Tests: `stageView.test.ts`, 5, built from the screenshots: misheard "wrong", the waiting jump to "code", a phrase really skipped, re-reading a line, and no change without the option.
+  - Docs: REHEARSAL §7.1 rewritten; TODO.
+- **Checked:** web typecheck ✓ · web tests 133 ✓ (7 syllable tests removed, 5 added) · build ✓ · Playwright 35/35 ✓, against a keyless server on 3100.
+  - The first Playwright run went to port 3000 (the developer's Docker, with keys), and 4 tests failed on the key messages. That was the wrong server, not the code.
+  - Not checked: a real voice (needs the mic).
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"

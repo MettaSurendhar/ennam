@@ -365,17 +365,28 @@ done ──► score (finals + any last interim) ──► report
 - **Filler chip:** when the filler count rises, show `Filler: "um" ×2` at the top of the teleprompter for 1.3 s.
 - **Status chip** (`aria-live="polite"`): "Starting…", "Listening", "Paused", "Didn't catch that. Keep going." (while `lost ≥ 5` for 3 s), and on fallback the reason in §4.
 
-### 7.1 "You are here" follows your voice (`follow.ts`, hybrid only)
+### 7.1 "You are here" follows your voice (the matcher's stage view)
 
-*Added 10 Dec, after the developer's mic test: the browser's recogniser confirms a word only after hearing the next one or two, so gold trailed the voice by 1 to 3 words.*
+*Changed 10 Dec, after the developer's mic tests:*
+- *Gold trailed the voice because the matcher held back on misheard and small words. The recogniser itself had already heard the speaker's current words.*
+- *A syllable-counting lead, tried first, ran ahead of the voice and was removed.*
 
-- **Syllables, heard on the device:** in hybrid, the recorder hands each block of audio to a `SyllableCounter`: 10 ms loudness frames, smoothed; a syllable is a rise of `RISE_DB = 6` dB out of a dip, at least 12 dB above the room and `MIN_GAP_MS = 130` after the last one. On a synthetic reading of the demo talk it counted 244 syllables against about 243 by spelling.
-- **The marker:** on every recogniser update, Ennam notes the syllables heard up to `RECOGNISER_LAG_MS = 700` ms ago (the recogniser's usual delay). Syllables after that move "You are here" on through the words still to confirm, a word once half its syllables (`syllablesOf`, vowel groups) are heard, at most `MAX_LEAD = 3` words ahead (`leadPosition`).
-- **Gold still waits for the recogniser.** Words the marker passes stay white until heard.
-- **Silence moves nothing:** no syllables, no lead. Sounds during the countdown and before a resume don't count.
-- **Going back to re-read a line:** the matcher keeps "You are here" at your next new word while you repeat words already said (nothing turns red), and moves on when you pass it. While heard words can't be placed (`lost > 0`), the lead is held, so repeated syllables don't push the marker ahead.
-- `?follow=off` turns it off, to compare. `?debug=1` shows `lead n`.
-- **Limits:** syllables are counted from loudness, so noise can add one and a soft syllable can be missed; the marker corrects itself with each word the recogniser confirms. The thresholds are first guesses, tuned on a synthetic voice.
+- **"You are here" sits on your next word to say.** Words already said are behind it.
+- **It moves on recognised words, not guesses.** The matcher (with `stage: true`, which changes nothing else) also returns:
+  - `ahead`: "You are here" moves past a word heard just ahead, straight away, even when the matcher's position still waits. That is:
+    - a small word, as the next word or the one after ("so we" after a misheard "wrong")
+    - a far word still waiting for the next word to confirm it
+  - `shown`: what the stage paints.
+- **Gold** marks:
+  - words said
+  - words heard just ahead
+  - passed words where Ennam heard about as many words as it passed content words: misheard, not missed (for example, "still wrong. So we built a QR code" heard as "still from so we will code")
+- **White behind the marker** means not heard: a phrase really skipped. Nothing is red during the run. Red and what was heard instead come in the report, judged from the recording (§8.1).
+- **It never moves back** during a run.
+- **Going back to re-read a line:** while the last two heard words match the 12 words just behind, the marker holds at your next new word. Nothing turns red, and it moves on when you pass it.
+- **The judgement is unchanged:** `states` and `pos`, which time the words and score a run with no careful pass, are the reference's, word for word.
+- `?debug=1` shows `ahead n`: how far the marker is past the matcher's position.
+- **Limit:** the browser's recogniser still takes about half a second to produce a word, so the marker trails the voice by about that much.
 
 **Controls** (as in the mock)
 - **Left:** "Back to Flow" before starting; "Restart" after.
