@@ -491,6 +491,11 @@ The main issue is that the draft is not following the context, which means the c
   - Thin interview: no names or numbers invented, but vague invented claims and no question asked.
   - **Reading:** the line is about fields no golden case uses, so this is mostly run-to-run noise: one run per change can't decide. Proposed to the developer: several runs per change on the Developer tier, and invented names and numbers as a hard check on the first attempt (retry, naming them).
 
+- **Said** (with a screenshot of :5317 showing only the first-paint hero): "there's a problem it seems. As I mentioned before, I am running the whole frontend/backend for separate components separately, maybe a score. Don't disturb that, and check what the problem is here and run this."
+
+- **Found:** the :5317 dev server still held a cached resolution of `./Materials` to `prepare/materials.ts`, which was renamed to `materialFiles.ts` while it ran (Windows treats it and `Materials.tsx` as one name), so the app's script failed and only the first-paint hero showed. The code was fine: build and Playwright passed on a fresh server.
+- **Fixed:** restarted only this worktree's :5317 Vite server, with its cache cleared. A headless check: Home and Prepare render, the Material block shows, and the console has no errors. The developer's other servers were untouched.
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"
