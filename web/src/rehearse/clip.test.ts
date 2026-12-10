@@ -56,4 +56,24 @@ describe("clips for the Groq trial", () => {
     expect(clips.length).toBeGreaterThanOrEqual(2);
     for (const c of clips) expect(c.length).toBeLessThanOrEqual(ms(MAX_CLIP_MS) + 480);
   });
+
+  it("a clip cut mid-speech overlaps the next by 300 ms, so no word is chopped", () => {
+    const clips: Float32Array[] = [];
+    const cutter = new ClipCutter((c) => clips.push(c));
+    cutter.push(join(tone(MAX_CLIP_MS + 300), quiet(400)));
+    cutter.flush();
+    expect(clips.length).toBe(2);
+    const first = clips[0]!;
+    const tail = Array.from(first.slice(first.length - ms(300)));
+    expect(Array.from(clips[1]!.slice(0, ms(300)))).toEqual(tail);
+  });
+
+  it("speech counted so far matches the clips sent, so Ennam can tell how far ahead you are", () => {
+    let sent = 0;
+    const cutter = new ClipCutter((_, voiced) => { sent += voiced; });
+    cutter.push(join(tone(MAX_CLIP_MS + 1500), quiet(400), tone(100), quiet(2000), tone(2000)));
+    cutter.flush();
+    expect(cutter.voicedMs - cutter.droppedVoicedMs).toBe(sent);
+  });
 });
+

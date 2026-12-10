@@ -20,9 +20,9 @@ const allowedAudioTypes = new Set([
 ]);
 const transcriptionLimits = new Map<string, { count: number; resetAt: number }>();
 const maxTranscriptionsPerMinute = 10;
-// Rehearsal sends one short clip every few seconds while you speak.
+// Rehearsal sends one clip every 3.4 s or more while you speak (Groq allows 20 requests a minute).
 const maxClipBytes = 2 * 1024 * 1024;
-const maxClipsPerMinute = 40;
+const maxClipsPerMinute = 20;
 const clipTermsSchema = z.string().max(500).optional();
 
 function isRateLimited(clientId: string, max = maxTranscriptionsPerMinute): boolean {

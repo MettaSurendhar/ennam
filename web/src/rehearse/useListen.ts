@@ -6,7 +6,7 @@ import { deliveryMarks, judgeDelivery, type DeliveryMarks, type DeliveryResult }
 import { PLAN_WPM } from "./normalize";
 import type { StagePainter } from "./paint";
 import { lineStartsOf } from "./script";
-import { createGroqListener, type ClipStats } from "./groqListener";
+import { createGroqListener, type ClipStats, type Estimate } from "./groqListener";
 import { createListener, type Listener } from "./speech";
 import { RunTracker } from "./tracker";
 import type { MatchResult, Script, WordState } from "./types";
@@ -24,6 +24,7 @@ const FILLER_SHOW_MS = 1300;
 const COUNTDOWN: [string, number][] = [["3", 0], ["2", 1000], ["1", 2000], ["Go", 3000]];
 const LIVE_AT_MS = 3600;
 const MOVED_ON_MS = 4000; // after this long without progress, words left on the line show red (§6.1)
+const MAX_AHEAD = 12; // with Groq, how far "You are here" may run ahead of the words heard so far
 const QUIET_MS = 1500; // …and only once the recogniser has gone quiet with nothing left unsettled
 
 type Options = {
@@ -53,6 +54,8 @@ export function useListen(options: Options) {
     phase: "idle" as Phase,
     listener: null as Listener | null,
     clipStats: null as (() => ClipStats) | null,
+    estimate: null as (() => Estimate) | null,
+    cursor: 0,
     tracker: null as RunTracker | null,
     match: null as MatchResult | null,
     listenedMs: 0,
@@ -93,6 +96,21 @@ export function useListen(options: Options) {
   const delivery = (states: WordState[]): DeliveryResult =>
     judgeDelivery(run.current.marks, opts.current.engine === "groq" ? [] : run.current.saidAt, states);
   const paint = (states: WordState[], pos: number, running: boolean): void => opts.current.painter()?.paint(states, pos, running);
+  // With Groq, words come back a clip at a time. Your voice is heard on this device at once, so
+  // "You are here" moves on at your own pace while you speak, and Groq's words then confirm it.
+  // Gold still means heard: words passed this way stay white until confirmed.
+  const cursorOf = (m: MatchResult | null): number => {
+    const pos = m?.pos ?? 0;
+    const est = run.current.estimate?.();
+    const n = opts.current.script.words.length;
+    if (!est || pos >= n) return pos;
+    return Math.min(n - 1, pos + Math.min(MAX_AHEAD, Math.floor(est.aheadMs / est.msPerWord)));
+  };
+  const paintCursor = (m: MatchResult | null): void => {
+    const r = run.current;
+    r.cursor = cursorOf(m);
+    paint(m?.states ?? empty(), r.cursor, true);
+  };
 
   const clearTimers = (): void => {
     const r = run.current;
@@ -117,6 +135,7 @@ export function useListen(options: Options) {
     const m = r.match;
     setHud({ secs, wpm: secs >= 10 ? Math.min(400, Math.round((m?.spoken ?? 0) / (secs / 60))) : null, fillers: m?.fillers.length ?? 0 });
     if (r.phase !== "live") return;
+    if (r.estimate && cursorOf(m) !== r.cursor) paintCursor(m);
     // Moved on from a line without finishing it: its remaining content words show red until said.
     const pos = m?.pos ?? 0;
     const now = performance.now();
@@ -142,7 +161,7 @@ export function useListen(options: Options) {
     const now = clock();
     m.states.forEach((s, i) => { if (s === "ok" && r.saidAt[i] === undefined) r.saidAt[i] = now; });
     if (m.pos !== r.lastPos) { r.lastPos = m.pos; r.lastProgressAt = performance.now(); }
-    paint(m.states, m.pos, true);
+    paintCursor(m);
     opts.current.painter()?.setDelivery(delivery(m.states));
     setHeard(text.trim().split(/\s+/).slice(-12).join(" "));
     if (m.fillers.length > before) {
@@ -217,9 +236,11 @@ export function useListen(options: Options) {
         const groq = createGroqListener({ terms: opts.current.terms, ...handlers });
         r.listener = groq;
         r.clipStats = groq.stats;
+        r.estimate = groq.estimate;
       } else {
         r.listener = createListener({ lang: "en-IN", ...handlers });
         r.clipStats = null;
+        r.estimate = null;
       }
       // Recognition starts with the countdown, so it is already listening at "Go".
       r.listener.start();
@@ -264,7 +285,7 @@ export function useListen(options: Options) {
     const r = run.current;
     clearTimers();
     void r.listener?.stop();
-    Object.assign(r, { listener: null, tracker: null, match: null, liveSince: null, lostSince: null, listenedMs: 0, finishing: false, finishWhenLive: false });
+    Object.assign(r, { listener: null, clipStats: null, estimate: null, tracker: null, match: null, liveSince: null, lostSince: null, listenedMs: 0, finishing: false, finishWhenLive: false });
     setCount(null);
     setFiller(null);
     setHeard("");

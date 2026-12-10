@@ -331,6 +331,26 @@ Every prompt I gave, as I said it (dictated with Wispr Flow), with what changed 
   - `docker build` ✓
   - the image runs with no `.env`: the home page 200 ✓, `/api/health` reports no keys ✓
 
+### R3 trial: comparing the browser and Groq
+- **Said:** "browser engine struggling to cope up with my pace, even though i'm talking normal speed, its marking them red/white when talking. for groq engine , its able to find and match the words but struggling in the ui, where its not highlighting instantly, taking too much time and not scrolling till that ." (with 2 screenshots)
+- **Found:**
+  - The browser's recogniser dropped whole phrases at the developer's pace (sessions 1, so not a restart gap).
+  - Groq heard the words, but the gold waited for each clip to end (up to 4.5 s), and forced cuts chopped edge words.
+  - Groq's free tier allows 20 requests a minute for `whisper-large-v3-turbo`.
+- **Said (next):** "okay, go ahead with this implementation. I think this is good for now, but I also want you to look for any other options that are helpful for this. Look for any other open-source projects or any other models, free models, that we can add here and we can make use of here."
+- **Changed (on `r3/stt-groq`):**
+  - **"You are here" moves as you speak:** with Groq, it moves on by your speaking time not yet back from Groq (`groqListener.estimate`, `useListen.cursorOf`, at most 12 words ahead). Gold still waits for Groq's words.
+  - **Clips cut mid-speech overlap the next by 300 ms** (`clip.ts`).
+  - **Groq's limit is respected:**
+    - clips leave at most every 3.4 s, and ones ready sooner go together
+    - Groq's 429 becomes `RATE_LIMITED`, and the clip is retried once, in its place
+    - the server allows 20 clips a minute
+  - **Groq is the default when the server has a Groq key** (`engine.ts`). Without a key the stage uses the browser; if Groq fails during a run, it falls back to the browser.
+  - **An honest privacy line for Groq** (`GROQ_PRIVACY_LINE`).
+  - **Tests:** 2 in `clip.test.ts` (the overlap, and the speech count matching the clips), 1 in `stt.rehearse.test.ts` (rate limit)
+- **Checked:** server typecheck ✓ · server tests 37 ✓ · web typecheck ✓ · web tests 98 ✓ · build ✓ · Playwright 33/33 ✓ (no key, so the browser engine)
+- **Researched** other engines (sources in the reply): Chrome/Edge on-device listening with `phrases`, sherpa-onnx (WASM, streaming), Moonshine (on-device), Vosk-browser, Deepgram and AssemblyAI streaming.
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"

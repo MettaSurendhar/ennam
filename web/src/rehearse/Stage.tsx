@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import type { Flow } from "../api/types";
-import { LegendSheet, PRIVACY_LINE } from "../flow/Legend";
+import { GROQ_PRIVACY_LINE, LegendSheet, PRIVACY_LINE } from "../flow/Legend";
 import { fmt, keyTermsOf, pad2, segmentsOf } from "../talk/model";
 import { Icon } from "../ui/Icon";
 import { toast } from "../ui/toasts";
@@ -11,12 +11,13 @@ import { focusTarget, scoreRun, talkLanguage } from "./score";
 import { buildScript } from "./script";
 import { isListenSupported, LISTEN_MESSAGES } from "./speech";
 import type { ClipStats } from "./groqListener";
-import { useListen, type Engine, type Mode } from "./useListen";
+import { useEngine } from "./engine";
+import { useListen, type Mode } from "./useListen";
+import type { DeliveryResult } from "./delivery";
+import type { MatchResult } from "./types";
 
 const clipLine = (c: ClipStats | null): string =>
   c ? `groq · clips ${c.clips} · waiting ${c.waiting} · last ${c.lastMs ?? "–"} ms` : "groq";
-import type { DeliveryResult } from "./delivery";
-import type { MatchResult } from "./types";
 
 type Props = { talkId: string; flow: Flow; brief: string | null; focusSegmentId: string | null };
 
@@ -41,7 +42,7 @@ export function Stage({ talkId, flow, brief, focusSegmentId }: Props): React.Rea
   const painterRef = useRef<StagePainter | null>(null);
   const query = new URLSearchParams(window.location.hash.split("?")[1] ?? "");
   const debug = query.get("debug") === "1";
-  const engine: Engine = query.get("stt") === "groq" ? "groq" : "browser";
+  const [engine, setEngine] = useEngine(query.get("stt"));
 
   useEffect(() => {
     if (stageRef.current && prompterRef.current) painterRef.current = new StagePainter(stageRef.current, prompterRef.current, script);
@@ -73,7 +74,12 @@ export function Stage({ talkId, flow, brief, focusSegmentId }: Props): React.Rea
     painter: () => painterRef.current,
     onListened,
     onTimed: (secs) => setTimerResult(secs),
-    onFallback: (message) => { setReason(message); setMode("timer"); },
+    onFallback: (message) => {
+      setReason(message);
+      // Groq failing falls back to the browser's listening where it can, else to the timer.
+      if (engine === "groq" && isListenSupported()) setEngine("browser");
+      else setMode("timer");
+    },
   });
   const running = listen.phase === "live" || listen.phase === "paused" || listen.phase === "countdown";
 
@@ -193,7 +199,7 @@ export function Stage({ talkId, flow, brief, focusSegmentId }: Props): React.Rea
         <span><span className="sw" style={{ color: "var(--stage-miss)", textDecoration: "underline wavy", textUnderlineOffset: 4 }}>word</span>Missed or changed</span>
         <button type="button" className="btn sm ghost" onClick={() => setLegend(true)}><Icon name="info" size="sm" /> More</button>
       </div>
-      <p className="note" style={{ marginTop: 10 }}><Icon name="info" size="sm" /><span>{PRIVACY_LINE}</span></p>
+      <p className="note" style={{ marginTop: 10 }}><Icon name="info" size="sm" /><span>{engine === "groq" ? GROQ_PRIVACY_LINE : PRIVACY_LINE}</span></p>
       {legend && <LegendSheet onClose={() => setLegend(false)} />}
     </>
   );

@@ -65,6 +65,9 @@ export async function transcribeWithGroq(
     throw new ApiError(502, "STT_FAILED", "Groq transcription could not be reached. Check your connection and try again.");
   }
 
+  if (response.status === 429) {
+    throw new ApiError(429, "RATE_LIMITED", "Groq's limit for this minute is reached. Try again shortly.");
+  }
   if (!response.ok) {
     throw new ApiError(502, "STT_FAILED", `Groq transcription failed with HTTP ${response.status}. Check the model and audio format.`);
   }

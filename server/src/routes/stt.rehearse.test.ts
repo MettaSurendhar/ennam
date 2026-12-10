@@ -73,6 +73,15 @@ describe("rehearsal clips", () => {
     expect(await response.json()).toEqual({ text: "" });
   });
 
+  it("passes on Groq's rate limit as RATE_LIMITED, so the stage can retry", async () => {
+    configure();
+    globalThis.fetch = async (input, init) =>
+      String(input).startsWith("https://api.groq.com/") ? new Response("{}", { status: 429 }) : originalFetch(input, init);
+    const response = await postClip();
+    expect(response.status).toBe(429);
+    expect(((await response.json()) as { error: { code: string } }).error.code).toBe("RATE_LIMITED");
+  });
+
   it("accepts WAV only", async () => {
     configure();
     const response = await postClip("audio/webm");
