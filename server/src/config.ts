@@ -2,6 +2,7 @@ export type ProviderConfig = {
   llmProvider: string;
   llmConfigured: boolean;
   groqSttConfigured: boolean;
+  deepgramConfigured: boolean;
   wisprConfigured: boolean;
 };
 
@@ -14,6 +15,7 @@ export function readProviderConfig(): ProviderConfig {
     llmProvider,
     llmConfigured: Boolean(apiKey),
     groqSttConfigured: Boolean(apiKey && llmProvider === "openai-compatible" && baseUrl && sttModel),
+    deepgramConfigured: Boolean(process.env.DEEPGRAM_API_KEY?.trim()),
     wisprConfigured: Boolean(process.env.WISPR_API_KEY?.trim()),
   };
 }

@@ -1,0 +1,125 @@
+// Listening through Deepgram's live streaming (REHEARSAL.md §4.2). Same contract as the browser
+// listener, plus the settled words with their times. The mic streams straight to Deepgram over a
+// WebSocket opened with a short-lived token from our server; nothing is stored or logged.
+import { api, ApiClientError } from "../api/client";
+import { LiveTranscript, listenAddress, type TimedWord } from "./deepgramResults";
+import { MicError, openMic, toPcm16, type Mic } from "./mic";
+import { LISTEN_MESSAGES, type ListenError, type Listener, type ListenState } from "./speech";
+
+export const DEEPGRAM_KEY_MESSAGE = "No Deepgram key is set on the server, so Ennam is using the browser's listening.";
+const KEEP_ALIVE_MS = 4000; // Deepgram closes a connection after about 12 s with no audio
+const STOP_WAIT_MS = 3000;
+
+export function createDeepgramListener(opts: {
+  terms: string[];
+  onText: (text: string, finalText: string) => void;
+  onWords: (finals: TimedWord[]) => void;
+  onState: (state: ListenState) => void;
+  onError: (kind: ListenError, message: string) => void;
+}): Listener {
+  let mic: Mic | null = null;
+  let socket: WebSocket | null = null;
+  let keepAlive: ReturnType<typeof setInterval> | null = null;
+  let capturing = false;
+  let paused = false;
+  let ended = false;
+  const transcript = new LiveTranscript();
+
+  const send = (data: string | ArrayBuffer): void => { if (socket?.readyState === WebSocket.OPEN) socket.send(data); };
+  const control = (type: "KeepAlive" | "Finalize" | "CloseStream"): void => send(JSON.stringify({ type }));
+
+  const release = (): void => {
+    capturing = false;
+    if (keepAlive !== null) clearInterval(keepAlive);
+    keepAlive = null;
+    mic?.close();
+    mic = null;
+  };
+
+  const fail = (kind: ListenError, message: string): void => {
+    if (ended) return;
+    ended = true;
+    release();
+    socket?.close();
+    opts.onError(kind, message);
+  };
+
+  const onMessage = (event: MessageEvent): void => {
+    if (typeof event.data !== "string") return;
+    let message: unknown;
+    try {
+      message = JSON.parse(event.data);
+    } catch {
+      return;
+    }
+    const before = transcript.finals.length;
+    if (!transcript.apply(message)) return;
+    opts.onText(transcript.text(), transcript.finalText());
+    if (transcript.finals.length > before) opts.onWords(transcript.finals);
+  };
+
+  const connect = async (): Promise<void> => {
+    try {
+      mic = await openMic((samples) => { if (capturing) send(toPcm16(samples)); });
+    } catch (error) {
+      const kind = error instanceof MicError ? error.kind : "other";
+      fail(kind, LISTEN_MESSAGES[kind]);
+      return;
+    }
+    let grant: Awaited<ReturnType<typeof api.deepgramToken>>;
+    try {
+      grant = await api.deepgramToken();
+    } catch (error) {
+      if (error instanceof ApiClientError && error.code === "KEY_NOT_SET") fail("other", DEEPGRAM_KEY_MESSAGE);
+      else fail("network", LISTEN_MESSAGES.network);
+      return;
+    }
+    if (ended) { release(); return; }
+    // Browsers can't set headers on a WebSocket: Deepgram takes the token as the subprotocol.
+    const ws = new WebSocket(listenAddress(grant, opts.terms), ["bearer", grant.token]);
+    socket = ws;
+    ws.onopen = () => {
+      if (ended) { ws.close(); return; }
+      capturing = !paused;
+      keepAlive = setInterval(() => { if (!capturing) control("KeepAlive"); }, KEEP_ALIVE_MS);
+      opts.onState(paused ? "paused" : "listening");
+    };
+    ws.onmessage = onMessage;
+    ws.onclose = () => { if (!ended) fail("network", LISTEN_MESSAGES.network); };
+  };
+
+  return {
+    start() {
+      opts.onState("starting");
+      void connect();
+    },
+    pause() {
+      paused = true;
+      capturing = false;
+      control("Finalize"); // settle the words said just before the pause
+      opts.onState("paused");
+    },
+    resume() {
+      if (ended) return;
+      paused = false;
+      capturing = socket?.readyState === WebSocket.OPEN;
+      opts.onState("listening");
+    },
+    async stop() {
+      if (ended) { opts.onState("stopped"); return; }
+      ended = true;
+      release();
+      const ws = socket;
+      if (ws?.readyState === WebSocket.OPEN) {
+        // Deepgram sends what is left, then closes: the last words count in the score.
+        await new Promise<void>((resolve) => {
+          const done = setTimeout(resolve, STOP_WAIT_MS);
+          ws.onclose = () => { clearTimeout(done); resolve(); };
+          control("CloseStream");
+        });
+      }
+      ws?.close();
+      opts.onState("stopped");
+    },
+  };
+}

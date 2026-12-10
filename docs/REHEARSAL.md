@@ -146,9 +146,7 @@ export function createListener(opts: {
 
 *Added 10 Dec at the developer's request, to compare with the browser's listening. Not merged yet.*
 
-- **When:**
-  - The stage uses Groq whenever the server has a Groq key (`/api/health` reports `stt.groqConfigured`), and the browser's listening otherwise (`engine.ts`).
-  - `?stt=groq` or `?stt=browser` forces one.
+- **When:** only with `?stt=groq`, for comparison. Deepgram (§4.2) replaced it as the default after the developer's mic test: Groq's gold came 3 to 5 s late, and it can't judge delivery.
   - If Groq fails during a run, the stage falls back to the browser's listening, and then to the timer.
 - **How:** `groqListener.ts` has the same contract as the browser listener (text events only).
   - It takes the mic through the Web Audio API.
@@ -162,10 +160,7 @@ export function createListener(opts: {
   - It uses the existing `LLM_API_KEY`, `LLM_BASE_URL` and `STT_MODEL`, with `language=en` and the must-say terms as Whisper's `prompt` (a spelling hint).
   - Clips can return out of order; their text is committed in the order spoken.
   - Nothing is stored or logged.
-- **"You are here" moves as you speak:**
-  - Your voice is detected on your device at once, and the marker (and the scrolling) moves on by your speaking time not yet back from Groq, divided by your own speaking time per word (300 ms until 10 words are heard), at most 12 words ahead.
-  - Groq's words then put it in its exact place.
-  - Gold still means heard: words the marker passes stay white until Groq's words confirm them.
+- **"You are here" moves only on words heard.** An estimate that moved it by speaking time was tried and removed: after Start or a pause it ran 2 to 3 words ahead of the speaker.
 - **Limits:**
   - Gold lags by a clip plus the wait for Groq's limit, about 3 to 5 s.
   - Delivery is not judged, because words arrive a clip at a time.
@@ -173,6 +168,31 @@ export function createListener(opts: {
   - Groq bills each clip as at least 10 s.
 - **Privacy line:** with Groq, the stage says that short clips of your voice go to Groq through this app's server.
 - **`?debug=1`:** shows the clips sent, the clips waiting, and the last round trip.
+
+### 4.2 Listening through Deepgram (branch `r3/stt-deepgram`)
+
+*Added 10 Dec, after the developer's mic test of Groq. Not merged yet.*
+
+- **When:**
+  - The stage uses Deepgram whenever the server has a Deepgram key (`/api/health` reports `stt.deepgramConfigured`), and the browser's listening otherwise (`engine.ts`).
+  - `?stt=deepgram`, `?stt=browser` or `?stt=groq` forces one.
+  - If Deepgram fails during a run, the stage falls back to the browser's listening, and then to the timer.
+- **How:** `deepgramListener.ts` has the browser listener's contract, plus `onWords`: the settled words with their times.
+  - The mic is taken through the Web Audio API (`mic.ts`, shared with Groq) and streamed as 16 kHz 16-bit PCM over a WebSocket straight to Deepgram's `/v1/listen`.
+  - The server never sees the audio. `POST /api/stt/deepgram/token` asks Deepgram's `/v1/auth/grant` for a 30-second token, and the browser opens the connection with it as the `bearer` subprotocol (browsers can't set headers on a WebSocket). The connection stays open after the token expires.
+  - The address asks for `interim_results`, `endpointing=300`, and the must-say terms as `keyterm` (at most 50, once each).
+  - Settings: `DEEPGRAM_API_KEY`, and `DEEPGRAM_API_URL`, `DEEPGRAM_MODEL` (`nova-3`), `DEEPGRAM_LANGUAGE` (`en-IN`).
+- **Live words:** Deepgram sends guesses for the newest stretch of audio, then a final result for it (`deepgramResults.ts`). The heard text is the settled words plus the latest guess, so gold follows the voice within about a second. As with the browser, only settled words can turn a word red (§6.1).
+- **Delivery is judged from the audio** (`wordTimes.ts`):
+  - Each settled word is matched in turn; the script words it makes "ok" were said at its start time, and ended at its end time.
+  - A full pause is timed from the end of the line's last word to the start of the next line (`judgeDelivery`'s `endAt`), so the silence itself is measured.
+  - Slow phrases and pace use the start times.
+  - The times count only audio sent: while paused, no audio goes, so a pause in the run never looks like a pause in the talk.
+- **Pause and stop:**
+  - Pause sends `Finalize` (the last words settle) and then `KeepAlive` every 4 s, since Deepgram closes a connection after about 12 s with no audio.
+  - Stop sends `CloseStream` and waits up to 3 s for the last results, so the last words count in the score.
+- **Privacy line:** with Deepgram, the stage says that your voice streams from the browser to Deepgram.
+- **Cost:** Deepgram gives $200 of free credit. Nova-3 streaming is billed by the second, with key terms added on.
 
 ## 5. Words: `normalize.ts` and `script.ts`
 

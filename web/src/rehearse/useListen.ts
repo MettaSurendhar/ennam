@@ -6,14 +6,20 @@ import { deliveryMarks, judgeDelivery, type DeliveryMarks, type DeliveryResult }
 import { PLAN_WPM } from "./normalize";
 import type { StagePainter } from "./paint";
 import { lineStartsOf } from "./script";
-import { createGroqListener, type ClipStats, type Estimate } from "./groqListener";
+import { createDeepgramListener } from "./deepgramListener";
+import type { TimedWord } from "./deepgramResults";
+import { createGroqListener, type ClipStats } from "./groqListener";
 import { createListener, type Listener } from "./speech";
 import { RunTracker } from "./tracker";
 import type { MatchResult, Script, WordState } from "./types";
+import { WordClock, type WordTimes } from "./wordTimes";
 
 export type Mode = "listen" | "timer";
-/** Who turns speech into words: the browser (default), or Groq's Whisper through our server (trial, ?stt=groq). */
-export type Engine = "browser" | "groq";
+/**
+ * Who turns speech into words (REHEARSAL.md §4): the browser's own service, Deepgram's live
+ * streaming (with word times), or Groq's Whisper a clip at a time (trial, ?stt=groq).
+ */
+export type Engine = "browser" | "deepgram" | "groq";
 export type Phase = "idle" | "countdown" | "live" | "paused" | "done";
 export type Hud = { secs: number; wpm: number | null; fillers: number };
 
@@ -24,7 +30,6 @@ const FILLER_SHOW_MS = 1300;
 const COUNTDOWN: [string, number][] = [["3", 0], ["2", 1000], ["1", 2000], ["Go", 3000]];
 const LIVE_AT_MS = 3600;
 const MOVED_ON_MS = 4000; // after this long without progress, words left on the line show red (§6.1)
-const MAX_AHEAD = 12; // with Groq, how far "You are here" may run ahead of the words heard so far
 const QUIET_MS = 1500; // …and only once the recogniser has gone quiet with nothing left unsettled
 
 type Options = {
@@ -54,8 +59,8 @@ export function useListen(options: Options) {
     phase: "idle" as Phase,
     listener: null as Listener | null,
     clipStats: null as (() => ClipStats) | null,
-    estimate: null as (() => Estimate) | null,
-    cursor: 0,
+    wordClock: null as WordClock | null,
+    times: null as WordTimes | null,
     tracker: null as RunTracker | null,
     match: null as MatchResult | null,
     listenedMs: 0,
@@ -92,26 +97,15 @@ export function useListen(options: Options) {
     const now = performance.now();
     return now - r.clockStart - r.pausedTotal - (r.pausedSince !== null ? now - r.pausedSince : 0);
   };
-  // Groq words arrive a clip at a time, so their times can't show pauses or pace: delivery isn't judged.
-  const delivery = (states: WordState[]): DeliveryResult =>
-    judgeDelivery(run.current.marks, opts.current.engine === "groq" ? [] : run.current.saidAt, states);
-  const paint = (states: WordState[], pos: number, running: boolean): void => opts.current.painter()?.paint(states, pos, running);
-  // With Groq, words come back a clip at a time. Your voice is heard on this device at once, so
-  // "You are here" moves on at your own pace while you speak, and Groq's words then confirm it.
-  // Gold still means heard: words passed this way stay white until confirmed.
-  const cursorOf = (m: MatchResult | null): number => {
-    const pos = m?.pos ?? 0;
-    const est = run.current.estimate?.();
-    const n = opts.current.script.words.length;
-    if (!est || pos >= n) return pos;
-    return Math.min(n - 1, pos + Math.min(MAX_AHEAD, Math.floor(est.aheadMs / est.msPerWord)));
-  };
-  const paintCursor = (m: MatchResult | null): void => {
+  // Deepgram times each word in the audio. The browser's words are timed as they arrive.
+  // Groq's words arrive a clip at a time, so their times can't show pauses or pace: not judged.
+  const delivery = (states: WordState[]): DeliveryResult => {
     const r = run.current;
-    r.cursor = cursorOf(m);
-    paint(m?.states ?? empty(), r.cursor, true);
+    const engine = opts.current.engine;
+    if (engine === "deepgram") return judgeDelivery(r.marks, r.times?.saidAt ?? [], states, r.times?.endAt ?? []);
+    return judgeDelivery(r.marks, engine === "groq" ? [] : r.saidAt, states);
   };
-
+  const paint = (states: WordState[], pos: number, running: boolean): void => opts.current.painter()?.paint(states, pos, running);
   const clearTimers = (): void => {
     const r = run.current;
     r.timers.forEach(clearTimeout);
@@ -135,12 +129,11 @@ export function useListen(options: Options) {
     const m = r.match;
     setHud({ secs, wpm: secs >= 10 ? Math.min(400, Math.round((m?.spoken ?? 0) / (secs / 60))) : null, fillers: m?.fillers.length ?? 0 });
     if (r.phase !== "live") return;
-    if (r.estimate && cursorOf(m) !== r.cursor) paintCursor(m);
     // Moved on from a line without finishing it: its remaining content words show red until said.
     const pos = m?.pos ?? 0;
     const now = performance.now();
     const quiet = !r.unsettled && now - r.lastTextAt >= QUIET_MS;
-    const movedOn = m !== null && opts.current.engine === "browser" && m.spoken > 0 && quiet && pos < script.words.length && !r.lineStarts.has(pos) && now - r.lastProgressAt >= MOVED_ON_MS;
+    const movedOn = m !== null && opts.current.engine !== "groq" && m.spoken > 0 && quiet && pos < script.words.length && !r.lineStarts.has(pos) && now - r.lastProgressAt >= MOVED_ON_MS;
     const pending = new Set<number>();
     if (movedOn) for (let i = pos; i <= (r.lineEnd[pos] ?? pos); i++) if (!script.words[i]!.small) pending.add(i);
     opts.current.painter()?.setPending(pending);
@@ -161,7 +154,7 @@ export function useListen(options: Options) {
     const now = clock();
     m.states.forEach((s, i) => { if (s === "ok" && r.saidAt[i] === undefined) r.saidAt[i] = now; });
     if (m.pos !== r.lastPos) { r.lastPos = m.pos; r.lastProgressAt = performance.now(); }
-    paintCursor(m);
+    paint(m.states, m.pos, true);
     opts.current.painter()?.setDelivery(delivery(m.states));
     setHeard(text.trim().split(/\s+/).slice(-12).join(" "));
     if (m.fillers.length > before) {
@@ -232,15 +225,26 @@ export function useListen(options: Options) {
           opts.current.onFallback(message);
         },
       };
-      if (opts.current.engine === "groq") {
+      r.clipStats = null;
+      r.wordClock = null;
+      r.times = null;
+      const engine = opts.current.engine;
+      if (engine === "deepgram") {
+        const clock = new WordClock(script.words, { lineStarts: r.lineStarts, soundAlike: true, swaps: true });
+        r.wordClock = clock;
+        const onWords = (finals: TimedWord[]): void => {
+          if (run.current.wordClock !== clock) return;
+          run.current.times = clock.update(finals);
+          const m = run.current.match;
+          if (m) opts.current.painter()?.setDelivery(delivery(m.states));
+        };
+        r.listener = createDeepgramListener({ terms: opts.current.terms, onWords, ...handlers });
+      } else if (engine === "groq") {
         const groq = createGroqListener({ terms: opts.current.terms, ...handlers });
         r.listener = groq;
         r.clipStats = groq.stats;
-        r.estimate = groq.estimate;
       } else {
         r.listener = createListener({ lang: "en-IN", ...handlers });
-        r.clipStats = null;
-        r.estimate = null;
       }
       // Recognition starts with the countdown, so it is already listening at "Go".
       r.listener.start();
@@ -285,7 +289,7 @@ export function useListen(options: Options) {
     const r = run.current;
     clearTimers();
     void r.listener?.stop();
-    Object.assign(r, { listener: null, clipStats: null, estimate: null, tracker: null, match: null, liveSince: null, lostSince: null, listenedMs: 0, finishing: false, finishWhenLive: false });
+    Object.assign(r, { listener: null, clipStats: null, wordClock: null, times: null, tracker: null, match: null, liveSince: null, lostSince: null, listenedMs: 0, finishing: false, finishWhenLive: false });
     setCount(null);
     setFiller(null);
     setHeard("");

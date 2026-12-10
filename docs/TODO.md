@@ -5,7 +5,7 @@
 - **Claude:** read this file and the last `BUILD_LOG.md` entry at the start of every session. Tick an item only when its "Done when" in ROUND3.md passes. Lines starting **You:** need the developer, so ask them; don't tick those yourself.
 - **Legend:** `[ ]` not started · `[~]` in progress · `[x]` done · `[-]` cut, moved after the finale
 
-**Now:** the screens rebuilt from the mock, with K4b (listening), K8 (Flow) and K5's Report screen, on `r3/ui-mock`. Matching fixed after the second real-mic test (sound-alike words, misheard-not-missed, red from final text). A Groq speech-to-text trial is on `r3/stt-groq`, to compare. Waiting for your visual check and real-mic tests before merging into `dev`. Then K5's server part, K3, K6.
+**Now:** the screens rebuilt from the mock, with K4b (listening), K8 (Flow) and K5's Report screen, on `r3/ui-mock`. Matching fixed after the second real-mic test (sound-alike words, misheard-not-missed, red from final text). Speech-to-text trials: Groq on `r3/stt-groq`, then Deepgram live streaming on `r3/stt-deepgram` (words live, with times, so delivery is judged); Deepgram is the default when its key is set. Waiting for your visual check and real-mic tests before merging into `dev`. Then K5's server part, K3, K6.
 **Blocker:** the organisers haven't confirmed that work before the finale is allowed. Until they do, everything goes to `dev` (one `r3/<id>-<slug>` branch per package), and `main` stays as Round 2.
 
 ---

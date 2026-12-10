@@ -21,7 +21,7 @@ export function createApp(db: EnnamDatabase, dataDir: string): express.Express {
       ok: true,
       version: "0.1.0",
       llm: { configured: providers.llmConfigured },
-      stt: { groqConfigured: providers.groqSttConfigured },
+      stt: { groqConfigured: providers.groqSttConfigured, deepgramConfigured: providers.deepgramConfigured },
       wispr: { configured: providers.wisprConfigured },
     });
   });

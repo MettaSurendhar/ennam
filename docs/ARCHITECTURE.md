@@ -35,6 +35,7 @@ Browser (React SPA)
 Express server (one Docker container, Node 20)
 ├─ /api/health
 ├─ /api/stt/groq ────────────────────► Groq Whisper (optional)
+├─ /api/stt/deepgram/token ──────────► Deepgram token; the browser streams to Deepgram (optional)
 ├─ /api/sessions/*
 │   ├─ generate (Draft) · revise (Fix) · understand (K2)
 │   │      └─ context builder → LLM chain: primary → fallback (WP2) → code checks
@@ -205,6 +206,7 @@ Errors always look like `{ "error": { "code", "message" } }`. Every input is val
 | `PORT`, `DATA_DIR`, `MAX_UPLOAD_MB` | Server basics | `3000`, `./data`, `15` | Existing |
 | `LLM_PROVIDER`, `LLM_API_KEY`, `LLM_MODEL`, `LLM_BASE_URL` | Primary LLM | `openai-compatible`, empty, `openai/gpt-oss-20b`, Groq's URL | Existing |
 | `STT_MODEL` | Groq Whisper model | `whisper-large-v3-turbo` | Existing |
+| `DEEPGRAM_API_KEY`, `DEEPGRAM_API_URL`, `DEEPGRAM_MODEL`, `DEEPGRAM_LANGUAGE` | Live listening in rehearsals (REHEARSAL.md §4.2) | empty, `https://api.deepgram.com`, `nova-3`, `en-IN` | Trial (`r3/stt-deepgram`) |
 | `WISPR_API_KEY`, `WISPR_API_BASE` | Unused in the MVP | empty | Existing |
 | `LLM_FALLBACK_PROVIDER`, `LLM_FALLBACK_API_KEY`, `LLM_FALLBACK_MODEL`, `LLM_FALLBACK_BASE_URL` | Fallback LLM | empty (no fallback) | New (WP2) |
 | `LLM_TIMEOUT_MS` | Timeout per LLM call | `30000` | New (WP2) |

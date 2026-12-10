@@ -36,7 +36,7 @@ export const api = {
   getHealth: () => request<{
     ok: boolean;
     llm: { configured: boolean };
-    stt: { groqConfigured: boolean };
+    stt: { groqConfigured: boolean; deepgramConfigured?: boolean };
   }>("/api/health"),
   transcribeAudio: async (audio: Blob, language: "ta" | "en"): Promise<{ text: string }> => {
     const form = new FormData();
@@ -66,6 +66,9 @@ export const api = {
     }
     return body as { text: string };
   },
+  /** A short-lived token for one live Deepgram connection, and the server's listening settings. */
+  deepgramToken: () =>
+    request<{ token: string; expiresIn: number; listenUrl: string; model: string; language: string }>("/api/stt/deepgram/token", { method: "POST" }),
   listSessions: () => request<Session[]>("/api/sessions"),
   createSession: (title: string) =>
     request<Session>("/api/sessions", {

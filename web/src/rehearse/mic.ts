@@ -1,0 +1,43 @@
+// The microphone as 16 kHz samples, for the engines that take raw audio (Groq, Deepgram).
+import { downsample } from "./clip";
+import { LISTEN_MESSAGES, type ListenError } from "./speech";
+
+export type Mic = { close(): void };
+
+export class MicError extends Error {
+  constructor(public readonly kind: ListenError) {
+    super(LISTEN_MESSAGES[kind]);
+  }
+}
+
+export async function openMic(onSamples: (samples: Float32Array) => void): Promise<Mic> {
+  let stream: MediaStream;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+  } catch (error) {
+    const name = error instanceof DOMException ? error.name : "";
+    throw new MicError(name === "NotAllowedError" ? "blocked" : name === "NotFoundError" ? "no-mic" : "other");
+  }
+  const context = new AudioContext();
+  const source = context.createMediaStreamSource(stream);
+  // ScriptProcessorNode is deprecated but needs no separate worklet file.
+  const node = context.createScriptProcessor(4096, 1, 1);
+  const rate = context.sampleRate;
+  node.onaudioprocess = (event) => onSamples(downsample(event.inputBuffer.getChannelData(0), rate));
+  source.connect(node);
+  node.connect(context.destination);
+  return {
+    close() {
+      node.disconnect();
+      stream.getTracks().forEach((t) => t.stop());
+      void context.close();
+    },
+  };
+}
+
+/** 16-bit PCM, little-endian: what Deepgram's linear16 expects. */
+export function toPcm16(samples: Float32Array): ArrayBuffer {
+  const out = new DataView(new ArrayBuffer(samples.length * 2));
+  samples.forEach((s, i) => out.setInt16(i * 2, Math.max(-1, Math.min(1, s)) * 0x7fff, true));
+  return out.buffer;
+}

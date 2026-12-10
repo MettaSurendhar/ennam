@@ -63,11 +63,8 @@ export class ClipCutter {
   private rest = new Float32Array(0);
   private noise = 0.004;
   private silentRun = 0;
-  /** Speech heard so far, in ms, and the part of it in clips too short to send. */
-  voicedMs = 0;
-  droppedVoicedMs = 0;
 
-  constructor(private readonly onClip: (clip: Float32Array, voicedMs: number) => void) {}
+  constructor(private readonly onClip: (clip: Float32Array) => void) {}
 
   push(samples: Float32Array): void {
     const all = new Float32Array(this.rest.length + samples.length);
@@ -90,7 +87,6 @@ export class ClipCutter {
     const voiced = level > Math.max(MIN_RMS, this.noise * 3);
     if (!voiced) this.noise = this.noise * 0.95 + level * 0.05;
     this.frames.push({ samples, level, voiced });
-    if (voiced) this.voicedMs += FRAME_MS;
     this.silentRun = voiced ? 0 : this.silentRun + 1;
 
     const voicedMs = this.frames.filter((f) => f.voiced).length * FRAME_MS;
@@ -113,9 +109,6 @@ export class ClipCutter {
 
   private cut(end: number, overlap = 0): void {
     this.emit(end);
-    // Overlapping frames go out again in the next clip, so they count again (keeps voicedMs in step with clips).
-    const kept = this.frames.slice(Math.max(0, end - overlap), end);
-    this.voicedMs += kept.filter((f) => f.voiced).length * FRAME_MS;
     this.frames = this.frames.slice(Math.max(0, end - overlap));
     this.silentRun = 0;
   }
@@ -123,9 +116,9 @@ export class ClipCutter {
   private emit(end: number): void {
     const frames = this.frames.slice(0, end);
     const voiced = frames.filter((f) => f.voiced).length * FRAME_MS;
-    if (voiced < MIN_VOICED_MS) { this.droppedVoicedMs += voiced; return; }
+    if (voiced < MIN_VOICED_MS) return;
     const clip = new Float32Array(frames.length * FRAME);
     frames.forEach((f, i) => clip.set(f.samples, i * FRAME));
-    this.onClip(clip, voiced);
+    this.onClip(clip);
   }
 }

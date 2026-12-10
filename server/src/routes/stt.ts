@@ -2,6 +2,7 @@ import express, { type Request, type Response } from "express";
 import multer from "multer";
 import { z } from "zod";
 import { ApiError, sendError } from "../lib/errors.js";
+import { grantDeepgramToken, requireDeepgramConfig } from "../stt/deepgram.js";
 import { groqSttLanguageSchema, requireGroqSttConfig, transcribeWithGroq } from "../stt/groq.js";
 
 const maxAudioBytes = 25 * 1024 * 1024;
@@ -24,6 +25,8 @@ const maxTranscriptionsPerMinute = 10;
 const maxClipBytes = 2 * 1024 * 1024;
 const maxClipsPerMinute = 20;
 const clipTermsSchema = z.string().max(500).optional();
+// One Deepgram token per run start or resume after a dropped connection.
+const maxDeepgramTokensPerMinute = 10;
 
 function isRateLimited(clientId: string, max = maxTranscriptionsPerMinute): boolean {
   const now = Date.now();
@@ -160,6 +163,31 @@ export function createSttRouter(): express.Router {
           sendError(response, clipError instanceof ApiError ? clipError : new ApiError(502, "STT_FAILED", "Groq transcription failed."));
         });
     });
+  });
+
+  // A short-lived Deepgram token for one live rehearsal connection (REHEARSAL.md §4.2).
+  router.post("/deepgram/token", (request: Request, response: Response) => {
+    const clientId = request.header("X-Client-Id")?.trim();
+    if (!clientId) {
+      sendError(response, new ApiError(400, "VALIDATION_ERROR", "X-Client-Id is required."));
+      return;
+    }
+    let config: ReturnType<typeof requireDeepgramConfig>;
+    try {
+      config = requireDeepgramConfig();
+    } catch (configError) {
+      sendError(response, configError instanceof ApiError ? configError : new ApiError(500, "INTERNAL", "Something went wrong."));
+      return;
+    }
+    if (isRateLimited(`deepgram:${clientId}`, maxDeepgramTokensPerMinute)) {
+      sendError(response, new ApiError(429, "RATE_LIMITED", "Too many listening starts. Try again in a minute."));
+      return;
+    }
+    void grantDeepgramToken(config)
+      .then((grant) => response.json(grant))
+      .catch((grantError: unknown) => {
+        sendError(response, grantError instanceof ApiError ? grantError : new ApiError(502, "STT_FAILED", "Deepgram token request failed."));
+      });
   });
 
   return router;

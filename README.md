@@ -65,6 +65,10 @@ The app and offline demo work without any keys. To use Groq for both transcripti
 | `LLM_MODEL` | Talk-generation model | `openai/gpt-oss-20b` |
 | `LLM_BASE_URL` | OpenAI-compatible provider base URL | `https://api.groq.com/openai/v1` |
 | `STT_MODEL` | Audio transcription model | `whisper-large-v3-turbo` |
+| `DEEPGRAM_API_KEY` | Live listening while you rehearse (Deepgram) | Empty (the browser's own listening is used) |
+| `DEEPGRAM_API_URL` | Deepgram base URL | `https://api.deepgram.com` |
+| `DEEPGRAM_MODEL` | Deepgram streaming model | `nova-3` |
+| `DEEPGRAM_LANGUAGE` | Deepgram language | `en-IN` |
 | `MAX_UPLOAD_MB` | Per-file upload limit | `15` |
 
 ## Develop without Docker

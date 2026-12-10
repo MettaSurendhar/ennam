@@ -351,6 +351,22 @@ Every prompt I gave, as I said it (dictated with Wispr Flow), with what changed 
 - **Checked:** server typecheck ✓ · server tests 37 ✓ · web typecheck ✓ · web tests 98 ✓ · build ✓ · Playwright 33/33 ✓ (no key, so the browser engine)
 - **Researched** other engines (sources in the reply): Chrome/Edge on-device listening with `phrases`, sherpa-onnx (WASM, streaming), Moonshine (on-device), Vosk-browser, Deepgram and AssemblyAI streaming.
 
+### R3 trial: Groq is out of sync, and checks only words
+- **Said:** "I have tested both the browser with the Grok version, but the Grok version is not following exactly what the user says. By the time I start and pause, it goes to the second or third word and starts highlighting the second or third word. That is a problem, so it is not synced with the user.
+
+It's supposed to work as if the user says: it listens, then it highlights, and it goes to the next point. Grok is not even checking the fast-slow punctuation of the flow. It's just checking the word match. The purpose of this rehearsal is to check with all the things.
+
+Can we test with any other model or any other approach for this to implement this?"
+- **Found:** the marker that ran ahead was the estimate added last step (it guessed from voice time). Groq returns text with no time for each word, so delivery could not be judged. Deepgram streaming returns words live with their start and end times.
+- **Said (next):** "okay, I got the Deepgram API key, so we can proceed with implementing it and place the variable name in the .env file or .env.example file. Then I can paste the API key in it."
+- **Changed (on `r3/stt-deepgram`, from `r3/stt-groq`):**
+  - **Server:** `POST /api/stt/deepgram/token` gets a 30-second token from Deepgram's `/v1/auth/grant` (`stt/deepgram.ts`); `503 KEY_NOT_SET` with no key; 10 a minute per client. `/api/health` reports `stt.deepgramConfigured`. New variables in `.env.example`, `docker-compose.yml`, the README and ARCHITECTURE §7.
+  - **Web:** `deepgramListener.ts` streams the mic as 16 kHz PCM straight to Deepgram (token as the `bearer` subprotocol), with live guesses and the must-say terms as `keyterm`. `deepgramResults.ts` reads the results; `wordTimes.ts` gives each script word its time in the audio; `judgeDelivery` times a pause from the end of the last word (`endAt`). Pause sends `Finalize` and keep-alives; stop sends `CloseStream` and waits for the last words.
+  - **Engine:** Deepgram is the default when its key is set, else the browser; Groq only with `?stt=groq`. Any failure falls back to the browser, then the timer.
+  - **Removed:** the "You are here" estimate that ran ahead, and the speech counting in `clip.ts` that only fed it (with its test). The mic code is shared in `mic.ts`.
+  - **Docs:** REHEARSAL §4.1 updated, §4.2 new.
+- **Checked:** server typecheck ✓ · server tests 40 ✓ (3 new) · web typecheck ✓ · web tests 103 ✓ (6 new in `deepgram.test.ts`) · build ✓ · Playwright 33/33 ✓ (no key, so the browser engine). Not checked: a real Deepgram run, which needs the developer's key and mic.
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"

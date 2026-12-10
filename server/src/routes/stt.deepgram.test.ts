@@ -1,0 +1,83 @@
+import type { AddressInfo } from "node:net";
+import express from "express";
+import { afterEach, describe, expect, it } from "vitest";
+import { createSttRouter } from "./stt.js";
+
+const configKeys = ["DEEPGRAM_API_KEY", "DEEPGRAM_API_URL", "DEEPGRAM_MODEL", "DEEPGRAM_LANGUAGE"] as const;
+const originalConfig = new Map(configKeys.map((key) => [key, process.env[key]]));
+const originalFetch = globalThis.fetch;
+let server: ReturnType<express.Express["listen"]> | undefined;
+
+afterEach(async () => {
+  for (const key of configKeys) {
+    const value = originalConfig.get(key);
+    if (value === undefined) delete process.env[key];
+    else process.env[key] = value;
+  }
+  globalThis.fetch = originalFetch;
+  if (server) {
+    await new Promise<void>((resolve, reject) => server!.close((error) => (error ? reject(error) : resolve())));
+    server = undefined;
+  }
+});
+
+const configure = (): void => {
+  for (const key of configKeys) delete process.env[key];
+  process.env.DEEPGRAM_API_KEY = "test-key";
+};
+
+async function postToken(): Promise<Response> {
+  const app = express();
+  app.use("/api/stt", createSttRouter());
+  server = app.listen(0);
+  await new Promise<void>((resolve) => server!.once("listening", resolve));
+  const { port } = server.address() as AddressInfo;
+  return fetch(`http://127.0.0.1:${port}/api/stt/deepgram/token`, { method: "POST", headers: { "X-Client-Id": crypto.randomUUID() } });
+}
+
+const codeOf = async (response: Response): Promise<string> => ((await response.json()) as { error: { code: string } }).error.code;
+
+describe("Deepgram listening token", () => {
+  it("returns KEY_NOT_SET with no key", async () => {
+    for (const key of configKeys) delete process.env[key];
+    const response = await postToken();
+    expect(response.status).toBe(503);
+    expect(await codeOf(response)).toBe("KEY_NOT_SET");
+  });
+
+  it("asks Deepgram for a token with the key, and hands back the token and the listening settings", async () => {
+    configure();
+    let auth = "";
+    let url = "";
+    globalThis.fetch = async (input, init) => {
+      if (String(input).startsWith("https://api.deepgram.com/")) {
+        url = String(input);
+        auth = new Headers(init?.headers).get("Authorization") ?? "";
+        return Response.json({ access_token: "jwt-123", expires_in: 30 });
+      }
+      return originalFetch(input, init);
+    };
+    const response = await postToken();
+    expect(response.status).toBe(200);
+    expect(url).toBe("https://api.deepgram.com/v1/auth/grant");
+    expect(auth).toBe("Token test-key");
+    expect(await response.json()).toEqual({
+      token: "jwt-123",
+      expiresIn: 30,
+      listenUrl: "wss://api.deepgram.com/v1/listen",
+      model: "nova-3",
+      language: "en-IN",
+    });
+  });
+
+  it("reports a refused key as STT_FAILED, without the key", async () => {
+    configure();
+    globalThis.fetch = async (input, init) =>
+      String(input).startsWith("https://api.deepgram.com/") ? new Response("no", { status: 401 }) : originalFetch(input, init);
+    const response = await postToken();
+    expect(response.status).toBe(502);
+    const body = (await response.json()) as { error: { code: string; message: string } };
+    expect(body.error.code).toBe("STT_FAILED");
+    expect(body.error.message).not.toContain("test-key");
+  });
+});

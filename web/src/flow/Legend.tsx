@@ -2,6 +2,7 @@ import { Icon } from "../ui/Icon";
 import { Sheet } from "../ui/Sheet";
 
 export const PRIVACY_LINE = "Ennam listens through your browser's speech service. It saves your scores, never your voice or your words.";
+export const DEEPGRAM_PRIVACY_LINE = "Ennam listens through Deepgram: your voice streams from this browser to Deepgram to become words. It saves your scores, never your voice or your words.";
 export const GROQ_PRIVACY_LINE = "Ennam listens through Groq: short clips of your voice go to Groq, through this app's server, to become words. It saves your scores, never your voice or your words.";
 
 export function LegendRows(): React.ReactElement {
