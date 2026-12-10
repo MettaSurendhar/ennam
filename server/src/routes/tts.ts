@@ -4,9 +4,22 @@ import { ApiError, sendError } from "../lib/errors.js";
 import { requireGeminiTtsConfig, speakLine } from "../tts/gemini.js";
 
 // "Play a model" for one line (REHEARSAL.md §8.2). The line's text goes to Gemini TTS and the WAV
-// comes straight back. Nothing is stored or logged.
+// comes straight back. Nothing is logged or written to disk.
 const limits = new Map<string, { count: number; resetAt: number }>();
 const maxLinesPerMinute = 20;
+
+// The talk's lines repeat run after run, and Gemini's free tier allows only a few lines a minute:
+// each clip is kept in memory (never on disk), the oldest dropped first, so a line is read once.
+const MAX_CLIPS = 300;
+const clips = new Map<string, Buffer>();
+const clipKey = (text: string, style: string, model: string): string => `${model}\n${style}\n${text}`;
+function remember(key: string, wav: Buffer): void {
+  clips.delete(key);
+  clips.set(key, wav);
+  if (clips.size > MAX_CLIPS) clips.delete(clips.keys().next().value!);
+}
+/** For tests: forget every clip. */
+export const forgetClips = (): void => clips.clear();
 
 const PAUSE_TAG = /<(short|long) pause>/g;
 const lineSchema = z.object({
@@ -53,12 +66,20 @@ export function createTtsRouter(): express.Router {
       sendError(response, error instanceof ApiError ? error : new ApiError(500, "INTERNAL", "Something went wrong."));
       return;
     }
+    const style = modelStyle(body.data.slow);
+    const key = clipKey(body.data.text, style, `${config.model}/${config.voice}`);
+    const known = clips.get(key);
+    if (known) {
+      remember(key, known);
+      response.type("audio/wav").send(known);
+      return;
+    }
     if (isRateLimited(clientId)) {
       sendError(response, new ApiError(429, "RATE_LIMITED", "Too many model lines. Try again in a minute."));
       return;
     }
-    void speakLine(body.data.text, modelStyle(body.data.slow), config)
-      .then((wav) => response.type("audio/wav").send(wav))
+    void speakLine(body.data.text, style, config)
+      .then((wav) => { remember(key, wav); response.type("audio/wav").send(wav); })
       .catch((error: unknown) => {
         sendError(response, error instanceof ApiError ? error : new ApiError(502, "LLM_FAILED", "Gemini speech failed."));
       });

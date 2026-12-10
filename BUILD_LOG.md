@@ -643,6 +643,26 @@ Regarding the rehearsal, the rehearsal before this was better than the current v
   - A throwaway spec with the fake microphone, made-up word times and a generated model clip (deleted after): both strings draw, the red "pause 0.1 s" and indigo "full pause" boxes show, the model's line shows before playing, and a second "Play yours" after the first ended by itself shows Stop and the playhead.
   - Not checked: real speech, Gemini, and on-device listening once installed.
 
+### R3 trial: the model voice falls back, and the card's text
+- **Said:** "for the play model, I didn't get the wave for few parts, like attention is the first exchange of power. Here, I can understand that instead of Gemini, it is being read by the browser voice. That is a problem. This feature has to work properly by providing the waveform and the voice of Gemini, for sure. Why is this happening? We have to find out how to resolve this. The thing is, here within the box, within the part 1/part 2 thing, there are more texts around the waveform, play, around the play model, play user. Those are not easily visible, and it's not easy to find out its purpose. Only after reading the whole line is it known, so let's fix that. The lines below the play model and play US, at the bottom, the gray lines are kind of information or warning. Produce the "i" icon again. If it is information, we can use a color, or if it is a warning, we can use a color kind of thing. Instead of a straight line, if you click it, it opens and shows. Could be better. Above the play URL and play model, the red line shows what the user actually has to do and what the mistake was, which is important. Below that red line, there is a gray line that is more of an explanation, which might not be needed every time. One user might not be interested in reading it, and that is disturbing the whole purpose of the red line, so the UI has to be fixed. The rehearsal: I feel now both local and DeepSeek Vercel one seem similar, but local is a little bit better, if I'm not wrong." (with 3 screenshots)
+- **Found:** asked the running app for six sample lines with a fresh client id (status codes only). All six came back `429 RATE_LIMITED` from Gemini in under half a second, and again a minute later. This app's own limit of 20 a minute can't be the cause, so it's Gemini's own limit for this key; still refused after a minute points to its daily limit. The report re-asks Gemini for the same lines on every run.
+- **Changed:**
+  - **Server** (`routes/tts.ts`, `tts/gemini.ts`):
+    - Each clip is kept in memory (up to 300, never on disk), so a line is read once, and a line already read plays even while Gemini is limited.
+    - A 429 says which limit Gemini named (daily or per-minute; `limitMessage`).
+  - **Browser** (`voices.ts`): after a limit, new lines use the browser's voice for 60 s and nothing is fetched ahead; the card's warning gives Gemini's reason.
+  - **The card:**
+    - The red "what to fix" stays; its numbers open with "Why?".
+    - The notes under the lines are buttons that open on click: ⓘ "How to read the lines" (indigo) and ⚠ "Browser voice" (marigold). A new `warn` icon.
+    - The model row says why there's no line.
+  - **Tests:**
+    - `tts.test.ts` +2: a line is read once and served while Gemini is limited; which limit is named.
+    - `qa/listen.spec.ts`: two assertions now open the toggle first ("Why?" for the pause numbers, "Browser voice" for the voice notice), because that text is now behind it.
+  - **Docs:** REHEARSAL §8.2.
+- **Checked:**
+  - web typecheck ✓ · web tests 149 ✓ · server tests 49 ✓ · Playwright 35/35 ✓ (keyless server on 3100)
+  - A throwaway spec with Gemini answering 429: the card shows "Why?", the ⓘ and ⚠ notes open, and the warning gives the daily-limit reason.
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"

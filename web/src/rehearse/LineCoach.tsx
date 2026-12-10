@@ -169,7 +169,7 @@ export function LineCoach({ run, words, issues, flagged }: { run: FinishedRun; w
     <div className="coach">
       <p className="coach-line">{words.map((i) => run.script.words[i]!.raw).join(" ")}</p>
       <ul className="coach-issues">
-        {issues.map((n, k) => <li key={k}><span>{n.text}</span><small>{n.numbers}</small></li>)}
+        {issues.map((n, k) => <IssueLine key={k} issue={n} />)}
       </ul>
       <div className="strings">
         {yours && (
@@ -178,11 +178,35 @@ export function LineCoach({ run, words, issues, flagged }: { run: FinishedRun; w
         )}
         <StringRow who="Model" tone="model" playing={playing === "model"} onPlay={() => toggle("model")}
           bars={yours ? model?.bars ?? null : null} boxes={model?.boxes ?? []} labels={model?.labels ?? []} progress={modelAt}
-          empty={yours ? "Play the model to see its line here." : ""} />
+          empty={!yours ? "" : voice && !voice.gemini ? "No model line: Gemini didn't read this one (see the warning)." : "The model's line shows here once Gemini has read it."} />
       </div>
-      {yours && <p className="wave-key">The line swings wider where the voice is louder and lies flat in silence. Red boxes: what to fix in yours. Indigo boxes: the same place in the model, done right.</p>}
-      {voice === "no-key" && <p className="faint" style={{ fontSize: 13, margin: 0 }}>Read by your browser's voice: no Gemini key is set, so it is rougher than a real model.</p>}
-      {voice === "failed" && <p className="faint" style={{ fontSize: 13, margin: 0 }}>Read by your browser's voice: Gemini couldn't read this line just now. Try again in a minute.</p>}
+      <div className="coach-notes">
+        {yours && <Note kind="info" label="How to read the lines">The line swings wider where the voice is louder and lies flat in silence. Red boxes: what to fix in yours. Indigo boxes: the same place in the model, done right.</Note>}
+        {voice && !voice.gemini && <Note kind="warn" label="Browser voice">{voice.why}</Note>}
+      </div>
+    </div>
+  );
+}
+
+/** What to fix, always shown; the numbers behind it on request. */
+function IssueLine({ issue }: { issue: Issue }): React.ReactElement {
+  const [open, setOpen] = useState(false);
+  return (
+    <li>
+      <span>{issue.text}</span>{" "}
+      <button type="button" className="why" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? "Hide" : "Why?"}</button>
+      {open && <small>{issue.numbers}</small>}
+    </li>
+  );
+}
+
+/** A small note under the lines: an info (indigo) or warning (marigold) button that opens its text. */
+function Note({ kind, label, children }: { kind: "info" | "warn"; label: string; children: React.ReactNode }): React.ReactElement {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className={`note ${kind}`}>
+      <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}><Icon name={kind === "info" ? "info" : "warn"} size="sm" /> {label}</button>
+      {open && <p>{children}</p>}
     </div>
   );
 }

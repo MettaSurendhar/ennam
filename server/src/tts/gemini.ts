@@ -34,6 +34,13 @@ export function checkWav(audio: Buffer): boolean {
  * text: the line as it should be said, a verbatim transcript (stressed words in capitals, pause
  * tags inline). style: how to say it, which Gemini keeps apart from the words.
  */
+/** Which of Gemini's limits was reached, from its error text (it names the quota), in plain words. */
+export function limitMessage(body: string): string {
+  if (/per_?day|perday|daily/i.test(body)) return "Gemini's daily limit for this key is used up. Lines already read still play; new ones wait until it resets.";
+  if (/per_?minute|perminute/i.test(body)) return "Gemini's per-minute limit is reached. Try again in a minute.";
+  return "Gemini's limit is reached. Try again in a minute.";
+}
+
 export async function speakLine(text: string, style: string, config: GeminiTtsConfig): Promise<Buffer> {
   let response: Response;
   try {
@@ -52,7 +59,7 @@ export async function speakLine(text: string, style: string, config: GeminiTtsCo
     throw new ApiError(502, "LLM_FAILED", "Gemini could not be reached. Check your connection and try again.");
   }
   if (response.status === 401 || response.status === 403) throw new ApiError(502, "LLM_FAILED", "Gemini refused the key. Check GEMINI_API_KEY.");
-  if (response.status === 429) throw new ApiError(429, "RATE_LIMITED", "Gemini's limit is reached. Try again in a minute.");
+  if (response.status === 429) throw new ApiError(429, "RATE_LIMITED", limitMessage(await response.text().catch(() => "")));
   if (!response.ok) throw new ApiError(502, "LLM_FAILED", `Gemini speech failed with HTTP ${response.status}. Check GEMINI_TTS_MODEL.`);
   const parsed = responseSchema.safeParse(await response.json().catch(() => null));
   const data = parsed.success

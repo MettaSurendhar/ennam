@@ -55,6 +55,10 @@ export function playYours(pcm: Int16Array, startMs: number, endMs: number, onEnd
 }
 
 let geminiMissing = false;
+// After Gemini says its limit is reached, new lines use the browser's voice for a while instead of asking again.
+const LIMIT_PAUSE_MS = 60_000;
+let limitedUntil = 0;
+let lastProblem = "";
 const cache = new Map<string, Promise<string>>();
 
 function playUrl(url: string, onEnd: () => void): void {
@@ -104,6 +108,8 @@ async function modelClip(line: ModelLine): Promise<string> {
   } catch (error) {
     cache.delete(key);
     if (error instanceof ApiClientError && error.code === "KEY_NOT_SET") geminiMissing = true;
+    if (error instanceof ApiClientError && error.code === "RATE_LIMITED") limitedUntil = Date.now() + LIMIT_PAUSE_MS;
+    lastProblem = error instanceof ApiClientError ? error.message : "Gemini couldn't be reached.";
     throw error;
   }
 }
@@ -111,7 +117,7 @@ async function modelClip(line: ModelLine): Promise<string> {
 /** Fetches the model's clips ahead, one at a time, so "Play a model" starts at once. Failures wait for the click. */
 export async function prefetchModels(lines: ModelLine[]): Promise<void> {
   for (const line of lines) {
-    if (geminiMissing) return;
+    if (geminiMissing || Date.now() < limitedUntil) return;
     try { await modelClip(line); } catch { /* tried again when played */ }
   }
 }
@@ -130,21 +136,23 @@ export async function modelWave(line: ModelLine): Promise<{ bars: number[]; secs
   }
 }
 
-/** Which voice read the model: Gemini, or the browser's because no key is set or Gemini failed this time. */
-export type ModelVoice = "gemini" | "no-key" | "failed";
+/** Which voice read the model: Gemini, or the browser's, and why (no key, or what Gemini said). */
+export type ModelVoice = { gemini: true } | { gemini: false; why: string };
 
-/** Reads the line as marked. */
+const NO_KEY = "No Gemini key is set, so your browser's own voice reads the model. It is rougher.";
+
+/** Reads the line as marked: Gemini's clip when it has one (a clip it already read still plays while it's limited). */
 export async function playModel(line: ModelLine, onEnd: () => void): Promise<ModelVoice> {
   stop();
-  let voice: ModelVoice = "no-key";
-  if (!geminiMissing) {
+  let voice: ModelVoice = { gemini: false, why: NO_KEY };
+  const known = cache.has(keyOf(line));
+  if (!geminiMissing && (known || Date.now() >= limitedUntil)) {
     try {
       playUrl(await modelClip(line), onEnd);
-      return "gemini";
-    } catch {
-      voice = geminiMissing ? "no-key" : "failed";
-    }
+      return { gemini: true };
+    } catch { /* the browser's voice below */ }
   }
+  if (!geminiMissing) voice = { gemini: false, why: `${lastProblem || "Gemini couldn't read this line just now."} Your browser's voice read it instead.` };
   if (!("speechSynthesis" in window)) { onEnd(); return voice; }
   speakPieces(line, onEnd);
   return voice;

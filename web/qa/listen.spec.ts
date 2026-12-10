@@ -93,6 +93,8 @@ test("running straight through a full pause marks its dot red in the report, not
   await expect(stage(page).locator(".pulli.miss")).toHaveCount(0);
   await page.getByRole("button", { name: /Stop and score/ }).click();
   await expect(page.locator(".rv-part", { hasText: "Part 1" }).locator(".pulli.miss-static")).toHaveCount(1);
+  // The numbers behind a note open with "Why?".
+  await page.locator(".rv-part", { hasText: "Part 1" }).getByRole("button", { name: "Why?" }).first().click();
   await expect(page.locator(".rv-part", { hasText: "Part 1" })).toContainText("Hold it for 0.6 s or more");
   // The line gets a card: what was wrong, and a model to follow. No recording here, so no "Play yours";
   // no Gemini key, so the model is the browser's own voice.
@@ -100,7 +102,9 @@ test("running straight through a full pause marks its dot red in the report, not
   await expect(coach).toBeVisible();
   await expect(coach.getByRole("button", { name: "Play yours" })).toHaveCount(0);
   await coach.getByRole("button", { name: "Play a model" }).click();
-  await expect(coach).toContainText("Read by your browser's voice");
+  // Which voice read it is a warning note that opens on click.
+  await coach.getByRole("button", { name: "Browser voice" }).click();
+  await expect(coach).toContainText("No Gemini key is set");
   const card = page.locator(".card", { hasText: "How you said it" });
   await expect(card).toContainText("Pauses at the dot");
   await expect(card).toContainText("Good morning");

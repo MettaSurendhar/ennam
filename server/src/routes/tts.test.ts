@@ -1,7 +1,8 @@
 import type { AddressInfo } from "node:net";
 import express from "express";
 import { afterEach, describe, expect, it } from "vitest";
-import { createTtsRouter, modelStyle } from "./tts.js";
+import { limitMessage } from "../tts/gemini.js";
+import { createTtsRouter, forgetClips, modelStyle } from "./tts.js";
 
 const configKeys = ["GEMINI_API_KEY", "GEMINI_API_URL", "GEMINI_TTS_MODEL", "GEMINI_TTS_VOICE"] as const;
 const originalConfig = new Map(configKeys.map((key) => [key, process.env[key]]));
@@ -101,5 +102,34 @@ describe("a model reading of one line", () => {
     const response = await postLine({ text: "Every class starts with roll call." });
     expect(response.status).toBe(502);
     expect(((await response.json()) as { error: { code: string } }).error.code).toBe("LLM_BAD_OUTPUT");
+  });
+
+  it("reads a line once: the same line again comes from memory, even when Gemini's limit is reached", async () => {
+    configure();
+    forgetClips();
+    let calls = 0;
+    let limited = false;
+    gemini(() => {
+      calls++;
+      return limited ? new Response("{}", { status: 429 }) : Response.json({ steps: [{ content: [{ type: "audio", data: wav().toString("base64") }] }] });
+    });
+    expect((await postLine({ text: "That is PROXY ATTENDANCE." })).status).toBe(200);
+    await new Promise<void>((resolve, reject) => server!.close((error) => (error ? reject(error) : resolve())));
+    server = undefined;
+    limited = true;
+    const again = await postLine({ text: "That is PROXY ATTENDANCE." });
+    expect(again.status).toBe(200);
+    expect(calls).toBe(1);
+    await new Promise<void>((resolve, reject) => server!.close((error) => (error ? reject(error) : resolve())));
+    server = undefined;
+    const other = await postLine({ text: "Roll call wastes time." });
+    expect(other.status).toBe(429);
+    expect(((await other.json()) as { error: { code: string } }).error.code).toBe("RATE_LIMITED");
+  });
+
+  it("says which of Gemini's limits was reached", () => {
+    expect(limitMessage('{"error":{"message":"Quota exceeded for metric: generate_requests_per_model_per_day"}}')).toContain("daily limit");
+    expect(limitMessage('{"error":{"message":"Quota exceeded: GenerateRequestsPerMinutePerProjectPerModel"}}')).toContain("per-minute");
+    expect(limitMessage("")).toContain("Try again in a minute");
   });
 });
