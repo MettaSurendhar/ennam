@@ -3,6 +3,8 @@ WORKDIR /app/web
 COPY web/package*.json ./
 RUN npm ci
 COPY web/ ./
+# The web tests read the demo talk from the server's seed, and the build typechecks them.
+COPY server/src/seed/student-talk.json /app/server/src/seed/student-talk.json
 RUN npm run build
 
 FROM node:20-bookworm-slim AS server-build

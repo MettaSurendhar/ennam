@@ -300,6 +300,24 @@ Every prompt I gave, as I said it (dictated with Wispr Flow), with what changed 
   - **Tests:** 4 in `matcher.port.test.ts`, built from the screenshots' heard words; 2 in `tracker.test.ts`
   - **Checked:** web typecheck ✓ · web tests 90 ✓ · build ✓ · Playwright 33/33 ✓ (on :3100) · parity with the reference ✓ (the new behaviour is behind options)
 
+### R3 fix: the Docker build
+- **Said** (pasted from the terminal):
+  ```
+  [+] up 0/1
+   - Image ennam-build... Building 23.0s
+  Dockerfile:6
+     4 |     RUN npm ci
+     5 |     COPY web/ ./
+     6 | >>> RUN npm run build
+     8 |     FROM node:20-bookworm-slim AS server-build
+  failed to solve: process "/bin/sh -c npm run build" did not complete successfully: exit code: 1
+  ```
+- **Found:** the web build typechecks the tests too, and four of them import `server/src/seed/student-talk.json`, which the web stage of the image didn't copy. `dev` has the same problem (`score.test.ts`).
+- **Changed:** the `Dockerfile` copies that seed file into the web stage.
+- **Checked:**
+  - `docker build` ✓
+  - the image runs with no `.env`: the home page 200 ✓, `/api/health` reports no keys ✓
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"
