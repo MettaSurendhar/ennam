@@ -386,6 +386,14 @@ done ──► score (finals + any last interim) ──► report
 - **Going back to re-read a line:** while the last two heard words match the 12 words just behind, the marker holds at your next new word. Nothing turns red, and it moves on when you pass it.
 - **The judgement is unchanged:** `states` and `pos`, which time the words and score a run with no careful pass, are the reference's, word for word.
 - `?debug=1` shows `ahead n`: how far the marker is past the matcher's position.
+- **The line is "you are here"** (changed 11 Dec): the current line glows, with a marigold bar at its left, and the other lines dim to 45%. Your next word is underlined in marigold rather than filled, and gold confirms words behind it. You read by the line, so the recogniser's delay on single words matters less.
+- **Measuring the delay** (`stageLag`, hybrid runs): after the careful pass, each word's time on the stage is compared with its time in the recording, with the recording's start put on the run's clock (`Recorder.startedAt`). The median shows on the report with `?debug=1` as "Stage delay".
+- **On-device trial** (`?local=1`, `onDevice.ts`): the stage asks the browser (`SpeechRecognition.available()` with `processLocally`) whether it can recognise Indian English, then US English, on the device.
+  - If it can, the listener sets `processLocally`.
+  - If a language pack can be downloaded, Start asks for it (`install()`, which needs a click). That run uses the cloud, and a later run uses the device.
+  - Otherwise the cloud service is kept.
+  - The debug line shows `local en-IN`, or why not (`downloadable`, `unavailable`, `missing`).
+  - The trial is only worth keeping if its measured delay is lower. MDN doesn't say whether on-device recognition gives word-by-word guesses or supports `en-IN`.
 - **Limit:** the browser's recogniser still takes about half a second to produce a word, so the marker trails the voice by about that much.
 
 **Controls** (as in the mock)

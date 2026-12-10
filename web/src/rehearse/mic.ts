@@ -1,6 +1,6 @@
 // The microphone as 16 kHz samples, for the engines that take raw audio (Groq, Deepgram), and the
 // run's recording when the browser listens.
-import { downsample } from "./clip";
+import { CLIP_RATE, downsample } from "./clip";
 import { LISTEN_MESSAGES, type ListenError } from "./speech";
 
 export type Mic = { close(): void };
@@ -47,15 +47,21 @@ export function toPcm16(samples: Float32Array): ArrayBuffer {
  * The run's recording, kept in memory for the careful pass (REHEARSAL.md §4.3): 16-bit PCM while
  * capturing, nothing while paused. If the mic can't be opened, the run goes on without a recording.
  */
-export type Recorder = { pause(): void; resume(): void; close(): void; chunks(): ArrayBuffer[]; discard(): void };
+export type Recorder = {
+  pause(): void; resume(): void; close(): void; chunks(): ArrayBuffer[]; discard(): void;
+  /** When the recording's first sound was captured (performance.now()), or null before any. */
+  startedAt(): number | null;
+};
 
 export function createRecorder(): Recorder {
   let chunks: ArrayBuffer[] = [];
   let capturing = true;
   let closed = false;
   let mic: Mic | null = null;
+  let startedAt: number | null = null;
   void openMic((samples) => {
     if (!capturing || closed) return;
+    startedAt ??= performance.now() - (samples.length / CLIP_RATE) * 1000;
     chunks.push(toPcm16(samples));
   })
     .then((m) => { if (closed) m.close(); else mic = m; }, () => { closed = true; });
@@ -65,5 +71,6 @@ export function createRecorder(): Recorder {
     close: () => { closed = true; mic?.close(); mic = null; },
     chunks: () => chunks,
     discard: () => { chunks = []; },
+    startedAt: () => startedAt,
   };
 }

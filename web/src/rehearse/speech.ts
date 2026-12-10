@@ -21,6 +21,8 @@ export type RecognitionLike = {
   interimResults: boolean;
   maxAlternatives: number;
   lang: string;
+  /** On-device only (Web Speech API; where the browser has it). */
+  processLocally?: boolean;
   start(): void;
   stop(): void;
   abort(): void;
@@ -60,6 +62,8 @@ export function createListener(opts: {
   onError: (kind: ListenError, message: string) => void;
   Recognition?: RecognitionCtor | null;
   cumulative?: boolean;
+  /** Recognise on the device (the ?local=1 trial). */
+  local?: boolean;
 }): Listener {
   const Ctor = opts.Recognition === undefined ? recognitionCtor() : opts.Recognition;
   const cumulative = opts.cumulative ?? /Android/i.test(navigator.userAgent);
@@ -94,6 +98,7 @@ export function createListener(opts: {
     r.interimResults = true;
     r.maxAlternatives = 1;
     r.lang = opts.lang;
+    if (opts.local) r.processLocally = true;
     r.onstart = () => {
       pending = false;
       active = true;

@@ -37,7 +37,18 @@ export type RunReview = {
   speechSecs: number | null;
   /** The pass's words, to show what was heard in place of missed ones. Memory only, never saved. */
   heard: TimedWord[];
+  /** How far the stage's gold trailed your voice: the median, over words, of when the stage heard a
+   *  word minus when you said it (in the recording). Hybrid runs only; for ?debug=1. */
+  stageLagMs?: number | null;
 };
+
+const MIN_LAG_WORDS = 5;
+
+/** The median delay between saying a word and the stage hearing it. offsetMs maps the recording's time onto the run's clock. */
+export function stageLag(liveAt: (number | undefined)[], passAt: (number | undefined)[], offsetMs: number): number | null {
+  const lags = liveAt.flatMap((t, i) => (t === undefined || passAt[i] === undefined ? [] : [t - (passAt[i]! + offsetMs)]));
+  return lags.length >= MIN_LAG_WORDS ? Math.round(median(lags)) : null;
+}
 export type Reviewed = { match: MatchResult; delivery: DeliveryResult; review: RunReview };
 
 /** Bold words, grouped into phrases within a part. */

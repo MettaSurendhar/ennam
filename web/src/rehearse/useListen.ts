@@ -13,7 +13,7 @@ import type { MatchOptions } from "./matcher";
 import { createRecorder, type Recorder } from "./mic";
 import { PLAN_WPM } from "./normalize";
 import type { StagePainter } from "./paint";
-import { joinPcm, reviewLive, reviewPass, type Reviewed } from "./review";
+import { joinPcm, reviewLive, reviewPass, stageLag, type Reviewed } from "./review";
 import { lineStartsOf } from "./script";
 import { createListener, type Listener } from "./speech";
 import { RunTracker } from "./tracker";
@@ -50,6 +50,8 @@ type Options = {
   mode: Mode;
   engine: Engine;
   terms: string[];
+  /** The ?local=1 trial: a language the browser recognises on the device, or null for its cloud service. */
+  localLang: string | null;
   painter: () => StagePainter | null;
   onListened: (result: ListenResult) => void;
   onTimed: (secs: number) => void;
@@ -212,7 +214,12 @@ export function useListen(options: Options) {
     try {
       const pcm = joinPcm(chunks);
       const { words } = await api.transcribeRun(new Blob([encodePcmWav(pcm)], { type: "audio/wav" }), r.terms);
-      return words.length ? { ...reviewPass(script, words, pcm, matchOptions()), audio: pcm } : fromLive("the careful pass heard no words");
+      if (!words.length) return fromLive("the careful pass heard no words");
+      const passed = reviewPass(script, words, pcm, matchOptions());
+      // Hybrid: how far the stage trailed your voice, with the recording's start put on the run's clock.
+      const began = r.recorder?.startedAt() ?? null;
+      const stageLagMs = began === null ? null : stageLag(r.saidAt, passed.review.times.saidAt, began - r.clockStart);
+      return { ...passed, review: { ...passed.review, stageLagMs }, audio: pcm };
     } catch (error) {
       return fromLive(`the careful pass failed (${error instanceof ApiClientError ? error.message : "an error in the browser"})`);
     } finally {
@@ -275,7 +282,7 @@ export function useListen(options: Options) {
       } else if (engine === "hybrid") {
         // The stage follows the browser's quick guesses; the recording makes the report.
         const recorder = createRecorder();
-        const browser = createListener({ lang: "en-IN", ...handlers });
+        const browser = createListener({ lang: opts.current.localLang ?? "en-IN", local: opts.current.localLang !== null, ...handlers });
         r.recorder = recorder;
         r.recording = { chunks: recorder.chunks, discard: recorder.discard };
         r.listener = {
@@ -285,7 +292,7 @@ export function useListen(options: Options) {
           stop: async () => { recorder.close(); await browser.stop(); },
         };
       } else {
-        r.listener = createListener({ lang: "en-IN", ...handlers });
+        r.listener = createListener({ lang: opts.current.localLang ?? "en-IN", local: opts.current.localLang !== null, ...handlers });
       }
       // Recognition starts with the countdown, so it is already listening at "Go".
       r.listener.start();

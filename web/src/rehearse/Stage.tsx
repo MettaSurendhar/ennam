@@ -13,6 +13,7 @@ import { isListenSupported, LISTEN_MESSAGES } from "./speech";
 import type { ClipStats } from "./groqListener";
 import { useEngine } from "./engine";
 import { paceShort, plainPace } from "./pace";
+import { checkOnDevice, installOnDevice, type OnDevice } from "./onDevice";
 import { useListen, type ListenResult, type Mode } from "./useListen";
 
 const lagLine = (ms: number | null): string => (ms === null ? "–" : `${(ms / 1000).toFixed(1)} s`);
@@ -43,6 +44,10 @@ export function Stage({ talkId, flow, brief, focusSegmentId }: Props): React.Rea
   const query = new URLSearchParams(window.location.hash.split("?")[1] ?? "");
   const debug = query.get("debug") === "1";
   const [engine, setEngine] = useEngine(query.get("stt"));
+  // The ?local=1 trial: the browser's on-device recognition, when it has the language (§7.1).
+  const trialLocal = query.get("local") === "1";
+  const [onDevice, setOnDevice] = useState<OnDevice | null>(null);
+  useEffect(() => { if (trialLocal) void checkOnDevice().then(setOnDevice); }, [trialLocal]);
 
   useEffect(() => {
     if (stageRef.current && prompterRef.current) painterRef.current = new StagePainter(stageRef.current, prompterRef.current, script);
@@ -63,7 +68,7 @@ export function Stage({ talkId, flow, brief, focusSegmentId }: Props): React.Rea
       prevScore: previous, lang: talkLanguage(brief),
     }), secs, match.spoken);
     finishRun({ talkId, report, script, delivery, review, audio, focusSegmentId: focus?.id ?? null, focusLabel: focus ? `part ${focusIndex + 1}, ${focus.title}` : "", secs });
-    navigate(`/talk/${talkId}/report`);
+    navigate(`/talk/${talkId}/report${debug ? "?debug=1" : ""}`);
   };
 
   const listen = useListen({
@@ -71,6 +76,7 @@ export function Stage({ talkId, flow, brief, focusSegmentId }: Props): React.Rea
     mode,
     engine,
     terms: keyTerms,
+    localLang: onDevice?.lang ?? null,
     painter: () => painterRef.current,
     onListened,
     onTimed: (secs) => setTimerResult(secs),
@@ -88,6 +94,8 @@ export function Stage({ talkId, flow, brief, focusSegmentId }: Props): React.Rea
   const startRun = (): void => {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     stageRef.current?.scrollIntoView({ block: "nearest", behavior: reduce ? "auto" : "smooth" });
+    // A language pack can download only from a click; this run uses the cloud, a later one the device.
+    if (onDevice?.status === "downloadable") installOnDevice();
     listen.start();
   };
 
@@ -185,7 +193,7 @@ export function Stage({ talkId, flow, brief, focusSegmentId }: Props): React.Rea
         {listen.count && <div className="countdown" role="status" aria-live="assertive">{listen.count}</div>}
         {debug && (
           <div className="debug" aria-hidden="true">
-            next “{script.words[m?.pos ?? 0]?.raw ?? "(end)"}” · word {m?.pos ?? 0}/{script.words.length} · unplaced {m?.lost ?? 0} · spoken {m?.spoken ?? 0} · {engine === "groq" ? clipLine(listen.clips()) : engine === "deepgram" ? `deepgram · lag ${lagLine(listen.lag())}` : `${engine} · sessions ${listen.sessions()} · ahead ${listen.lead()}`}<br />
+            next “{script.words[m?.pos ?? 0]?.raw ?? "(end)"}” · word {m?.pos ?? 0}/{script.words.length} · unplaced {m?.lost ?? 0} · spoken {m?.spoken ?? 0} · {engine === "groq" ? clipLine(listen.clips()) : engine === "deepgram" ? `deepgram · lag ${lagLine(listen.lag())}` : `${engine} · sessions ${listen.sessions()} · ahead ${listen.lead()}${trialLocal ? ` · local ${onDevice?.lang ?? onDevice?.status ?? "checking"}` : ""}`}<br />
             heard: {listen.heard.split(" ").slice(-8).join(" ") || "–"}
           </div>
         )}

@@ -601,6 +601,17 @@ Better take some time and plan this thing. Think as a UI/UX developer from this 
     - web typecheck ✓ · web tests 142 ✓ · Playwright 35/35 ✓ (keyless server on 3100)
     - A screenshot with Chromium's fake microphone and made-up word times (a throwaway spec, deleted): the waves, labels, shaded bold words and the red "pause 0.1 s, too short" gap draw.
     - Not checked: the model's wave (it needs the Gemini key) and real speech.
+- **Step 4, the stage's delay:**
+  - **Measured:** `stageLag` (`review.ts`) is the median of (when the stage heard a word − when it was said in the recording), with the recording's start from `Recorder.startedAt`. It shows on the report with `?debug=1` ("Stage delay").
+  - **On-device trial, `?local=1`:**
+    - Read first: MDN's `processLocally`, `SpeechRecognition.available()` and `install()` pages. They don't say whether interim results or `en-IN` work on-device, hence a trial.
+    - `onDevice.ts` checks en-IN, then en-US. The listener sets `processLocally`. Start asks for a downloadable language pack. The debug line shows `local …`.
+  - **The line is the marker:** the current line glows with a marigold bar, other lines dim, and the next word is underlined instead of filled.
+  - **Tests:** `stageDelay.test.ts`, 4 (the median delay; en-IN before en-US; downloadable, missing).
+  - **Checked:**
+    - web typecheck ✓ · web tests 146 ✓ · Playwright 35/35 ✓ (keyless server on 3100)
+    - A stage screenshot mid-run at 1366×768: the current line glows and the next word is underlined. Playwright's Edge reports `local missing`.
+    - Not checked: the delay and the on-device trial with a real voice in the developer's Chrome.
 
 <!-- Template for each step:
 ### R3 <id>: <summary>

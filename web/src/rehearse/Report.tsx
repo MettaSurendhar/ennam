@@ -77,6 +77,12 @@ const WHAT: Record<string, string> = {
   "Voice range": "How much your voice rises and falls across a line. A lively voice keeps people listening; one note sounds flat.",
 };
 
+/** ?debug=1: how far the stage trailed your voice in this run. */
+function StageDelay({ run }: { run: FinishedRun }): React.ReactElement {
+  const ms = run.review?.stageLagMs ?? null;
+  return <p className="debug-note">Stage delay: {ms === null ? "not measured (needs a hybrid run with a careful pass)" : `${(ms / 1000).toFixed(2)} s behind your voice (median over words)`}</p>;
+}
+
 /** The reports you can open: the full talk, and each part practised since. */
 function RunSwitch({ talkId, run, flow }: { talkId: string; run: FinishedRun; flow: Flow }): React.ReactElement | null {
   const lastFull = useRuns((s) => s.lastFull[talkId]);
@@ -182,6 +188,7 @@ export function Report({ talkId, title, flow }: { talkId: string; title: string;
           <div className="says"><BrandMark size={30} /><div><span className="lbl">Ennam says</span><p>{r.motivation}</p></div></div>
         </section>
       </div>
+      {new URLSearchParams(window.location.hash.split("?")[1] ?? "").get("debug") === "1" && <StageDelay run={run} />}
       <DeliveryStrip run={run} />
       <TalkReview run={run} onPractise={practise} />
       <ScoringNote stressJudged={Boolean(run.review?.stress)} />
