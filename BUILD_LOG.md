@@ -536,6 +536,37 @@ Make sure of these things:
 - **Checked:** web typecheck ✓ · web tests 133 ✓ (7 syllable tests removed, 5 added) · build ✓ · Playwright 35/35 ✓, against a keyless server on 3100.
   - The first Playwright run went to port 3000 (the developer's Docker, with keys), and 4 tests failed on the key messages. That was the wrong server, not the code.
   - Not checked: a real voice (needs the mic).
+- **Said (next):** "give me the commands to run frontend and backend separately."
+- **Answered:** two terminals: `cd server && npm run dev` (API on 3000), then `cd web && npm run dev` (Vite on 5173, which proxies `/api` to 3000). Stop Docker first, because it also uses port 3000.
+- **Said (next):** "okay, but why aren't you running Docker Compose up and instead just running `npm run dev`? Brief me."
+- **Answered:** Docker is the real, graded way to run it, and I use it to check each step. `npm run dev` is only for quick work: changes show in seconds without a rebuild. Also corrected the earlier env command: it runs from `server`, not the repo folder.
+- **Said (next):** "okay then, just brief me: where should I run the Docker Compose build, on the server side or the website, and where should I run the `npm run dev`, on the server side or website?"
+- **Answered:** `docker compose up --build` in the repo's top folder (where `docker-compose.yml` is), once, for both. `npm run dev` runs twice: once in `server`, once in `web`.
+
+### R3 trial: the report still has the old pitch graph
+- **Said:** "still, the report looks the same old, having the same old graph, which is supposed to be changed, or everything." (with 4 screenshots)
+- **Answered:** right. Only step 1 of the approved UX plan (a faster stage) has been built; steps 2 (a mock of the new report) and 3 (building it) haven't started. Asked whether to mock first or build straight into the app.
+- **Asked:** build straight into the app, or an HTML mock first? **Answer:** build in the app.
+- **Changed** (branch `r3/report-v2`, from `r3/fast-stage`):
+  - **One report:**
+    - "How you said it" is a strip of tiles: pace, pauses, slow phrases, stress, voice range.
+    - "Your talk, marked" has one row per part: tags; clean parts folded; open parts with notes, line cards and "Practise this part".
+    - The "Where you slipped" card is gone; its slips are in the part rows, with "Fixed in practice" in the part's header.
+  - **The line card:**
+    - The pitch graph is replaced by the line as said, each word lifted or lowered by its pitch (`wordSt` in `prosody.ts`).
+    - At most 2 things to fix, in plain words, with the numbers in small text.
+  - **Flat against your own voice:** a line is flat under 3 semitones *and* under 60% of your usual line (`usualRange`, `flatForYou`). A narrow voice overall shows once, as the "Voice range" tile.
+  - **Practice reports to return to:** `runs.ts` keeps each part's latest practice report until the next full run. Chips above the hero switch between "Full talk · Run n" and "Part n practice".
+  - **Model clips fetched ahead:** the first 4 cards' clips, one at a time (`prefetchModels`).
+  - **Tests:**
+    - `prosody.test.ts`: the contour check became a per-word pitch check, because the contour was removed; a relative-flat test was added.
+    - `runs.test.ts`: a practice-report test was added.
+    - `qa/listen.spec.ts`: two lines that pointed at the removed slips card (`.mi`) now point at the part row, and it now also opens the practice chip.
+  - **Docs:** REHEARSAL §8, §8.1, §8.2, §6.2 table; DESIGN §7.
+- **Checked:**
+  - web typecheck ✓ · web tests 135 ✓ · build ✓ · Playwright 35/35 ✓ (keyless server on 3100) · Docker image ✓
+  - A full-page screenshot of a report at 1366 px wide: the tiles, part rows and cards lay out.
+  - Not checked: the rising and falling words and the prefetch, which need a real recording and the Gemini key. That needs the developer's run.
 
 <!-- Template for each step:
 ### R3 <id>: <summary>

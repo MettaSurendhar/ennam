@@ -339,11 +339,6 @@ textarea{resize:vertical;min-height:120px}
 .says .logo{width:30px;height:30px}
 .says p{font-size:18px;font-weight:650;line-height:1.45}
 .says .lbl{display:block;color:var(--ennam-ink);margin-bottom:4px}
-.mist{display:grid;gap:12px}
-.mi{display:grid;gap:10px;padding:16px 18px;border-radius:18px;border:1px solid var(--line)}
-.mi.fixed{border-color:transparent;background:var(--ennam-soft)}
-.ctx{font-size:18px;line-height:1.6;color:var(--ink-2)}
-.ctx .gone{color:var(--miss-ink);background:var(--miss-soft);border-radius:5px;padding:1px 3px;text-decoration:underline wavy;text-decoration-color:var(--miss);text-decoration-thickness:1.5px;text-underline-offset:6px}
 .trend{display:flex;gap:14px;align-items:flex-end;height:118px}
 .tb{display:grid;justify-items:center;gap:6px;flex:1;max-width:80px}
 .tb i{display:block;width:100%;border-radius:10px 10px 4px 4px;background:var(--surface-3)}

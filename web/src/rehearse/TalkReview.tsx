@@ -1,14 +1,18 @@
-// The whole talk, marked (REHEARSAL.md §8.1): after the run, every part is shown with what went
-// wrong in red — missed words, rushed pauses, rushed slow phrases, unstressed bold words, and a
-// part's pace. Missed words and pace are listed under the part; every line not said as marked gets
-// its own card (§8.2), with its numbers, your pitch line, and your voice beside a model's.
+// The whole talk, marked (REHEARSAL.md §8.1): one row per part. A part with something to work on is
+// open, with its words marked in red (missed words, rushed pauses, rushed slow phrases, unstressed
+// bold words), its notes (pace, missed words and what was heard instead), a card for each line not
+// said as marked (§8.2), and "Practise this part". A clean part is folded.
+import { useEffect } from "react";
+import { Icon } from "../ui/Icon";
 import { PAUSE_MIN_MS, SLOW_RATIO } from "./delivery";
-import { LineCoach, lineIssues } from "./LineCoach";
-import { MONOTONE_ST, STRESS_ST, TRAIL_DB } from "./prosody";
+import { LineCoach, lineIssues, type Issue } from "./LineCoach";
+import { FLAT_OF_YOURS, MONOTONE_ST, STRESS_ST, TRAIL_DB, usualRange, type LineProsody } from "./prosody";
 import { heardInstead, STRESS_DB } from "./review";
 import { PACE_HIGH, PACE_LOW, paceWord } from "./pace";
 import type { FinishedRun } from "./runs";
+import { modelLine, prefetchModels } from "./voices";
 
+const PREFETCH_LINES = 4;
 const secs1 = (ms: number): string => `${(ms / 1000).toFixed(1)} s`;
 
 type Marks = { missed: Set<number>; slow: Set<number>; stress: Set<number>; pauses: Map<number, number | null> };
@@ -44,10 +48,28 @@ function partNotes(run: FinishedRun, seg: number): string[] {
   return notes;
 }
 
-export function TalkReview({ run }: { run: FinishedRun }): React.ReactElement {
+type Coached = { words: number[]; issues: Issue[]; prosody: LineProsody | undefined };
+
+/** Each part's lines that need a card. */
+function coachedLines(run: FinishedRun): Coached[][] {
+  const usual = usualRange(run.review?.lines ?? []);
+  return run.script.segs.map((g) => g.lines.flatMap((line) => {
+    const prosody = run.review?.lines?.find((l) => l.words[0] === line.words[0]);
+    const issues = lineIssues(run, line.words, prosody, usual);
+    return issues.length ? [{ words: line.words, issues, prosody }] : [];
+  }));
+}
+
+export function TalkReview({ run, onPractise }: { run: FinishedRun; onPractise: (segmentId: string) => void }): React.ReactElement {
   const { script } = run;
   const marks = marksOf(run);
   const fromPass = run.review?.source === "pass";
+  const coached = coachedLines(run);
+  const isFocus = run.focusSegmentId !== null;
+  // The first few lines' model voices, fetched ahead so "Play a model" starts at once.
+  useEffect(() => {
+    void prefetchModels(coached.flat().slice(0, PREFETCH_LINES).map((c) => modelLine(script, c.words)));
+  }, [run]);
   return (
     <section className="card" style={{ marginTop: 20 }} aria-labelledby="review-h">
       <div className="card-h">
@@ -62,38 +84,56 @@ export function TalkReview({ run }: { run: FinishedRun }): React.ReactElement {
       </div>
       {script.segs.map((g, si) => {
         const notes = partNotes(run, si);
-        const coached = g.lines.flatMap((line) => {
-          const prosody = run.review?.lines?.find((l) => l.words[0] === line.words[0]);
-          const issues = lineIssues(run, line.words, prosody);
-          return issues.length ? [{ words: line.words, issues, prosody }] : [];
-        });
+        const lines = coached[si]!;
         const pace = run.review?.pace.find((p) => p.segmentId === g.segmentId)?.wpm ?? null;
         const offPace = pace !== null && paceWord(pace) !== "Good pace";
+        const count = notes.length + lines.length;
+        const fixed = run.fixed.includes(g.segmentId);
+        const number = isFocus ? run.focusLabel.replace(/^part (\d+).*$/, "$1") : String(si + 1);
+        const header = (
+          <>
+            <strong>Part {number} · {g.title}</strong>
+            <span className="row" style={{ gap: 6 }}>
+              {fixed && <span className="tag ok"><Icon name="check" size="sm" /> Fixed in practice</span>}
+              {pace !== null && <span className={`tag${offPace ? " bad" : " ok"}`}>{paceWord(pace)}</span>}
+              <span className={`tag${count ? " bad" : " ok"}`}>{count ? `${count} to work on` : "Clean"}</span>
+            </span>
+          </>
+        );
+        const text = (
+          <div className="rv-text">
+            {g.lines.map((line, li) => {
+              const last = line.words[line.words.length - 1];
+              const dot = g.lines[li + 1]?.gapBefore === true && last !== undefined;
+              return (
+                <p key={li}>
+                  {line.words.map((i) => {
+                    const w = script.words[i]!;
+                    const cls = [w.stress ? "st" : "", w.slow ? "sl" : "", marks.missed.has(i) ? "rv-miss" : "", marks.slow.has(i) ? "rv-slow" : "", marks.stress.has(i) ? "rv-stress" : ""].filter(Boolean).join(" ");
+                    return <span key={i}><span className={cls || undefined}>{w.raw}</span>{" "}</span>;
+                  })}
+                  {dot && <i className={`pulli${marks.pauses.has(last) ? " miss-static" : ""}`} title={marks.pauses.has(last) ? "Pause rushed" : "Full pause"} />}
+                </p>
+              );
+            })}
+          </div>
+        );
+        if (count === 0) {
+          return (
+            <details className="rv-part clean" key={g.segmentId}>
+              <summary className="spread">{header}</summary>
+              {text}
+              <p className="rv-clean">Every word said, and every mark held that could be judged.</p>
+            </details>
+          );
+        }
         return (
           <div className="rv-part" key={g.segmentId}>
-            <div className="spread">
-              <strong>Part {si + 1} · {g.title}</strong>
-              {pace !== null && <span className={`tag${offPace ? " bad" : " ok"}`}>{paceWord(pace)}</span>}
-            </div>
-            <div className="rv-text">
-              {g.lines.map((line, li) => {
-                const last = line.words[line.words.length - 1];
-                const dot = g.lines[li + 1]?.gapBefore === true && last !== undefined;
-                return (
-                  <p key={li}>
-                    {line.words.map((i) => {
-                      const w = script.words[i]!;
-                      const cls = [w.stress ? "st" : "", w.slow ? "sl" : "", marks.missed.has(i) ? "rv-miss" : "", marks.slow.has(i) ? "rv-slow" : "", marks.stress.has(i) ? "rv-stress" : ""].filter(Boolean).join(" ");
-                      return <span key={i}><span className={cls || undefined}>{w.raw}</span>{" "}</span>;
-                    })}
-                    {dot && <i className={`pulli${marks.pauses.has(last) ? " miss-static" : ""}`} title={marks.pauses.has(last) ? "Pause rushed" : "Full pause"} />}
-                  </p>
-                );
-              })}
-            </div>
+            <div className="spread">{header}</div>
+            {text}
             {notes.length > 0 && <ul className="rv-notes">{notes.map((n, k) => <li key={k}>{n}</li>)}</ul>}
-            {coached.map((c) => <LineCoach key={c.words[0]} run={run} words={c.words} issues={c.issues} prosody={c.prosody} />)}
-            {notes.length === 0 && coached.length === 0 && <p className="rv-clean">Clean: every word said, and every mark held that could be judged.</p>}
+            {lines.map((c) => <LineCoach key={c.words[0]} run={run} words={c.words} issues={c.issues} prosody={c.prosody} flagged={marks.stress} />)}
+            <div className="row"><button type="button" className="btn sm voice" onClick={() => onPractise(g.segmentId)}><Icon name="mic" size="sm" /> Practise this part</button></div>
           </div>
         );
       })}
@@ -115,7 +155,7 @@ export function ScoringNote({ stressJudged }: { stressJudged: boolean }): React.
         <li><strong>Pauses (not scored):</strong> at each dot, the silence from the end of the line to the start of the next. {secs1(PAUSE_MIN_MS)} or more is held.</li>
         <li><strong>Slow phrases (not scored):</strong> time per word across the phrase against your usual time per word in this run. At least {Math.round((SLOW_RATIO - 1) * 100)}% slower is held.</li>
         <li><strong>Stress (not scored):</strong> {stressJudged ? `each bold word against the other words on its line: ${STRESS_DB} dB louder or ${STRESS_ST} semitones higher is stressed.` : "judged from the recording when Ennam listens through Deepgram. With the browser's listening there is no recording, so it isn't judged."}</li>
-        <li><strong>Flat lines (not scored):</strong> {stressJudged ? `how far your pitch moves across a line (from its 10th to its 90th percentile). Less than ${MONOTONE_ST} semitones is flat.` : "judged from the recording, with Deepgram."}</li>
+        <li><strong>Flat lines (not scored):</strong> {stressJudged ? `how far your pitch moves across a line (from its 10th to its 90th percentile). A line is flat under ${MONOTONE_ST} semitones and under ${Math.round(FLAT_OF_YOURS * 100)}% of your usual line, so a calm voice isn't flagged everywhere.` : "judged from the recording, with Deepgram."}</li>
         <li><strong>Trailing off (not scored):</strong> {stressJudged ? `a sentence's last word ${TRAIL_DB} dB or more quieter than the rest of its line.` : "judged from the recording, with Deepgram."}</li>
       </ul>
     </details>

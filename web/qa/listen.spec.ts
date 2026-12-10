@@ -36,8 +36,10 @@ test("listening paints gold, keeps red for the report, and a clean practice run 
   await expect(page.locator(".ring b")).toHaveText(/^\d+$/);
   await expect(page.locator(".verdict")).not.toBeEmpty();
   await expect(page.getByRole("button", { name: "Practise part 2" })).toBeVisible();
-  const slip = page.locator(".mi", { hasText: "Part 2" });
+  // Missed words sit in their part's row, with "Practise this part" (the separate slips card is gone).
+  const slip = page.locator(".rv-part", { hasText: "Part 2" });
   await expect(slip).toContainText("register is still wrong");
+  await expect(slip.getByRole("button", { name: "Practise this part" })).toBeVisible();
 
   // Practise part 2, say it fully: every word said, then back to the full report.
   await page.evaluate((text) => (window as unknown as { __fakeSpeech: { say: (t: string) => void } }).__fakeSpeech.say(text), part(2));
@@ -47,8 +49,11 @@ test("listening paints gold, keeps red for the report, and a clean practice run 
   await page.getByRole("button", { name: "Start rehearsal" }).click();
   await expect(page).toHaveURL(/\/report$/, { timeout: 15_000 });
   await expect(page.locator(".verdict")).toHaveText("Every word said.");
+  // The practice report stays one click away from the full report.
   await page.getByRole("button", { name: "Back to the full-talk report" }).click();
-  await expect(page.locator(".mi", { hasText: "Part 2" })).toContainText("Fixed in practice");
+  await expect(page.locator(".rv-part", { hasText: "Part 2" })).toContainText("Fixed in practice");
+  await page.getByRole("button", { name: /Part 2 practice/ }).click();
+  await expect(page.locator(".verdict")).toHaveText("Every word said.");
 });
 
 test("pausing keeps every gold word, and Restart clears the stage", async ({ page }) => {

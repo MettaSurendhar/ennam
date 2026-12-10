@@ -1,13 +1,16 @@
 // Modulation from the run's recording (REHEARSAL.md §8.2). Pure: no DOM, no network.
 // Pitch is tracked with a small YIN detector on 8 kHz audio (a speaking voice sits between 75 and
 // 400 Hz). With each word's time from the careful pass, every line gets its pitch range (a flat
-// line is monotone), its last word's loudness (trailing off), and a pitch line to draw.
+// line is monotone), its last word's loudness (trailing off), and each word's pitch, so the report
+// can lift the words that rose and drop the ones that fell.
 import type { WordTimes } from "./wordTimes";
 import type { Script, WordState } from "./types";
 
 export const MONOTONE_ST = 3; // a line whose pitch moves less than this (10th to 90th percentile) is flat
 export const TRAIL_DB = 6; // a sentence's last word this much quieter than the rest of its line trails off
 export const STRESS_ST = 1.5; // a bold word this much higher than its line is stressed (or STRESS_DB louder)
+export const FLAT_OF_YOURS = 0.6; // a flat line also moves less than this share of your usual line
+const MIN_LINES_FOR_USUAL = 3;
 
 const IN_RATE = 16_000;
 const RATE = 8_000;
@@ -19,7 +22,6 @@ const YIN_THRESHOLD = 0.15;
 const MIN_RMS = 0.01;
 const MIN_LINE_WORDS = 5;
 const MIN_VOICED_FRAMES = 10;
-const CONTOUR_POINTS = 120;
 
 /** Pitch every 20 ms in semitones above 100 Hz, or null where there's no voice. */
 export type PitchTrack = { hopMs: number; st: (number | null)[] };
@@ -92,10 +94,8 @@ export type LineProsody = {
   monotone: boolean;
   /** How much quieter the sentence's last word was than the rest of the line (dB), when it trailed off. */
   trailDb: number | null;
-  /** The pitch line to draw: x from 0 to 1 across the line, y in semitones (null: no voice). */
-  contour: { x: number; st: number | null }[];
-  /** Where each word sits on the pitch line, from 0 to 1. */
-  spans: { i: number; from: number; to: number }[];
+  /** Each timed word's pitch, in semitones above the line's median (null: no voice heard on it). */
+  wordSt: { i: number; st: number | null }[];
 };
 
 /** Each line said with enough words and voice to judge. */
@@ -118,17 +118,22 @@ export function lineProsody(script: Script, times: WordTimes, states: WordState[
         const drop = lastDb !== null && others.length ? median(others) - lastDb : 0;
         if (drop >= TRAIL_DB) trailDb = Math.round(drop * 10) / 10;
       }
-      const span = endMs - startMs;
-      const step = Math.max(1, Math.ceil(span / track.hopMs / CONTOUR_POINTS));
-      const contour: LineProsody["contour"] = [];
-      for (let f = Math.floor(startMs / track.hopMs); f * track.hopMs < endMs; f += step) {
-        contour.push({ x: (f * track.hopMs - startMs) / span, st: track.st[f] ?? null });
-      }
-      out.push({
-        seg, words: line.words, startMs, endMs, rangeSt, monotone: rangeSt < MONOTONE_ST, trailDb, contour,
-        spans: timed.map((i) => ({ i, from: (times.saidAt[i]! - startMs) / span, to: (times.endAt[i]! - startMs) / span })),
+      const mid = median(pitch);
+      const wordSt = timed.map((i) => {
+        const own = pitchIn(track, times.saidAt[i]!, times.endAt[i]!);
+        return { i, st: own.length >= 2 ? Math.round((median(own) - mid) * 10) / 10 : null };
       });
+      out.push({ seg, words: line.words, startMs, endMs, rangeSt, monotone: rangeSt < MONOTONE_ST, trailDb, wordSt });
     }
   });
   return out;
 }
+
+/** Your usual pitch range across a line in this run (the median line), or null with too few lines. */
+export function usualRange(lines: LineProsody[]): number | null {
+  return lines.length >= MIN_LINES_FOR_USUAL ? median(lines.map((l) => l.rangeSt)) : null;
+}
+
+/** Flat for you: under the flat bar, and well under your own usual line, so a calm speaker isn't flagged on every line. */
+export const flatForYou = (line: LineProsody, usual: number | null): boolean =>
+  line.monotone && (usual === null || line.rangeSt < usual * FLAT_OF_YOURS);

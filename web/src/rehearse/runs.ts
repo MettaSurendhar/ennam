@@ -43,15 +43,20 @@ function save(talkId: string, metrics: RehearsalMetricsV2): void {
 }
 
 type RunState = {
+  /** The report on screen, per talk. */
   last: Record<string, FinishedRun>;
   lastFull: Record<string, FinishedRun>;
+  /** Practice runs since the last full run, the newest per part, so each report can be opened again. */
+  practice: Record<string, Record<string, FinishedRun>>;
   finish: (run: Omit<FinishedRun, "n" | "fixed">) => FinishedRun;
   showFull: (talkId: string) => void;
+  showPractice: (talkId: string, segmentId: string) => void;
 };
 
 export const useRuns = create<RunState>((set, get) => ({
   last: {},
   lastFull: {},
+  practice: {},
   finish: (input) => {
     const { talkId, focusSegmentId } = input;
     save(talkId, toMetrics(input.report, { mode: "listen", focusSegmentId, durationMs: input.secs * 1000 }));
@@ -62,15 +67,23 @@ export const useRuns = create<RunState>((set, get) => ({
       const updatedFull = lastFull && clean && !lastFull.fixed.includes(focusSegmentId)
         ? { ...lastFull, fixed: [...lastFull.fixed, focusSegmentId] }
         : lastFull;
-      set({ last: { ...get().last, [talkId]: run }, lastFull: updatedFull ? { ...get().lastFull, [talkId]: updatedFull } : get().lastFull });
+      set({
+        last: { ...get().last, [talkId]: run },
+        lastFull: updatedFull ? { ...get().lastFull, [talkId]: updatedFull } : get().lastFull,
+        practice: { ...get().practice, [talkId]: { ...get().practice[talkId], [focusSegmentId]: run } },
+      });
       return run;
     }
     const run: FinishedRun = { ...input, n: fullRuns(talkId).length, fixed: [] };
-    set({ last: { ...get().last, [talkId]: run }, lastFull: { ...get().lastFull, [talkId]: run } });
+    set({ last: { ...get().last, [talkId]: run }, lastFull: { ...get().lastFull, [talkId]: run }, practice: { ...get().practice, [talkId]: {} } });
     return run;
   },
   showFull: (talkId) => {
     const full = get().lastFull[talkId];
     if (full) set({ last: { ...get().last, [talkId]: full } });
+  },
+  showPractice: (talkId, segmentId) => {
+    const run = get().practice[talkId]?.[segmentId];
+    if (run) set({ last: { ...get().last, [talkId]: run } });
   },
 }));

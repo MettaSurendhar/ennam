@@ -314,7 +314,7 @@ Delivery is judged **after the run**, in the report (`delivery.ts`, `review.ts`)
 
 | Mark | Judged when | Held if | In the report |
 |---|---|---|---|
-| ` // ` full pause (the marigold dot) | Both words around it are said | At least `PAUSE_MIN_MS = 600` ms from the end of the line to the start of the next (from first-heard times with the browser) | The dot red on the marked talk, with the measured gap; "How you said it": pauses held, the rushed ones in context, Practise this part |
+| ` // ` full pause (the marigold dot) | Both words around it are said | At least `PAUSE_MIN_MS = 600` ms from the end of the line to the start of the next (from first-heard times with the browser) | The dot red on the marked talk, with the measured gap; "How you said it": pauses held, the first rushed ones named; the line's card in its part |
 | `~slow~` phrase | The phrase and the word after it are said | Its time per word is at least `SLOW_RATIO = 1.15` × your usual (your usual leaves out breaths over 1 s; timed from the word before to the word after, unless a full pause sits between) | A red dashed line on the marked talk, with how much slower it was; slow phrases held, the rushed ones |
 | ` / ` short pause | Not judged | n/a | n/a |
 | `*stress*` | With a recording (Deepgram), every word of the bold phrase said, and 3 or more other words on its line timed | The phrase is at least `STRESS_DB = 2` dB louder (RMS over each word's span) **or** `STRESS_ST = 1.5` semitones higher (median pitch) than the other words on its line | A red dotted line on the marked talk; the line's card gives both numbers; "Stress: n of m held". Without a recording: "Not judged". |
@@ -422,14 +422,18 @@ Targets: a full run uses the talk's `target_seconds`; a talk with no target (old
 
 ### 8.1 The whole talk, marked (`TalkReview.tsx`)
 
-After the score, the report shows **"Your talk, marked"**: every part with its lines and dots, as on the Flow view, with what went wrong in red:
+*Changed 10 Dec at the developer's request: one report instead of three cards that repeated each other. Clean parts fold, and each part has its own "Practise this part".*
+
+After the score, the report shows **"Your talk, marked"**, one row per part. Each row's header has the part's name and up to three tags: "Fixed in practice", its pace, and "n to work on" or "Clean".
+- **A clean part is folded** (a `details`); open it to see its text.
+- **A part with something to work on is open,** with "Practise this part" at its foot. It shows its lines and dots, as on the Flow view, with what went wrong in red:
 - **missed words** (red, wavy), from the slips
 - **a rushed full pause** (the dot red)
 - **a rushed slow phrase** (red dashed line)
 - **a bold word that didn't stand out** (red dotted line; Deepgram only)
 - **a part's pace**: a chip saying "Too fast", "Good pace" or "Too slow" (outside 100–165 words a minute), and for the first and last, a note in time: "this part took you 9 s. At a calm pace it takes about 12 s." (from the first word's start to the last word's end; parts with fewer than 5 timed words have none)
 
-Under each part, every red mark is listed with the number it was judged on: "Pause after "class": 0.3 s. A full pause needs 0.6 s.", "Slow phrase "…": 5% slower than your usual pace. It needs 15% slower.", "Stress on "…": 0.4 dB louder than the rest of its line. It needs 2 dB louder.", and for missed words what was heard in their place ("Heard instead: "mango d b""), from the careful pass. What was heard is kept in memory for this report only, never saved. A part with nothing wrong says so.
+Under the part's text come its notes: its pace in time, and each slip, with what was heard in its place ("Heard instead: "mango d b""), from the careful pass. What was heard is kept in memory for this report only, never saved. Then a card for each line with a delivery mark to fix (§8.2).
 
 The card says where its judgement came from: the careful pass on the recording, or what was heard during the run.
 
@@ -439,17 +443,29 @@ The card says where its judgement came from: the careful pass on the recording, 
 
 **Measured from the recording** (Deepgram runs only; nothing leaves the browser for this):
 - **Pitch** is tracked every 20 ms with a small YIN detector on the recording, taken down to 8 kHz (75 to 400 Hz, in semitones above 100 Hz). About 0.3 s for a 3-minute run on a laptop.
-- **Flat line** (`MONOTONE_ST = 3`): a line of 5 or more timed words whose pitch, from its 10th to its 90th percentile, moves less than 3 semitones.
+- **Flat line, against your own voice:** a line of 5 or more timed words whose pitch, from its 10th to its 90th percentile, moves less than `MONOTONE_ST = 3` semitones **and** less than `FLAT_OF_YOURS = 60%` of your usual line (the median line of the run, once 3 or more lines are judged).
+  - *Changed 10 Dec:* the 3-semitone bar alone flagged most lines of a calm speaker.
+  - A narrow voice overall shows once, as "Voice range: Narrow" in the delivery strip, not on every line.
 - **Trailing off** (`TRAIL_DB = 6`): a line that ends a sentence, whose last word is 6 dB or more quieter than the median of its other words.
 - **Stress** now uses pitch or loudness (§6.2).
 - The thresholds are first guesses, to tune with real runs; they are named constants.
 
-**A card for every line not said as marked**, under its part in "Your talk, marked": the line, what was wrong with its number (flat, a bold word that didn't stand out, a rushed slow phrase, trailing off, no full pause at its dot), and:
-- **Your pitch line:** an SVG of the line's pitch, with the bold words shaded and named. The scale is at least 8 semitones, so a flat line looks flat.
+**A card for every line not said as marked**, under its part in "Your talk, marked".
+- **At most 2 things to fix** (`MAX_ISSUES`), most important first:
+  1. no full pause at its dot
+  2. a bold word that didn't stand out
+  3. a rushed slow phrase
+  4. trailing off
+  5. flat
+- Each says what to do in plain words, with the numbers it was judged on in smaller text under it.
+- **The line as you said it** (with a recording): each word raised or lowered by its own pitch against the line's median, 2.5 px a semitone, at most 14 px (`wordSt`). Bold words are bold, and bold words that didn't stand out are red dotted. Words with no voice heard are grey.
+  - *Changed 10 Dec:* this replaces the pitch graph, which the developer found hard to read.
+- Without a recording, the card shows the line as plain text.
 - **Play yours:** the line, cut from the run's recording (150 ms either side). The recording is kept **in memory only**, with the last run; the next run replaces it and a reload drops it. It is never saved or sent anywhere for this. Runs without a recording (the browser's listening) have no "Play yours".
 - **Play a model:** the line read as its marks ask.
   - With `GEMINI_API_KEY`: `POST /api/tts/line` sends the line's text, bold words in capitals (Gemini stresses those), and the slow phrases, to Gemini TTS (the Interactions API, `gemini-3.8-flash-tts`, voice `Charon`). The style asks for "a confident presenter speaking to a live audience: clear, warm and varied in pitch, giving the words in capitals extra weight", and to speak slowly on the slow phrases. The server checks the reply is a WAV of a sensible length before playing it (`LLM_BAD_OUTPUT` otherwise). 20 lines a minute per client. Only the text is sent; nothing is stored or logged.
   - Without a key, or if Gemini fails: the browser's own voice, piece by piece, bold words higher and a little slower, slow phrases slower. The card says it's the browser's voice.
+  - **Fetched ahead:** when the report opens, the model clips for its first 4 cards are fetched one at a time (`prefetchModels`), so "Play a model" starts at once. It stops at the first "key not set"; other failures are tried again on the click.
 
 **"How this is scored"** (a closed `details` at the end of the report) lists every rule above in plain words: the five scored parts with their points, and the three delivery checks, which aren't scored.
 
@@ -466,8 +482,10 @@ The card says where its judgement came from: the careful pass on the recording, 
   - a clean full run → "Back to Draft"
 - **Your runs:** the last 5 full runs as small bars, with "Copy summary".
 - **Breakdown:** five bars, each with its reason.
+- **Reports from this session** (above the hero, once a part has been practised since the last full run): chips for "Full talk · Run n" and each practised part's latest report ("Part 2 practice ✓" when clean). They're kept in memory, and the next full run clears the practice chips.
 - **Work on these:** the remarks, plus an indigo "Ennam says" card with the motivation.
-- **Where you slipped:** the slips, each with "Practise this part" and "Hear it" (read aloud with `speechSynthesis`, an en-IN voice if there is one, rate 0.95).
+- **How you said it:** one tile each for pace, pauses at the dot, slow phrases, stress and voice range, each with its tally ("2 of 3 held") and a line. The pauses tile names the first two rushed ones.
+- **Your talk, marked** (§8.1, §8.2). It replaces "Where you slipped": slips are in their part's row.
 - **Footer:** "Back to Draft" · "Rehearse again".
 
 **Practise this part:** a focus run on one segment. If it ends with no slips, mark that segment's slip in the last full report "Fixed in practice". Keep the last full report in memory to do this.

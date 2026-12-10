@@ -72,23 +72,41 @@ function speakPieces(line: ModelLine, onEnd: () => void): void {
   stopCurrent = () => { synth.cancel(); onEnd(); };
 }
 
+const keyOf = (line: ModelLine): string => `${line.text}|${line.slow.join("|")}`;
+
+/** The model's clip for a line, fetched once. Throws if Gemini can't read it. */
+async function modelClip(line: ModelLine): Promise<string> {
+  const key = keyOf(line);
+  let url = cache.get(key);
+  if (!url) {
+    url = api.modelLine(line.text, line.slow).then((blob) => URL.createObjectURL(blob));
+    cache.set(key, url);
+  }
+  try {
+    return await url;
+  } catch (error) {
+    cache.delete(key);
+    if (error instanceof ApiClientError && error.code === "KEY_NOT_SET") geminiMissing = true;
+    throw error;
+  }
+}
+
+/** Fetches the model's clips ahead, one at a time, so "Play a model" starts at once. Failures wait for the click. */
+export async function prefetchModels(lines: ModelLine[]): Promise<void> {
+  for (const line of lines) {
+    if (geminiMissing) return;
+    try { await modelClip(line); } catch { /* tried again when played */ }
+  }
+}
+
 /** Reads the line as marked. Resolves with which voice was used. */
 export async function playModel(line: ModelLine, onEnd: () => void): Promise<"gemini" | "browser"> {
   stop();
   if (!geminiMissing) {
-    const key = `${line.text}|${line.slow.join("|")}`;
-    let url = cache.get(key);
-    if (!url) {
-      url = api.modelLine(line.text, line.slow).then((blob) => URL.createObjectURL(blob));
-      cache.set(key, url);
-    }
     try {
-      playUrl(await url, onEnd);
+      playUrl(await modelClip(line), onEnd);
       return "gemini";
-    } catch (error) {
-      cache.delete(key);
-      if (error instanceof ApiClientError && error.code === "KEY_NOT_SET") geminiMissing = true;
-    }
+    } catch { /* the browser's voice below */ }
   }
   if (!("speechSynthesis" in window)) { onEnd(); return "browser"; }
   speakPieces(line, onEnd);
