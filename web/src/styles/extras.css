@@ -64,3 +64,9 @@
 .dl-row:first-child { border-top: 0; padding-top: 0; }
 .dl-row .spread strong { font-size: 15px; }
 .dl-row .ctx { font-size: 16px; }
+
+/* The profile chips on Prepare (K3): a chosen talk type, the style and length side by side, adding a term */
+.profile { display: grid; gap: 18px; }
+.chip.on { background: var(--btn); color: var(--on-btn); border-color: transparent; }
+.pf-row { display: flex; flex-wrap: wrap; gap: 18px 28px; }
+.term-add .input { height: 34px; width: 200px; padding: 0 12px; border-radius: 999px; font-size: 14px; }

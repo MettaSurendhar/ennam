@@ -10,6 +10,7 @@ export type SessionRow = {
   mode: "presentation" | "post";
   target_seconds: number | null;
   is_demo: number;
+  profile_json: string | null;
   created_at: string;
   updated_at: string;
 };
@@ -83,9 +84,9 @@ export function duplicateSession(db: EnnamDatabase, id: string, clientId: string
   const duplicate = db.transaction(() => {
     const newId = createId();
     db.prepare(`
-      INSERT INTO sessions (id, client_id, title, mode, target_seconds)
-      VALUES (?, ?, ?, ?, ?)
-    `).run(newId, clientId, `${source.title} (copy)`, source.mode, source.target_seconds);
+      INSERT INTO sessions (id, client_id, title, mode, target_seconds, profile_json)
+      VALUES (?, ?, ?, ?, ?, ?)
+    `).run(newId, clientId, `${source.title} (copy)`, source.mode, source.target_seconds, source.profile_json);
 
     const latest = db.prepare(`
       SELECT * FROM flow_versions
@@ -147,6 +148,15 @@ export function duplicateSession(db: EnnamDatabase, id: string, clientId: string
   });
 
   return duplicate();
+}
+
+/** Saves the talk profile (docs/AI.md §3) and the target it sets. */
+export function setSessionProfile(db: EnnamDatabase, id: string, profile: { target_seconds: number }): void {
+  db.prepare(`
+    UPDATE sessions
+    SET profile_json = ?, target_seconds = ?, updated_at = datetime('now')
+    WHERE id = ?
+  `).run(JSON.stringify(profile), profile.target_seconds, id);
 }
 
 export function touchSession(db: EnnamDatabase, sessionId: string): void {

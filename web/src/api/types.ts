@@ -1,3 +1,5 @@
+import type { TalkProfile } from "../lib/profile";
+
 export type Session = {
   id: string;
   client_id: string | null;
@@ -68,6 +70,9 @@ export type Asset = {
   created_at: string;
 };
 
+/** What the server's code checks found in a new draft (docs/AI.md §7.7). */
+export type DraftChecks = { words: number; target_words: number; missing_terms: string[]; unverified_numbers: string[] };
+
 export type SessionDetail = {
   session: Session;
   messages: Message[];
@@ -75,4 +80,5 @@ export type SessionDetail = {
   assets: Asset[];
   segment_assets: { session_id: string; segment_id: string; asset_id: string }[];
   last_rehearsals: unknown[];
+  profile?: TalkProfile | null;
 };

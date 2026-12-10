@@ -135,10 +135,10 @@ flow: {
 | Target | Words (allowed range ±15%) | `maxPartWords` | `maxSentences` | Parts asked for |
 |---|---|---|---|---|
 | ≤ 90 s | 130–195 (111–224) | 45 | 3 | 5–7 |
-| 91–180 s | 197–390 (167–448) | 60 | 4 | 7–10 |
-| 181–300 s | 392–650 (333–747) | 90 | 6 | 9–10 |
+| 91–180 s | 197–390 (167–448) | 60 | 4 | 6–10 |
+| 181–300 s | 392–650 (333–747) | 90 | 6 | 7–10 |
 
-- **Parts asked for** = 2 + `clamp(ceil((targetWords − 40) / (0.8 × maxPartWords)), the structure's middle roles, 8)`.
+- **Parts asked for** = 2 + `clamp(ceil((targetWords − 40) / (0.8 × maxPartWords)), the structure's middle roles, 8)`. The column above comes from this formula (K3 corrected it: 91 s gives 6 parts and 181 s gives 7, not 7 and 9).
 - **Longer than 300 s:** the server clamps the target, and the UI says "Ennam drafts talks up to 5 minutes for now." Longer talks come after the finale.
 
 **What the validator checks**
@@ -162,6 +162,8 @@ export function buildDraftContext(input: {
 type Budget = {
   targetWords: number; minWords: number; maxWords: number;   // ±15% accepted by the check
   maxPartWords: 45 | 60 | 90; maxSentences: 3 | 4 | 6; parts: number;
+  partWords: number;      // each middle part's share: round((targetWords − 2 × 20) / (parts − 2)), within 12–maxPartWords
+  partSentences: number;  // ceil(partWords / 14), at most maxSentences
 };
 ```
 
@@ -214,7 +216,7 @@ You write a short talk this speaker will say out loud, in their own voice, to th
 {hook rule}
 
 ## Structure
-Write about {parts} parts. Use these roles, in this order: {structure, e.g. hook → problem → solution → how → proof → close}.
+Write {parts} parts. Use these roles, in this order: {structure, e.g. hook → problem → solution → how → proof → close}.
 For a longer talk, split a middle role into more parts with the same role (for example two "how" parts). If the sources have nothing for a middle role, merge or drop it. Never pad.
 Each part flows into the next. The hook earns attention in its first sentence. The close says what to remember or do, then thanks the audience.
 
@@ -247,7 +249,9 @@ List the terms each part uses in that part's "key_terms", and all of them in the
 - "delivery.pace": "slow" for the key result and the close, otherwise "normal".
 
 ## Length
-Hook and close: 8 to 30 words each. Other parts: 12 to {maxPartWords} words, 1 to {maxSentences} sentences. The whole talk: about {targetWords} words.
+Hook and close: 8 to 30 words each. Every other part: about {partWords} words in {partSentences} sentences, never more than {maxPartWords} words or {maxSentences} sentences.
+{parts} parts at these lengths make the whole talk about {targetWords} words. A talk that is too short fails, just like one that is too long.
+Reach the length by saying more about what the sources give (how it works, what happened, why it matters to this audience), never by adding facts.
 
 ## Output
 JSON only, in exactly the shape given. Segment ids s1, s2, … in order. "kind" is "opening" for the hook, "closing" for the close, "point" for the rest. "role" is one of: hook, story, problem, solution, how, proof, impact, point, next, ask, close. "title" is 1 to 4 words. "slide_hint" is a slide number only if the speaker mentions one; otherwise null.
@@ -260,7 +264,7 @@ Bad part: "We tested it in five colleges and cut waiting time by 80 percent." Th
 ## Check before you answer
 - Every number and name in the talk appears in the sources.
 - Every must-say term is used.
-- The talk is about {targetWords} words.
+- The talk is about {targetWords} words: {parts} parts, the middle ones about {partWords} words each.
 - The marks follow the limits.
 ```
 
@@ -272,6 +276,8 @@ Bad part: "We tested it in five colleges and cut waiting time by 80 percent." Th
  "questions":["A missing detail?"],
  "flags":[{"segment_id":"s1","note":"Why to check this","quote":"the exact words"}]}
 ```
+
+**Prompt history:** K3 (10 Dec) changed "Write about {parts} parts" to "Write {parts} parts", gave each middle part a word and sentence target in "Length" and "Check before you answer", and asked to reach the length without adding facts. Why: on the first eval both models wrote 120–165 words whatever the target. Results in `BUILD_LOG.md`.
 
 **Retry message** (second attempt only), appended to the user message:
 `Your previous answer failed these checks: {numbered list from §7}. Fix exactly these and return valid JSON only.`
@@ -342,10 +348,11 @@ User message: `{ "brief", "material": [{ "name", "text", "truncated" }] }`.
 
 ### 7.1 Schema and marks (hard)
 zod v2 (§4) plus `validateFlowOutput` v2. It checks only the parts the AI wrote in this call; unchanged parts are grandfathered (§4).
+- **Code tidies the marks instead of failing the talk** (`llm/tidy.ts`, K3): in a part the AI wrote, stress beyond 2 per sentence or 4 per part, slow marks after the first, and full pauses after the first are dropped (a later `//` becomes `/`). Words never change. Parts the user wrote keep their marks.
 
 ### 7.2 Length (hard on the first attempt, soft after)
 Count the plain words of all parts.
-- Outside `minWords`–`maxWords` (±15%): retry with "Your talk has 262 words. It must have about 195 (between 166 and 224)."
+- Outside `minWords`–`maxWords` (±15%): retry with "Your talk has 262 words. It must have about 195 (between 166 and 224). Make each middle part about 31 words."
 - If the second attempt is still outside, accept it and return `checks.words`. The UI shows "About 2:00 at a calm pace, longer than your 1:30 target. Say 'make it shorter'."
 
 ### 7.3 Must-say terms (hard on the first attempt, soft after)
@@ -413,7 +420,10 @@ Count the plain words of all parts.
 - **Bad output isn't a provider failure.** JSON or schema errors use the retry; provider errors use the fallback chain.
 - **Fallback chain (WP2):** primary → fallback, with `LLM_TIMEOUT_MS` (default 30000). Both failing with 429, 5xx or a timeout gives 503 `PROVIDER_BUSY`: "The AI service is busy. Try again in a moment." See the master doc's WP2.
 - **Parameters:** `temperature: 0.2` and `response_format: { type: "json_object" }`, as `openaiCompatible.ts` does today. Keep model names and base URLs in environment variables. Don't add provider-specific options without reading the provider's current docs.
-- **Model:** start with `openai/gpt-oss-20b`. Choose between it and `openai/gpt-oss-120b` with the eval (§9). Both cost well under ₹1 a talk.
+- **`reasoning_effort` (K3, found by the eval):** Groq documents it (`low`, `medium`, `high`) only for `openai/gpt-oss-20b` and `-120b`. At their default effort, both returned no answer in JSON mode for every golden brief (HTTP 400, `error.code: "json_validate_failed"`, an empty `failed_generation`); raising `max_completion_tokens` didn't help. At `low` they answered every time, in about 1.5 s. So `LLM_REASONING_EFFORT` sets it; empty means `low` for `openai/gpt-oss-*` and nothing for other models; `none` sends nothing.
+- **`json_validate_failed` is bad output,** not a provider failure: it gets the retry.
+- **Strict structured outputs (`LLM_JSON_MODE=schema`):** sends `response_format: { type: "json_schema", json_schema: { name, strict: true, schema } }` with `llm/jsonSchema.ts` (every property required, `additionalProperties: false`, optional values as a union with null; only keywords Groq documents for strict mode). zod still checks counts and lengths. Empty means `schema` for `openai/gpt-oss-*` and `json_object` for other models: on the eval, gpt-oss-120b passed 5/6 in schema mode against 3/6 in object mode. Groq says strict mode "never errors", but gpt-oss-20b still returned `json_validate_failed` in it, so that error keeps its retry.
+- **Model:** `openai/gpt-oss-120b`, chosen with the eval (§9) over `openai/gpt-oss-20b` (K3, 10 Dec; numbers in `BUILD_LOG.md`). Both cost well under ₹1 a talk.
 - **Rate limits:** generate 10 a minute per browser (today). Add the same limit to revise and understand.
 - **Latency target:** a draft in 15 s or less. Show progress text while waiting: "Reading your brief…", "Writing for professors…", "Checking every number…".
 
@@ -429,7 +439,7 @@ Count the plain words of all parts.
 
 Each case lists its profile, its key terms and what must not appear.
 
-**Runner (K3):** `server/scripts/eval-draft.ts`, run with `npm run eval:draft -- --model <id>` in `server`. Real keys come from the environment.
+**Runner (K3):** `server/scripts/eval-draft.ts`, run with `npm run eval:draft -- --model <id>` in `server`. Real keys come from the environment, or from `--env <path>` (default `../.env`). `--case <id>` runs one case. On Groq's free tier (8,000 tokens a minute; a draft uses about 2,300 per attempt) it pauses `--pause` seconds between cases (default 20) and runs a rate-limited case again once after 60 s.
 - For each case: build the context, call the provider through the same code as the route, and run every check in §7.
 - Write `server/eval/out/<date>-<model>.md` (gitignored). For each case it holds the profile, the talk (with marks), every check's result, the attempts, the seconds taken, and a blank rubric to fill in.
 - Print a one-line summary for each case.

@@ -318,6 +318,98 @@ Every prompt I gave, as I said it (dictated with Wispr Flow), with what changed 
   - `docker build` ✓
   - the image runs with no `.env`: the home page 200 ✓, `/api/health` reports no keys ✓
 
+### R3 K3: the draft engine (Phase 2 starts, in parallel with Phase 1)
+- **Said:** "I want you to understand the current application, what the documents are saying mainly, and to proceed with the phase 2 mentioned in SAY.md. Phase 1 is what B is currently working on, but I want you to create a separate branch and start working on phase 2, which is a draft."
+- **Branch:** `r3/k3-draft-engine`, from `r3/ui-mock` (the new Prepare and Draft screens that K3 adds to aren't on `dev` yet), in its own worktree so the Phase 1 checkout isn't touched.
+- **Said (on the plan):** "Question: You can merge R3 UI mock to the dev, and you can start working on there. The Grok APK is already there in the .env file. Before starting, brief me on how this draft engine is going to work."
+- **Done first:** merged `r3/ui-mock` into `dev` (`--no-ff`), and moved `r3/k3-draft-engine` onto that `dev`.
+- **Said (after the brief):** "okay, you can proceed with the plan."
+- **Changed:**
+  - **Server, new:**
+    - `lib/words.ts` (the rehearsal's word functions)
+    - `llm/profile.ts` (presets, fit rules, budget)
+    - `llm/context.ts`
+    - `llm/prompts/draft.ts` (the §6.1 text exactly)
+    - `llm/validate.ts` (validator v2, with grandfathered and hand-edited parts)
+    - `llm/checks.ts` (length, must-say terms, the number guard with units and Tanglish/Tamil numbers)
+    - `llm/draft.ts` (one retry listing every failure)
+    - `llm/provider.ts`, `llm/evalScore.ts`
+    - `db/migrate.ts` (`sessions.profile_json`)
+    - `scripts/eval-draft.ts`, `tsconfig.scripts.json`
+  - **Server, changed:**
+    - `llm/schema.ts`: v2, all new fields optional; a missing `questions`/`flags` list means none
+    - the generate route takes `profile`, `key_terms`, `answers`, `language`, saves the profile, returns `checks`
+    - revise uses validator v2
+    - the session detail returns `profile`; duplicates copy it; the seeder stores the student demo's
+  - **Web:**
+    - `lib/profile.ts`, `prepare/ProfileChips.tsx` (talk type, audience, style, length, must-say terms), wired into `Prepare.tsx`
+    - API types with `checks`
+    - `LengthCard` says "longer than your target, say 'make it shorter'"
+  - **Found by the eval and fixed:**
+    - Groq's gpt-oss returned *no answer* in JSON mode at its default reasoning effort (HTTP 400 `json_validate_failed`, empty `failed_generation`; more tokens didn't help). At `reasoning_effort: low` it answered 4/4 times in about 1.5 s.
+      - New optional `LLM_REASONING_EFFORT`: empty means `low` for `openai/gpt-oss-*` (Groq documents the parameter only for those).
+      - Listed in `.env.example`, `docker-compose.yml`, the README, ARCHITECTURE.md and AI.md §8.
+    - `json_validate_failed` now counts as bad output and gets the retry.
+    - The eval pauses between cases and retries once after a 429 (the free tier's 8,000 tokens a minute).
+  - **Docs:** AI.md §4's "Parts asked for" column corrected to match its own formula (91 s gives 6 parts, 181 s gives 7); AI.md §8–9, ARCHITECTURE.md §3 and §7.
+- **Tests:** `words`, `profile`, `schema` (v2 cases added; the 3 existing ones unchanged), `validate`, `checks`, `context`, `draft`, `evalScore`, `openaiCompatible` (3 added), `migrate`, `generate` (route, provider mocked); web `profile`; Playwright "profile chips set the talk, and Draft my talk sends them".
+- **Checked:** server typecheck ✓ · server tests 92 ✓ · web typecheck ✓ · web tests 94 ✓ · build ✓ · Playwright 34/34 ✓ (this branch on its own port, no key) · docker build, run with no `.env`: home 200, `/api/health` no keys, the student demo's profile ✓
+- **Eval** (`npm run eval:draft`, 10 Dec, Groq free tier, `reasoning_effort: low`):
+
+  | | gpt-oss-20b | gpt-oss-120b | Pass bar |
+  |---|---|---|---|
+  | Schema | 4/6 | 5/6 | 6/6 |
+  | Length ±15% | 2/6 | 2/6 | 5/6 |
+  | Every must-say term | 4/6 | 5/6 | 5/6 |
+  | No forbidden term | 5/6 (kavya-review said "accuracy") | 6/6 | n/a |
+  | Numbers flagged by the guard | priya: 200, 70 percent, 4.8 (all invented, all caught) | kavya: "nine minutes" (the brief says five); arun: "three attempts" | 0 unflagged |
+  | Cases passing every automatic check | 2/6 | 2/6 | n/a |
+
+  - **Why they fail:** talks come out short (120b: 165/195, 118/260, 162/260 words), and Meera's Tamil-script board talk breaks the stress limits. That's the prompt and model, not the code.
+  - **Human rating:** not done yet; it needs the developer (reports in `server/eval/out/`).
+- **Not merged into `dev`:** K3's "Done when" needs the pass bar and the developer's rating.
+- **Said (on the eval):** "my question is here: whether changing the model leads to better performance, and is there anything else that I can do?"
+- **Answered:** not by itself. Both models write about 120–165 words whatever the target (60 s talks pass; 120 s and 180 s talks come out at about 60%). Proposed: part-by-part targets in the prompt, code tidying extra marks, Groq's strict JSON mode, then rerun both models.
+- **Said:** "you can proceed with your recommendation."
+- **Changed:**
+  - **Prompt** (AI.md §6.1, with its history noted there):
+    - "Write about {parts} parts" became "Write {parts} parts".
+    - "Length" gives each middle part a word and sentence target (`partWords`, `partSentences` in the budget: the middle parts share the target after 20 words each for the hook and close).
+    - It asks to reach the length "by saying more about what the sources give… never by adding facts".
+    - The final self-check names the targets, and the length retry line adds "Make each middle part about N words".
+    - A new test renders the code's prompt with the doc's `{…}` placeholders and checks it against AI.md §6.1, line by line.
+  - **Marks tidied by code** (`llm/tidy.ts`): in parts the AI wrote, extra stress, slow marks and full pauses are dropped instead of failing the talk. Words never change.
+  - **Strict JSON mode** (`llm/jsonSchema.ts`, `LLM_JSON_MODE`): Groq's `json_schema` with `strict: true`, using only keywords Groq documents for strict mode. Empty means `schema` for gpt-oss models.
+  - **Number guard:** in the sources, a range's unit counts for both numbers ("21-ல இருந்து 19 percent"), across connecting words only. That false flag came up in Meera's talk.
+  - **Defaults:** `.env.example` suggests `openai/gpt-oss-120b`. The eval names its reports by JSON mode.
+- **Eval after the changes** (10 Dec, Groq free tier, `reasoning_effort: low`):
+
+  | | 20b object | 120b object | 20b schema | 120b schema (1) | 120b schema (2) | Pass bar |
+  |---|---|---|---|---|---|---|
+  | Schema | 5/6 | 5/6 | 4/6 | **6/6** | **6/6** | 6/6 |
+  | Length ±15% | 2/6 | 4/6 | 2/6 | **5/6** | **5/6** | 5/6 |
+  | Every must-say term | 5/6 | 5/6 | 4/6 | **6/6** | **6/6** | 5/6 |
+  | No forbidden term | 5/6 | 5/6 | 6/6 | 6/6 | 5/6 ("accuracy") | n/a |
+  | Every automatic check | 2/6 | 3/6 | 2/6 | 5/6 | 4/6 | n/a |
+
+  - **gpt-oss-120b with strict JSON meets the automatic pass bar on both runs.** 20b doesn't move.
+  - **Every invented number was flagged with its sentence**, none unflagged:
+    - Kavya: "nine minutes" for "anju nimisham"
+    - Arun: "200 ms", "85 percent", "three times"
+    - Meera: "10 percent", "2 percent", "5 crore", with an invented "Historical data shows…"
+    - Longer talks invite more of these: the developer's Faithful rating has to judge this.
+  - **Still for the developer:** rate the talks in `server/eval/out/` (Faithful and Fits ≥ 4.0), put `LLM_MODEL=openai/gpt-oss-120b` in `.env`, and try Technical vs Business on a real draft.
+- **Checked:** server typecheck ✓ · server tests 104 ✓
+- **Said:** "let me test it manually. Brief me on what to do and how to test it manually. And also, brief me on what you did in very few lines, what the flow is, and what the current approach you did is."
+- **Said:** "okay, then do one thing: run both the server and UI separately for this branch, because I am already running it for another branch, which I wanted to have, by the way, as good as it is. You better run it in a separate terminal on a separate port and give the link to that port. I'll open and check it."
+- **Changed:** `web/vite.config.ts` reads `ENNAM_API` (through Vite's `loadEnv`; default `http://localhost:3000`), so a second branch's UI can talk to its own server. This branch runs on API :3317 and UI :5317, with gpt-oss-120b and its own `data/`; the other branch's :3000 and :5173 are untouched.
+- **Said** (after testing on :5317, with a screenshot of a garbled Tamil-script brief): "1. When I talk in Tamil or Tunglish, it's not supposed to show in Tamil font. It has to show in the English or Tunglish font, which is actually using English alphabets only. By the way I talk, it has to be in Tunglish format, not Tamil at all, because it is not. I use both English and Tamil words, and this particular font or this particular Tamil script is not following that.
+2. I am supposed to be able to upload a PPT, PDF, or an image, some file, and the drafting has to work with the context I gave and the file I gave, not just with the context alone I gave. It has to work with both of them, which is missing here."
+- **Found:**
+  - The recorder sends `language: "ta"` to Groq Whisper for "Tamil or Tanglish", and that forces Tamil script; on mixed speech it then invented words.
+  - Material upload is K1 (planned for Sunday); images weren't in the plan.
+- **Chose** (asked with options): Tanglish briefs in English letters (Whisper `en` plus a Tanglish style prompt; Groq documents `prompt` as steering "style… or how to spell"); images read by Groq's vision model `qwen/qwen3.8-27b` (configurable); two new branches from `r3/k3-draft-engine`: `r3/fix-tanglish-brief` and `r3/k1-material`.
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"

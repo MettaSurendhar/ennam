@@ -1,4 +1,5 @@
-import type { Session, SessionDetail } from "./types";
+import type { TalkProfile } from "../lib/profile";
+import type { DraftChecks, Session, SessionDetail } from "./types";
 
 export class ApiClientError extends Error {
   constructor(public readonly code: string, message: string) {
@@ -64,11 +65,6 @@ export const api = {
       method: "PATCH",
       body: JSON.stringify({ title }),
     }),
-  setTargetSeconds: (id: string, targetSeconds: number) =>
-    request<Session>(`/api/sessions/${id}`, {
-      method: "PATCH",
-      body: JSON.stringify({ target_seconds: targetSeconds }),
-    }),
   uploadAssets: async (sessionId: string, files: File[]): Promise<unknown[]> => {
     const form = new FormData();
     for (const file of files) form.append("files", file);
@@ -104,8 +100,14 @@ export const api = {
     method: "POST",
     body: JSON.stringify(input),
   }),
-  generateTalk: (sessionId: string, input: { transcript: string; target_seconds?: number }) =>
-    request<{ version: unknown; flow: unknown; message: unknown }>(`/api/sessions/${sessionId}/generate`, {
+  generateTalk: (sessionId: string, input: {
+    transcript: string;
+    target_seconds?: number;
+    profile?: Partial<TalkProfile>;
+    key_terms?: string[];
+    language?: "ta" | "en";
+  }) =>
+    request<{ version: unknown; flow: unknown; message: unknown; checks: DraftChecks }>(`/api/sessions/${sessionId}/generate`, {
       method: "POST",
       body: JSON.stringify(input),
     }),

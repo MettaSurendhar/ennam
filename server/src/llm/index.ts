@@ -4,6 +4,8 @@ export type LlmArgs = {
   system: string;
   user: string;
   schemaHint: string;
+  /** A strict JSON Schema for the answer, used when the provider runs in "schema" mode (LLM_JSON_MODE). */
+  jsonSchema?: { name: string; schema: Record<string, unknown> };
 };
 
 export interface LlmProvider {
@@ -19,8 +21,8 @@ export function getLlmConfig(): { provider: string; apiKey: string; model: strin
   };
 }
 
-export function requireLlmConfig(): { provider: string; apiKey: string; model: string; baseUrl: string } {
-  const config = getLlmConfig();
+export function requireLlmConfig(model?: string): { provider: string; apiKey: string; model: string; baseUrl: string } {
+  const config = { ...getLlmConfig(), ...(model ? { model } : {}) };
   if (!config.apiKey) {
     throw new ApiError(503, "KEY_NOT_SET", "No AI key is set.");
   }

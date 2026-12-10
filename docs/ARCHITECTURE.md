@@ -106,7 +106,8 @@ web/src/prepare/          ProfileChips.tsx (K3) · EnnamAsks.tsx (K2) · materia
 web/src/lib/profile.ts    presets and types                                       (K3)
 web/qa/fakeSpeech.ts · listen.spec.ts                                             (K4)
 server/src/db/migrate.ts                                                          (K5, K3)
-server/src/llm/profile.ts · context.ts · checks.ts · chain.ts                     (K3, WP2)
+server/src/llm/profile.ts · context.ts · checks.ts · validate.ts · draft.ts      (K3)
+server/src/llm/provider.ts · evalScore.ts · chain.ts                              (K3, WP2)
 server/src/llm/prompts/draft.ts · revise.ts · understand.ts                       (K3, K6, K2)
 server/src/lib/words.ts   normWord and friends, shared with the checks            (K3)
 server/src/lib/extract.ts PPTX/DOCX text                                          (K1)
@@ -203,7 +204,9 @@ Errors always look like `{ "error": { "code", "message" } }`. Every input is val
 | Variable | Purpose | Default | Status |
 |---|---|---|---|
 | `PORT`, `DATA_DIR`, `MAX_UPLOAD_MB` | Server basics | `3000`, `./data`, `15` | Existing |
-| `LLM_PROVIDER`, `LLM_API_KEY`, `LLM_MODEL`, `LLM_BASE_URL` | Primary LLM | `openai-compatible`, empty, `openai/gpt-oss-20b`, Groq's URL | Existing |
+| `LLM_PROVIDER`, `LLM_API_KEY`, `LLM_MODEL`, `LLM_BASE_URL` | Primary LLM | `openai-compatible`, empty, `openai/gpt-oss-120b` in `.env.example` (chosen by the K3 eval), Groq's URL | Existing |
+| `LLM_REASONING_EFFORT` | `reasoning_effort` for the primary LLM (`low`, `medium`, `high`, `none`) | empty: `low` for `openai/gpt-oss-*` | New (K3; [AI.md §8](./AI.md#8-retries-fallback-and-limits)) |
+| `LLM_JSON_MODE` | `schema` for strict structured outputs, `object` for `json_object` | empty: `schema` for `openai/gpt-oss-*`, `object` for others | New (K3; [AI.md §8](./AI.md#8-retries-fallback-and-limits)) |
 | `STT_MODEL` | Groq Whisper model | `whisper-large-v3-turbo` | Existing |
 | `WISPR_API_KEY`, `WISPR_API_BASE` | Unused in the MVP | empty | Existing |
 | `LLM_FALLBACK_PROVIDER`, `LLM_FALLBACK_API_KEY`, `LLM_FALLBACK_MODEL`, `LLM_FALLBACK_BASE_URL` | Fallback LLM | empty (no fallback) | New (WP2) |
