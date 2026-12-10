@@ -77,7 +77,7 @@ export function useListen(options: Options) {
     recording: null as { chunks: () => ArrayBuffer[]; discard: () => void } | null,
     lag: null as (() => number | null) | null,
     recorder: null as Recorder | null,
-    // "You are here": never moves back during a run (§7.1).
+    // "You are here", for the debug line.
     cursor: 0,
     terms: [] as string[],
     tracker: null as RunTracker | null,
@@ -114,10 +114,11 @@ export function useListen(options: Options) {
   };
   const matchOptions = (): MatchOptions => ({ lineStarts: run.current.lineStarts, soundAlike: true, swaps: true, stage: true });
   const paint = (states: WordState[], pos: number, running: boolean): void => opts.current.painter()?.paint(liveStates(states), pos, running);
-  // "You are here" sits on your next word, and never moves back (a re-read holds it): §7.1.
+  // "You are here" sits on your next word, from the latest words heard (§7.1). When the browser
+  // revises a guess, the marker follows it, back too, so a dropped guess can't leave it stranded ahead.
   const show = (m: MatchResult): void => {
     const r = run.current;
-    r.cursor = Math.max(r.cursor, m.ahead ?? m.pos);
+    r.cursor = m.ahead ?? m.pos;
     paint(m.shown ?? m.states, r.cursor, true);
   };
   const clearTimers = (): void => {

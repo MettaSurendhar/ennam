@@ -28,6 +28,8 @@ export function modelLine(script: Script, words: number[]): ModelLine {
 let stopCurrent: (() => void) | null = null;
 let position: (() => number) | null = null;
 const stop = (): void => { stopCurrent?.(); stopCurrent = null; position = null; };
+// A clip that ended by itself leaves nothing to stop: a later stop() must not end the next clip's card.
+const ended = (onEnd: () => void) => (): void => { stopCurrent = null; position = null; onEnd(); };
 
 /** How far through the clip playing now, from 0 to 1, or null when nothing plays. */
 export const progress = (): number | null => position?.() ?? null;
@@ -44,7 +46,8 @@ export function playYours(pcm: Int16Array, startMs: number, endMs: number, onEnd
   const source = context.createBufferSource();
   source.buffer = buffer;
   source.connect(context.destination);
-  source.onended = () => { position = null; void context.close(); onEnd(); };
+  const finish = ended(onEnd);
+  source.onended = () => { void context.close(); finish(); };
   stopCurrent = () => { source.onended = null; source.stop(); void context.close(); onEnd(); };
   const began = context.currentTime;
   position = () => Math.min(1, (context.currentTime - began) / buffer.duration);
@@ -56,7 +59,7 @@ const cache = new Map<string, Promise<string>>();
 
 function playUrl(url: string, onEnd: () => void): void {
   const audio = new Audio(url);
-  audio.onended = () => { position = null; onEnd(); };
+  audio.onended = ended(onEnd);
   stopCurrent = () => { audio.onended = null; audio.pause(); onEnd(); };
   position = () => (audio.duration > 0 ? Math.min(1, audio.currentTime / audio.duration) : 0);
   void audio.play();
@@ -73,13 +76,17 @@ function speakPieces(line: ModelLine, onEnd: () => void): void {
     u.lang = "en-IN";
     u.rate = p.slow ? 0.72 : p.stress ? 0.85 : 0.95;
     u.pitch = p.stress ? 1.3 : 1;
-    if (k === line.pieces.length - 1) u.onend = onEnd;
+    if (k === line.pieces.length - 1) u.onend = ended(onEnd);
     synth.speak(u);
   });
   stopCurrent = () => { synth.cancel(); onEnd(); };
 }
 
 const keyOf = (line: ModelLine): string => `${line.text}|${line.slow.join("|")}`;
+// Cards waiting for a clip that hasn't been asked for yet (fetched ahead, or on its first play).
+const waiters = new Map<string, ((clip: Promise<string>) => void)[]>();
+const clipFor = (key: string): Promise<string> =>
+  cache.get(key) ?? new Promise((resolve) => waiters.set(key, [...(waiters.get(key) ?? []), resolve]));
 
 /** The model's clip for a line, fetched once. Throws if Gemini can't read it. */
 async function modelClip(line: ModelLine): Promise<string> {
@@ -88,6 +95,9 @@ async function modelClip(line: ModelLine): Promise<string> {
   if (!url) {
     url = api.modelLine(line.text, line.slow).then((blob) => URL.createObjectURL(blob));
     cache.set(key, url);
+    const waiting = waiters.get(key) ?? [];
+    waiters.delete(key);
+    waiting.forEach((resolve) => resolve(url!));
   }
   try {
     return await url;
@@ -106,33 +116,38 @@ export async function prefetchModels(lines: ModelLine[]): Promise<void> {
   }
 }
 
-/** The model's wave for a line, once its clip has been fetched (by prefetching or playing it). */
-export async function modelWave(line: ModelLine): Promise<number[] | null> {
-  const clip = cache.get(keyOf(line));
-  if (!clip) return null;
+/** The model's line, once its clip is fetched (ahead, or on its first play). */
+export async function modelWave(line: ModelLine): Promise<{ bars: number[]; secs: number } | null> {
   try {
+    const clip = clipFor(keyOf(line));
     const bytes = await (await fetch(await clip)).arrayBuffer();
     const context = new OfflineAudioContext(1, 1, PCM_RATE);
     const data = (await context.decodeAudioData(bytes)).getChannelData(0);
     const sample = (k: number): number => data[k] ?? 0;
-    return heights(envelope(sample, 0, data.length, BARS), loudLevel(sample, data.length));
+    return { bars: heights(envelope(sample, 0, data.length, BARS), loudLevel(sample, data.length)), secs: data.length / PCM_RATE };
   } catch {
     return null;
   }
 }
 
-/** Reads the line as marked. Resolves with which voice was used. */
-export async function playModel(line: ModelLine, onEnd: () => void): Promise<"gemini" | "browser"> {
+/** Which voice read the model: Gemini, or the browser's because no key is set or Gemini failed this time. */
+export type ModelVoice = "gemini" | "no-key" | "failed";
+
+/** Reads the line as marked. */
+export async function playModel(line: ModelLine, onEnd: () => void): Promise<ModelVoice> {
   stop();
+  let voice: ModelVoice = "no-key";
   if (!geminiMissing) {
     try {
       playUrl(await modelClip(line), onEnd);
       return "gemini";
-    } catch { /* the browser's voice below */ }
+    } catch {
+      voice = geminiMissing ? "no-key" : "failed";
+    }
   }
-  if (!("speechSynthesis" in window)) { onEnd(); return "browser"; }
+  if (!("speechSynthesis" in window)) { onEnd(); return voice; }
   speakPieces(line, onEnd);
-  return "browser";
+  return voice;
 }
 
 export const stopVoices = stop;

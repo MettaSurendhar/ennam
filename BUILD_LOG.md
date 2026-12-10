@@ -613,6 +613,36 @@ Better take some time and plan this thing. Think as a UI/UX developer from this 
     - A stage screenshot mid-run at 1366×768: the current line glows and the next word is underlined. Playwright's Edge reports `local missing`.
     - Not checked: the delay and the on-device trial with a real voice in the developer's Chrome.
 
+### R3 trial: the waves and the stage, after the developer's run
+- **Said:** "the first screenshot is of `debug = 1`, and the second screenshot is `debug 1` and `local 1`, where the problem is: first, the `local 1` is better than the `debug 1`, but even the `local 1` struggles. You can check the second image attached, where it still struggles with getting the pace of the user. The debug one, local one, is working, but I don't know why it gets stuck in between. 
+
+Still, this report thing has issues:
+- When Play US is running for the first time, the cursor is moving from the start to the end. When it is run a second time, or after the first time, it does not have that cursor. When the model is run after Play Yours, it is able to show the waveform, but when the Play Model is played first, it is not even showing the waveform.
+- The cursor is not there in both Play Model and Play Yours when playing. The Play vs. Play Mode buttons are not showing pause/play as it was before.
+The thing I want to mention is that this waveform is not helping, if I'm not wrong. What is showing is the waveform, and the cursor is moving, but still, it is not clearly visible to the user how or which part has to be fixed.
+Of course, it has highlights and rectangle markers to show with the words. Those particular things are good, but maybe it is because of the waveform. Instead of the waveform, let's say we have a wave line, like a sine wave or cosine wave line, a string where the string will bend according to the words. Where there are changes or where the user made a mistake, use those rectangle boxes to mark that these are the things where you made mistakes, and these are the words.
+Similarly, when the Play Model is playing, show the wave as the Play Model plays. Of course, there, mark with green rectangles that this is how it is supposed to be done. This might work instead of the sound thing.
+Instead of having them full, like below the text, we have it as full length. Instead, we can have it on the left side. The left side will then be whether it is Play Model or Play Yours, and the right side will be the wave, the sine or cos wave, kind of a single-line graph. This might look good, if I'm not wrong.
+
+Regarding the rehearsal, the rehearsal before this was better than the current version. I checked the current version with `local = 1` and without `local = 1`, but the UI was good (the highlighting thing). The `local = 1` is still struggling in between. I don't know why it is happening." (with 6 screenshots)
+- **Found:**
+  - **The playhead and Stop button on a second play:** a clip that ended by itself left its stop handler behind. The next play called it, which reset that card to "not playing" while the sound played: no playhead, no Stop, and the model's line never loaded.
+  - **"Read by your browser's voice: no Gemini key"** showed when Gemini had failed on a line (the key was set): the wrong reason.
+  - **The stage's "ahead 7":** the marker never moved back, so a guess the browser later dropped left it ahead.
+  - **`local downloadable`** in the second screenshot: that run used the browser's cloud service, not the device. Start asked Chrome for the language pack; a later run uses it once installed.
+  - **The design has no green** (DESIGN §2, enforced by `no-green.spec.ts`), so the model's boxes are indigo. Asked the developer.
+- **Changed** (branch `r3/report-string`):
+  - `voices.ts`: a finished clip clears its stop handler; each card's play has its own id, so only its own end resets it; `playModel` says why the browser's voice read the line (`no-key`, `failed`); cards wait for a model clip to be fetched.
+  - The voice-note bars are replaced by a string per voice (`StringRow` in `Wave.tsx`; `stringPath`, `voicedSpan`, `spreadWords` in `waveform.ts`). Each row has its play button on the left. Red boxes mark what went wrong in yours; indigo boxes mark the same places in the model, placed by syllables. The string fills in up to a playhead while it plays.
+  - The stage's marker follows the latest words heard, back too.
+  - The class `.sr` was already the screen-reader-only class, which hid the first try; the rows use `.vl`.
+  - Docs: REHEARSAL §7.1, §8.2.
+- **Tests:** `waveform.test.ts` +3 (the string is flat in silence and swings when loud; the voiced span; words shared out by syllables).
+- **Checked:**
+  - web typecheck ✓ · web tests 149 ✓ · Playwright 35/35 ✓ (keyless server on 3100)
+  - A throwaway spec with the fake microphone, made-up word times and a generated model clip (deleted after): both strings draw, the red "pause 0.1 s" and indigo "full pause" boxes show, the model's line shows before playing, and a second "Play yours" after the first ended by itself shows Stop and the playhead.
+  - Not checked: real speech, Gemini, and on-device listening once installed.
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"

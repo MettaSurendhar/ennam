@@ -96,22 +96,23 @@
 .coach-line { margin: 0; font-size: 15px; color: var(--ink); font-weight: 600; }
 .coach-issues { margin: 0; padding-left: 20px; display: grid; gap: 6px; font-size: 14px; color: var(--miss-ink); }
 .coach-issues small { display: block; font-size: 12.5px; color: var(--ink-3); }
-/* A line as a voice-note wave: yours above the model's */
-.waves { display: grid; gap: 6px; }
-.wave { display: grid; grid-template-columns: 52px 1fr; gap: 10px; align-items: start; }
-.wave-who { padding-top: 18px; font-size: 12px; font-weight: 700; color: var(--ink-3); text-transform: uppercase; letter-spacing: .06em; }
-.wave-body svg { display: block; width: 100%; height: 56px; }
-.wave-bar { fill: var(--ink-3); opacity: .55; }
-.wave-bar.played { fill: var(--ennam); opacity: 1; }
-.wave-band.held { fill: var(--you-band); }
-.wave-band.missed { fill: var(--miss-soft); stroke: var(--miss); stroke-width: 1.5; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; }
-.wave-gap.held { fill: var(--ennam-soft); }
-.wave-gap.missed { fill: var(--miss-soft); stroke: var(--miss); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
-.wave-head { stroke: var(--ennam); stroke-width: 2; vector-effect: non-scaling-stroke; }
-.wave-words { position: relative; height: 34px; font-size: 12px; color: var(--ink-2); }
-.wave-words span { position: absolute; top: 0; white-space: nowrap; transform: translateX(-50%); }
-.wave-words span.held { font-weight: 700; color: var(--ink); }
-.wave-words span.missed { font-weight: 700; color: var(--miss-ink); }
-.wave-words .wave-pause { top: 17px; transform: none; font-weight: 650; color: var(--ennam-ink); }
-.wave-words .wave-pause.missed { color: var(--miss-ink); }
+/* A line as a string, yours above the model's: button left, string right */
+.strings { display: grid; gap: 10px; }
+.vl { display: grid; grid-template-columns: 150px 1fr; gap: 14px; align-items: start; }
+.vl > .btn { justify-self: start; margin-top: 12px; }
+.vl-body svg { display: block; width: 100%; height: 60px; overflow: visible; }
+.vl-line { fill: none; stroke: var(--ink-3); stroke-width: 1.6; stroke-linejoin: round; vector-effect: non-scaling-stroke; opacity: .7; }
+.vl.you .vl-line.played { stroke: var(--you-strong, var(--you)); opacity: 1; stroke-width: 2.2; }
+.vl.model .vl-line.played { stroke: var(--ennam); opacity: 1; stroke-width: 2.2; }
+.vl-head { stroke: var(--ink); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.vl.you .vl-box { fill: var(--miss-soft); stroke: var(--miss); stroke-width: 1.5; stroke-dasharray: 4 3; vector-effect: non-scaling-stroke; }
+.vl.model .vl-box { fill: var(--ennam-soft); stroke: var(--ennam); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.vl-labels { position: relative; height: 36px; font-size: 12px; color: var(--ink-3); }
+.vl-labels span { position: absolute; top: 2px; white-space: nowrap; transform: translateX(-50%); }
+.vl-labels span.strong { font-weight: 700; color: var(--ink); }
+.vl-labels .vl-tag { top: 19px; transform: none; font-weight: 700; }
+.vl.you .vl-tag { color: var(--miss-ink); }
+.vl.model .vl-tag { color: var(--ennam-ink); }
+.vl-empty { margin: 14px 0 0; font-size: 13px; color: var(--ink-3); }
+@media (max-width: 640px) { .vl { grid-template-columns: 1fr; gap: 4px; } .vl > .btn { margin-top: 0; } }
 .wave-key { margin: 0; font-size: 12.5px; color: var(--ink-3); }

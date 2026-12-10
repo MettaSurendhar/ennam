@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { envelope, heights, loudLevel, pcmSample } from "./waveform";
+import { envelope, heights, loudLevel, pcmSample, spreadWords, stringPath, voicedSpan } from "./waveform";
 
 // A loud stretch, silence, then a quiet stretch: 1 s each at 16 kHz.
 const RATE = 16_000;
@@ -27,5 +27,25 @@ describe("the voice-note wave", () => {
     const bars = heights(envelope(sample, 0, pcm.length, 80), loudLevel(sample, pcm.length) / 4);
     expect(bars).toHaveLength(80);
     for (const h of bars) expect(h).toBeLessThanOrEqual(1);
+  });
+
+  it("the string lies flat where it's quiet and swings where it's loud", () => {
+    const d = stringPath([0, 0, 1, 1], 400, 60);
+    const ys = d.split(/[ML]/).filter(Boolean).map((p) => Number(p.split(",")[1]));
+    const quiet = ys.slice(0, 60);
+    const loud = ys.slice(-120);
+    expect(Math.max(...quiet) - Math.min(...quiet)).toBeLessThan(1);
+    expect(Math.max(...loud) - Math.min(...loud)).toBeGreaterThan(40);
+  });
+
+  it("finds where the voice starts and stops in a clip", () => {
+    expect(voicedSpan([0, 0.1, 0.8, 0.9, 0.7, 0.05])).toEqual({ from: 2 / 6, to: 5 / 6 });
+  });
+
+  it("shares a clip's voiced span out over the words by syllables", () => {
+    const spans = spreadWords(["we", "tested", "it"], 0.2, 0.6);
+    expect(spans[0]!.from).toBe(0.2);
+    expect(spans[1]!.to - spans[1]!.from).toBeCloseTo(2 * (spans[0]!.to - spans[0]!.from), 5);
+    expect(spans[2]!.to).toBeCloseTo(0.6, 5);
   });
 });

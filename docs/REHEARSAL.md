@@ -387,6 +387,7 @@ done ──► score (finals + any last interim) ──► report
 - **The judgement is unchanged:** `states` and `pos`, which time the words and score a run with no careful pass, are the reference's, word for word.
 - `?debug=1` shows `ahead n`: how far the marker is past the matcher's position.
 - **The line is "you are here"** (changed 11 Dec): the current line glows, with a marigold bar at its left, and the other lines dim to 45%. Your next word is underlined in marigold rather than filled, and gold confirms words behind it. You read by the line, so the recogniser's delay on single words matters less.
+- *Changed 11 Dec:* the marker follows the latest words heard, back too. It used to never move back, so a guess the browser later dropped could leave it stranded ahead ("ahead 7" in the developer's run).
 - **Measuring the delay** (`stageLag`, hybrid runs): after the careful pass, each word's time on the stage is compared with its time in the recording, with the recording's start put on the run's clock (`Recorder.startedAt`). The median shows on the report with `?debug=1` as "Stage delay".
 - **On-device trial** (`?local=1`, `onDevice.ts`): the stage asks the browser (`SpeechRecognition.available()` with `processLocally`) whether it can recognise Indian English, then US English, on the device.
   - If it can, the listener sets `processLocally`.
@@ -467,20 +468,24 @@ The card says where its judgement came from: the careful pass on the recording, 
   4. trailing off
   5. flat
 - Each says what to do in plain words, with the numbers it was judged on in smaller text under it.
-- **Your line as a voice-note wave** (with a recording; `Wave.tsx`, `waveform.ts`), the model's wave under it:
-  - **Bars** are as tall as the voice is loud: 80 bars across the line, the square root of the loudness, on one scale for the whole run (its loud level is the 95th percentile of 20 ms frames).
-  - **Words** are named under your wave, each at its time. Bold words are shaded marigold, or red and dashed when they didn't stand out.
-  - **A line that ends at a dot** runs on into the next word, so the pause shows as a gap: shaded indigo when it was held, red when it was too short ("no pause", "pause 0.1 s, too short").
-  - **The model's wave** appears once its clip is here (fetched ahead, or after the first play). It has no word labels: Gemini doesn't give word times.
-  - **While a clip plays,** a playhead moves across its wave and the bars behind it turn indigo.
-  - A one-line key under the waves: taller bars are louder; gaps are silence.
-  - Pitch isn't drawn. A flat line is a note in words.
-  - *Changed 11 Dec:* this replaces the pitch graph (10 Dec) and then the words lifted by pitch (10 Dec), which the developer found hard to read. A voice note is a picture everyone knows.
+- **Your line and the model's, each as a string** (`Wave.tsx`, `waveform.ts`): one row each, with the play button on the left and the string on the right. The string is a thin line that swings wider where the voice is louder and lies flat in silence.
+  - **How it's drawn:** a sine whose swing follows the loudness: 80 slices of the line, the square root of the loudness, on one scale for the whole run (the 95th percentile of 20 ms frames).
+  - **Yours:** every word named under it, bold words in bold.
+    - Red dashed boxes mark what went wrong: bold words that didn't stand out ("not stressed") and a rushed pause ("no pause", "pause 0.1 s").
+    - A line ending at a dot runs on into the next word, so the pause shows as the gap it was.
+  - **The model's:** indigo boxes at the same places, done right ("stressed", "full pause").
+    - Its clip is one line, so a dot's pause is drawn as 0.8 s of flat string after it.
+    - Gemini gives no word times, so its bold words are placed by sharing the voiced part of the clip out over the words by syllables (`spreadWords`): close enough to point at a word.
+    - It appears as soon as its clip is fetched (ahead, or on its first play).
+  - **While a clip plays,** its string fills in, marigold for yours and indigo for the model's, up to a playhead. The button shows Stop.
+  - Indigo, not green: DESIGN §2 has no green, and a UI test checks it.
+  - *Changed 11 Dec:* this replaces the voice-note bars, which the developer found hard to read.
 - Without a recording, the card shows the line as plain text.
 - **Play yours:** the wave's stretch of the run's recording (the line, 150 ms either side, and the gap after it at a dot). The recording is kept **in memory only**, with the last run; the next run replaces it and a reload drops it. It is never saved or sent anywhere for this. Runs without a recording (the browser's listening) have no "Play yours".
 - **Play a model:** the line read as its marks ask.
   - With `GEMINI_API_KEY`: `POST /api/tts/line` sends the line's text, bold words in capitals (Gemini stresses those), and the slow phrases, to Gemini TTS (the Interactions API, `gemini-3.8-flash-tts`, voice `Charon`). The style asks for "a confident presenter speaking to a live audience: clear, warm and varied in pitch, giving the words in capitals extra weight", and to speak slowly on the slow phrases. The server checks the reply is a WAV of a sensible length before playing it (`LLM_BAD_OUTPUT` otherwise). 20 lines a minute per client. Only the text is sent; nothing is stored or logged.
   - Without a key, or if Gemini fails: the browser's own voice, piece by piece, bold words higher and a little slower, slow phrases slower. The card says it's the browser's voice.
+  - If Gemini fails on a line (a limit, a bad reply), the card says so ("Gemini couldn't read this line just now") instead of "no key".
   - **Fetched ahead:** when the report opens, the model clips for its first 4 cards are fetched one at a time (`prefetchModels`), so "Play a model" starts at once. It stops at the first "key not set"; other failures are tried again on the click.
 
 **"How this is scored"** (a closed `details` at the end of the report) lists every rule above in plain words: the five scored parts with their points, and the three delivery checks, which aren't scored.
