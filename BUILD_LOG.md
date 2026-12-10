@@ -367,6 +367,15 @@ Can we test with any other model or any other approach for this to implement thi
   - **Docs:** REHEARSAL §4.1 updated, §4.2 new.
 - **Checked:** server typecheck ✓ · server tests 40 ✓ (3 new) · web typecheck ✓ · web tests 103 ✓ (6 new in `deepgram.test.ts`) · build ✓ · Playwright 33/33 ✓ (no key, so the browser engine). Not checked: a real Deepgram run, which needs the developer's key and mic.
 
+### R3 trial: Deepgram's first mic test
+- **Said:** "Deepgram is also struggling, it seems. Don't know what the actual error is." (with 1 screenshot)
+- **Found:**
+  - The screenshot was the browser engine ("sessions 2" and the browser privacy line): Deepgram had failed at the start and the stage fell back.
+  - The server's token request got 403 "Insufficient permissions" from Deepgram's `/v1/auth/grant`. The key itself is valid (`/v1/projects` 200); its role is below Member, which tokens need. Checked from inside the container, printing status codes only.
+  - The stage said "Listening needs the internet", which hid the cause.
+- **Changed:** a 403 now says the key needs the Member role or higher; the stage shows Deepgram's own reason, and says when the connection fails or drops. 1 server test.
+- **Checked:** server typecheck ✓ · server tests 41 ✓ · web typecheck ✓ · web tests 103 ✓
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"

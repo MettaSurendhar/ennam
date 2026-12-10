@@ -80,4 +80,15 @@ describe("Deepgram listening token", () => {
     expect(body.error.code).toBe("STT_FAILED");
     expect(body.error.message).not.toContain("test-key");
   });
+
+  it("says when the key can't create tokens (a key below the Member role)", async () => {
+    configure();
+    globalThis.fetch = async (input, init) =>
+      String(input).startsWith("https://api.deepgram.com/") ? Response.json({ err_code: "FORBIDDEN" }, { status: 403 }) : originalFetch(input, init);
+    const response = await postToken();
+    expect(response.status).toBe(502);
+    const body = (await response.json()) as { error: { code: string; message: string } };
+    expect(body.error.code).toBe("STT_FAILED");
+    expect(body.error.message).toContain("Member role");
+  });
 });

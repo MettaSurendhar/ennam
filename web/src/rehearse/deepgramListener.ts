@@ -7,6 +7,8 @@ import { MicError, openMic, toPcm16, type Mic } from "./mic";
 import { LISTEN_MESSAGES, type ListenError, type Listener, type ListenState } from "./speech";
 
 export const DEEPGRAM_KEY_MESSAGE = "No Deepgram key is set on the server, so Ennam is using the browser's listening.";
+const DEEPGRAM_CONNECT_MESSAGE = "Deepgram couldn't connect, so Ennam is using the browser's listening.";
+const DEEPGRAM_LOST_MESSAGE = "The connection to Deepgram dropped, so Ennam is using the browser's listening.";
 const KEEP_ALIVE_MS = 4000; // Deepgram closes a connection after about 12 s with no audio
 const STOP_WAIT_MS = 3000;
 
@@ -23,6 +25,7 @@ export function createDeepgramListener(opts: {
   let capturing = false;
   let paused = false;
   let ended = false;
+  let opened = false;
   const transcript = new LiveTranscript();
 
   const send = (data: string | ArrayBuffer): void => { if (socket?.readyState === WebSocket.OPEN) socket.send(data); };
@@ -71,6 +74,7 @@ export function createDeepgramListener(opts: {
       grant = await api.deepgramToken();
     } catch (error) {
       if (error instanceof ApiClientError && error.code === "KEY_NOT_SET") fail("other", DEEPGRAM_KEY_MESSAGE);
+      else if (error instanceof ApiClientError) fail("other", `Deepgram couldn't start: ${error.message} Ennam is using the browser's listening.`);
       else fail("network", LISTEN_MESSAGES.network);
       return;
     }
@@ -79,13 +83,14 @@ export function createDeepgramListener(opts: {
     const ws = new WebSocket(listenAddress(grant, opts.terms), ["bearer", grant.token]);
     socket = ws;
     ws.onopen = () => {
+      opened = true;
       if (ended) { ws.close(); return; }
       capturing = !paused;
       keepAlive = setInterval(() => { if (!capturing) control("KeepAlive"); }, KEEP_ALIVE_MS);
       opts.onState(paused ? "paused" : "listening");
     };
     ws.onmessage = onMessage;
-    ws.onclose = () => { if (!ended) fail("network", LISTEN_MESSAGES.network); };
+    ws.onclose = () => { if (!ended) fail("network", opened ? DEEPGRAM_LOST_MESSAGE : DEEPGRAM_CONNECT_MESSAGE); };
   };
 
   return {

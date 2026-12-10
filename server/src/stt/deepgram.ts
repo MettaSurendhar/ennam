@@ -32,8 +32,9 @@ export async function grantDeepgramToken(config: DeepgramConfig): Promise<Deepgr
   } catch {
     throw new ApiError(502, "STT_FAILED", "Deepgram could not be reached. Check your connection and try again.");
   }
-  if (response.status === 401 || response.status === 403) {
-    throw new ApiError(502, "STT_FAILED", "Deepgram refused the key. Check DEEPGRAM_API_KEY.");
+  if (response.status === 401) throw new ApiError(502, "STT_FAILED", "Deepgram refused the key. Check DEEPGRAM_API_KEY.");
+  if (response.status === 403) {
+    throw new ApiError(502, "STT_FAILED", "This Deepgram key can't create listening tokens. Create a key with the Member role or higher in Deepgram's console.");
   }
   if (!response.ok) throw new ApiError(502, "STT_FAILED", `Deepgram token request failed with HTTP ${response.status}.`);
   const body = grantSchema.safeParse(await response.json().catch(() => null));
