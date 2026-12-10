@@ -389,7 +389,10 @@ done ──► score (finals + any last interim) ──► report
 - **The line is "you are here"** (changed 11 Dec): the current line glows, with a marigold bar at its left, and the other lines dim to 45%. Your next word is underlined in marigold rather than filled, and gold confirms words behind it. You read by the line, so the recogniser's delay on single words matters less.
 - *Changed 11 Dec:* the marker follows the latest words heard, back too. It used to never move back, so a guess the browser later dropped could leave it stranded ahead ("ahead 7" in the developer's run).
 - **Measuring the delay** (`stageLag`, hybrid runs): after the careful pass, each word's time on the stage is compared with its time in the recording, with the recording's start put on the run's clock (`Recorder.startedAt`). The median shows on the report with `?debug=1` as "Stage delay".
-- **On-device trial** (`?local=1`, `onDevice.ts`): the stage asks the browser (`SpeechRecognition.available()` with `processLocally`) whether it can recognise Indian English, then US English, on the device.
+- **On-device listening, the default where the browser has it** (changed 11 Dec: in the developer's runs it kept up a little better than the cloud service).
+  - The stage checks on load. `?local=0` turns it off, and `?local=1` also lets Start download a missing language pack.
+  - Without the pack, or in browsers without the API, the stage uses the browser's cloud service as before.
+  - It was a trial before, with this detail (`onDevice.ts`): the stage asks the browser (`SpeechRecognition.available()` with `processLocally`) whether it can recognise Indian English, then US English, on the device.
   - If it can, the listener sets `processLocally`.
   - If a language pack can be downloaded, Start asks for it (`install()`, which needs a click). That run uses the cloud, and a later run uses the device.
   - Otherwise the cloud service is kept.

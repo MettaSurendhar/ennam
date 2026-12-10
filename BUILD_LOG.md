@@ -957,6 +957,14 @@ I have attached the second Gemini API key, and I have provided the screenshot to
     - server typecheck ✓ · server tests 171 ✓ · web typecheck ✓ · web tests 161 ✓ · build ✓
     - Playwright 48/48 ✓ (keyless server on 3100)
     - A clean clone's Docker image runs with no `.env` and serves the main screen (below).
+- **Said (next):** "before merging to dev, have you made sure that, because there are already changes of phase 2, the draft and flow were merged to dev? Have you made sure that those things are not disturbed? And I'm positive about the 1 and 3."
+- **Checked, after the fact:** the merge's changes outside the rehearsal and report (`git diff` against `dev` before the merge):
+  - additions to health, config, compose, the env example, README and the API client
+  - the rehearsal's own legend (in `flow/`) and stage styles
+  - five removed style classes, none used by Draft, Flow or Prepare
+  - `HearButton` still used by Draft and Flow
+  - Phase 2's tests passed on the merge: server 171, including K3, K6 and WP2; Playwright 48, including `draft-fix` and `files`
+- **Item 3, on-device listening by default** (branch `r3/stage-local`): the stage checks on load and uses it where the browser already has the language; `?local=0` turns it off; only `?local=1` downloads a pack. The debug line shows `local …` or `local off`. Docs: REHEARSAL §7.1.
 
 <!-- Template for each step:
 ### R3 <id>: <summary>
