@@ -462,7 +462,7 @@ The card says where its judgement came from: the careful pass on the recording, 
 
 **A card for every line not said as marked**, under its part in "Your talk, marked".
 - **What to fix is always shown in red; the numbers behind it open with "Why?"** (changed 11 Dec: the grey numbers under every note crowded out the red).
-- **Notes under the lines are small buttons that open on click:** ⓘ "How to read the lines" (indigo, information) and ⚠ "Browser voice" (marigold, a warning, with the reason).
+- **Notes under the lines are icons:** ⓘ (indigo, information: how to read the lines) and ⚠ (marigold, a warning: why the browser's voice read the model). Each note's text shows on hover or keyboard focus, and a tap keeps it open.
 - **At most 2 things to fix** (`MAX_ISSUES`), most important first:
   1. no full pause at its dot
   2. a bold word that didn't stand out
@@ -488,6 +488,7 @@ The card says where its judgement came from: the careful pass on the recording, 
   - With `GEMINI_API_KEY`: `POST /api/tts/line` sends the line's text, bold words in capitals (Gemini stresses those), and the slow phrases, to Gemini TTS (the Interactions API, `gemini-3.8-flash-tts`, voice `Charon`). The style asks for "a confident presenter speaking to a live audience: clear, warm and varied in pitch, giving the words in capitals extra weight", and to speak slowly on the slow phrases. The server checks the reply is a WAV of a sensible length before playing it (`LLM_BAD_OUTPUT` otherwise). 20 lines a minute per client. Only the text is sent; nothing is stored or logged.
   - Without a key, or if Gemini fails: the browser's own voice, piece by piece, bold words higher and a little slower, slow phrases slower. The card says it's the browser's voice.
   - **Each line is read once** (changed 11 Dec): the server keeps every clip in memory, never on disk, up to 300, the oldest dropped first. It's keyed by the line, its style, the model and the voice. A line already read plays even while Gemini's limit is reached. Gemini's free tier allows few speech lines a day; the developer's key hit its limit on 11 Dec.
+  - **More keys:** `GEMINI_API_KEY_2` and `_3` are tried in turn. A key that hits its limit rests for a minute (an hour when Gemini says its daily limit is used up, or the key is refused), and the next key is tried. Each key must come from its own Google project: Gemini's limits are per project, not per key.
   - **When Gemini refuses:** the server says which limit Gemini named ("daily limit … used up", "per-minute limit"). The browser then stops asking for 60 s, skips fetching ahead, and reads new lines in its own voice. The card's warning gives the reason.
   - **Fetched ahead:** when the report opens, the model clips for its first 4 cards are fetched one at a time (`prefetchModels`), so "Play a model" starts at once. It stops at the first "key not set"; other failures are tried again on the click.
 

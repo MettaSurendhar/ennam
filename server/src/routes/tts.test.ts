@@ -1,7 +1,7 @@
 import type { AddressInfo } from "node:net";
 import express from "express";
 import { afterEach, describe, expect, it } from "vitest";
-import { limitMessage } from "../tts/gemini.js";
+import { forgetResting, limitMessage } from "../tts/gemini.js";
 import { createTtsRouter, forgetClips, modelStyle } from "./tts.js";
 
 const configKeys = ["GEMINI_API_KEY", "GEMINI_API_URL", "GEMINI_TTS_MODEL", "GEMINI_TTS_VOICE"] as const;
@@ -131,5 +131,31 @@ describe("a model reading of one line", () => {
     expect(limitMessage('{"error":{"message":"Quota exceeded for metric: generate_requests_per_model_per_day"}}')).toContain("daily limit");
     expect(limitMessage('{"error":{"message":"Quota exceeded: GenerateRequestsPerMinutePerProjectPerModel"}}')).toContain("per-minute");
     expect(limitMessage("")).toContain("Try again in a minute");
+  });
+
+  it("moves to the next key when one hits Gemini's limit, and rests the limited key", async () => {
+    configure();
+    forgetClips();
+    forgetResting();
+    const second = process.env.GEMINI_API_KEY_2;
+    process.env.GEMINI_API_KEY_2 = "second-key";
+    try {
+      const used: string[] = [];
+      gemini(() => (used[used.length - 1] === "test-key"
+        ? new Response('{"error":{"message":"Quota exceeded for metric: generate_requests_per_model_per_day"}}', { status: 429 })
+        : Response.json({ steps: [{ content: [{ type: "audio", data: wav().toString("base64") }] }] })),
+      (_url, init) => used.push(new Headers(init?.headers).get("x-goog-api-key") ?? ""));
+      expect((await postLine({ text: "We tested it with 60 STUDENTS." })).status).toBe(200);
+      expect(used).toEqual(["test-key", "second-key"]);
+      await new Promise<void>((resolve, reject) => server!.close((error) => (error ? reject(error) : resolve())));
+      server = undefined;
+      used.length = 0;
+      expect((await postLine({ text: "Every student was marked." })).status).toBe(200);
+      expect(used).toEqual(["second-key"]); // the limited key rests
+    } finally {
+      if (second === undefined) delete process.env.GEMINI_API_KEY_2;
+      else process.env.GEMINI_API_KEY_2 = second;
+      forgetResting();
+    }
   });
 });

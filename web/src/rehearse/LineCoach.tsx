@@ -1,7 +1,7 @@
 // One line of the talk that wasn't said as marked (REHEARSAL.md §8.2): at most two things to fix,
 // each in plain words with the number it was judged on; then your line and the model's, each as a
 // string with its play button: red boxes where yours went wrong, green where the model shows how.
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Icon } from "../ui/Icon";
 import { PAUSE_MIN_MS, SLOW_RATIO } from "./delivery";
 import { flatForYou, MONOTONE_ST, STRESS_ST, TRAIL_DB, type LineProsody } from "./prosody";
@@ -200,13 +200,17 @@ function IssueLine({ issue }: { issue: Issue }): React.ReactElement {
   );
 }
 
-/** A small note under the lines: an info (indigo) or warning (marigold) button that opens its text. */
+/** A small note under the lines: an info (indigo) or warning (marigold) icon. Its text shows on
+ *  hover or keyboard focus, and a tap keeps it open (touch screens). */
 function Note({ kind, label, children }: { kind: "info" | "warn"; label: string; children: React.ReactNode }): React.ReactElement {
   const [open, setOpen] = useState(false);
+  const id = useId();
   return (
-    <div className={`note ${kind}`}>
-      <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}><Icon name={kind === "info" ? "info" : "warn"} size="sm" /> {label}</button>
-      {open && <p>{children}</p>}
+    <div className={`note ${kind}${open ? " open" : ""}`}>
+      <button type="button" aria-label={label} aria-describedby={id} aria-expanded={open} onClick={() => setOpen(!open)}>
+        <Icon name={kind === "info" ? "info" : "warn"} size="sm" />
+      </button>
+      <p id={id} role="tooltip" className="tip">{children}</p>
     </div>
   );
 }

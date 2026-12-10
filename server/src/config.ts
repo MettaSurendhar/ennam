@@ -17,7 +17,7 @@ export function readProviderConfig(): ProviderConfig {
     llmConfigured: Boolean(apiKey),
     groqSttConfigured: Boolean(apiKey && llmProvider === "openai-compatible" && baseUrl && sttModel),
     deepgramConfigured: Boolean(process.env.DEEPGRAM_API_KEY?.trim()),
-    geminiTtsConfigured: Boolean(process.env.GEMINI_API_KEY?.trim()),
+    geminiTtsConfigured: ["GEMINI_API_KEY", "GEMINI_API_KEY_2", "GEMINI_API_KEY_3"].some((name) => Boolean(process.env[name]?.trim())),
     wisprConfigured: Boolean(process.env.WISPR_API_KEY?.trim()),
   };
 }

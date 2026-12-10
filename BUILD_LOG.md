@@ -662,6 +662,18 @@ Regarding the rehearsal, the rehearsal before this was better than the current v
 - **Checked:**
   - web typecheck ✓ · web tests 149 ✓ · server tests 49 ✓ · Playwright 35/35 ✓ (keyless server on 3100)
   - A throwaway spec with Gemini answering 429: the card shows "Why?", the ⓘ and ⚠ notes open, and the warning gives the daily-limit reason.
+- **Said (next):** "I can't turn on building for this, or I can't wait for the daily reset. What I can do is add one or two more Gemini API keys, which you can use for toggling between each other when the limit is reached. This could help. Or, if possible, we can try to use any other speech model. If you want, I can provide the Groq API from another different account, but you can use any models if you want, which are suitable, really. Or, if you want more Gemini APIs, that is the plan I had: more Gemini APIs, different accounts, then that also works. Check and let me know."
+
+### R3 trial: wrap up the rehearsal and report, then merge into dev
+- **Said:** "wrap.
+
+I have attached the second Gemini API key, and I have provided the screenshot to show how the UI is, which is better than before. Even the AI icon doesn't need the text "How to read these." That text is not needed for the AI icon. The warning is okay, fine, but the thing is, that text should be visible only when we hover on the icons, even for the warning icons. The icon should appear, and when we hover on that, it should show the text of what the purpose of the icon is. And the next thing I wanted to mention is: let's wrap this. I wanted to merge all these changes into the dev branch, so make sure everything in this rehearsal report phase has been built properly, and brief me if there's something missing." (with 1 screenshot)
+- **Changed:**
+  - **Gemini keys in turn:**
+    - `GEMINI_API_KEY`, `_2` and `_3` are tried in order. A limited key rests for a minute; a key past its daily limit, or refused, rests for an hour.
+    - Health counts any of them as set. Added to `docker-compose.yml`, `.env.example`, README and ARCHITECTURE §7.
+    - Tests: `tts.test.ts` +1 (the limited key rests, the second key reads).
+  - **Notes are icons only:** ⓘ and ⚠, each with its text in a tooltip on hover or focus, and kept open by a tap.
 
 <!-- Template for each step:
 ### R3 <id>: <summary>

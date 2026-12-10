@@ -210,7 +210,7 @@ Errors always look like `{ "error": { "code", "message" } }`. Every input is val
 | `STT_MODEL` | Groq Whisper model | `whisper-large-v3-turbo` | Existing |
 | `DEEPGRAM_API_KEY`, `DEEPGRAM_API_URL`, `DEEPGRAM_MODEL`, `DEEPGRAM_LANGUAGE` | Live listening in rehearsals (REHEARSAL.md §4.2) | empty, `https://api.deepgram.com`, `nova-3`, `en-IN` | Trial (`r3/stt-deepgram`) |
 | `WISPR_API_KEY`, `WISPR_API_BASE` | Unused in the MVP | empty | Existing |
-| `GEMINI_API_KEY`, `GEMINI_API_URL`, `GEMINI_TTS_MODEL`, `GEMINI_TTS_VOICE` | "Play a model" in the report (REHEARSAL.md §8.2) | empty, Gemini's v1beta URL, `gemini-3.8-flash-tts`, `Charon` | Trial (`r3/modulation`) |
+| `GEMINI_API_KEY` (and `_2`, `_3`, tried in turn on a limit), `GEMINI_API_URL`, `GEMINI_TTS_MODEL`, `GEMINI_TTS_VOICE` | "Play a model" in the report (REHEARSAL.md §8.2) | empty, Gemini's v1beta URL, `gemini-3.8-flash-tts`, `Charon` | Trial (`r3/modulation`) |
 | `LLM_FALLBACK_PROVIDER`, `LLM_FALLBACK_API_KEY`, `LLM_FALLBACK_MODEL`, `LLM_FALLBACK_BASE_URL` | Fallback LLM | empty (no fallback) | New (WP2) |
 | `LLM_TIMEOUT_MS` | Timeout per LLM call | `30000` | New (WP2) |
 
