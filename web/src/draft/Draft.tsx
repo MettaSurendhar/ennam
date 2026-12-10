@@ -5,7 +5,7 @@ import type { Flow, Segment, SessionDetail } from "../api/types";
 import { findSeq, normWord } from "../rehearse/normalize";
 import { textTokens } from "../rehearse/script";
 import { useSessions } from "../store/useSessions";
-import { estSecs, fmt, hasTerm, keyTermsOf, lengthFit, pad2, plainText, roleLabel } from "../talk/model";
+import { estSecs, fmt, hasTerm, keyTermsOf, lengthFit, pad2, roleLabel } from "../talk/model";
 import { Icon } from "../ui/Icon";
 import { Sheet } from "../ui/Sheet";
 import { HearButton } from "../ui/HearButton";
@@ -17,8 +17,16 @@ import { LengthCard } from "./LengthCard";
 import { insertedWords, wordsOf } from "./wordDiff";
 
 type Check = { kind: "flag"; index: number; note: string; quote?: string } | { kind: "question"; text: string };
-type Version = { id: string; version: number; created_by: string };
-const CREATED_BY: Record<string, string> = { llm: "Drafted by Ennam", user: "Edited by you", restore: "Restored an earlier version", demo: "Sample draft" };
+type Version = { id: string; version: number; created_by: string; label: string | null; restored_from: number | null };
+const CREATED_BY: Record<string, string> = { llm: "Changed by Ennam", user: "Edited by you", restore: "Restored an earlier version", demo: "Sample draft" };
+
+/** The version on screen (after an Undo, the one it brought back) and whether Undo has somewhere to go (server: undoTarget). */
+function onScreen(versions: readonly Version[]): { shown: number | null; canUndo: boolean } {
+  const latest = versions[versions.length - 1];
+  if (!latest) return { shown: null, canUndo: false };
+  const shown = latest.restored_from ?? latest.version;
+  return { shown, canUndo: versions.some((v) => v.version === shown - 1) };
+}
 
 /** How long the inserted-word band shows (DESIGN.md §9: it fades over 5 s). */
 const INSERTED_MS = 5200;
@@ -141,12 +149,26 @@ export function Draft({ detail, onDuplicate }: { detail: SessionDetail & { lates
     });
   };
 
-  const undo = async (version: number): Promise<void> => {
+  /** The change notice's Undo: back to the version before that batch of fixes. */
+  const undoTo = async (version: number): Promise<void> => {
     await api.restoreVersion(talkId, version);
     await useSessions.getState().openSession(talkId);
     setReceipt(null);
-    useSessions.setState({ status: "Undone. You're back to the previous version." });
+    useSessions.setState({ status: `Undone. You're back to version ${version}.` });
   };
+
+  /** The Changes list's Undo: one step back each time (POST /undo). */
+  const undo = async (): Promise<void> => {
+    try {
+      await api.undo(talkId);
+      await useSessions.getState().openSession(talkId);
+      setReceipt(null);
+      useSessions.setState({ status: "Undone. You're one step back." });
+    } catch (e) {
+      useSessions.setState({ status: e instanceof Error ? e.message : "Ennam couldn't undo that. Try again." });
+    }
+  };
+  const history = onScreen(versions);
 
   const fixPart = (index: number) => { setFixes((f) => pickPart(f, index)); setCheck(null); inputRef.current?.focus(); };
 
@@ -203,7 +225,7 @@ export function Draft({ detail, onDuplicate }: { detail: SessionDetail & { lates
               <>
                 <FixDock ref={inputRef} flow={flow} fixes={fixes} onFixes={setFixes} working={working} error={error} receipt={receipt}
                   asked={asked} onAskDone={() => setAsked(null)}
-                  onApply={() => void apply(ready(fixes))} onUndo={(v) => void undo(v)} onDismiss={() => setReceipt(null)} />
+                  onApply={() => void apply(ready(fixes))} onUndo={(v) => void undoTo(v)} onDismiss={() => setReceipt(null)} />
               </>
             )}
           </div>
@@ -229,8 +251,12 @@ export function Draft({ detail, onDuplicate }: { detail: SessionDetail & { lates
         {versions.length > 0 && (
           <div className="pcard">
             <div className="pc-h"><span className="eyebrow">Changes</span>
-              {versions.length > 1 && <button type="button" className="btn sm ghost" onClick={() => void undo(versions[1]!.version)}><Icon name="undo" size="sm" /> Undo</button>}</div>
-            <ol className="log">{versions.slice(0, 5).map((v) => <li key={v.id}>Version {v.version} · {CREATED_BY[v.created_by] ?? v.created_by}</li>)}</ol>
+              {history.canUndo && <button type="button" className="btn sm ghost" onClick={() => void undo()}><Icon name="undo" size="sm" /> Undo</button>}</div>
+            <ol className="log" aria-label="Versions, newest first">{[...versions].reverse().slice(0, 5).map((v) => (
+              <li key={v.id} aria-current={v.version === versions[versions.length - 1]?.version ? "true" : undefined}>
+                Version {v.version} · {v.label ?? CREATED_BY[v.created_by] ?? v.created_by}
+              </li>
+            ))}</ol>
           </div>
         )}
         <button type="button" className="btn primary lg w100" onClick={confirm}><Icon name="check" /> Looks good. Practise the flow</button>
@@ -266,7 +292,7 @@ function PartRow({ segment, index, flagged, targeted, terms, readOnly, onFix, on
         <span className="ptools">
           {!readOnly && <button type="button" className="tbtn you" title="Change this part" onClick={onFix}><Icon name="wand" size="sm" /><span className="only-d">Fix</span></button>}
           {!readOnly && !editing && <button type="button" className="tbtn" title="Edit the words yourself" aria-label={`Edit part ${index + 1}`} onClick={() => onEdit(true)}><Icon name="pencil" size="sm" /><span className="only-d">Edit</span></button>}
-          <HearButton id={`draft-${segment.id}`} text={plainText(segment.text)} what={`part ${index + 1}`} />
+          <HearButton id={`draft-${segment.id}`} text={segment.text} what={`part ${index + 1}`} />
         </span>
       </header>
       {editing

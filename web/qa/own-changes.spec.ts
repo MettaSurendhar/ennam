@@ -57,3 +57,26 @@ test("words Ennam inserted are marked after a fix", async ({ page }) => {
   await dock.getByRole("button", { name: "Apply" }).click();
   await expect(page.locator("#part-0 mark.ins")).toHaveText("Picture this moment.");
 });
+
+test("Undo in Changes steps back one change at a time, and the list shows the newest first", async ({ page }) => {
+  await ownTalk(page);
+  const part = page.locator("#part-1");
+  const prose = part.locator(".prose");
+  const original = await prose.innerText();
+  for (const text of ["First change.", "Second change."]) {
+    await part.getByRole("button", { name: "Edit part 2" }).click();
+    await part.getByRole("textbox", { name: "Your words for part 2" }).fill(text);
+    await part.getByRole("button", { name: "Save" }).click();
+    await expect(prose).toHaveText(text);
+  }
+  const changes = page.getByRole("list", { name: "Versions, newest first" });
+  await expect(changes.locator("li").first()).toHaveText("Version 3 · You edited part 2");
+
+  const panel = page.getByRole("complementary", { name: "Talk check" });
+  await panel.getByRole("button", { name: "Undo" }).click();
+  await expect(prose).toHaveText("First change.");
+  await expect(changes.locator("li").first()).toHaveText("Version 4 · Back to version 2");
+  await panel.getByRole("button", { name: "Undo" }).click();
+  await expect(prose).toHaveText(original);
+  await expect(panel.getByRole("button", { name: "Undo" })).toHaveCount(0);
+});

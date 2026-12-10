@@ -98,6 +98,8 @@ The mark is a kolam loop drawn around two dots: two thoughts joined into one lin
 | **Prepare** | `Prepare`: You (Speak or Type, with the real recorder) and Ennam (what to include, the length, Draft my talk) | Always |
 | **Draft** | `Draft`: the parts as knots on a thread, role tags, must-say terms underlined, flags; the panel (length, must-say ticks, to confirm, changes); the dock (typed changes, one part or the whole talk) | The talk is drafted |
 | **Flow** | `Flow`: the talk as a score, Full script or Key words, the "i" legend, Hear, Start rehearsal | The talk is drafted |
+
+**Hear** (Draft and Flow parts, "Hear the whole talk"): the report's model voice, Gemini TTS through `/api/tts/line`, reading the marks (stress in capitals, slow phrases, pauses), line by line with the next line fetched while one plays; "Loading" until the first line arrives (a few seconds). The browser's voice reads instead when there's no Gemini key or Gemini is busy. Hear, Pause, Resume, Stop.
 | **Rehearse** | `Rehearse`: the stage (§6) | The talk is drafted |
 | **Report** | `Report` (§7) | After a run |
 

@@ -69,3 +69,27 @@ describe("the speaker's own changes (K6)", () => {
     expect(body.flow.flags).toHaveLength(detail.latest_flow.flow.flags.length - 1);
   });
 });
+
+describe("Undo and the Changes list (K6)", () => {
+  type Version = { version: number; created_by: string; label: string | null; restored_from: number | null };
+  const textOf = async (url: string, id: string, headers: Record<string, string>) =>
+    ((await (await fetch(`${url}/${id}`, { headers })).json()) as { latest_flow: { flow: FlowBody["flow"] } }).latest_flow.flow.segments[1]!.text;
+
+  it("steps back one change at a time, and every version says what it was", async () => {
+    const { url, headers, copyId } = await start();
+    const original = await textOf(url, copyId, headers);
+    await fetch(`${url}/${copyId}/segments/s2`, { method: "PUT", headers, body: JSON.stringify({ text: "First change." }) });
+    await fetch(`${url}/${copyId}/segments/s2`, { method: "PUT", headers, body: JSON.stringify({ text: "Second change." }) });
+
+    expect((await fetch(`${url}/${copyId}/undo`, { method: "POST", headers })).status).toBe(201);
+    expect(await textOf(url, copyId, headers)).toBe("First change.");
+    await fetch(`${url}/${copyId}/undo`, { method: "POST", headers });
+    expect(await textOf(url, copyId, headers)).toBe(original);
+    const nothing = await fetch(`${url}/${copyId}/undo`, { method: "POST", headers });
+    expect(nothing.status).toBe(409);
+
+    const versions = await (await fetch(`${url}/${copyId}/versions`, { headers })).json() as Version[];
+    expect(versions.map((v) => v.label)).toEqual([null, "You edited part 2", "You edited part 2", "Back to version 2", "Back to version 1"]);
+    expect(versions.at(-1)!.restored_from).toBe(1);
+  });
+});

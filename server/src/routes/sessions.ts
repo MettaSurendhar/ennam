@@ -5,12 +5,11 @@ import { z } from "zod";
 import type { EnnamDatabase } from "../db/index.js";
 import { createSession, deleteSession, duplicateSession, getSession, listSessions, setSessionProfile, updateSession } from "../db/repo/sessions.js";
 import { addMessage, listMessages } from "../db/repo/messages.js";
-import { addFlowVersion, getLatestFlow, listFlowVersions } from "../db/repo/flows.js";
+import { addFlowVersion, getLatestFlow, listFlowVersions, restoreFlowVersion, undoTarget } from "../db/repo/flows.js";
 import { listAssets, listSegmentAssets } from "../db/repo/assets.js";
 import { addRehearsal, listRehearsals } from "../db/repo/rehearsals.js";
 import { listMaterials, listMaterialTexts } from "../db/repo/materials.js";
 import { ApiError, sendError } from "../lib/errors.js";
-import { createId } from "../lib/ids.js";
 import { dismissFlag, editPart, type EditResult } from "../lib/flowEdits.js";
 import { flowSchema } from "../llm/schema.js";
 import { runFix } from "../llm/fix.js";
@@ -331,7 +330,13 @@ export function createSessionsRouter(db: EnnamDatabase, dataDir: string): expres
     const browserId = clientId(request);
     const session = getSession(db, request.params.id, browserId);
     if (!session) throw new ApiError(404, "NOT_FOUND", "Session not found.");
-    response.json(listFlowVersions(db, session.id).map(({ flow_json, ...version }) => version));
+    // Older versions have no label: a fix's summary was saved as its message; a first draft is "Drafted by Ennam".
+    const summaries = new Map(listMessages(db, session.id).filter((m) => m.kind === "flow").map((m) => [m.id, m.content]));
+    response.json(listFlowVersions(db, session.id).map(({ flow_json, ...version }) => {
+      const message = version.message_id ? summaries.get(version.message_id) : undefined;
+      const fromMessage = message && !["Talk created", "Talk revised"].includes(message) ? message : null;
+      return { ...version, label: version.label ?? fromMessage };
+    }));
   });
 
   router.post("/:id/versions/:version/restore", (request, response) => {
@@ -340,21 +345,19 @@ export function createSessionsRouter(db: EnnamDatabase, dataDir: string): expres
     if (!session) throw new ApiError(404, "NOT_FOUND", "Session not found.");
     if (session.is_demo === 1) throw new ApiError(403, "READ_ONLY_DEMO", "Demo sessions are read-only.");
 
-    const versionNumber = Number.parseInt(request.params.version, 10);
-    const source = db.prepare(`
-      SELECT * FROM flow_versions
-      WHERE session_id = ? AND version = ?
-    `).get(session.id, versionNumber) as { flow_json: string } | undefined;
-    if (!source) throw new ApiError(404, "NOT_FOUND", "Flow version not found.");
+    const restored = restoreFlowVersion(db, session.id, Number.parseInt(request.params.version, 10));
+    if (!restored) throw new ApiError(404, "NOT_FOUND", "Flow version not found.");
+    response.status(201).json(restored);
+  });
 
-    const latest = listFlowVersions(db, session.id).at(-1);
-    const id = createId();
-    db.prepare(`
-      INSERT INTO flow_versions (id, session_id, version, flow_json, created_by)
-      VALUES (?, ?, ?, ?, 'restore')
-    `).run(id, session.id, (latest?.version ?? 0) + 1, source.flow_json);
-    db.prepare("UPDATE sessions SET updated_at = datetime('now') WHERE id = ?").run(session.id);
-    response.status(201).json(db.prepare("SELECT * FROM flow_versions WHERE id = ?").get(id));
+  /** Undo (K6): back one step from the version on screen; pressing it again keeps going back. */
+  router.post("/:id/undo", (request, response) => {
+    const session = getSession(db, request.params.id, clientId(request));
+    if (!session) throw new ApiError(404, "NOT_FOUND", "Session not found.");
+    if (session.is_demo === 1) throw new ApiError(403, "READ_ONLY_DEMO", "Demo sessions are read-only.");
+    const target = undoTarget(listFlowVersions(db, session.id));
+    if (target === null) throw new ApiError(409, "VALIDATION_ERROR", "There's nothing earlier to go back to.");
+    response.status(201).json(restoreFlowVersion(db, session.id, target));
   });
 
   /** The talk a speaker's own change applies to: their session (not a demo) and its latest version. */
@@ -369,22 +372,24 @@ export function createSessionsRouter(db: EnnamDatabase, dataDir: string): expres
     return { sessionId: session.id, flow: stored.data };
   };
 
-  const saveOwnChange = (response: Response, sessionId: string, result: EditResult): void => {
+  const saveOwnChange = (response: Response, sessionId: string, result: EditResult, label: string): void => {
     if (!result.ok) throw new ApiError(400, "VALIDATION_ERROR", result.message);
-    const version = addFlowVersion(db, sessionId, JSON.stringify(result.flow), "user");
+    const version = addFlowVersion(db, sessionId, JSON.stringify(result.flow), "user", undefined, { label });
     response.status(201).json({ version, flow: result.flow });
   };
 
   router.put("/:id/segments/:segmentId", (request, response) => {
     const { sessionId, flow } = ownLatestFlow(request.params.id, request);
     const input = validate(editPartSchema, request.body);
-    saveOwnChange(response, sessionId, editPart(flow, request.params.segmentId, input.text));
+    const part = flow.segments.findIndex((s) => s.id === request.params.segmentId) + 1;
+    saveOwnChange(response, sessionId, editPart(flow, request.params.segmentId, input.text), `You edited part ${part}`);
   });
 
   router.post("/:id/flags/dismiss", (request, response) => {
     const { sessionId, flow } = ownLatestFlow(request.params.id, request);
     const input = validate(dismissFlagSchema, request.body);
-    saveOwnChange(response, sessionId, dismissFlag(flow, input.segment_id, input.note));
+    const part = flow.segments.findIndex((s) => s.id === input.segment_id) + 1;
+    saveOwnChange(response, sessionId, dismissFlag(flow, input.segment_id, input.note), `You checked a flag in part ${part}`);
   });
 
   router.post("/:id/generate", (request, response) => {
@@ -433,7 +438,7 @@ export function createSessionsRouter(db: EnnamDatabase, dataDir: string): expres
         content: "Talk created",
         meta: { transcript_message_id: transcriptMessage.id },
       });
-      const version = addFlowVersion(db, session.id, JSON.stringify(result.flow), "llm", flowMessage.id);
+      const version = addFlowVersion(db, session.id, JSON.stringify(result.flow), "llm", flowMessage.id, { label: "Drafted by Ennam" });
       response.status(201).json({ version, flow: result.flow, message: flowMessage, checks: result.checks });
     };
 
@@ -554,7 +559,7 @@ export function createSessionsRouter(db: EnnamDatabase, dataDir: string): expres
         content: result.summary,
         meta: { instruction_message_id: instructionMessage.id, changed_segment_ids: result.changed },
       });
-      const version = addFlowVersion(db, session.id, JSON.stringify(result.flow), "llm", flowMessage.id);
+      const version = addFlowVersion(db, session.id, JSON.stringify(result.flow), "llm", flowMessage.id, { label: result.summary });
       response.status(201).json({ version, flow: result.flow, message: flowMessage, summary: result.summary, changed_segment_ids: result.changed, checks: result.checks });
     };
 

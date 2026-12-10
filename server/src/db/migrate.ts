@@ -6,6 +6,8 @@ type ColumnMigration = { table: string; column: string; definition: string };
 
 const COLUMNS: readonly ColumnMigration[] = [
   { table: "sessions", column: "profile_json", definition: "TEXT" }, // K3: the talk profile (docs/AI.md §3)
+  { table: "flow_versions", column: "label", definition: "TEXT" }, // K6: what changed, for the Changes list
+  { table: "flow_versions", column: "restored_from", definition: "INTEGER" }, // K6: the version a restore brought back, for Undo
 ];
 
 function hasColumn(db: EnnamDatabase, table: string, column: string): boolean {

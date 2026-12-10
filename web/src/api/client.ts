@@ -187,6 +187,8 @@ export const api = {
       method: "POST",
       body: JSON.stringify(flag),
     }),
+  /** Undo (K6): back one step from the version on screen, as a new version. */
+  undo: (sessionId: string) => request<unknown>(`/api/sessions/${sessionId}/undo`, { method: "POST" }),
   listVersions: (sessionId: string) =>
     request<unknown[]>(`/api/sessions/${sessionId}/versions`),
   restoreVersion: (sessionId: string, version: number) =>

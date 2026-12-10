@@ -991,6 +991,20 @@ These were sent but not logged when they came; they belong where noted:
 
 - **Said** (with screenshots of three "Undone" notices and the Changes list showing Versions 1–5, all "Drafted by Ennam", and of the Flow view): "undo is not working, it seems, and the version mentioned at the bottom is not proper. It's not synced with whatever the draft is, so fix that. It seems that for the draft and draft versioning, storage, and the questions asked, everything has to be stored properly. The database has to be saved in the proper structure. Because whenever it is being opened in some other browser or some other device, it has to show it as it is, properly. Draft and Flow: There is an option to hear it or talk it loud, where the browser voice will talk the content, but how it's supposed to work is in the dev branch for the report. On the report, there is an option to play a model, which uses Gemini, and a backup as the browser text-to-voice. It actually uses Gemini for the voice so that the Gemini voice gives a proper human-sounding voice. I want you to use that for both the Draft and Flow text-to-voice."
 
+### R3 K6 (part): Undo that steps back, a Changes list that says what changed, and the Gemini voice on Draft and Flow (`r3/k6-hand-edits`)
+- **Said:** see the message above (Undo, versions, storage, Gemini voice).
+- **Found:**
+  - **Undo:** the versions came oldest first, but the panel read them as newest first: its Undo always restored Version 2, and the list showed Versions 1–5, never the latest.
+  - **`dev` had moved:** B's rehearsal and report work was merged in, including the report's Gemini voice (`/api/tts/line`). Merged `dev` into this branch; the three conflicts (BUILD_LOG, TODO, extras.css) were appends on both sides, both kept.
+- **Changed:**
+  - **Versions:** `flow_versions.label` and `.restored_from` (idempotent migration). Every new version says what it changed: "Drafted by Ennam", a fix's summary, "You edited part N", "You checked a flag in part N", "Back to version N". Older versions get a fix's summary from its message.
+  - **Undo** (`POST /undo`, `undoTarget` in `db/repo/flows.ts`): back one step from the version on screen, as a new version; pressing it again keeps going back; 409 when there's nothing earlier. The panel lists the newest five first, the current one marked, and shows Undo only when it can go back. The change notice's Undo still goes back to before its batch of fixes.
+  - **Hear on the Draft and Flow** (`ui/speak.ts`, `ui/voiceLines.ts`): Gemini's model voice, as on the report: the part's marks read (stress in capitals, slow phrases, pauses as Gemini's tags), split into lines of at most 380 characters (the route takes 400), each line fetched while the one before plays; "Loading" until the first arrives. The browser's voice reads the rest when there's no key (for good) or Gemini fails (for a minute). Pause, Resume and Stop as before.
+  - Docs: ARCHITECTURE.md (the columns, `POST /undo`, versions), DESIGN.md (Hear).
+- **Tests:** `routes/ownChanges.test.ts` +1 (Undo twice, then 409; every label); `voiceLines.test.ts` (3); Playwright: Undo in Changes steps back twice, newest first.
+- **Checked:** server typecheck ✓ · server tests 179 ✓ · web typecheck ✓ · web tests 171 ✓ · build ✓ · Playwright 54/54 ✓. Live: one line through `/api/tts/line` on the developer's server: 200, WAV, 7.6 s.
+- **Not done, needs the developer:** opening a talk in another browser or device. Talks belong to the browser that made them (its `X-Client-Id`), since Ennam has no accounts.
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"
