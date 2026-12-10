@@ -220,7 +220,8 @@ You write a short talk this speaker will say out loud, in their own voice, to th
 ## Structure
 Write {parts} parts. Use these roles, in this order: {structure, e.g. hook → problem → solution → how → proof → close}.
 For a longer talk, split a middle role into more parts with the same role (for example two "how" parts). If the sources have nothing for a middle role, merge or drop it. Never pad.
-Each part flows into the next. The hook earns attention in its first sentence. The close says what to remember or do, then thanks the audience.
+{form rule}
+Each part flows into the next. The first part earns attention in its first sentence. {close rule}
 
 ## Facts: the most important rule
 1. Use only facts, numbers, names, tools and claims that appear in BRIEF, ANSWERS or MATERIAL. Never invent results, numbers, names, tools, dates, quotes or examples presented as real.
@@ -252,8 +253,7 @@ List the terms each part uses in that part's "key_terms", and all of them in the
 
 ## Length
 Hook and close: 8 to 30 words each. Every other part: about {partWords} words in {partSentences} sentences, never more than {maxPartWords} words or {maxSentences} sentences.
-{parts} parts at these lengths make the whole talk about {targetWords} words. A talk that is too short fails, just like one that is too long.
-Reach the length by saying more about what the sources give (how it works, what happened, why it matters to this audience), never by adding facts.
+{length rule}
 
 ## Output
 JSON only, in exactly the shape given. Segment ids s1, s2, … in order. "kind" is "opening" for the hook, "closing" for the close, "point" for the rest. "role" is one of: hook, story, problem, solution, how, proof, impact, point, next, ask, close. "title" is 1 to 4 words. "slide_hint" is a slide number only if the speaker mentions one; otherwise null.
@@ -266,7 +266,7 @@ Bad part: "We tested it in five colleges and cut waiting time by 80 percent." Th
 ## Check before you answer
 - Every number and name in the talk appears in the sources.
 - Every must-say term is used.
-- The talk is about {targetWords} words: {parts} parts, the middle ones about {partWords} words each.
+- {length check}
 - The marks follow the limits.
 ```
 
@@ -279,7 +279,27 @@ Bad part: "We tested it in five colleges and cut waiting time by 80 percent." Th
  "flags":[{"segment_id":"s1","note":"Why to check this","quote":"the exact words"}]}
 ```
 
-**Prompt history:** K3 (10 Dec) changed "Write about {parts} parts" to "Write {parts} parts", gave each middle part a word and sentence target in "Length" and "Check before you answer", and asked to reach the length without adding facts. Why: on the first eval both models wrote 120–165 words whatever the target. Results in `BUILD_LOG.md`.
+**Form, opening and close rules** (`FORMS` in `llm/profile.ts`, rendered as `{form rule}` and `{close rule}`; an `opening` replaces `{hook rule}`, and the label "who you are now" replaces `{hook style label}`):
+
+| Talk type | Form | Close |
+|---|---|---|
+| Seminar | This is a short teaching talk to a group: make one idea clear, step by step. | The close says what to remember, then thanks the audience. |
+| Project review | This is a review in front of evaluators: the problem, what was built, how it works and the evidence, said plainly so they can question it. | The close states the result and what comes next, then thanks the panel. |
+| Interview: about me | This is a spoken answer to an interviewer's question, not a presentation. Speak in the first person, as in a conversation: who you are now, what you did, what it shows, and why it fits this role. No question to the listener, no greeting, no "thank you". **Opening:** Open with who you are now, in one plain sentence. | End on why you fit this role, in one sentence. |
+| Team update | This is a status update to colleagues: what is done, what is blocked, and what you need. No storytelling. | End with what you need from them and by when, if the sources say so. |
+| Client or leadership talk | This is a talk to decision makers: lead with what it means for them, then the evidence, then the decision you want. | End with the decision or next step you are asking for, then thank them. |
+| Other | This is a short talk to this audience. | The close says what to remember or do, then thanks the audience. |
+
+**Length rule** (`lengthRules` in `llm/prompts/draft.ts`). The sources are **thin** when they hold fewer than 3 facts (numbers other than 1, names, must-say terms; `factCount` in `llm/checks.ts`):
+
+| Sources | `{length rule}` | `{length check}` |
+|---|---|---|
+| 3 facts or more | {parts} parts at these lengths make the whole talk about {targetWords} words. A talk that is too short fails, just like one that is too long. Reach the length by saying more about what the sources give (how it works, what happened, why it matters to this audience), never by adding facts. | The talk is about {targetWords} words: {parts} parts, the middle ones about {partWords} words each. |
+| Thin | The sources give few facts. Facts come before length: write only what they support, even if the talk is shorter, and ask for what is missing in "questions". Never invent a name, employer, project, number or result to fill the time. | Nothing in the talk goes beyond the sources, even if the talk is short. |
+
+With thin sources, a talk that is too short is not retried for length (`llm/draft.ts`).
+
+**Prompt history:** K3 (10 Dec) changed "Write about {parts} parts" to "Write {parts} parts", gave each middle part a word and sentence target in "Length" and "Check before you answer", and asked to reach the length without adding facts. Why: on the first eval both models wrote 120–165 words whatever the target. Then, after the developer's manual test (an interview answer invented "XYZ Corp" from a brief with no facts): the form, opening and close rules for each talk type, and the length rule for thin sources. Results in `BUILD_LOG.md`.
 
 **Retry message** (second attempt only), appended to the user message:
 `Your previous answer failed these checks: {numbered list from §7}. Fix exactly these and return valid JSON only.`
@@ -376,6 +396,11 @@ Count the plain words of all parts.
 5. Return `checks.unverified_numbers`.
 6. **The prompt does the rest.** Derived claims ("five minutes back for teachers" from "roll call takes five minutes") are the model's job to flag (§6.1, fact rule 4). The number guard catches only what code can check reliably.
 
+### 7.4b Name guard (soft, becomes flags; K3)
+- **Talk names:** a capitalised word that doesn't start a sentence, an all-capitals word ("XYZ", "Q4"), or a mixed spelling ("MongoDB", "Node.js"). Words next to each other form one name ("XYZ Corp"). Not names: "I", "OK".
+- **Supported** when the name, squashed (lowercase, no spaces or punctuation), is in the squashed sources, or each of its words is. The sources include the profile's audience, speaker role and field.
+- **Flag:** `{ segment_id, note: "Check this name: I couldn't find XYZ Corp in what you told me.", quote: "<the sentence>" }`, unless a flag on that part already quotes it. Return `checks.unverified_names`.
+
 ### 7.5 Scope guard (Fix; hard)
 **1. Decide which parts may change, before calling the model.** `resolveTargets(instruction, flow, segment_id)` is pure, with tests:
 - **`segment_id` given** (the part picker, or a part's Fix tool): only that part.
@@ -407,7 +432,7 @@ Count the plain words of all parts.
 
 ```ts
 // generate
-{ version, flow, message, provider, checks: { words: number; target_words: number; missing_terms: string[]; unverified_numbers: string[] } }
+{ version, flow, message, provider, checks: { words: number; target_words: number; missing_terms: string[]; unverified_numbers: string[]; unverified_names: string[] } }
 // revise
 { version, flow, message, provider, summary: string, changed_segment_ids: string[], checks } | { ask: string }
 // understand
@@ -438,6 +463,7 @@ Count the plain words of all parts.
 - Arun's team update, in broken English
 - Meera's board talk as CFO, in Tamil script
 - a seminar in plain English
+- a "Tell me about yourself" brief with no facts in it (added after the developer's manual test on 10 Dec, when a draft invented "XYZ Corp"): marked `thin_sources`
 
 Each case lists its profile, its key terms and what must not appear.
 
@@ -446,7 +472,7 @@ Each case lists its profile, its key terms and what must not appear.
 - Write `server/eval/out/<date>-<model>.md` (gitignored). For each case it holds the profile, the talk (with marks), every check's result, the attempts, the seconds taken, and a blank rubric to fill in.
 - Print a one-line summary for each case.
 
-**Automatic checks per case:** schema on the first or second attempt; words within ±15%; every `expect.must_say` used; no `expect.forbidden` term or number; the number guard flags nothing unexpected; the first part is a hook and the last a close.
+**Automatic checks per case:** schema on the first or second attempt; words within ±15%; every `expect.must_say` used; no `expect.forbidden` term or number; the number guard flags nothing unexpected; the first part is a hook and the last a close. A `thin_sources` case skips the length check and passes only if the number and name guards flag nothing (nothing invented) and the talk asks at least one question.
 
 **Human rubric:** score each from 1 to 5 by reading the talk aloud once.
 
@@ -459,9 +485,10 @@ Each case lists its profile, its key terms and what must not appear.
 | Marks help | Stress and pauses fall where a coach would put them |
 
 **Pass bar for the demo:**
-- all 6 pass schema
-- at least 5 of 6 within length
-- at least 5 of 6 with every must-say term
+- all 7 pass schema
+- at least 5 of the 6 cases with facts within length
+- at least 5 of the 6 cases with facts with every must-say term
+- the thin-sources case passes (nothing invented, questions asked)
 - 0 unflagged invented numbers
 - an average of 4.0 or more for **Faithful** and **Fits the audience**
 

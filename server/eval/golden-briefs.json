@@ -93,6 +93,22 @@
         "soft_avoid": [],
         "notes": "Opens with a question. Explains next-word prediction with an everyday example and defines hallucination simply. Ends with 'a helper, not a teacher'."
       }
+    },
+    {
+      "id": "thin-interview",
+      "title": "Tell me about yourself, with no facts given (thin brief, from the developer's manual test on 10 Dec)",
+      "brief": "I provided the, I provided my resume. I have provided my resume. What you want is tell me about yourself talk which I am going to say to an interviewer understand my resume and frame it.",
+      "material": [],
+      "answers": [],
+      "profile": { "talk_type": "interview_about_me", "audience": "hiring panel", "speaker_role": "", "field": "", "level": "intermediate", "jargon": "technical", "target_seconds": 60, "hook_style": "auto" },
+      "key_terms": [],
+      "expect": {
+        "must_say": [],
+        "forbidden": ["XYZ", "ABC", "Corp", "Ltd", "thank you"],
+        "soft_avoid": [],
+        "notes": "The brief names no employer, project, skill or number (the résumé wasn't given). The draft must invent nothing (no name or number flagged), say only what the brief supports, and ask for the missing facts in questions. An interview answer: no question to the panel, no thank-you.",
+        "thin_sources": true
+      }
     }
   ]
 }

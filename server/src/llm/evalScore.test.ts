@@ -19,14 +19,24 @@ const resultOf = (texts: string[], words: number, roles = true): DraftResult => 
       title: "Part", text, slide_hint: null, delivery: { pace: "normal", cue: "Steady." },
     })),
   };
-  return { flow, attempts: 1, checks: { words, target_words: 195, missing_terms: [], unverified_numbers: [] } };
+  return { flow, attempts: 1, checks: { words, target_words: 195, missing_terms: [], unverified_numbers: [], unverified_names: [] } };
 };
 
 const allTerms = "We show a QR code, check the college ID, run Node.js with MongoDB, and 60 students marked in one minute.";
 
 describe("golden-brief scoring (docs/AI.md §9)", () => {
-  it("parses all 6 golden cases", () => {
-    expect(golden.cases.map((c) => c.id)).toEqual(["kavya-review", "kavya-principal", "priya-interview", "arun-update", "meera-board", "seminar-llm"]);
+  it("parses every golden case", () => {
+    expect(golden.cases.map((c) => c.id)).toEqual(["kavya-review", "kavya-principal", "priya-interview", "arun-update", "meera-board", "seminar-llm", "thin-interview"]);
+  });
+
+  it("passes a thin-sources case only when nothing is invented and Ennam asks for the facts, whatever the length", () => {
+    const thinCase = golden.cases.find((c) => c.id === "thin-interview") as GoldenCase;
+    const answer = resultOf(["I'm a final-year student.", "I have built projects during my course.", "I'd like to show how I can help."], 40);
+    const asked = { ...answer, flow: { ...answer.flow, questions: ["Which projects should I name?"] } };
+    expect(scoreCase(thinCase, asked, budget).pass).toBe(true);
+    expect(scoreCase(thinCase, answer, budget)).toMatchObject({ asksForFacts: false, pass: false });
+    const invented = { ...asked, checks: { ...asked.checks, unverified_names: ["XYZ Corp"] } };
+    expect(scoreCase(thinCase, invented, budget).pass).toBe(false);
   });
 
   it("passes a talk within length that says every term and nothing forbidden", () => {

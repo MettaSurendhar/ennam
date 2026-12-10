@@ -81,3 +81,41 @@ describe("must-say terms and material", () => {
     expect(fitMaterial([{ name: "c.txt", text: "short\u0000 text" }])).toEqual([{ name: "c.txt", text: "short text", truncated: false }]);
   });
 });
+
+describe("talk shapes and thin sources (K3, after the manual test)", () => {
+  const interview = (brief: string, keyTerms: string[] = []) => buildDraftContext(input({
+    brief,
+    keyTerms,
+    profile: resolveProfile({ talk_type: "interview_about_me", audience: "hiring panel" }, null),
+  }));
+
+  it("shapes an interview answer as an answer, not a presentation", () => {
+    const { system } = interview("Tell me about yourself ku answer venum. Internship at ShopEasy, Flutter app, 12 shops use it.");
+    expect(system).toContain("This is a spoken answer to an interviewer's question, not a presentation.");
+    expect(system).toContain("- Opening: who you are now");
+    expect(system).toContain("Open with who you are now, in one plain sentence.");
+    expect(system).toContain("End on why you fit this role, in one sentence.");
+    expect(system).not.toContain("then thanks the audience");
+  });
+
+  it("puts facts before length when the sources hold few facts", () => {
+    const thin = interview("I provided my resume. What you want is tell me about yourself talk which I am going to say to an interviewer.");
+    expect(thin.thinSources).toBe(true);
+    expect(thin.system).toContain("Facts come before length: write only what they support");
+    expect(thin.system).toContain("- Nothing in the talk goes beyond the sources, even if the talk is short.");
+    expect(thin.system).not.toContain("A talk that is too short fails");
+
+    const rich = buildDraftContext(input());
+    expect(rich.thinSources).toBe(false);
+    expect(rich.system).toContain("A talk that is too short fails");
+  });
+
+  it("counts the user's material as facts", () => {
+    const withResume = buildDraftContext(input({
+      brief: "Tell me about yourself answer venum.",
+      keyTerms: [],
+      materials: [{ name: "resume.txt", text: "Priya S. Internship at ShopEasy. Built an inventory app in Flutter; 12 shops use it." }],
+    }));
+    expect(withResume.thinSources).toBe(false);
+  });
+});

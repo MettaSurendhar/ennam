@@ -56,7 +56,7 @@ function summaryLine(run: CaseRun): string {
     `${run.score.pass ? "PASS" : "FAIL"} ${run.goldenCase.id.padEnd(16)}`,
     `schema ${tick(s.schema)}`, `length ${tick(s.withinLength)} ${words}`,
     `must-say ${tick(s.mustSayMissing.length === 0)}`, `forbidden ${tick(s.forbiddenFound.length === 0)}`,
-    `hook/close ${tick(s.hookAndClose)}`, `numbers flagged ${s.unverifiedNumbers.length}`,
+    `hook/close ${tick(s.hookAndClose)}`, `numbers flagged ${s.unverifiedNumbers.length}`, `names flagged ${s.unverifiedNames.length}`,
     `attempts ${run.result?.attempts ?? "-"}`, `${run.seconds.toFixed(1)}s`,
     ...(run.error ? [run.error] : []),
   ].join(" · ");
@@ -74,6 +74,8 @@ function caseReport(run: CaseRun): string {
     `- Forbidden found: ${list(s.forbiddenFound)}`,
     `- Soft-avoid found (warning): ${list(s.softAvoidFound)}`,
     `- Numbers the guard flagged: ${list(s.unverifiedNumbers)}`,
+    `- Names the guard flagged: ${list(s.unverifiedNames)}`,
+    `- Asks for missing facts: ${s.asksForFacts ? "yes" : "no"}${run.goldenCase.expect.thin_sources ? " (required: thin sources)" : ""}`,
     `- Expected: ${run.goldenCase.expect.notes}`,
     "",
   ];
@@ -126,7 +128,7 @@ async function main(): Promise<void> {
   const count = (f: (r: CaseRun) => boolean): string => `${runs.filter(f).length}/${runs.length}`;
   const summary = [
     `Model ${model}: ${passed}/${runs.length} cases pass the automatic checks.`,
-    `Schema ${count((r) => r.score.schema)} · length ${count((r) => r.score.withinLength)} · must-say ${count((r) => r.score.mustSayMissing.length === 0)} · no forbidden ${count((r) => r.score.forbiddenFound.length === 0)} · numbers flagged ${runs.reduce((n, r) => n + r.score.unverifiedNumbers.length, 0)}`,
+    `Schema ${count((r) => r.score.schema)} · length ${count((r) => r.score.withinLength)} · must-say ${count((r) => r.score.mustSayMissing.length === 0)} · no forbidden ${count((r) => r.score.forbiddenFound.length === 0)} · numbers flagged ${runs.reduce((n, r) => n + r.score.unverifiedNumbers.length, 0)} · names flagged ${runs.reduce((n, r) => n + r.score.unverifiedNames.length, 0)}`,
     "Pass bar (docs/AI.md §9): all 6 schema · 5/6 length · 5/6 must-say · 0 unflagged invented numbers · Faithful and Fits ≥ 4.0 (rate the report).",
   ];
   console.log(`\n${summary.join("\n")}`);
