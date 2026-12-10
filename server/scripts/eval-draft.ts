@@ -103,6 +103,9 @@ function caseReport(run: CaseRun): string {
 async function main(): Promise<void> {
   const envFile = path.resolve(serverDir, option("env") ?? "../.env");
   if (fs.existsSync(envFile)) process.loadEnvFile(envFile);
+  // Evals use their own key when one is set, so they don't spend the running app's daily quota.
+  const evalKey = process.env.EVAL_LLM_API_KEY?.trim();
+  if (evalKey) process.env.LLM_API_KEY = evalKey;
   const model = option("model") ?? process.env.LLM_MODEL?.trim();
   if (!model) throw new Error("Give a model: npm run eval:draft -- --model <id>");
 
