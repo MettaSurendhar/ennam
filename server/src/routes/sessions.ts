@@ -7,7 +7,7 @@ import { createSession, deleteSession, duplicateSession, getSession, listSession
 import { addMessage, listMessages } from "../db/repo/messages.js";
 import { addFlowVersion, getLatestFlow, listFlowVersions, restoreFlowVersion, undoTarget } from "../db/repo/flows.js";
 import { listAssets, listSegmentAssets } from "../db/repo/assets.js";
-import { addRehearsal, listRehearsals, rehearsalOut } from "../db/repo/rehearsals.js";
+import { addRehearsal, getRehearsalReport, listRehearsals, rehearsalOut } from "../db/repo/rehearsals.js";
 
 // Runs returned with a talk: enough for the trend's last 5 full runs among practice runs (REHEARSAL.md §9).
 const RECENT_RUNS = 20;
@@ -46,6 +46,31 @@ const messageSchema = z.object({
 // A run's numbers and script text (REHEARSAL.md §9). Nothing heard is accepted: slips are script
 // text, and filler words come from a short fixed list.
 const segmentId = z.string().regex(/^s\d+$/);
+const fillerWord = z.enum(["um", "umm", "uh", "uhh", "er", "erm", "ah", "hmm", "basically", "actually", "literally"]);
+const timeList = z.array(z.number().min(0).max(3_600_000).nullable()).max(5000);
+
+// A run's full report, so it can be opened again on any device (REHEARSAL.md §9.1). It holds the
+// talk's words, the score and the delivery numbers. Nothing heard: the review has no "heard" field
+// (strict), filler words come from the fixed list, and there's no audio.
+const MAX_REPORT_CHARS = 400_000;
+const savedReportSchema = z.object({
+  v: z.literal(1),
+  focus_segment_id: segmentId.nullable(),
+  focus_label: z.string().max(200),
+  secs: z.number().min(0).max(3600),
+  script: z.object({ words: z.array(z.record(z.string(), z.unknown())).max(5000), segs: z.array(z.record(z.string(), z.unknown())).max(50) }).strict(),
+  report: z.object({ fillers: z.object({ total: z.number().int().min(0), top: z.array(z.object({ word: fillerWord, count: z.number().int().min(1) })).max(5) }).strict() }).passthrough(),
+  delivery: z.object({ pauses: z.array(z.record(z.string(), z.unknown())).max(500), slows: z.array(z.record(z.string(), z.unknown())).max(500) }).strict(),
+  review: z.object({
+    source: z.enum(["pass", "live"]),
+    why: z.string().max(300).optional(),
+    times: z.object({ saidAt: timeList, endAt: timeList }).strict(),
+    stress: z.array(z.record(z.string(), z.unknown())).max(500).nullable(),
+    lines: z.array(z.record(z.string(), z.unknown())).max(500).nullable(),
+    pace: z.array(z.record(z.string(), z.unknown())).max(50),
+    speechSecs: z.number().min(0).nullable(),
+  }).strict().nullable(),
+}).strict().refine((r) => JSON.stringify(r).length <= MAX_REPORT_CHARS, "The report is too large.");
 const metricsSchema = z.object({
   v: z.literal(2),
   mode: z.enum(["listen", "clock"]),
@@ -60,7 +85,7 @@ const metricsSchema = z.object({
   key_terms: z.array(z.object({ term: z.string().trim().min(1).max(60), said: z.boolean() })).max(12),
   fillers: z.object({
     total: z.number().int().min(0).max(10_000),
-    top: z.array(z.object({ word: z.enum(["um", "umm", "uh", "uhh", "er", "erm", "ah", "hmm", "basically", "actually", "literally"]), count: z.number().int().min(1).max(10_000) })).max(5),
+    top: z.array(z.object({ word: fillerWord, count: z.number().int().min(1).max(10_000) })).max(5),
   }),
   slips: z.array(z.object({ segment_id: segmentId, text: z.string().max(120) })).max(10),
   per_segment: z.array(z.object({ segment_id: segmentId, said: z.number().int().min(0), total: z.number().int().min(0) })).max(12),
@@ -76,6 +101,7 @@ const rehearsalSchema = z.object({
     ms: z.number().int().min(0),
   })),
   metrics: metricsSchema.optional(),
+  report: savedReportSchema.optional(),
 });
 
 const generateSchema = z.object({
@@ -610,6 +636,15 @@ export function createSessionsRouter(db: EnnamDatabase, dataDir: string): expres
     if (!version) throw new ApiError(404, "NOT_FOUND", "Flow version not found.");
 
     response.status(201).json(rehearsalOut(addRehearsal(db, session.id, input)));
+  });
+
+  // A run's saved report, to open it again on this or another device (REHEARSAL.md §9.1).
+  router.get("/:id/rehearsals/:rehearsalId/report", (request, response) => {
+    const session = getSession(db, request.params.id, clientId(request));
+    if (!session) throw new ApiError(404, "NOT_FOUND", "Session not found.");
+    const report = getRehearsalReport(db, session.id, request.params.rehearsalId);
+    if (report === null) throw new ApiError(404, "NOT_FOUND", "That run has no saved report.");
+    response.json({ report });
   });
 
   router.use((error: unknown, _request: Request, response: Response, next: NextFunction) => {

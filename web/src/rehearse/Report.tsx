@@ -1,11 +1,11 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import type { Flow } from "../api/types";
 import { BrandMark } from "../components/BrandMark";
 import { fmt } from "../talk/model";
 import { Icon } from "../ui/Icon";
 import { toast } from "../ui/toasts";
-import { fullRuns, useRuns, type FinishedRun } from "./runs";
+import { fullRuns, restoreReports, useRuns, type FinishedRun } from "./runs";
 import { paceWord } from "./pace";
 import { MONOTONE_ST, usualRange } from "./prosody";
 import { ScoringNote, TalkReview } from "./TalkReview";
@@ -112,6 +112,17 @@ export function Report({ talkId, title, flow }: { talkId: string; title: string;
   const run = useRuns((s) => s.last[talkId]);
   const lastFull = useRuns((s) => s.lastFull[talkId]);
   const showFull = useRuns((s) => s.showFull);
+  // No run in memory (another device, or a reload): open the talk's saved report.
+  const [opening, setOpening] = useState(!run);
+  useEffect(() => {
+    if (run) return;
+    let live = true;
+    void restoreReports(talkId).finally(() => { if (live) setOpening(false); });
+    return () => { live = false; };
+  }, [talkId, run]);
+  if (!run && opening) {
+    return <div style={{ display: "grid", gap: 12 }} aria-label="Opening your last report"><div className="skel" style={{ height: 140 }} /><div className="skel" style={{ width: "70%" }} /></div>;
+  }
   if (!run) {
     return (
       <section className="card">

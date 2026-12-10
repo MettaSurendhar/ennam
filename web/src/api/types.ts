@@ -85,7 +85,7 @@ export type SessionDetail = {
   assets: Asset[];
   segment_assets: { session_id: string; segment_id: string; asset_id: string }[];
   /** Newest first, with each run's numbers and script text (REHEARSAL.md §9). */
-  last_rehearsals: { id: string; created_at: string; metrics: RehearsalMetricsV2 | null }[];
+  last_rehearsals: { id: string; created_at: string; metrics: RehearsalMetricsV2 | null; has_report?: boolean }[];
   profile?: TalkProfile | null;
   materials?: Material[];
 };

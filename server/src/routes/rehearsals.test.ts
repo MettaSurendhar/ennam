@@ -110,4 +110,47 @@ describe("saving runs", () => {
     const { url } = await start();
     expect((await post(url, "demo-student-review", { version_id: crypto.randomUUID(), wpm: 130, duration_ms: 1000, target_ms: null, per_segment: [] })).status).toBe(403);
   });
+
+  it("saves the run's full report, minus anything heard, and serves it again", async () => {
+    const { url, db: base } = await start();
+    const talk = await ownTalk(url, base);
+    const report = savedReport();
+    const saved = await post(url, talk.id, { version_id: talk.versionId, wpm: 130, duration_ms: 84_000, target_ms: null, per_segment: [], metrics: metrics(81), report });
+    expect(saved.status).toBe(201);
+    const run = await saved.json() as { id: string; has_report: boolean };
+    expect(run.has_report).toBe(true);
+    const back = await fetch(`${url}/${talk.id}/rehearsals/${run.id}/report`, { headers });
+    expect(back.status).toBe(200);
+    expect(((await back.json()) as { report: unknown }).report).toEqual(report);
+    // Another browser's key can't read it.
+    expect((await fetch(`${url}/${talk.id}/rehearsals/${run.id}/report`, { headers: { "X-Client-Id": "someone-else" } })).status).toBe(404);
+  });
+
+  it("refuses a report that carries what was heard", async () => {
+    const { url, db: base } = await start();
+    const talk = await ownTalk(url, base);
+    const withHeard = savedReport({ review: { ...savedReport().review, heard: [{ word: "something said", startMs: 0, endMs: 1 }] } });
+    expect((await post(url, talk.id, { version_id: talk.versionId, wpm: 130, duration_ms: 1000, target_ms: null, per_segment: [], report: withHeard })).status).toBe(400);
+    const offList = savedReport({ report: { score: 80, fillers: { total: 1, top: [{ word: "honestly", count: 1 }] } } });
+    expect((await post(url, talk.id, { version_id: talk.versionId, wpm: 130, duration_ms: 1000, target_ms: null, per_segment: [], report: offList })).status).toBe(400);
+  });
+
+  it("a run saved without a report has none to serve", async () => {
+    const { url, db: base } = await start();
+    const talk = await ownTalk(url, base);
+    const run = await (await post(url, talk.id, { version_id: talk.versionId, wpm: 130, duration_ms: 1000, target_ms: null, per_segment: [] })).json() as { id: string; has_report: boolean };
+    expect(run.has_report).toBe(false);
+    expect((await fetch(`${url}/${talk.id}/rehearsals/${run.id}/report`, { headers })).status).toBe(404);
+  });
 });
+
+function savedReport(extra: Record<string, unknown> = {}) {
+  return {
+    v: 1, focus_segment_id: null, focus_label: "", secs: 84,
+    script: { words: [{ raw: "Good", n: "good", seg: 0, segmentId: "s1", stress: false, slow: false, small: false }], segs: [{ segmentId: "s1", title: "Opening" }] },
+    report: { score: 81, verdict: "Almost ready.", fillers: { total: 0, top: [] } },
+    delivery: { pauses: [], slows: [] },
+    review: { source: "pass", times: { saidAt: [120], endAt: [480] }, stress: [], lines: [], pace: [], speechSecs: 0.4 },
+    ...extra,
+  };
+}

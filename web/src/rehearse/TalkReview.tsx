@@ -42,6 +42,7 @@ function partNotes(run: FinishedRun, seg: number): string[] {
     const a = slip.words[0]!;
     const b = slip.words[slip.words.length - 1]!;
     const states = words.map((_, i) => (slip.words.includes(i) ? "bad" : "ok"));
+    if (run.restored) { notes.push(`Missed: “${slip.text}”.`); continue; }
     const heard = review?.source === "pass" ? heardInstead(review.times, states, review.heard, a, b) : "";
     notes.push(`Missed: “${slip.text}”${heard ? `. Heard instead: “${heard}”` : ". Not heard"}.`);
   }
@@ -76,6 +77,7 @@ export function TalkReview({ run, onPractise }: { run: FinishedRun; onPractise: 
         <h3 id="review-h">Your talk, marked</h3>
         <span className="faint" style={{ fontSize: 13 }}>{fromPass ? "From a careful pass on your run's recording" : `From what Ennam heard during the run${run.review?.why ? `: ${run.review.why}` : ""}`}</span>
       </div>
+      {run.restored && <p className="muted" style={{ fontSize: 13, margin: "0 0 10px" }}>Opened from your saved runs. What you said and your recording stay only on the device that recorded them, so “Play yours” and “heard instead” aren't here.</p>}
       <div className="rv-key" aria-hidden="true">
         <span><span className="rv-miss">word</span> missed</span>
         <span><i className="pulli miss-static" /> pause rushed</span>

@@ -555,6 +555,16 @@ export type RehearsalMetricsV2 = {
 - **Built 11 Dec:** `metrics` is validated strictly (`.strict()`): an extra field, or a filler word not on the FILLERS list, is a 400. The browser (`runs.ts`, `loadTalkRuns`) reads a talk's runs when it opens. A run on your own talk is posted and joins the trend at once; if the post fails, a toast says so.
 - **Copying:** `duplicateSession` copies `metrics_json`.
 
+### 9.1 The full report, saved (added 11 Dec)
+
+So a report opens again after a reload, or on another device through "Use on another device", each run on your own talk also saves its report (`report_json` on `rehearsals`, `savedReport.ts`):
+- **Saved:** the talk's words (`script`), the score and its remarks (`report`), the delivery numbers (pauses, slow phrases), and the review's numbers: word times by position in the talk, stress, line modulation and part pace.
+- **Never saved:** what was heard. The review's heard words and the recording stay in the browser's memory. The server validates the report strictly: a `heard` field, or a filler word off the fixed list, is a 400. A report is at most 400,000 characters.
+- **API:** `POST /rehearsals` takes an optional `report`. Each `last_rehearsals` row says `has_report`. `GET /api/sessions/:id/rehearsals/:rehearsalId/report` returns it, to the talk's own key only. Duplicating copies it.
+- **Opening it again** (`restoreReports`): when a device has no run in memory, the Report step opens the latest full run's report, plus the newest practice report of each part since, as chips. "Fixed in practice" is worked out again from the clean practice runs.
+  - A restored report says so: "Opened from your saved runs", and "Play yours" and "heard instead" aren't there.
+  - The Report step is open whenever the server holds a report.
+
 **Demo talks are read-only** (the server returns 403 `READ_ONLY_DEMO`). For demos, `runs.ts` keeps runs in `localStorage` under `ennam-runs:<sessionId>`: at most 20, newest last, same `RehearsalMetricsV2` shape. The trend merges the server's sample runs with these.
 
 **Seeded sample runs (K9):** `server/src/seed/student-talk.json` carries two `sample_runs`, scored by the reference engine (52 two days ago, then 74 yesterday), so the trend tells a story before anyone rehearses. Seed them as `rehearsals` rows on the demo's flow version, with `created_at = datetime('now', '-N days')`. A clean live run on stage (one line skipped on purpose) scores about 93.
