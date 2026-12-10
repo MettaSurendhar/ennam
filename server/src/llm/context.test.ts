@@ -119,3 +119,20 @@ describe("talk shapes and thin sources (K3, after the manual test)", () => {
     expect(withResume.thinSources).toBe(false);
   });
 });
+
+describe("the speaker's own talk type and style note (K3 chips)", () => {
+  it("keeps them as data in the user message, cleaned and capped, never in the system prompt", () => {
+    const profile = resolveProfile({ talk_type: "other", audience: "external examiner", purpose: "viva  answer\u0000 for my thesis", style_note: "friendly, no jargon" }, 150);
+    expect(profile).toMatchObject({ purpose: "viva answer for my thesis", style_note: "friendly, no jargon", target_seconds: 150 });
+    const { system, user } = buildDraftContext(input({ profile }));
+    expect(JSON.parse(user).profile).toMatchObject({ purpose: "viva answer for my thesis", style_note: "friendly, no jargon" });
+    expect(system).not.toContain("viva answer");
+    expect(system).not.toContain("no jargon");
+  });
+
+  it("drops empty notes", () => {
+    const profile = resolveProfile({ purpose: "   ", style_note: "" }, null);
+    expect(profile).not.toHaveProperty("purpose");
+    expect(JSON.parse(buildDraftContext(input({ profile })).user).profile).not.toHaveProperty("style_note");
+  });
+});

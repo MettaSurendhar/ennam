@@ -14,6 +14,10 @@ export type TalkProfile = {
   jargon: Jargon;
   target_seconds: number;
   hook_style: HookStyle;
+  /** The speaker's own talk type when no preset fits, e.g. "viva answer". */
+  purpose?: string;
+  /** How the speaker wants it to sound, e.g. "friendly, no jargon". */
+  style_note?: string;
 };
 
 type Preset = { type: Exclude<TalkType, "other">; label: string; audience: string; jargon: Jargon; level: Level; target: number; hook: HookStyle };
@@ -34,6 +38,17 @@ export const STYLES: readonly { value: Jargon; label: string }[] = [
 ];
 
 export const LENGTHS = [60, 90, 120, 180, 300] as const;
+export const MIN_SECONDS = 60;
+export const MAX_SECONDS = 300;
+
+/** Any length from 1 to 5 minutes, to the nearest 15 seconds. */
+export function secondsFromMinutes(minutes: number): number {
+  if (!Number.isFinite(minutes)) return 120;
+  return Math.min(MAX_SECONDS, Math.max(MIN_SECONDS, Math.round((minutes * 60) / 15) * 15));
+}
+
+/** "Something else": the speaker names the talk type in their own words. */
+export const chooseOwnType = (profile: TalkProfile, purpose: string): TalkProfile => ({ ...profile, talk_type: "other", purpose });
 export const MAX_TERMS = 8;
 
 export const DEFAULT_PROFILE: TalkProfile = {
@@ -46,8 +61,9 @@ export function applyPreset(profile: TalkProfile, type: Preset["type"]): TalkPro
   const preset = PRESETS.find((p) => p.type === type);
   if (!preset) return profile;
   const presetAudience = PRESETS.some((p) => p.audience === profile.audience);
+  const { purpose: _ownType, ...rest } = profile;
   return {
-    ...profile,
+    ...rest,
     talk_type: preset.type,
     audience: !profile.audience.trim() || presetAudience ? preset.audience : profile.audience,
     jargon: preset.jargon,

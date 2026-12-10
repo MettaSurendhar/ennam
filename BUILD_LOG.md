@@ -477,6 +477,28 @@ The main issue is that the draft is not following the context, which means the c
 
 - **Said:** "continue."
 
+### R3 K3 chips: your own talk type, any length, a style note (`r3/k3-chips`, from `r3/k3-faithful`)
+- **Said:** "continue." (the third of the agreed steps)
+- **Changed:**
+  - **Profile:** optional `purpose` (≤ 80 chars, your own talk type) and `style_note` (≤ 120). Both are cleaned and sent only in the user message's `profile`. One prompt line under "The talk" says to follow them "for form and tone only: they never add facts" (AI.md §3, §6.1).
+  - **Prepare:** "Something else…" with a text box for the talk type; "Other…" with a minutes box for the length (1–5 minutes, to the nearest 15 s); "Anything else?" for a style note. A preset clears your own type.
+- **Tests:** context (own type and style note stay data, cleaned, dropped when empty); web `profile` (any length, own type); Playwright "the chips take your own talk type, any length and a style note"
+- **Checked:** server typecheck ✓ · server tests 129 ✓ · web typecheck ✓ · web tests 98 ✓ · Playwright 37/37 ✓
+- **Eval after the prompt line** (gpt-oss-120b, strict JSON): **2/7**, against 6/7 on the run before.
+  - Meera hit Groq's free-tier limit twice: infrastructure, not the model.
+  - Kavya ×2 short (155/195, 105/130).
+  - Arun: the model invented AuthService, Twilio, Redis, Kafka and "Friday"; all 8 names flagged, but "Friday" is forbidden.
+  - Thin interview: no names or numbers invented, but vague invented claims and no question asked.
+  - **Reading:** the line is about fields no golden case uses, so this is mostly run-to-run noise: one run per change can't decide. Proposed to the developer: several runs per change on the Developer tier, and invented names and numbers as a hard check on the first attempt (retry, naming them).
+
+- **Said** (with a screenshot of :5317 showing only the first-paint hero): "there's a problem it seems. As I mentioned before, I am running the whole frontend/backend for separate components separately, maybe a score. Don't disturb that, and check what the problem is here and run this."
+
+- **Found:** the :5317 dev server still held a cached resolution of `./Materials` to `prepare/materials.ts`, which was renamed to `materialFiles.ts` while it ran (Windows treats it and `Materials.tsx` as one name), so the app's script failed and only the first-paint hero showed. The code was fine: build and Playwright passed on a fresh server.
+- **Fixed:** restarted only this worktree's :5317 Vite server, with its cache cleared. A headless check: Home and Prepare render, the Material block shows, and the console has no errors. The developer's other servers were untouched.
+
+### R3 manual test on :5317: the fix dock and Hear
+- **Said** (with screenshots of a one-part fix, its change notice, and the Flow view): "here, for the fix, it is missing voice input. It's supposed to have voice input. Attach the first screenshot. For the changes, if I click a particular part (let's say I click part 2, story), and I type a fix, and then I click another part (part 4), then the earlier click (part 2) and its fix are missing. The fixture must support, or the user feedback component must support, multiple parts fixing, like multiple parts fix chips and their remarks, or their fix text or content from the user. Next thing is, once the fix is done, it is showing a small tooltip that shows that the change is done, but it is staying for a long time. It should not. It should just show, and it should itself vanish. Unless the user lays the mouse pointer on that particular tooltip, it should vanish. For the voice playing, for each word, there is an option to play the text or the content. Not able to pause or play that part, so should enable pause/play instead of a simple mic icon."
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"

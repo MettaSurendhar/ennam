@@ -95,7 +95,11 @@ export function buildDraftContext(input: DraftInput): DraftContext {
   });
 
   const user = JSON.stringify({
-    profile: { audience: profile.audience, speaker_role: profile.speaker_role, field: profile.field },
+    profile: {
+      audience: profile.audience, speaker_role: profile.speaker_role, field: profile.field,
+      ...(profile.purpose ? { purpose: profile.purpose } : {}),
+      ...(profile.style_note ? { style_note: profile.style_note } : {}),
+    },
     must_say: mustSay,
     brief: cleanBlock(input.brief, MAX_BRIEF_CHARS),
     answers: input.answers.slice(0, MAX_ANSWERS).map((a) => ({ question: cleanText(a.question, 300), answer: cleanText(a.answer, 1000) })),

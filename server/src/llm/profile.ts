@@ -34,6 +34,9 @@ export const talkProfileSchema = z.object({
   jargon: z.enum(JARGONS),
   target_seconds: z.number().int().transform(clampSeconds),
   hook_style: z.enum(HOOK_STYLES),
+  // The speaker's own words when the presets don't fit (K3 chips): data in the user message, never the system prompt.
+  purpose: z.string().transform((v) => cleanText(v, 80)).optional(),
+  style_note: z.string().transform((v) => cleanText(v, 120)).optional(),
 });
 
 export type TalkProfile = z.infer<typeof talkProfileSchema>;
@@ -48,6 +51,8 @@ export const profileInputSchema = z.object({
   jargon: z.enum(JARGONS).optional(),
   target_seconds: z.number().int().min(1).max(3600).optional(),
   hook_style: z.enum(HOOK_STYLES).optional(),
+  purpose: z.string().max(200).optional(),
+  style_note: z.string().max(300).optional(),
 });
 
 export type ProfileInput = z.infer<typeof profileInputSchema>;
@@ -80,6 +85,8 @@ export function resolveProfile(input: ProfileInput | undefined, fallbackSeconds:
     jargon: input?.jargon ?? (chosenType ? preset.jargon : "plain"),
     target_seconds: input?.target_seconds ?? fallbackSeconds ?? (chosenType ? preset.target : 120),
     hook_style: input?.hook_style ?? (chosenType ? preset.hook : "auto"),
+    ...(cleanText(input?.purpose ?? "", 80) ? { purpose: input?.purpose } : {}),
+    ...(cleanText(input?.style_note ?? "", 120) ? { style_note: input?.style_note } : {}),
   });
 }
 

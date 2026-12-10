@@ -54,6 +54,7 @@ You write a short talk this speaker will say out loud, in their own voice, to th
 - Length: about ${v.targetSeconds} seconds, which is about ${v.targetWords} words (between ${v.minWords} and ${v.maxWords})
 - Opening: ${v.hookStyleLabel}
 - Who is speaking, who is listening and the field are in PROFILE, in the user message. Write for that speaker and that audience.
+- PROFILE may also give "purpose" (what kind of talk this is, in the speaker's words) and "style_note" (how they want it to sound). Follow them for form and tone only: they never add facts.
 
 ## Fit the audience
 ${v.jargonRule}
