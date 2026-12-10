@@ -42,12 +42,13 @@ export function Slides({ detail }: { detail: SessionDetail }): React.ReactElemen
     <div style={{ display: "grid", gap: 16 }}>
       <section className="block">
         <div className="block-h"><h3>Slides</h3><span className="faint" style={{ fontSize: 13 }}>{assets.length ? `${assets.length} slide${assets.length > 1 ? "s" : ""}` : "Optional"}</span></div>
+        <p className="muted" style={{ fontSize: 14, marginTop: -4 }}>What you show while you talk. Each slide pairs with a part, and appears beside it when you practise.</p>
         {!readOnly && (
           <label className="drop" onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); void upload(Array.from(e.dataTransfer.files)); }}>
             <input type="file" accept={ACCEPT} multiple disabled={busy} onChange={(e) => void upload(Array.from(e.target.files ?? []))} />
             <Icon name="upload" size="lg" />
-            <strong>{busy ? "Adding your slides…" : "Drop images or a PDF here, or choose"}</strong>
-            <span>Exporting your deck as a PDF keeps it looking right.</span>
+            <strong>{busy ? "Adding your slides…" : "Drop your slides here, or choose"}</strong>
+            <span>Images or a PDF of your deck. A PDF keeps it looking right.</span>
           </label>
         )}
         {error && <div className="alert" role="alert"><Icon name="info" size="sm" /><span>{error}</span></div>}

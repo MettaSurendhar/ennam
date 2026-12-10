@@ -11,7 +11,7 @@ import { useRuns } from "./rehearse/runs";
 import { Stage } from "./rehearse/Stage";
 import { Header } from "./shell/Header";
 import { Home } from "./shell/Home";
-import { rememberStep } from "./shell/progress";
+import { rememberStep, visitStep } from "./shell/progress";
 import { TalkHead } from "./shell/TalkHead";
 import { Tour, TOUR_STEPS } from "./shell/Tour";
 import { Files } from "./slides/Files";
@@ -125,13 +125,12 @@ function Shell(): React.ReactElement {
 function TalkPage({ onDuplicate }: { onDuplicate: (session: Session) => void }): React.ReactElement {
   const { id = "", step: rawStep = "prepare" } = useParams();
   const [search] = useSearchParams();
-  const from = (useLocation().state as { from?: unknown } | null)?.from;
   const { active, error, openSession, renameSession } = useSessions();
   const hasRun = useRuns((s) => Boolean(s.last[id]));
   const step = (STEP_IDS as string[]).includes(rawStep) ? (rawStep as Step) : null;
 
   useEffect(() => { if (active?.session.id !== id) void openSession(id); }, [id]);
-  useEffect(() => { if (step && active?.session.id === id) rememberStep(id, step); }, [id, step, active?.session.id]);
+  useEffect(() => { if (step && active?.session.id === id) { rememberStep(id, step); visitStep(id, step); } }, [id, step, active?.session.id]);
 
   if (!step) return <Navigate to={`/talk/${id}/prepare`} replace />;
   if (active?.session.id !== id) {
@@ -148,16 +147,16 @@ function TalkPage({ onDuplicate }: { onDuplicate: (session: Session) => void }):
       <TalkHead detail={active} step={step} hasRun={hasRun}
         onRename={(title) => renameSession(id, title)} onDuplicate={() => onDuplicate(active.session)}
         onExport={(format) => (format === "print" ? window.print() : void download(active, format))} />
-      <StepView detail={active} step={step} part={search.get("part")} from={from} onDuplicate={() => onDuplicate(active.session)} />
+      <StepView detail={active} step={step} part={search.get("part")} onDuplicate={() => onDuplicate(active.session)} />
     </>
   );
 }
 
-function StepView({ detail, step, part, from, onDuplicate }: { detail: SessionDetail; step: Step; part: string | null; from: unknown; onDuplicate: () => void }): React.ReactElement {
+function StepView({ detail, step, part, onDuplicate }: { detail: SessionDetail; step: Step; part: string | null; onDuplicate: () => void }): React.ReactElement {
   const flow = detail.latest_flow;
   const brief = detail.messages.find((m) => m.kind === "transcript")?.content ?? null;
   if (step === "prepare") return <Prepare key={detail.session.id} detail={detail} />;
-  if (step === "slides") return <Files detail={detail} from={from} />;
+  if (step === "slides") return <Files detail={detail} />;
   if (!flow) return <></>;
   if (step === "draft") return <Draft detail={{ ...detail, latest_flow: flow }} onDuplicate={onDuplicate} />;
   if (step === "flow") return <Flow talkId={detail.session.id} flow={flow.flow} />;

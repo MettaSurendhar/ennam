@@ -63,6 +63,33 @@ describe("the provider's failures", () => {
   });
 });
 
+describe("waiting out a short rate limit", () => {
+  const originalFetch = globalThis.fetch;
+  afterEach(() => { globalThis.fetch = originalFetch; });
+
+  it("waits a short Retry-After once, then answers", async () => {
+    let calls = 0;
+    globalThis.fetch = async () => {
+      calls += 1;
+      return calls === 1
+        ? Response.json({ error: { message: "Rate limit reached: tokens per minute" } }, { status: 429, headers: { "retry-after": "1" } })
+        : Response.json({ choices: [{ message: { content: "{\"ok\":true}" } }] });
+    };
+    expect(await new OpenAiCompatibleProvider("k", "m", "https://example.test/v1").generateJson(args)).toEqual({ ok: true });
+    expect(calls).toBe(2);
+  });
+
+  it("doesn't wait out a long limit, such as the daily one", async () => {
+    let calls = 0;
+    globalThis.fetch = async () => {
+      calls += 1;
+      return Response.json({ error: { message: "Rate limit reached: tokens per day" } }, { status: 429, headers: { "retry-after": "600" } });
+    };
+    await expect(new OpenAiCompatibleProvider("k", "m", "https://example.test/v1").generateJson(args)).rejects.toMatchObject({ httpStatus: 429 });
+    expect(calls).toBe(1);
+  });
+});
+
 describe("createProvider", () => {
   const keys = ["LLM_API_KEY", "LLM_MODEL", "LLM_BASE_URL", "LLM_PROVIDER", "LLM_FALLBACK_API_KEY", "LLM_FALLBACK_MODEL", "LLM_FALLBACK_BASE_URL"] as const;
   const saved = new Map(keys.map((key) => [key, process.env[key]]));

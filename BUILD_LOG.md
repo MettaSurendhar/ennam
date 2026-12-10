@@ -566,6 +566,21 @@ The main issue is that the draft is not following the context, which means the c
 - **Checked:** server typecheck ✓ · server tests 151 ✓ · web typecheck ✓ · web tests 102 ✓ · build ✓ · Playwright 46/46 ✓ (keyless server on its own port).
 - **Needs a person:** the live check with a real Cerebras key (a card on cerebras.ai activates the $5 trial). Not checked against Cerebras yet: whether its strict mode takes the talk's schema (the `["string","null"]` unions); `LLM_FALLBACK_JSON_MODE=object` is the way out.
 
+- **Said** (with screenshots of Files, showing "Back to Prepare" with the steps thread looking finished, and of Prepare showing "The AI service is busy" with Try again): "okay, I added the EvalLLM API key, but I haven't yet added the Cerebras key since it requires a credit card subscription. I haven't yet started it. We can have it later. Seems the files option has two upload buttons. I don't know why it has two upload components. But the issue is, when Files is opened, the progress on the top shows Rehearsal, and the back button is showing \"Back to Draft\" and \"Back to Prepare,\" which is not quite correct. The progress has to show wherever the user had been before clicking Files, and the back button has to go back to where he was when he was picking files. Seems even the drafting is struggling now because of the API."
+
+### R3 WP2 (part): Files keeps your step, and a short rate limit is waited out (`r3/k6-fix-dock`)
+- **Said:** see above.
+- **Found:**
+  - **Files:** while it was open, no step was current, so the whole thread looked finished ("Rehearse"); "Back to" relied on navigation state, which a reload loses.
+  - **"Busy" drafts:** a probe on the developer's talk drafted fine (9 s) but needed 2 attempts. With the résumé, one attempt is about 5,000 tokens; Groq's free tier allows 8,000 a minute, so the retry in the same minute got a 429 and showed as busy.
+- **Changed:**
+  - `shell/progress.ts`: the last step visited, per tab (sessionStorage). Files shows it as current on the thread, and Back (or Files again) goes there; opened by link in a new tab, it goes to the Draft.
+  - Material and Slides each say what they're for ("What Ennam reads to write your talk" / "What you show while you talk").
+  - `openaiCompatible.ts`: a 429 with `retry-after` ≤ 20 s (Groq documents it, in seconds, on every 429) is waited out once; longer waits (the daily cap) go to the chain. AI.md §8, DESIGN.md updated.
+- **Tests:** `chain.test.ts` +2 (waits a short Retry-After once; doesn't wait a long one); Playwright `files.spec.ts` rewritten for the step and reload.
+- **Checked:** server typecheck ✓ · server tests 153 ✓ · web typecheck ✓ · build ✓ · Playwright 46/46 ✓.
+- **Not yet:** Cerebras, when the developer adds a card; `EVAL_LLM_API_KEY` is set in `.env` by the developer.
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"

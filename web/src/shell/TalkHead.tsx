@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import type { SessionDetail } from "../api/types";
-import { backStep } from "../slides/Files";
+import { backStep } from "./progress";
 import { formatMinutes, STEPS, type Step } from "../talk/model";
 import { Icon } from "../ui/Icon";
 import { Sheet } from "../ui/Sheet";
@@ -28,13 +28,11 @@ export function TalkHead({ detail, step, hasRun, onRename, onDuplicate, onExport
     ? [formatMinutes(latest_flow.flow.target_seconds ?? session.target_seconds) && `${formatMinutes(latest_flow.flow.target_seconds ?? session.target_seconds)} talk`, `${parts} parts`, sample ? "Sample, read only" : ""].filter(Boolean).join(" · ")
     : "New talk · tell Ennam about it below";
   const canGo = (id: Step): boolean => id === "prepare" || ((id === "draft" || id === "flow" || id === "rehearse") && Boolean(latest_flow)) || (id === "report" && hasRun);
-  const current = STEPS.findIndex((s) => s.id === step);
+  // Files isn't a step: while it's open, the thread shows the step it was opened from, and pressing it again goes back.
+  const shown = step === "slides" ? backStep(session.id, Boolean(latest_flow)) : step;
+  const current = STEPS.findIndex((s) => s.id === shown);
   const files = detail.assets.length + (detail.materials?.length ?? 0);
-  // Files remembers the step it was opened from; pressing it again goes back there.
-  const location = useLocation();
-  const toggleFiles = () => (step === "slides"
-    ? navigate(`/talk/${session.id}/${backStep((location.state as { from?: unknown } | null)?.from, Boolean(latest_flow))}`)
-    : navigate(`/talk/${session.id}/slides`, { state: { from: step } }));
+  const toggleFiles = () => navigate(`/talk/${session.id}/${step === "slides" ? shown : "slides"}`);
 
   return (
     <header className={`thead${step === "rehearse" ? " compact" : ""}`}>
@@ -61,7 +59,7 @@ export function TalkHead({ detail, step, hasRun, onRename, onDuplicate, onExport
       <nav className="steps" aria-label="Steps">
         {STEPS.map((s, i) => {
           const ok = canGo(s.id);
-          const on = step === s.id;
+          const on = shown === s.id;
           const done = ok && !on && (current < 0 || i < current);
           return (
             <button type="button" key={s.id} className={`step${on ? " on" : ""}${done ? " done" : ""}`} disabled={!ok}

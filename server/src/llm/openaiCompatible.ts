@@ -48,6 +48,19 @@ export function reasoningEffortFor(model: string, configured: string | undefined
   return isGptOss(model) ? "low" : null;
 }
 
+/**
+ * A 429 with a short Retry-After (seconds, the standard HTTP header) is worth one wait: on Groq's free tier a
+ * draft's retry can pass the per-minute token limit, and the window frees up within seconds (manual test, 11 Dec).
+ */
+export const MAX_RETRY_AFTER_S = 20;
+
+export function retryAfterSeconds(response: Response): number | null {
+  const seconds = Number(response.headers.get("retry-after"));
+  return Number.isFinite(seconds) && seconds > 0 && seconds <= MAX_RETRY_AFTER_S ? seconds : null;
+}
+
+const wait = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
+
 type ProviderErrorDetail = { code: string | null; message: string | null };
 
 async function providerError(response: Response, apiKey: string): Promise<ProviderErrorDetail> {
@@ -81,14 +94,11 @@ export class OpenAiCompatibleProvider implements LlmProvider {
 
   async generateJson(args: LlmArgs): Promise<unknown> {
     const base = this.baseUrl.replace(/\/$/, "");
-    let response: Response;
-    try {
-      response = await this.post(base, args);
-    } catch (error) {
-      if (error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError")) {
-        throw new ProviderHttpError("timeout", `LLM request timed out after ${this.timeoutMs} ms.`);
-      }
-      throw new ProviderHttpError(503, "LLM request could not reach the provider.");
+    let response = await this.send(base, args);
+    const retryAfter = response.status === 429 ? retryAfterSeconds(response) : null;
+    if (retryAfter !== null) {
+      await wait(retryAfter * 1000);
+      response = await this.send(base, args);
     }
 
     if (!response.ok) {
@@ -103,6 +113,17 @@ export class OpenAiCompatibleProvider implements LlmProvider {
     const content = body.choices?.[0]?.message?.content;
     if (!content) throw new ApiError(502, "LLM_FAILED", "The LLM returned no text.");
     return JSON.parse(content);
+  }
+
+  private async send(base: string, args: LlmArgs): Promise<Response> {
+    try {
+      return await this.post(base, args);
+    } catch (error) {
+      if (error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError")) {
+        throw new ProviderHttpError("timeout", `LLM request timed out after ${this.timeoutMs} ms.`);
+      }
+      throw new ProviderHttpError(503, "LLM request could not reach the provider.");
+    }
   }
 
   private post(base: string, args: LlmArgs): Promise<Response> {
