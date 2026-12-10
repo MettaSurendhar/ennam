@@ -74,7 +74,7 @@ server/src/
   db/index.ts · schema.sql · repo/{sessions,messages,flows,assets,rehearsals}.ts
   routes/sessions.ts      sessions, generate, revise, versions, assets, rehearsals (one router)
   routes/stt.ts · stt/groq.ts
-  llm/index.ts · openaiCompatible.ts · gemini.ts · prompts.ts · schema.ts
+  llm/index.ts · openaiCompatible.ts · gemini.ts · schema.ts
   lib/{errors,ids,markup}.ts
   seed/demoSessions.ts · demo-talk.json · demoSlides/
 web/src/
@@ -107,6 +107,7 @@ web/src/lib/profile.ts    presets and types                                     
 web/qa/fakeSpeech.ts · listen.spec.ts                                             (K4)
 server/src/db/migrate.ts                                                          (K5, K3)
 server/src/llm/profile.ts · context.ts · checks.ts · validate.ts · draft.ts      (K3)
+server/src/llm/fix.ts · scope.ts   the Fix call and the scope guard               (K6)
 server/src/llm/provider.ts · evalScore.ts · chain.ts                              (K3, WP2)
 server/src/llm/prompts/draft.ts · revise.ts · understand.ts                       (K3, K6, K2)
 server/src/lib/words.ts   normWord and friends, shared with the checks            (K3)

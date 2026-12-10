@@ -67,6 +67,35 @@ test("the change notice goes by itself, but stays while the pointer is on it", a
   await expect(notice).toHaveCount(0);
 });
 
+test("when Ennam asks back, the question shows and the fix stays in the input", async ({ page }) => {
+  const sent: string[] = [];
+  await page.route("**/api/sessions/*/revise", async (route) => {
+    sent.push((route.request().postDataJSON() as { instruction: string }).instruction);
+    await route.fulfill(sent.length === 1
+      ? { status: 200, json: { ask: "What accuracy did you reach?" } }
+      : { status: 201, json: { version: {}, flow: {}, message: {}, summary: "The proof now gives the accuracy.", changed_segment_ids: ["s3"] } });
+  });
+  await ownTalk(page);
+  const dock = page.getByRole("region", { name: "Change the talk" });
+  const box = dock.getByRole("textbox", { name: "Change the talk" });
+  await page.locator("#part-2").getByRole("button", { name: /Fix/ }).click();
+  await box.fill("Add our accuracy number");
+  await dock.getByRole("button", { name: "Apply" }).click();
+
+  const ask = dock.getByRole("alert");
+  await expect(ask).toContainText("What accuracy did you reach?");
+  await expect(box).toHaveValue("Add our accuracy number");
+  await ask.getByRole("button", { name: "Type answer" }).click();
+  await expect(box).toBeFocused();
+  await box.press("End");
+  await box.pressSequentially(": it was 92 percent");
+  await dock.getByRole("button", { name: "Apply" }).click();
+
+  await expect(dock.getByRole("status")).toContainText("The proof now gives the accuracy.");
+  await expect(dock.getByRole("alert")).toHaveCount(0);
+  expect(sent).toEqual(["Add our accuracy number", "Add our accuracy number: it was 92 percent"]);
+});
+
 test("the dock has a mic to say the change", async ({ page }) => {
   await ownTalk(page);
   await expect(page.getByRole("region", { name: "Change the talk" }).getByRole("button", { name: "Say the change" })).toBeVisible();

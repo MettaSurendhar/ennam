@@ -12,7 +12,7 @@ import { listMaterials, listMaterialTexts } from "../db/repo/materials.js";
 import { ApiError, sendError } from "../lib/errors.js";
 import { createId } from "../lib/ids.js";
 import { flowSchema } from "../llm/schema.js";
-import { reviseSystemPrompt, reviseUserPrompt } from "../llm/prompts.js";
+import { runFix } from "../llm/fix.js";
 import { runDraft } from "../llm/draft.js";
 import { budgetFor, PRESETS, profileInputSchema, resolveProfile, type TalkProfile } from "../llm/profile.js";
 import { validateFlowOutput } from "../llm/validate.js";
@@ -79,6 +79,32 @@ const assignAssetSchema = z.object({
 });
 
 const generateRateLimit = new Map<string, { count: number; resetAt: number }>();
+const fixRateLimit = new Map<string, { count: number; resetAt: number }>();
+
+/** Counts a call; true once a browser has made more than `limit` in the current minute. */
+function rateLimited(limits: Map<string, { count: number; resetAt: number }>, browserId: string, limit: number): boolean {
+  const now = Date.now();
+  const rate = limits.get(browserId);
+  if (!rate || rate.resetAt <= now) {
+    limits.set(browserId, { count: 1, resetAt: now + 60000 });
+    return false;
+  }
+  rate.count += 1;
+  return rate.count > limit;
+}
+
+const briefMetaSchema = z.object({
+  key_terms: z.array(z.string()).catch([]),
+  answers: z.array(z.object({ question: z.string(), answer: z.string() })).catch([]),
+}).partial();
+
+/** The latest brief and what was saved with it, for the Fix call to check facts against. */
+function latestBrief(db: EnnamDatabase, sessionId: string): { text: string; keyTerms: string[]; answers: { question: string; answer: string }[] } {
+  const brief = listMessages(db, sessionId).filter((m) => m.kind === "transcript").at(-1);
+  if (!brief) return { text: "", keyTerms: [], answers: [] };
+  const meta = briefMetaSchema.safeParse(brief.meta_json ? JSON.parse(brief.meta_json) : {});
+  return { text: brief.content, keyTerms: meta.success ? meta.data.key_terms ?? [] : [], answers: meta.success ? meta.data.answers ?? [] : [] };
+}
 
 function clientId(request: Request): string {
   const value = request.header("X-Client-Id")?.trim();
@@ -455,62 +481,47 @@ export function createSessionsRouter(db: EnnamDatabase, dataDir: string): expres
     const input = validate(reviseSchema, request.body);
     const latest = getLatestFlow(db, session.id);
     if (!latest) throw new ApiError(404, "NOT_FOUND", "No flow to revise.");
-    const currentFlow = JSON.parse(latest.flow_json) as z.infer<typeof flowSchema>;
-    const targetSeconds = session.target_seconds;
-    const profile = resolveProfile(session.profile_json ? JSON.parse(session.profile_json) as TalkProfile : undefined, targetSeconds);
-    const limits = budgetFor(profile.target_seconds, PRESETS[profile.talk_type].structure);
-
+    const stored = flowSchema.safeParse(JSON.parse(latest.flow_json));
+    if (!stored.success) throw new ApiError(409, "VALIDATION_ERROR", "Ennam can't change this talk's older format. Draft it again from Prepare.");
+    const currentFlow = stored.data;
     if (input.segment_id && !currentFlow.segments.some((segment) => segment.id === input.segment_id)) {
       throw new ApiError(404, "NOT_FOUND", "Flow segment not found.");
     }
+    if (rateLimited(fixRateLimit, browserId, 10)) throw new ApiError(429, "RATE_LIMITED", "Too many changes in a minute. Try again in a minute.");
+
+    const profile = resolveProfile(session.profile_json ? JSON.parse(session.profile_json) as TalkProfile : undefined, session.target_seconds);
+    const brief = latestBrief(db, session.id);
 
     const run = async (): Promise<void> => {
-      let validationError = "";
-      for (let attempt = 0; attempt < 2; attempt += 1) {
-        try {
-          const schemaHint = JSON.stringify(currentFlow);
-          const args = attempt === 0
-            ? {
-                system: reviseSystemPrompt,
-                user: reviseUserPrompt(input.instruction, input.segment_id ?? null, currentFlow, targetSeconds),
-                schemaHint,
-              }
-            : {
-                system: reviseSystemPrompt,
-                user: `${reviseUserPrompt(input.instruction, input.segment_id ?? null, currentFlow, targetSeconds)}\n\nPrevious output failed validation: ${validationError}. Correct it and return valid JSON only.`,
-                schemaHint,
-              };
-          const raw = await provider.generateJson(args);
-          const validation = validateFlowOutput(raw, limits, currentFlow);
-          if (!validation.ok) throw new Error(validation.failures.join(" "));
-          const flow = validation.flow;
-          const currentIds = currentFlow.segments.map((segment) => segment.id).sort();
-          const nextIds = flow.segments.map((segment) => segment.id).sort();
-          if (JSON.stringify(currentIds) !== JSON.stringify(nextIds)) {
-            throw new Error("Segment ids changed during revision.");
-          }
-
-          const instructionMessage = addMessage(db, session.id, {
-            role: "user",
-            kind: "instruction",
-            content: input.instruction,
-            meta: { segment_id: input.segment_id ?? null },
-          });
-          const flowMessage = addMessage(db, session.id, {
-            role: "assistant",
-            kind: "flow",
-            content: "Talk revised",
-            meta: { instruction_message_id: instructionMessage.id },
-          });
-          const version = addFlowVersion(db, session.id, JSON.stringify(flow), "llm", flowMessage.id);
-          response.status(201).json({ version, flow, message: flowMessage });
-          return;
-        } catch (error) {
-          if (error instanceof ApiError) throw error;
-          validationError = error instanceof Error ? error.message : "Invalid revision output.";
-        }
+      const result = await runFix(provider, {
+        instruction: input.instruction,
+        segmentId: input.segment_id ?? null,
+        flow: currentFlow,
+        brief: brief.text,
+        answers: brief.answers,
+        targetSeconds: profile.target_seconds,
+        budget: budgetFor(profile.target_seconds, PRESETS[profile.talk_type].structure),
+        sources: [...listMaterialTexts(db, session.id).map((m) => m.text), ...brief.keyTerms, profile.audience, profile.speaker_role, profile.field],
+        mustSay: brief.keyTerms,
+      });
+      if (result.kind === "ask") {
+        response.status(200).json({ ask: result.ask });
+        return;
       }
-      throw new ApiError(502, "LLM_BAD_OUTPUT", "The AI returned invalid revision output. Try again.");
+      const instructionMessage = addMessage(db, session.id, {
+        role: "user",
+        kind: "instruction",
+        content: input.instruction,
+        meta: { segment_id: input.segment_id ?? null },
+      });
+      const flowMessage = addMessage(db, session.id, {
+        role: "assistant",
+        kind: "flow",
+        content: result.summary,
+        meta: { instruction_message_id: instructionMessage.id, changed_segment_ids: result.changed },
+      });
+      const version = addFlowVersion(db, session.id, JSON.stringify(result.flow), "llm", flowMessage.id);
+      response.status(201).json({ version, flow: result.flow, message: flowMessage, summary: result.summary, changed_segment_ids: result.changed, checks: result.checks });
     };
 
     void run().catch((error: unknown) => {

@@ -518,6 +518,24 @@ The main issue is that the draft is not following the context, which means the c
 - **Said** (with a screenshot of a 429 in the dock while applying 3 fixes): "I am able to see the fixes, and it's better than before. While writing the feedback in the draft, I got this error. I attached the screenshot for that. Please check and let me know in brief why I got that error."
 - **Found:** Groq's free tier allows gpt-oss-120b 200,000 tokens a day. Today's five 120b eval runs (7 cases, up to 2 attempts each) used most of it, so the fix call hit the daily cap. The dock showed Groq's raw message, organisation id included: WP2's `PROVIDER_BUSY` should replace it.
 
+- **Said** (with a screenshot of the dock showing "The AI returned invalid revision output. Try again." with three part fixes waiting): "still not working it seems ?"
+- **Found** (replaying fixes on the talk, printing only check results): Apply still used the Round 2 revise call. On gpt-oss-120b, with no strict JSON mode, it returned `flags` as strings (schema failure, twice: the error), and in 3 of 4 tries it returned the talk unchanged, which the checks let through.
+- **Said:** "first of all, answer me directly. Don't make any change. Don't start with any changes. Brief me on what the problem is and suggest to me what other solutions we have. Don't make any changes. First, answer this."
+- **Answered:** A, a quick patch to the old call; B, the rest of K6's revise core (AI.md §6.2 prompt, strict JSON, scope guard, no-change retry, ask-back); C, 20b for fixes; D, one part per call. Recommended B.
+- **Said:** "proceed with your recommendations."
+
+### R3 K6 (part): the revise core: the Fix prompt, the scope guard and the ask-back (`r3/k6-fix-dock`)
+- **Said:** see the three prompts above.
+- **Changed:**
+  - **The Fix call** (`llm/fix.ts`, `llm/prompts/revise.ts`): the AI.md §6.2 prompt word for word, in Groq's strict JSON mode, answering `{flow, summary, question}`. Each part is parsed on its own, so a slip in a part code copies anyway (flags as strings, the error the developer saw) no longer fails the fix. The speaker's own instruction counts as a source for the number and name guards, which run on the changed parts only.
+  - **The scope guard** (`llm/scope.ts`, AI.md §7.5): code picks the parts before the call (the picked part; opening/closing/part N/title or role in English, Tanglish or Tamil; whole-talk words; add or remove a part), and copies every other part from the current version. No part named and not about the whole talk: "Which part should I change?" without a call.
+  - **Nothing changed:** a question from the model comes back as `{ask}`; else one retry ("You did not change part 5."), then "I couldn't make that change. Can you say it another way?". A silent no-op can't pass any more.
+  - **The route** returns `{version, flow, message, summary, changed_segment_ids, checks}` or `{ask}`; 10 fixes a minute per browser. The old Round 2 `llm/prompts.ts` is gone.
+  - **The dock:** an "Ennam asks" card with the question, "Answer by voice" and "Type answer"; the fix that was asked about stays in the input. The change notice shows each fix's summary.
+- **Tests:** `fix.test.ts` (14: targets in three languages, scope copying, the K6 done-when "Opening-la oru question kelunga" changes only part 1 byte for byte, ask-back, no-change retry, length retry, strings-as-flags, name guard, bad output); `prompts/revise.test.ts` (the prompt matches AI.md §6.2); Playwright: the ask card and answering it.
+- **Checked:** server typecheck ✓ · server tests 144 ✓ · web typecheck ✓ · web tests 102 ✓ · build ✓ · Playwright 43/43 ✓ (keyless server on its own port). Live on gpt-oss-120b with the developer's talk (only outcomes printed): the closing fix and "Make the opening a question" each changed only their part, every other part identical; "mention Kafka" asked which part without a call. Two more live fixes hit Groq's free-tier rate limit (429), not the code.
+- **Notes:** the dock still shows Groq's raw 429 text, organisation id included; WP2's `PROVIDER_BUSY` replaces it.
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"

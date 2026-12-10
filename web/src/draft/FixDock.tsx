@@ -1,13 +1,33 @@
 import { forwardRef, useEffect, useState } from "react";
 import type { Flow } from "../api/types";
 import { Icon } from "../ui/Icon";
-import { removeFix, ready, setText, type Fixes } from "./fixes";
+import { useRecorder } from "../store/useRecorder";
+import { removeFix, ready, setText, type Fix, type Fixes } from "./fixes";
 import { VoiceInput } from "./VoiceInput";
 
-export type Receipt = { title: string; said: string[]; undoTo: number | null };
+export type Receipt = { title: string; said: string[]; summaries: string[]; undoTo: number | null };
+/** Ennam's question back about a fix (AI.md §7.5): the fix stays in the input for the answer. */
+export type Asked = { question: string; fix: Fix };
 
 const TRIES = ["Make the opening a question", "Shorter, by 20 seconds", "Simpler words"];
 export const RECEIPT_MS = 6000;
+
+/** When Ennam asks back: the question, and answer by voice or by typing (DESIGN.md §9). */
+function AskCard({ asked, onType, onDone }: { asked: Asked; onType: () => void; onDone: () => void }): React.ReactElement {
+  const start = useRecorder((r) => r.start);
+  const supported = useRecorder((r) => r.supported);
+  return (
+    <div className="ask" role="alert">
+      <p className="q"><span className="who ennam" style={{ marginRight: 8 }}><i />Ennam asks</span>{asked.question}</p>
+      <p className="said">About <q>{asked.fix.text.trim()}</q>. Add your answer to the change, then Apply.</p>
+      <div className="row">
+        {supported && <button type="button" className="btn sm primary" onClick={() => void start()}><Icon name="mic" size="sm" /> Answer by voice</button>}
+        <button type="button" className="btn sm" onClick={onType}><Icon name="pencil" size="sm" /> Type answer</button>
+        <button type="button" className="icon-btn" aria-label="Dismiss the question" style={{ width: 34, height: 34 }} onClick={onDone}><Icon name="x" size="sm" /></button>
+      </div>
+    </div>
+  );
+}
 
 /** The change notice: it goes by itself after a few seconds, unless the pointer or focus is on it. */
 function ReceiptCard({ receipt, onUndo, onDismiss }: { receipt: Receipt; onUndo: () => void; onDismiss: () => void }): React.ReactElement {
@@ -23,6 +43,7 @@ function ReceiptCard({ receipt, onUndo, onDismiss }: { receipt: Receipt; onUndo:
       <span className="rc-ic"><Icon name="check" size="sm" /></span>
       <div className="rc-body">
         <p className="rc-t">{receipt.title}</p>
+        {receipt.summaries.map((summary, i) => <p className="rc-said" key={`${i}-${summary}`}>{summary}</p>)}
         {receipt.said.map((said) => <p className="rc-said" key={said}>You said <q>{said}</q></p>)}
       </div>
       <div className="rc-act">
@@ -41,10 +62,12 @@ export const FixDock = forwardRef<HTMLInputElement, {
   working: string | null;
   error: string | null;
   receipt: Receipt | null;
+  asked: Asked | null;
+  onAskDone: () => void;
   onApply: () => void;
   onUndo: (version: number) => void;
   onDismiss: () => void;
-}>(function FixDock({ flow, fixes, onFixes, working, error, receipt, onApply, onUndo, onDismiss }, inputRef) {
+}>(function FixDock({ flow, fixes, onFixes, working, error, receipt, asked, onAskDone, onApply, onUndo, onDismiss }, inputRef) {
   const active = fixes.list[fixes.active];
   const parts = fixes.list.filter((f) => f.part !== null);
   const count = ready(fixes).length;
@@ -55,8 +78,15 @@ export const FixDock = forwardRef<HTMLInputElement, {
     <>
       {working && <div className="working"><span className="spin" />{working}</div>}
       {!working && error && <div className="alert" role="alert"><Icon name="info" size="sm" /><span>{error}</span></div>}
+      {!working && !error && asked && (
+        <AskCard asked={asked} onDone={onAskDone} onType={() => {
+          const box = inputRef && "current" in inputRef ? inputRef.current : null;
+          box?.focus();
+          box?.setSelectionRange(box.value.length, box.value.length);
+        }} />
+      )}
       {!working && !error && receipt && <ReceiptCard receipt={receipt} onUndo={() => receipt.undoTo !== null && onUndo(receipt.undoTo)} onDismiss={onDismiss} />}
-      {!working && !receipt && (
+      {!working && !receipt && !asked && (
         <div className="tries"><span className="faint" style={{ fontSize: 13, flex: "none" }}>Try saying</span>
           {TRIES.map((t) => <button type="button" className="chip" key={t} onClick={() => onFixes(setText(fixes, t))}>{t}</button>)}
         </div>

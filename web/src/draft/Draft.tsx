@@ -10,7 +10,7 @@ import { Icon } from "../ui/Icon";
 import { Sheet } from "../ui/Sheet";
 import { HearButton } from "../ui/HearButton";
 import { stopSpeaking } from "../ui/speak";
-import { FixDock, type Receipt } from "./FixDock";
+import { FixDock, type Asked, type Receipt } from "./FixDock";
 import { NO_FIXES, pickPart, ready, withoutApplied, type Fix, type Fixes } from "./fixes";
 import { LengthCard } from "./LengthCard";
 
@@ -50,6 +50,7 @@ export function Draft({ detail, onDuplicate }: { detail: SessionDetail & { lates
   const [fixes, setFixes] = useState<Fixes>(NO_FIXES);
   const [working, setWorking] = useState<string | null>(null);
   const [receipt, setReceipt] = useState<Receipt | null>(null);
+  const [asked, setAsked] = useState<Asked | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [versions, setVersions] = useState<Version[]>([]);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -66,18 +67,28 @@ export function Draft({ detail, onDuplicate }: { detail: SessionDetail & { lates
     return () => { live = false; };
   }, [talkId, readOnly, detail.latest_flow.id]);
 
-  /** Runs the fixes one by one (each a revise call), then one notice; Undo goes back to before the first. */
+  /**
+   * Runs the fixes one by one (each a revise call), then one notice; Undo goes back to before the first.
+   * If Ennam asks back, the run stops there: that fix stays in the dock with the question above it.
+   */
   const apply = async (list: Fix[]): Promise<void> => {
     if (!list.length || readOnly || working) return;
     const before = detail.latest_flow.version;
     const done: Fix[] = [];
+    const summaries: string[] = [];
     setError(null);
+    setAsked(null);
     try {
       for (const [n, fix] of list.entries()) {
         const segment = fix.part !== null ? flow.segments[fix.part] : undefined;
         setWorking(list.length > 1 ? `Ennam is changing the talk (${n + 1} of ${list.length})…` : "Ennam is changing the talk…");
-        await api.reviseTalk(talkId, segment ? { instruction: fix.text.trim(), segment_id: segment.id } : { instruction: fix.text.trim() });
+        const result = await api.reviseTalk(talkId, segment ? { instruction: fix.text.trim(), segment_id: segment.id } : { instruction: fix.text.trim() });
+        if ("ask" in result) {
+          setAsked({ question: result.ask, fix });
+          break;
+        }
         done.push(fix);
+        if (result.summary) summaries.push(result.summary);
       }
     } catch (e) {
       setError(e instanceof ApiClientError && e.code === "KEY_NOT_SET"
@@ -86,6 +97,13 @@ export function Draft({ detail, onDuplicate }: { detail: SessionDetail & { lates
     } finally {
       setWorking(null);
     }
+    // The fix that stopped the run (a question back or an error) becomes the one in the input.
+    const stopped = list[done.length];
+    setFixes((current) => {
+      const left = withoutApplied(current, done);
+      const at = stopped ? left.list.indexOf(stopped) : -1;
+      return at >= 0 ? { ...left, active: at } : left;
+    });
     if (!done.length) return;
     await useSessions.getState().openSession(talkId);
     const parts = done.flatMap((f) => (f.part !== null ? [`part ${f.part + 1}, ${flow.segments[f.part]?.title ?? ""}`] : []));
@@ -93,9 +111,9 @@ export function Draft({ detail, onDuplicate }: { detail: SessionDetail & { lates
     setReceipt({
       title: parts.length ? `Changed ${parts.join(" and ")}${whole ? ", and the whole talk" : ""}.` : "Ennam changed the talk.",
       said: done.map((f) => f.text.trim()),
+      summaries,
       undoTo: before,
     });
-    setFixes((current) => withoutApplied(current, done));
   };
 
   const undo = async (version: number): Promise<void> => {
@@ -142,6 +160,7 @@ export function Draft({ detail, onDuplicate }: { detail: SessionDetail & { lates
             ) : (
               <>
                 <FixDock ref={inputRef} flow={flow} fixes={fixes} onFixes={setFixes} working={working} error={error} receipt={receipt}
+                  asked={asked} onAskDone={() => setAsked(null)}
                   onApply={() => void apply(ready(fixes))} onUndo={(v) => void undo(v)} onDismiss={() => setReceipt(null)} />
               </>
             )}
