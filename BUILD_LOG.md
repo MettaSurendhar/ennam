@@ -982,6 +982,70 @@ I have attached the second Gemini API key, and I have provided the screenshot to
 - **Docs:** REHEARSAL §9; TODO ticked.
 - **Checked:** server typecheck ✓ · server tests 177 ✓ · web typecheck ✓ · web tests 163 ✓ · build ✓ · Playwright 48/48 ✓ (keyless server on 3100).
 - **Not checked by hand:** a saved database row with your own run, which needs your rehearsal on a drafted talk.
+- **Said:** "in the K6 fixes by voice and by hand, the fixes: since it is a voice app, it mostly requires voice to use as the input source. When clicking Fix and enabling voice, let's say we use the Shift key on the keyboard to click the Shift key for a longer time, and by clicking the Shift key, the user talks. It has to be typed on the input. After the user releases the Shift key, it has to be converted into text mode and typed on the input, right? On a phone, it is simpler: we can simply click the icon on top. On the laptop or other devices, it will be better if we have this option of clicking the Shift key and talking, which will be similar to Wispr Flow, where users click Caps Lock and talk. For the WP 28 AI fallback, for now, I won't be able to get the server's API key, so the live check won't be possible. We don't know what has to be done on WP 1 quick fixes and K2 Yennam understands fixes, so first, brief me on that part."
+
+- **Answered:** WP1, small fixes (the garbled "A−", SVG uploads refused, safe asset headers, security headers); K2, a new call that reads the brief and fills the profile chips, finds the terms, and asks up to 3 questions with answer cards. Hold-to-talk on left Shift only (holding the right Shift 8 s turns on Windows Filter Keys), and only when Shift is held alone, so capitals still type.
+- **Said:** "first, answer me whether we can merge whatever we did till now into the dev branch and then start working on these features, or whether it is better to start working on the incomplete things and then merge together on dev."
+- **Answered:** it's already merged (the merge above), and that's the better way: finished, tested work goes into `dev` now; each new piece gets its own branch from `dev` and merges when it's checked.
+
+### R3: short prompts missed in this log (Phase 2 session)
+These were sent but not logged when they came; they belong where noted:
+- **Said** (after the Phase 2 setup prompt, before "merge R3 UI mock to the dev"): "Continue from where you left off."
+- **Said** (after a session restart, while the revise core was being finished): "Continue from where you left off."
+- **Said** (after another session restart, once the revise core was committed): "Continue."
+
+### R3 K6 (part): hold left Shift to talk in the fix dock (`r3/k6-hold-to-talk`, from `dev`)
+- **Said:** "okay, but what I must say is there is a file called BUILD_LOG.md, which is supposed to have whatever prompts I use by this voice-to-text. I am giving a prompt using voice-to-text conversion using Wispr Flow, so I wanted to save those voice inputs in the chat as a log file. That's why I'm using build log. Now, is it possible to store whatever has been done in this chat in this session in the build log properly? I'm doing that for the other session, but missed it for this session. As you mentioned, you can start working on the things."
+- **Found:** this session's prompts were logged as they came, in this worktree's BUILD_LOG.md (now in `dev`); the main checkout is on B's `r3/report-string`, which doesn't have `dev` yet, so its copy of the log doesn't show them. Three short prompts were missing; added above.
+- **Changed:**
+  - `draft/holdToTalk.ts`: left Shift held alone for 0.4 s starts recording; release stops it; any other key first cancels (Shift for capitals still types); right Shift and Ctrl/Alt/Meta+Shift are ignored; losing window focus stops it.
+  - `draft/VoiceInput.tsx` listens while the dock is on screen and drives the same recorder as the mic, so the words land in the active fix; the mic's title and a hint under the input say "Hold left Shift and talk; let go to write it down" (hidden on touch screens). DESIGN.md §9.
+- **Tests:** `holdToTalk.test.ts` (4); Playwright: Shift with a letter types a capital, holding Shift shows Stop, letting go writes the words in the box.
+- **Found while testing:** the shared `qa/fakeSpeech.ts` sends results without `resultIndex` (real browsers send it), so the dock's mic can't be tested with it; the new test has its own small fake. The helper is used by the rehearsal tests, so it's left as is.
+- **Checked:** web typecheck ✓ · web tests 106 ✓ · build ✓ · Playwright 47/47 ✓. Needs a person: a real microphone on the laptop (:5317).
+
+### R3 K6 (part): word diff, hand edits and "Looks good" (`r3/k6-hand-edits`, from `r3/k6-hold-to-talk`)
+- **Said:** "okay, now let's start with whatever is pending, you mentioned."
+- **Changed:**
+  - **Hand edits** (`lib/flowEdits.ts`, `PUT /segments/:segmentId`): the speaker's words (1–150 words, marks that parse) replace the part, tagged `edited_by_user`; a flag on the part stays only while its quoted words are still there; saved as a version made by the user, so Undo works. In the Draft, clicking a part's words or its Edit tool opens `draft/EditPart.tsx` (a textarea with the marks; Save, Cancel, Escape). The tag reads "Edited by you" (DESIGN.md's copy; it said "Your words").
+  - **"Looks good"** (`POST /flags/dismiss`): removes that flag, as a user version. Under each flag, "Looks good" and "Fix it"; the check sheet's "It's right" is now "Looks good" and really removes it.
+  - **Inserted words** (`draft/wordDiff.ts`): after a fix, the words Ennam added to each changed part (longest common run of spoken words; marks and punctuation ignored) get the mock's `mark.ins`: an indigo underline and a band that fades over 5 s.
+  - ARCHITECTURE.md's API table: `POST /flags/dismiss`.
+- **Tests:** `flowEdits.test.ts` (4), `routes/ownChanges.test.ts` (3: an edit survives a reload; broken marks and samples refused; Looks good), `wordDiff.test.ts` (3); Playwright `own-changes.spec.ts` (4: edit and reload, click-to-edit and Escape, Looks good, inserted words marked after a fix).
+- **Checked:** server typecheck ✓ · server tests 160 ✓ · web typecheck ✓ · web tests 109 ✓ · build ✓ · Playwright 51/51 ✓. K6's done-when: one-part fix byte for byte (unit) ✓, "Which part should I change?" ✓, Undo ✓, a question back ✓, a hand edit survives a reload ✓.
+
+- **Said** (with screenshots of three "Undone" notices and the Changes list showing Versions 1–5, all "Drafted by Ennam", and of the Flow view): "undo is not working, it seems, and the version mentioned at the bottom is not proper. It's not synced with whatever the draft is, so fix that. It seems that for the draft and draft versioning, storage, and the questions asked, everything has to be stored properly. The database has to be saved in the proper structure. Because whenever it is being opened in some other browser or some other device, it has to show it as it is, properly. Draft and Flow: There is an option to hear it or talk it loud, where the browser voice will talk the content, but how it's supposed to work is in the dev branch for the report. On the report, there is an option to play a model, which uses Gemini, and a backup as the browser text-to-voice. It actually uses Gemini for the voice so that the Gemini voice gives a proper human-sounding voice. I want you to use that for both the Draft and Flow text-to-voice."
+
+### R3 K6 (part): Undo that steps back, a Changes list that says what changed, and the Gemini voice on Draft and Flow (`r3/k6-hand-edits`)
+- **Said:** see the message above (Undo, versions, storage, Gemini voice).
+- **Found:**
+  - **Undo:** the versions came oldest first, but the panel read them as newest first: its Undo always restored Version 2, and the list showed Versions 1–5, never the latest.
+  - **`dev` had moved:** B's rehearsal and report work was merged in, including the report's Gemini voice (`/api/tts/line`). Merged `dev` into this branch; the three conflicts (BUILD_LOG, TODO, extras.css) were appends on both sides, both kept.
+- **Changed:**
+  - **Versions:** `flow_versions.label` and `.restored_from` (idempotent migration). Every new version says what it changed: "Drafted by Ennam", a fix's summary, "You edited part N", "You checked a flag in part N", "Back to version N". Older versions get a fix's summary from its message.
+  - **Undo** (`POST /undo`, `undoTarget` in `db/repo/flows.ts`): back one step from the version on screen, as a new version; pressing it again keeps going back; 409 when there's nothing earlier. The panel lists the newest five first, the current one marked, and shows Undo only when it can go back. The change notice's Undo still goes back to before its batch of fixes.
+  - **Hear on the Draft and Flow** (`ui/speak.ts`, `ui/voiceLines.ts`): Gemini's model voice, as on the report: the part's marks read (stress in capitals, slow phrases, pauses as Gemini's tags), split into lines of at most 380 characters (the route takes 400), each line fetched while the one before plays; "Loading" until the first arrives. The browser's voice reads the rest when there's no key (for good) or Gemini fails (for a minute). Pause, Resume and Stop as before.
+  - Docs: ARCHITECTURE.md (the columns, `POST /undo`, versions), DESIGN.md (Hear).
+- **Tests:** `routes/ownChanges.test.ts` +1 (Undo twice, then 409; every label); `voiceLines.test.ts` (3); Playwright: Undo in Changes steps back twice, newest first.
+- **Checked:** server typecheck ✓ · server tests 179 ✓ · web typecheck ✓ · web tests 171 ✓ · build ✓ · Playwright 54/54 ✓. Live: one line through `/api/tts/line` on the developer's server: 200, WAV, 7.6 s.
+- **Not done, needs the developer:** opening a talk in another browser or device. Talks belong to the browser that made them (its `X-Client-Id`), since Ennam has no accounts.
+
+### R3: use your talks on another device (`r3/k6-device-link`, from `r3/k6-hand-edits`)
+- **Said:** "okay, then you can continue with your recommendation, that is, the quick link option. Once this is done, we can merge with the dev branch and make sure it's not conflicting with the dev branch."
+- **Changed:**
+  - `lib/deviceLink.ts`: the link (`#/link/<key>`), the key's shape (letters, digits and dashes, 8–64), and switching keys, keeping the browser's own so it can go back.
+  - `shell/DeviceLink.tsx`: the header's link icon (and the phone menu) opens "Use on another device": the link, Copy link, and "Anyone with this link can open your talks. Send it only to yourself."; after a switch, "Back to this browser's own talks". The link's page asks "Show the talks from your other device here?" before switching; a link that isn't a key goes home.
+  - No server change: the server already keeps every talk, version, brief, profile and material under the key. ARCHITECTURE.md ("Whose talks"), DESIGN.md.
+- **Tests:** `deviceLink.test.ts` (2); Playwright `device-link.spec.ts` (2: a talk made on the "laptop" isn't on the "phone", opens there after the link, and the phone can go back; a bad link goes home).
+
+### R3 merge: K6 and "Use on another device" into `dev`
+- **Before:** `dev` had moved again (B's K5 server part and on-device listening). Merged `dev` into `r3/k6-device-link`; three conflicts, all additions on both sides (a migration column each, TODO's Now line, this log), both kept.
+- **Checked on the merged code:** server typecheck ✓ · server tests 185 ✓ · web typecheck ✓ · web tests 175 ✓ · build ✓ · Playwright 56/56 ✓ · Docker with no `.env` (on its own port): main page, both demos, `KEY_NOT_SET` on a keyless fix, a hand edit and Undo ✓.
+- **Merged** `r3/k6-device-link` into `dev` with `--no-ff`: it holds `r3/k6-hold-to-talk` and `r3/k6-hand-edits` too, so one merge brings all three packages and the conflicts stay resolved once.
+- **Still needs the developer:** hold left Shift to talk with a real microphone.
+- **Found at the merge:** `dev` is checked out in the main folder, which had 7 uncommitted lines in `BUILD_LOG.md` from the other session; asked before touching them.
+- **Said:** "proceed."
+- **Done:** committed those lines as they were ("R3: log the developer's prompt") in the main folder, then merged `r3/k6-device-link` into `dev` with `--no-ff`.
 
 ### R3: sharing across devices (asked, not started)
 - **Said:** "I want to confirm one thing: when it is being shared and opened on another device, it is able to see the content. Now it is required to store the content, the report, and everything which is being worked on for phase 2. Once phase 2 is done and merged with dev, you can start working on that.

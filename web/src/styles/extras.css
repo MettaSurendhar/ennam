@@ -141,3 +141,11 @@
 .vl.model .vl-tag { color: var(--ennam-ink); }
 .vl-empty { margin: 14px 0 0; font-size: 13px; color: var(--ink-3); }
 @media (max-width: 640px) { .vl { grid-template-columns: 1fr; gap: 4px; } .vl > .btn { margin-top: 0; } }
+
+/* Hold left Shift to talk: a keyboard hint, hidden on touch screens. */
+.hold-hint{margin:0;font-size:12px;color:var(--ink-3);text-align:center}
+.hold-hint kbd{font:inherit;font-weight:700;padding:1px 6px;border:1px solid var(--line);border-radius:6px;background:var(--surface-1)}
+@media (pointer: coarse){.hold-hint{display:none}}
+
+/* "Looks good" and "Fix it" under a flag (K6). */
+.flag-acts{display:flex;gap:6px;justify-content:flex-end;margin-top:4px}

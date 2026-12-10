@@ -5,7 +5,7 @@
 - **Claude:** read this file and the last `BUILD_LOG.md` entry at the start of every session. Tick an item only when its "Done when" in ROUND3.md passes. Lines starting **You:** need the developer, so ask them; don't tick those yourself.
 - **Legend:** `[ ]` not started · `[~]` in progress · `[x]` done · `[-]` cut, moved after the finale
 
-**Now:** Phase 2 so far is merged into `dev` (11 Dec): K3, K1, the K6 dock and revise core, WP2's fallback chain and Files, each package with `--no-ff`. The rehearsal and report trials (B's Phase 1 branches, `r3/stt-groq` through `r3/report-string`) are merged into `dev` too (11 Dec). Listening is hybrid: the browser's recogniser drives the stage, and Deepgram's careful pass on the recording feeds the report. The report has part rows, each line as a string beside the model's (Gemini, keys in turn), and practice reports to go back to. On-device listening is the default where Chrome has the language, and K5's server part is built: runs on your own talks are saved through the API, and the demo shows its sample runs (52, then 74). Open: the rest of K6 (word diff, hand edits, "Looks good" on flags), WP1, K2, WP2's live check with a Cerebras key, the eval's human rating, and the real-mic tests on a phone, with a blocked mic and in a noisy room.
+**Now:** Phase 2 so far is in `dev` (11 Dec): K3, K1, K6 (the dock and revise core, hold left Shift to talk, hand edits, the word diff, "Looks good", Undo that steps back with labelled versions, the Gemini voice on Draft and Flow), WP2's fallback chain, Files, and "Use on another device". B's work is in `dev` too: hybrid listening (on-device by default where Chrome has the language, Deepgram's careful pass for the report), the report with part rows and each line as a string beside Gemini's model voice, and K5's server part (runs saved through the API, the demo's sample runs, 52 then 74). Open: WP1, K2, WP2's live check with a Cerebras key, the eval's human rating, hold-to-talk with a real microphone, and the real-mic tests on a phone, with a blocked mic and in a noisy room.
 **Blocker:** the organisers haven't confirmed that work before the finale is allowed. Until they do, everything goes to `dev` (one `r3/<id>-<slug>` branch per package), and `main` stays as Round 2.
 
 ---
@@ -71,10 +71,12 @@
   - [x] The eval on gpt-oss-20b and gpt-oss-120b, then the prompt's part targets, code-tidied marks and strict JSON: 120b meets the automatic pass bar (schema 6/6, length 5/6, must-say 6/6, twice)
   - [ ] You: rate the talks in `server/eval/out/` (Faithful and Fits ≥ 4.0), and set `LLM_MODEL=openai/gpt-oss-120b` in your `.env`
   - [ ] You: switch Style between Technical and Business on a real draft, and see the jargon change
-- [~] **K6. Fixes by voice and by hand** (on `r3/k6-fix-dock`: the dock (voice, several parts at once, a notice that goes, play and pause) and the revise core (AI.md §6.2 prompt, strict JSON, scope guard, no-change retry, ask-back card); left: word diff, hand edits, "Looks good" on flags)
-  - [ ] `prompts/revise.ts`, envelope parsing, `resolveTargets`, the scope guard, `{ ask }`
-  - [ ] `FixDock`, `wordDiff`, the change notice with Undo, the ask-back card
-  - [ ] Hand edits through `PUT /segments/:segmentId`, "Edited by you", "Looks good" on flags
+- [x] **K6. Fixes by voice and by hand** (dock and revise core in `dev`; hold-to-talk on `r3/k6-hold-to-talk`, hand edits on `r3/k6-hand-edits`, waiting for the developer's check with a real microphone)
+  - [x] `prompts/revise.ts`, envelope parsing, `resolveTargets`, the scope guard, `{ ask }`
+  - [x] `FixDock`, `wordDiff`, the change notice with Undo, the ask-back card
+  - [x] Hand edits through `PUT /segments/:segmentId`, "Edited by you", "Looks good" on flags (`POST /flags/dismiss`)
+  - [x] Hold left Shift to talk in the dock
+  - [ ] You: try hold-to-talk with a real microphone on :5317
   - [x] The byte-for-byte test for one-part fixes (`llm/fix.test.ts`)
 - [ ] **WP1. Quick fixes:** the garbled "A−", no SVG uploads, asset headers, security headers, with tests
 - [~] **WP2. AI fallback:** `chain.ts`, `ProviderError`, `PROVIDER_BUSY`, `fallbackConfigured`, the shared rate limit, the new variables, with tests (built on `r3/k6-fix-dock`, with Cerebras as the planned fallback; left: the live check with a real fallback key)

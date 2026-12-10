@@ -8,8 +8,11 @@ export class ApiClientError extends Error {
   }
 }
 
-function clientId(): string {
-  const key = "ennam-client-id";
+export const CLIENT_KEY = "ennam-client-id";
+
+/** This browser's key to its talks (Ennam has no accounts): sent as X-Client-Id with every request. */
+export function clientId(): string {
+  const key = CLIENT_KEY;
   let id = localStorage.getItem(key);
   if (!id) {
     id = crypto.randomUUID();
@@ -182,6 +185,20 @@ export const api = {
       method: "POST",
       body: JSON.stringify(input),
     }),
+  /** A hand edit of one part (K6): saved as a version made by the user, tagged "Edited by you". */
+  editPart: (sessionId: string, segmentId: string, text: string) =>
+    request<{ version: unknown; flow: unknown }>(`/api/sessions/${sessionId}/segments/${segmentId}`, {
+      method: "PUT",
+      body: JSON.stringify({ text }),
+    }),
+  /** "Looks good" on a flag (K6): removes it, as a version made by the user. */
+  dismissFlag: (sessionId: string, flag: { segment_id: string; note: string }) =>
+    request<{ version: unknown; flow: unknown }>(`/api/sessions/${sessionId}/flags/dismiss`, {
+      method: "POST",
+      body: JSON.stringify(flag),
+    }),
+  /** Undo (K6): back one step from the version on screen, as a new version. */
+  undo: (sessionId: string) => request<unknown>(`/api/sessions/${sessionId}/undo`, { method: "POST" }),
   listVersions: (sessionId: string) =>
     request<unknown[]>(`/api/sessions/${sessionId}/versions`),
   restoreVersion: (sessionId: string, version: number) =>

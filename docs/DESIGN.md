@@ -98,9 +98,12 @@ The mark is a kolam loop drawn around two dots: two thoughts joined into one lin
 | **Prepare** | `Prepare`: You (Speak or Type, with the real recorder) and Ennam (what to include, the length, Draft my talk) | Always |
 | **Draft** | `Draft`: the parts as knots on a thread, role tags, must-say terms underlined, flags; the panel (length, must-say ticks, to confirm, changes); the dock (typed changes, one part or the whole talk) | The talk is drafted |
 | **Flow** | `Flow`: the talk as a score, Full script or Key words, the "i" legend, Hear, Start rehearsal | The talk is drafted |
+
+**Hear** (Draft and Flow parts, "Hear the whole talk"): the report's model voice, Gemini TTS through `/api/tts/line`, reading the marks (stress in capitals, slow phrases, pauses), line by line with the next line fetched while one plays; "Loading" until the first line arrives (a few seconds). The browser's voice reads instead when there's no Gemini key or Gemini is busy. Hear, Pause, Resume, Stop.
 | **Rehearse** | `Rehearse`: the stage (§6) | The talk is drafted |
 | **Report** | `Report` (§7) | After a run |
 
+- **Use on another device** (a link icon in the header, and in the phone menu): a sheet with a link to this browser's talks, Copy link, and "Anyone with this link can open your talks." Opening the link on another device asks "Show the talks from your other device here?" before it switches; the sheet then offers "Back to this browser's own talks".
 - **Files** opens from the talk header; it isn't a step. It shows the talk's material (the same block as Prepare) and its slides, each slide paired with a part, and "Back to {step}" returns to the step it was opened from (pressing Files again does too). While it's open, the steps thread shows that step as the current one. Each block says what it's for: Material is what Ennam reads to write the talk; Slides are what you show.
 - **Still to come, shown as the mock's empty state, never as a button that does nothing:** Material (K1), "What Ennam understood" and Ennam asks (K2), Fix by voice and hand edits (K6). After the finale: Questions, Memory, own script.
 - The guided tour's targets: `record-talk` (the Tap card), `draft-step`, `slides-tab`, `rehearse-tab`, `rehearse-play`.
@@ -213,6 +216,7 @@ Shown in the Rehearse tab's **Flow** state (K8), and, more lightly, in Draft.
 
 **The fix dock** (K6) is a sticky, frosted tray at the bottom of the Draft tab:
 - a marigold mic button: it uses the existing recorder; Wispr Flow dictation also works straight into the input
+- **hold left Shift to talk** (keyboards): held alone for 0.4 s it starts the same recorder, and letting go writes what was said into the input. Left only, because holding the right Shift for 8 s turns on Windows Filter Keys; Shift with another key is typing, so nothing records. A hint under the input says so; it's hidden on touch screens.
 - an input with the placeholder "Say or type a change. Any language works."
 - an "Apply" button, and above it a row of **Try saying** chips: "Make the opening a question", "Shorter, by 20 seconds", "Simpler words"
 - a **part picker** chip: "Whole talk" or one part. Tapping a part's "Fix" tool sets it.

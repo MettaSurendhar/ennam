@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import type { Flow as FlowData } from "../api/types";
 import { LengthCard } from "../draft/LengthCard";
-import { estSecs, pad2, plainText, roleLabel } from "../talk/model";
+import { estSecs, pad2, roleLabel } from "../talk/model";
 import { Icon } from "../ui/Icon";
 import { HearButton } from "../ui/HearButton";
 import { stopSpeaking } from "../ui/speak";
@@ -16,7 +16,7 @@ export function Flow({ talkId, flow }: { talkId: string; flow: FlowData }): Reac
   const [legend, setLegend] = useState(false);
   useEffect(() => stopSpeaking, []);
   const rehearse = (part?: string) => navigate(`/talk/${talkId}/rehearse${part ? `?part=${part}` : ""}`);
-  const allText = flow.segments.map((s) => plainText(s.text)).join(" ");
+  const allText = flow.segments.map((s) => s.text).join(" ");
 
   return (
     <div className="split">
@@ -45,7 +45,7 @@ export function Flow({ talkId, flow }: { talkId: string; flow: FlowData }): Reac
                     <h3>{segment.title}</h3>
                     <span className="pt">~{estSecs(segment.text)}s</span>
                     <span className="ptools always">
-                      <HearButton id={`flow-${segment.id}`} text={plainText(segment.text)} what={`part ${i + 1}`} />
+                      <HearButton id={`flow-${segment.id}`} text={segment.text} what={`part ${i + 1}`} />
                       <button type="button" className="tbtn you" title="Rehearse this part" onClick={() => rehearse(segment.id)}><Icon name="mic" size="sm" /><span className="only-d">Rehearse</span></button>
                     </span>
                   </header>

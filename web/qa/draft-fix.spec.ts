@@ -141,3 +141,36 @@ test("when the AI is busy, the dock says so and Try again sends the fix again", 
   await expect(dock.getByRole("status")).toContainText("Simpler words throughout.");
   expect(calls).toBe(2);
 });
+
+test("holding left Shift records the change, and letting go writes it in the box", async ({ page }) => {
+  // A silent microphone, and speech recognition that hears one line, with resultIndex as browsers send it.
+  await page.addInitScript(() => {
+    navigator.mediaDevices.getUserMedia = async () => new AudioContext().createMediaStreamDestination().stream;
+    class Heard {
+      continuous = false; interimResults = false; lang = "";
+      onresult: ((e: unknown) => void) | null = null; onerror: (() => void) | null = null; onend: (() => void) | null = null;
+      start() {
+        setTimeout(() => this.onresult?.({ resultIndex: 0, results: [Object.assign([{ transcript: "make the opening a question", confidence: 0.9 }], { isFinal: true })] }), 100);
+      }
+      stop() { setTimeout(() => this.onend?.(), 50); }
+      abort() { this.stop(); }
+    }
+    Object.assign(window, { SpeechRecognition: Heard, webkitSpeechRecognition: Heard });
+  });
+  await ownTalk(page);
+  const dock = page.getByRole("region", { name: "Change the talk" });
+  const box = dock.getByRole("textbox", { name: "Change the talk" });
+  await expect(dock.getByText("Hold left Shift and talk")).toBeVisible();
+
+  await box.focus();
+  await page.keyboard.type("A");
+  await expect(box).toHaveValue("A");
+  await box.fill("");
+
+  await page.keyboard.down("ShiftLeft");
+  await expect(dock.getByRole("button", { name: /^Stop/ })).toBeVisible();
+  await page.waitForTimeout(600);
+  await page.keyboard.up("ShiftLeft");
+  await expect(box).toHaveValue("make the opening a question");
+  await expect(dock.getByRole("button", { name: "Say the change" })).toBeVisible();
+});

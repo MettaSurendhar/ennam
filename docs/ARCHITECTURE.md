@@ -121,6 +121,8 @@ server/eval/golden-briefs.json · server/scripts/eval-draft.ts                  
 
 ## 4. Data
 
+**Whose talks:** there are no accounts. Each browser makes a random key, kept in `localStorage` and sent as `X-Client-Id`, and the server returns only that key's talks. "Use on another device" (`web/src/lib/deviceLink.ts`) is a link, `#/link/<key>`, that makes another browser use the same key, after it asks; the browser's own key is kept so it can switch back.
+
 **Tables today:** `sessions`, `messages`, `flow_versions`, `assets`, `segment_assets`, `rehearsals`. See `server/src/db/schema.sql`.
 
 **Round 3 changes.** Migrations are idempotent: check `PRAGMA table_info` before `ALTER`, and new tables use `IF NOT EXISTS`.
@@ -130,6 +132,7 @@ server/eval/golden-briefs.json · server/scripts/eval-draft.ts                  
 | `rehearsals.metrics_json TEXT` | K5 | `RehearsalMetricsV2` ([REHEARSAL.md §9](./REHEARSAL.md#9-saving-runs)); numbers and script text only |
 | `sessions.profile_json TEXT` | K3 | `TalkProfile` ([AI.md §3](./AI.md#3-the-talk-profile)) |
 | `materials` table | K1 | Below |
+| `flow_versions.label TEXT`, `flow_versions.restored_from INTEGER` | K6 | What each version changed ("Drafted by Ennam", a fix's summary, "You edited part 2", "Back to version 3"), and the version a restore brought back, so Undo steps back from the version on screen |
 | Flow JSON v2 | K3 | Optional `role`, `key_terms`, `edited_by_user`, `flags[].quote`, `key_terms` on the talk ([AI.md §4](./AI.md#4-the-talk-format-flow-schema-v2)); no column change |
 | Transcript message `meta_json` | K3 | Adds `language` (`ta` or `en`), `key_terms` and `answers` |
 
@@ -164,6 +167,9 @@ Errors always look like `{ "error": { "code", "message" } }`. Every input is val
 | `POST /api/sessions/:id/generate` | `{ transcript, target_seconds?, profile?, key_terms?, answers?, language? }` | `{ version, flow, message, checks, provider? }` | **Changed** (K3) |
 | `POST /api/sessions/:id/revise` | `{ instruction, segment_id? }` | `{ version, flow, message, summary, changed_segment_ids, checks }` or `{ ask }` | **Changed** (K6) |
 | `PUT /api/sessions/:id/segments/:segmentId` | `{ text }`, 1–150 words, valid marks | `{ version, flow }` (`created_by: "user"`, `edited_by_user: true`) | **New** (K6) |
+| `POST /api/sessions/:id/undo` | n/a | The new version (a restore of the one before the version on screen); 409 when there's nothing earlier | **New** (K6) |
+| `GET /api/sessions/:id/versions` | n/a | Adds `label` and `restored_from` | **Changed** (K6) |
+| `POST /api/sessions/:id/flags/dismiss` | `{ segment_id, note }` | `{ version, flow }` without that flag (`created_by: "user"`) | **New** (K6, "Looks good") |
 | `POST /api/sessions/:id/rehearsals` | `{ version_id, wpm 0–400, duration_ms, target_ms, per_segment (may be []), metrics? }` | The row, with `metrics` | **Changed** (K5) |
 | `GET /api/sessions/:id` | n/a | Adds `last_rehearsals[].metrics`, `profile`, `materials[]` (`id`, `name`, `kind`, `words`) | **Changed** (K5, K3, K1) |
 | `POST /api/sessions/:id/understand` | `{ brief }` | `{ summary, profile, key_terms, questions }` | **New** (K2) |
