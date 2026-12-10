@@ -20,7 +20,25 @@ export type DraftPromptValues = {
   maxSentences: number;
   partWords: number;
   partSentences: number;
+  formRule: string;
+  closeRule: string;
+  lengthRule: string;
+  lengthCheck: string;
 };
+
+/** The length rule and its self-check: with few facts in the sources, facts come before length (AI.md §6.1). */
+export function lengthRules(v: { parts: number; targetWords: number; partWords: number }, thinSources: boolean): { rule: string; check: string } {
+  if (thinSources) {
+    return {
+      rule: "The sources give few facts. Facts come before length: write only what they support, even if the talk is shorter, and ask for what is missing in \"questions\". Never invent a name, employer, project, number or result to fill the time.",
+      check: "Nothing in the talk goes beyond the sources, even if the talk is short.",
+    };
+  }
+  return {
+    rule: `${v.parts} parts at these lengths make the whole talk about ${v.targetWords} words. A talk that is too short fails, just like one that is too long. Reach the length by saying more about what the sources give (how it works, what happened, why it matters to this audience), never by adding facts.`,
+    check: `The talk is about ${v.targetWords} words: ${v.parts} parts, the middle ones about ${v.partWords} words each.`,
+  };
+}
 
 const MUST_SAY_GIVEN = "MUST_SAY in the user message lists terms this audience listens for. Use each at least once, exactly as written.";
 const MUST_SAY_NONE = "None given. Choose up to 6 terms from the sources that this audience will listen for.";
@@ -45,7 +63,8 @@ ${v.hookRule}
 ## Structure
 Write ${v.parts} parts. Use these roles, in this order: ${v.structure}.
 For a longer talk, split a middle role into more parts with the same role (for example two "how" parts). If the sources have nothing for a middle role, merge or drop it. Never pad.
-Each part flows into the next. The hook earns attention in its first sentence. The close says what to remember or do, then thanks the audience.
+${v.formRule}
+Each part flows into the next. The first part earns attention in its first sentence. ${v.closeRule}
 
 ## Facts: the most important rule
 1. Use only facts, numbers, names, tools and claims that appear in BRIEF, ANSWERS or MATERIAL. Never invent results, numbers, names, tools, dates, quotes or examples presented as real.
@@ -77,8 +96,7 @@ List the terms each part uses in that part's "key_terms", and all of them in the
 
 ## Length
 Hook and close: 8 to 30 words each. Every other part: about ${v.partWords} words in ${v.partSentences} sentences, never more than ${v.maxPartWords} words or ${v.maxSentences} sentences.
-${v.parts} parts at these lengths make the whole talk about ${v.targetWords} words. A talk that is too short fails, just like one that is too long.
-Reach the length by saying more about what the sources give (how it works, what happened, why it matters to this audience), never by adding facts.
+${v.lengthRule}
 
 ## Output
 JSON only, in exactly the shape given. Segment ids s1, s2, … in order. "kind" is "opening" for the hook, "closing" for the close, "point" for the rest. "role" is one of: hook, story, problem, solution, how, proof, impact, point, next, ask, close. "title" is 1 to 4 words. "slide_hint" is a slide number only if the speaker mentions one; otherwise null.
@@ -91,7 +109,7 @@ Bad part: "We tested it in five colleges and cut waiting time by 80 percent." Th
 ## Check before you answer
 - Every number and name in the talk appears in the sources.
 - Every must-say term is used.
-- The talk is about ${v.targetWords} words: ${v.parts} parts, the middle ones about ${v.partWords} words each.
+- ${v.lengthCheck}
 - The marks follow the limits.`;
 }
 

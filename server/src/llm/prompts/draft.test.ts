@@ -29,6 +29,10 @@ const values: DraftPromptValues = {
   maxSentences: placeholder("maxSentences"),
   partWords: placeholder("partWords"),
   partSentences: placeholder("partSentences"),
+  formRule: "{form rule}",
+  closeRule: "{close rule}",
+  lengthRule: "{length rule}",
+  lengthCheck: "{length check}",
 };
 
 describe("the Draft prompt", () => {

@@ -111,6 +111,38 @@ export const HOOK_RULES: Record<HookStyle, string> = {
   auto: "Choose the opening that fits the sources best: a question, a short moment from the brief, or the most striking fact.",
 };
 
+/**
+ * What kind of speaking each talk type is (K3, after the manual test): its form, how it opens when the
+ * type needs a particular opening, and how it ends. An interview answer is not a presentation.
+ */
+export const FORMS: Record<TalkType, { form: string; opening?: string; close: string }> = {
+  seminar: {
+    form: "This is a short teaching talk to a group: make one idea clear, step by step.",
+    close: "The close says what to remember, then thanks the audience.",
+  },
+  project_review: {
+    form: "This is a review in front of evaluators: the problem, what was built, how it works and the evidence, said plainly so they can question it.",
+    close: "The close states the result and what comes next, then thanks the panel.",
+  },
+  interview_about_me: {
+    form: "This is a spoken answer to an interviewer's question, not a presentation. Speak in the first person, as in a conversation: who you are now, what you did, what it shows, and why it fits this role. No question to the listener, no greeting, no \"thank you\".",
+    opening: "Open with who you are now, in one plain sentence.",
+    close: "End on why you fit this role, in one sentence.",
+  },
+  team_update: {
+    form: "This is a status update to colleagues: what is done, what is blocked, and what you need. No storytelling.",
+    close: "End with what you need from them and by when, if the sources say so.",
+  },
+  client_talk: {
+    form: "This is a talk to decision makers: lead with what it means for them, then the evidence, then the decision you want.",
+    close: "End with the decision or next step you are asking for, then thank them.",
+  },
+  other: {
+    form: "This is a short talk to this audience.",
+    close: "The close says what to remember or do, then thanks the audience.",
+  },
+};
+
 export type Budget = {
   targetWords: number;
   minWords: number;

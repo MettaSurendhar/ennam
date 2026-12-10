@@ -6,7 +6,7 @@ import { sentencesOf } from "./validate.js";
 
 // Code checks after a Draft call (docs/AI.md §7.2–7.4). Pure functions.
 
-export type DraftChecks = { words: number; target_words: number; missing_terms: string[]; unverified_numbers: string[] };
+export type DraftChecks = { words: number; target_words: number; missing_terms: string[]; unverified_numbers: string[]; unverified_names: string[] };
 
 const plainWords = (text: string): number => stripMarkup(text).split(/\s+/).filter(Boolean).length;
 
@@ -125,4 +125,62 @@ export function numberGuard(flow: Flow, sources: readonly string[]): { flow: Flo
     }
   }
   return { flow: { ...flow, flags: flags.slice(0, 20) }, unverified };
+}
+
+// Name guard (K3, after the manual test): names in the talk that the sources don't have become flags,
+// as numbers do. "XYZ Corp" and "ABC Ltd" were invented for a brief that named no employer.
+const NOT_NAMES = new Set(["I", "I'm", "I've", "I'll", "I'd", "OK", "Okay"]);
+const squash = (text: string): string => text.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+
+function nameLike(token: string, first: boolean): boolean {
+  if (!token || NOT_NAMES.has(token)) return false;
+  if (/^[A-Z0-9]{2,}$/.test(token) && /[A-Z]/.test(token)) return true; // XYZ, HOD, Q4
+  if (/[a-z][A-Z]|\.[a-z]/.test(token) && /[a-z]/i.test(token)) return true; // MongoDB, Node.js, iPhone
+  return !first && /^[A-Z][a-z]/.test(token);
+}
+
+/** Name-like runs of words in a text, with the sentence each is in. */
+export function namesIn(text: string): { name: string; sentence: string }[] {
+  const found: { name: string; sentence: string }[] = [];
+  for (const sentence of sentencesOf(text)) {
+    let run: string[] = [];
+    const flush = () => { if (run.length) found.push({ name: run.join(" "), sentence }); run = []; };
+    sentence.split(/\s+/).forEach((raw, i) => {
+      const token = raw.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "").replace(/['’]s$/, "");
+      if (nameLike(token, i === 0)) run.push(token);
+      else flush();
+      if (/[,;:]$/.test(raw)) flush();
+    });
+    flush();
+  }
+  return found;
+}
+
+/** A name is supported when its squashed form, or each of its words, is in the squashed sources. */
+function nameSupported(name: string, sources: string): boolean {
+  if (sources.includes(squash(name))) return true;
+  const words = name.split(" ").map(squash).filter((w) => w.length > 1);
+  return words.length > 0 && words.every((w) => sources.includes(w));
+}
+
+export function nameGuard(flow: Flow, sources: readonly string[]): { flow: Flow; unverified: string[] } {
+  const known = squash(sources.join(" "));
+  const flags = [...flow.flags];
+  const unverified: string[] = [];
+  for (const segment of flow.segments) {
+    for (const { name, sentence } of namesIn(stripMarkup(segment.text))) {
+      if (nameSupported(name, known) || unverified.includes(name)) continue;
+      unverified.push(name);
+      if (flags.some((f) => f.segment_id === segment.id && f.quote && squash(f.quote).includes(squash(name)))) continue;
+      flags.push({ segment_id: segment.id, note: `Check this name: I couldn't find ${name} in what you told me.`, quote: sentence.slice(0, 200) });
+    }
+  }
+  return { flow: { ...flow, flags: flags.slice(0, 20) }, unverified };
+}
+
+/** How many facts the sources hold: numbers (other than 1), names and the user's must-say terms. */
+export function factCount(sources: readonly string[], keyTerms: readonly string[]): number {
+  const numbers = sources.flatMap((s) => numbersIn(s, { sourceWords: true })).filter((n) => Number(n.value) !== 1);
+  const names = sources.flatMap((s) => namesIn(s));
+  return new Set([...numbers.map((n) => n.value), ...names.map((n) => squash(n.name)), ...keyTerms.map(squash)]).size;
 }

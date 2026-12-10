@@ -64,7 +64,7 @@ describe("runDraft", () => {
     const result = await runDraft(provider, input);
     expect(provider.calls).toHaveLength(1);
     expect(result.attempts).toBe(1);
-    expect(result.checks).toEqual({ words: result.checks.words, target_words: 130, missing_terms: [], unverified_numbers: [] });
+    expect(result.checks).toEqual({ words: result.checks.words, target_words: 130, missing_terms: [], unverified_numbers: [], unverified_names: [] });
     expect(result.checks.words).toBeGreaterThanOrEqual(111);
     expect(result.flow.key_terms).toEqual(["QR code", "60 students"]);
   });
@@ -112,5 +112,16 @@ describe("runDraft", () => {
     const provider = new FakeProvider([busy]);
     await expect(runDraft(provider, input)).rejects.toBe(busy);
     expect(provider.calls).toHaveLength(1);
+  });
+});
+
+describe("runDraft with thin sources", () => {
+  it("doesn't push a short talk to be longer when the sources hold few facts", async () => {
+    const thin: DraftInput = { ...input, brief: "I provided my resume. Tell me about yourself talk venum.", keyTerms: [] };
+    const short = talk([`I would like to share where I am now. ${filler(10)}.`]);
+    const provider = new FakeProvider([short]);
+    const result = await runDraft(provider, thin);
+    expect(provider.calls).toHaveLength(1);
+    expect(result.checks.words).toBeLessThan(111);
   });
 });

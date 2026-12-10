@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { lengthFailure, missingTerms, numberGuard, numbersIn, talkWords } from "./checks.js";
+import { factCount, lengthFailure, missingTerms, nameGuard, namesIn, numberGuard, numbersIn, talkWords } from "./checks.js";
 import { budgetFor, PRESETS } from "./profile.js";
 import type { Flow } from "./schema.js";
 
@@ -106,5 +106,35 @@ describe("number guard (§7.4)", () => {
     const flow = talkOf("Hook.", "It costs *5 lakh* rupees.", "Close.");
     expect(numberGuard(flow, ["Budget 5 lakh."]).unverified).toEqual([]);
     expect(numberGuard(flow, ["We have 5 servers."]).unverified).toEqual(["5 lakh"]);
+  });
+});
+
+describe("name guard (§7.4b)", () => {
+  it("finds names: capitalised words after a sentence's start, acronyms and mixed spellings, grouped", () => {
+    expect(namesIn("I worked at XYZ Corp for two years. Then ABC Ltd hired me, and I used Node.js and MongoDB daily.").map((n) => n.name))
+      .toEqual(["XYZ Corp", "ABC Ltd", "Node.js", "MongoDB"]);
+    expect(namesIn("Our team met the HOD. Everyone liked it.").map((n) => n.name)).toEqual(["HOD"]);
+    expect(namesIn("Okay, I think I'm ready.")).toEqual([]);
+  });
+
+  it("flags a name the sources don't have, quoting its sentence", () => {
+    const flow = talkOf("I'm a developer.", "I started at XYZ Corp in Chennai. I built a Flutter app.", "Thank you.");
+    const result = numberGuard(flow, []).flow;
+    const named = nameGuard(result, ["Built an inventory app in Flutter for shops in Chennai."]);
+    expect(named.unverified).toEqual(["XYZ Corp"]);
+    expect(named.flow.flags).toEqual([{ segment_id: "s2", note: "Check this name: I couldn't find XYZ Corp in what you told me.", quote: "I started at XYZ Corp in Chennai." }]);
+  });
+
+  it("accepts names from the sources whatever their spacing, case or punctuation", () => {
+    const flow = talkOf("Hook.", "We used Node.js with MongoDB, checked the College ID and showed the HOD.", "Close.");
+    expect(nameGuard(flow, ["Backend Node js, database mongodb. App student oda college ID check pannum. HOD ku dashboard."]).unverified).toEqual([]);
+  });
+});
+
+describe("facts in the sources", () => {
+  it("counts numbers, names and must-say terms, not plain words", () => {
+    expect(factCount(["I provided my resume. What you want is tell me about yourself talk which I am going to say to an interviewer."], [])).toBe(0);
+    expect(factCount([KAVYA], [])).toBeGreaterThanOrEqual(3);
+    expect(factCount(["Tell me about yourself."], ["Flutter", "ShopEasy", "12 shops"])).toBe(3);
   });
 });

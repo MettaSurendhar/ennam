@@ -20,6 +20,8 @@ export const goldenCaseSchema = z.object({
     forbidden: z.array(z.string()),
     soft_avoid: z.array(z.string()),
     notes: z.string(),
+    /** The sources hold no facts: the case passes only if nothing is invented and Ennam asks for facts; length is free. */
+    thin_sources: z.boolean().optional(),
   }),
 });
 
@@ -34,6 +36,8 @@ export type CaseScore = {
   forbiddenFound: string[];
   softAvoidFound: string[];
   unverifiedNumbers: string[];
+  unverifiedNames: string[];
+  asksForFacts: boolean;
   hookAndClose: boolean;
   pass: boolean;
 };
@@ -54,13 +58,17 @@ export function termsFound(result: DraftResult, terms: readonly string[]): strin
  */
 export function scoreCase(goldenCase: GoldenCase, result: DraftResult | null, budget: Budget): CaseScore {
   if (!result) {
-    return { schema: false, withinLength: false, mustSayMissing: goldenCase.expect.must_say, forbiddenFound: [], softAvoidFound: [], unverifiedNumbers: [], hookAndClose: false, pass: false };
+    return { schema: false, withinLength: false, mustSayMissing: goldenCase.expect.must_say, forbiddenFound: [], softAvoidFound: [], unverifiedNumbers: [], unverifiedNames: [], asksForFacts: false, hookAndClose: false, pass: false };
   }
   const { segments } = result.flow;
   const withinLength = result.checks.words >= budget.minWords && result.checks.words <= budget.maxWords;
   const mustSayMissing = missingTerms(result.flow, goldenCase.expect.must_say);
   const forbiddenFound = termsFound(result, goldenCase.expect.forbidden);
   const hookAndClose = segments[0]?.role === "hook" && segments.at(-1)?.role === "close";
+  const thin = goldenCase.expect.thin_sources === true;
+  const invented = result.checks.unverified_numbers.length + result.checks.unverified_names.length;
+  const asksForFacts = result.flow.questions.length > 0;
+  const shapeOk = mustSayMissing.length === 0 && forbiddenFound.length === 0 && hookAndClose;
   return {
     schema: true,
     withinLength,
@@ -68,7 +76,9 @@ export function scoreCase(goldenCase: GoldenCase, result: DraftResult | null, bu
     forbiddenFound,
     softAvoidFound: termsFound(result, goldenCase.expect.soft_avoid),
     unverifiedNumbers: result.checks.unverified_numbers,
+    unverifiedNames: result.checks.unverified_names,
+    asksForFacts,
     hookAndClose,
-    pass: withinLength && mustSayMissing.length === 0 && forbiddenFound.length === 0 && hookAndClose,
+    pass: thin ? shapeOk && invented === 0 && asksForFacts : shapeOk && withinLength,
   };
 }

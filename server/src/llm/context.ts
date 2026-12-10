@@ -1,8 +1,9 @@
+import { factCount } from "./checks.js";
 import {
-  budgetFor, cleanText, HOOK_LABELS, HOOK_RULES, JARGON_LABELS, JARGON_RULES, LEVEL_LABELS, LEVEL_RULES, PRESETS,
+  budgetFor, cleanText, FORMS, HOOK_LABELS, HOOK_RULES, JARGON_LABELS, JARGON_RULES, LEVEL_LABELS, LEVEL_RULES, PRESETS,
   type Budget, type TalkProfile,
 } from "./profile.js";
-import { draftSchemaHint, draftSystemPrompt } from "./prompts/draft.js";
+import { draftSchemaHint, draftSystemPrompt, lengthRules } from "./prompts/draft.js";
 
 // The context builder (docs/AI.md §5): a pure function. Instructions go in the system prompt, rendered
 // only from trusted values; everything the user typed or said goes in the user message, as JSON.
@@ -19,7 +20,10 @@ export type DraftInput = {
   slideCount: number;
 };
 
-export type DraftContext = { system: string; user: string; schemaHint: string; budget: Budget };
+export type DraftContext = { system: string; user: string; schemaHint: string; budget: Budget; thinSources: boolean };
+
+/** Fewer facts than this in the sources, and facts come before length (prompt and checks). */
+export const THIN_FACTS = 3;
 
 export const MAX_BRIEF_CHARS = 30000;
 export const MAX_KEY_TERMS = 8;
@@ -61,6 +65,9 @@ export function buildDraftContext(input: DraftInput): DraftContext {
   const structure = PRESETS[profile.talk_type].structure;
   const budget = budgetFor(profile.target_seconds, structure);
   const mustSay = cleanTerms(input.keyTerms);
+  const form = FORMS[profile.talk_type];
+  const thinSources = factCount(sourcesOf(input), mustSay) < THIN_FACTS;
+  const length = lengthRules(budget, thinSources);
 
   const system = draftSystemPrompt({
     talkTypeLabel: PRESETS[profile.talk_type].label,
@@ -70,10 +77,10 @@ export function buildDraftContext(input: DraftInput): DraftContext {
     targetWords: budget.targetWords,
     minWords: budget.minWords,
     maxWords: budget.maxWords,
-    hookStyleLabel: HOOK_LABELS[profile.hook_style],
+    hookStyleLabel: form.opening ? "who you are now" : HOOK_LABELS[profile.hook_style],
     jargonRule: JARGON_RULES[profile.jargon],
     levelRule: LEVEL_RULES[profile.level],
-    hookRule: HOOK_RULES[profile.hook_style],
+    hookRule: form.opening ?? HOOK_RULES[profile.hook_style],
     parts: budget.parts,
     structure: structure.join(" → "),
     hasMustSay: mustSay.length > 0,
@@ -81,6 +88,10 @@ export function buildDraftContext(input: DraftInput): DraftContext {
     maxSentences: budget.maxSentences,
     partWords: budget.partWords,
     partSentences: budget.partSentences,
+    formRule: form.form,
+    closeRule: form.close,
+    lengthRule: length.rule,
+    lengthCheck: length.check,
   });
 
   const user = JSON.stringify({
@@ -93,10 +104,11 @@ export function buildDraftContext(input: DraftInput): DraftContext {
     slide_count: input.slideCount,
   });
 
-  return { system, user, schemaHint: draftSchemaHint(profile.target_seconds), budget };
+  return { system, user, schemaHint: draftSchemaHint(profile.target_seconds), budget, thinSources };
 }
 
-/** The texts a talk's facts may come from: brief, answers, material and the user's own must-say terms. */
+/** The texts a talk's facts may come from: everything the user gave (brief, answers, material, terms, profile). */
 export function sourcesOf(input: DraftInput): string[] {
-  return [input.brief, ...input.answers.map((a) => a.answer), ...input.materials.map((m) => m.text), ...input.keyTerms];
+  const { audience, speaker_role, field } = input.profile;
+  return [input.brief, ...input.answers.map((a) => a.answer), ...input.materials.map((m) => m.text), ...input.keyTerms, audience, speaker_role, field];
 }

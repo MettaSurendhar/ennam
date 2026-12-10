@@ -452,6 +452,29 @@ The main issue is that the draft is not following the context, which means the c
 - **Checked:** server typecheck ✓ · server tests 118 ✓ · web typecheck ✓ · web tests ✓ · Playwright 36/36 ✓ (keyless server on its own port)
 - **Not checked:** a real résumé PDF, image or deck through to a draft. The developer is testing on :5317.
 
+### R3 K3 faithful: facts before length, a name guard, a shape for each talk type (`r3/k3-faithful`, from `r3/k1-material`)
+- **Said:** see the manual test above ("okay then, let's proceed with the recommendations.").
+- **Changed:**
+  - **Shapes** (`FORMS` in `llm/profile.ts`): each talk type gets a form line and a close line; an interview answer also gets its own opening. Interview: "a spoken answer to an interviewer's question, not a presentation… No question to the listener, no greeting, no 'thank you'", opening "who you are now", close "why you fit this role".
+  - **Facts before length:** `factCount` counts numbers, names and must-say terms in everything the user gave. With fewer than 3 (thin sources), the prompt's `{length rule}` says to write only what the sources support and ask for the rest, and a short talk is not retried for length. Rich briefs get the earlier length rule, now on one line.
+  - **Name guard** (`nameGuard` in `llm/checks.ts`, AI.md §7.4b): capitalised words after a sentence's start, acronyms and mixed spellings, grouped ("XYZ Corp"); flagged when not in the sources, which now include the profile's audience, role and field. `checks.unverified_names`.
+  - **Eval:** a 7th golden case, `thin-interview` (the developer's brief from the manual test), appended to `golden-briefs.json` with no existing case changed. `thin_sources` cases pass only with nothing invented and a question asked; length is free.
+  - AI.md §6.1 (template, the form and length tables, history), §7.4b, §7.7, §9.
+- **Tests:** name guard (3), fact count, shapes and thin sources in the context (3), a thin talk not retried, thin-case scoring; the prompt-vs-AI.md test caught a template slip while I worked.
+- **Eval, gpt-oss-120b, strict JSON** (10 Dec): **6/7 pass**.
+
+  | Check | Result | Pass bar |
+  |---|---|---|
+  | Schema | 7/7 | 7/7 |
+  | Length, cases with facts | 5/6 (Meera 205/390) | 5/6 |
+  | Must-say | 7/7 | 5/6 |
+  | Forbidden | none | n/a |
+  | Thin case | passes (81 words, nothing invented, asks "Can you provide specific years of experience and key achievements…") | passes |
+
+  - The name guard flagged real inventions in Arun's update: Twilio, SMS, UI, QA.
+  - The thin talk is honest but vague ("Each role shows measurable impact"): that's for the Faithful rating.
+- **Checked:** server typecheck ✓ · server tests 127 ✓ · web typecheck ✓
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"

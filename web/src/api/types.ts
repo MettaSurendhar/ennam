@@ -75,7 +75,7 @@ export type MaterialKind = "pdf" | "pptx" | "docx" | "md" | "txt" | "image";
 export type Material = { id: string; name: string; kind: MaterialKind; words: number };
 
 /** What the server's code checks found in a new draft (docs/AI.md §7.7). */
-export type DraftChecks = { words: number; target_words: number; missing_terms: string[]; unverified_numbers: string[] };
+export type DraftChecks = { words: number; target_words: number; missing_terms: string[]; unverified_numbers: string[]; unverified_names: string[] };
 
 export type SessionDetail = {
   session: Session;

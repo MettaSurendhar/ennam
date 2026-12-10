@@ -1,5 +1,5 @@
 import { ApiError } from "../lib/errors.js";
-import { lengthFailure, missingTerms, numberGuard, talkWords, type DraftChecks } from "./checks.js";
+import { lengthFailure, missingTerms, nameGuard, numberGuard, talkWords, type DraftChecks } from "./checks.js";
 import { buildDraftContext, cleanTerms, sourcesOf, type DraftInput } from "./context.js";
 import type { LlmProvider } from "./index.js";
 import { DRAFT_JSON_SCHEMA, dropNullQuotes } from "./jsonSchema.js";
@@ -21,10 +21,12 @@ export type DraftResult = { flow: Flow; checks: DraftChecks; attempts: number };
 const MAX_TALK_TERMS = 12;
 
 /** Soft on the last attempt: length and must-say terms only block the first (docs/AI.md §7.2–7.3). */
-function softFailures(flow: Flow, input: DraftInput, budget: ReturnType<typeof buildDraftContext>["budget"]): string[] {
+function softFailures(flow: Flow, input: DraftInput, context: ReturnType<typeof buildDraftContext>): string[] {
   const failures: string[] = [];
-  const length = lengthFailure(flow, budget);
-  if (length) failures.push(length);
+  const length = lengthFailure(flow, context.budget);
+  // With few facts in the sources, a short talk is right: asking it to be longer invites inventing (K3 manual test).
+  const tooShortOnThin = context.thinSources && talkWords(flow) < context.budget.minWords;
+  if (length && !tooShortOnThin) failures.push(length);
   const missing = missingTerms(flow, cleanTerms(input.keyTerms));
   if (missing.length) failures.push(`These must-say terms are missing: ${missing.join(", ")}. Use each at least once, exactly as written.`);
   return failures;
@@ -60,7 +62,7 @@ export async function runDraft(provider: LlmProvider, input: DraftInput): Promis
       continue;
     }
     best = { ...validation.flow, target_seconds: input.profile.target_seconds };
-    failures = softFailures(best, input, context.budget);
+    failures = softFailures(best, input, context);
     if (failures.length === 0) break;
   }
 
@@ -68,7 +70,8 @@ export async function runDraft(provider: LlmProvider, input: DraftInput): Promis
 
   // The user's must-say terms always show in the Draft checklist, used or not.
   const talkTerms = mustSay.length ? [...new Set([...mustSay, ...(best.key_terms ?? [])])].slice(0, MAX_TALK_TERMS) : best.key_terms;
-  const guarded = numberGuard({ ...best, ...(talkTerms ? { key_terms: talkTerms } : {}) }, sourcesOf(input));
+  const numbers = numberGuard({ ...best, ...(talkTerms ? { key_terms: talkTerms } : {}) }, sourcesOf(input));
+  const guarded = nameGuard(numbers.flow, sourcesOf(input));
   return {
     flow: guarded.flow,
     attempts,
@@ -76,7 +79,8 @@ export async function runDraft(provider: LlmProvider, input: DraftInput): Promis
       words: talkWords(guarded.flow),
       target_words: context.budget.targetWords,
       missing_terms: missingTerms(guarded.flow, mustSay),
-      unverified_numbers: guarded.unverified,
+      unverified_numbers: numbers.unverified,
+      unverified_names: guarded.unverified,
     },
   };
 }
