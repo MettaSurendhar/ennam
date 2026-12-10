@@ -131,7 +131,10 @@ export function useListen(options: Options) {
       return;
     }
     const m = r.match;
-    setHud({ secs, wpm: secs >= 10 ? Math.min(400, Math.round((m?.spoken ?? 0) / (secs / 60))) : null, fillers: m?.fillers.length ?? 0 });
+    // Pace from your first word, so a quiet start doesn't read as slow.
+    const first = r.saidAt.reduce<number | null>((min, t) => (t !== undefined && (min === null || t < min) ? t : min), null);
+    const speaking = first === null ? 0 : (clock() - first) / 1000;
+    setHud({ secs, wpm: speaking >= 10 ? Math.min(400, Math.round((m?.spoken ?? 0) / (speaking / 60))) : null, fillers: m?.fillers.length ?? 0 });
     if (r.phase !== "live") return;
     // Halfway into the last line and quiet: the talk is over, even if a word or two wasn't heard.
     if (m !== null && m.pos > r.endFrom && performance.now() - r.lastTextAt >= END_QUIET_MS) {

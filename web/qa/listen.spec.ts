@@ -24,8 +24,9 @@ test("listening paints gold, keeps red for the report, and a clean practice run 
   await expect(stage(page).locator(".w.ok").first()).toBeVisible();
   await expect(stage(page).locator(".w.cur")).toHaveCount(1, { timeout: 8_000 });
   // Part 2 is left unfinished and part 3 said: nothing turns red on the stage (REHEARSAL.md §7).
-  await expect(stage(page).locator('[data-tk="3"]')).toHaveClass("now", { timeout: 8_000 });
-  await expect(stage(page).locator('[data-tk="1"]')).toHaveClass("done");
+  // The progress bar has passed parts 1 to 3 (about a third of the talk).
+  await expect(stage(page).locator(".w.ok", { hasText: "automatically" })).toBeVisible({ timeout: 8_000 });
+  await expect.poll(async () => Number(await stage(page).getByRole("progressbar").getAttribute("aria-valuenow"))).toBeGreaterThanOrEqual(30);
   await expect(stage(page).locator(".w.bad")).toHaveCount(0);
 
   await page.getByRole("button", { name: /Stop and score/ }).click();

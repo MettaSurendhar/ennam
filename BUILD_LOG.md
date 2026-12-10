@@ -469,6 +469,18 @@ Now we were able to see the gaps. Now we were able to play viewers and play the 
   - **Docs:** REHEARSAL §4.3 (new).
 - **Checked:** web typecheck ✓ · web tests 128 ✓ · build ✓ · Playwright 35/35 ✓. Not checked: the real recogniser and the recording together, with the developer's mic.
 
+### R3 trial: hybrid's first mic test
+- **Said:** "two things to mention:
+1. I'm still facing the lag. Though it is converted to the browser's recording, the highlight is still not at the pace of the user's voice.
+2. In that rehearsal component, while recording, it has a timeline UI at the top, which highlights along with the amount of content. This is not required for now, and it is making the component not able to fit within the required parent `div`. Either replace it with a small progress bar instead of this timeline thing (that could be better), and make sure that the components in the box are fixed properly." (with 2 screenshots)
+- **Found:** in the screenshots the stage is 1 to 3 words behind the voice, and the matcher sits at the end of what was heard ("next is", heard "…the register"), so the delay is the browser recogniser's own. The HUD's "Slow" counted from "Go", not from the first word.
+- **Changed:**
+  - The part timeline is now a thin progress bar (`paintProgress`).
+  - The stage is the viewport's height less the header (at most 820 px), and Start scrolls it fully into view.
+  - The HUD's pace counts from the first word said.
+  - Playwright: the check on the timeline's part dots now checks the progress bar (the timeline was removed at the developer's request).
+- **Checked:** web typecheck ✓ · web tests 128 ✓ · build ✓ · Playwright 35/35 ✓ · a screenshot of the stage mid-run at 1366×768: the whole box, controls included, fits ✓.
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"

@@ -84,12 +84,18 @@ export function Stage({ talkId, flow, brief, focusSegmentId }: Props): React.Rea
     },
   });
   const running = listen.phase === "live" || listen.phase === "paused" || listen.phase === "countdown";
+  // The whole stage, controls included, in view while you rehearse.
+  const startRun = (): void => {
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    stageRef.current?.scrollIntoView({ block: "nearest", behavior: reduce ? "auto" : "smooth" });
+    listen.start();
+  };
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.code !== "Space" || (event.target as HTMLElement | null)?.closest("input, textarea, select, button")) return;
       event.preventDefault();
-      if (listen.phase === "idle") listen.start();
+      if (listen.phase === "idle") startRun();
       else if (listen.phase === "live") listen.pause();
       else if (listen.phase === "paused") listen.resume();
     };
@@ -125,16 +131,7 @@ export function Stage({ talkId, flow, brief, focusSegmentId }: Props): React.Rea
             <div className="stat"><b>{stats.fillers}</b><span>fillers</span></div>
           </div>
         </div>
-        {script.segs.length > 1 && (
-          <div className="track" aria-hidden="true">
-            {script.segs.map((g, si) => (
-              <span key={g.segmentId} style={{ display: "contents" }}>
-                {si > 0 && <i data-tl={si} />}
-                <b data-tk={si} title={g.title} />
-              </span>
-            ))}
-          </div>
-        )}
+        <div className="progress" role="progressbar" aria-label="How far through the talk" aria-valuemin={0} aria-valuemax={100} aria-valuenow={0} data-progress><i /></div>
         {focus && (
           <div className="sbanner"><Icon name="target" size="sm" /><span>Rehearsing <strong>part {focusIndex + 1}, {focus.title}</strong> only.</span><button type="button" className="btn sm on-stage" onClick={() => navigate(`/talk/${talkId}/rehearse`)}>Whole talk</button></div>
         )}
@@ -175,7 +172,7 @@ export function Stage({ talkId, flow, brief, focusSegmentId }: Props): React.Rea
               : <button type="button" className="btn sm on-stage" onClick={restart}><Icon name="rotate" size="sm" /> Restart</button>}
           </div>
           <div className="c">
-            {listen.phase === "idle" && <><button type="button" className="round" data-tour-target="rehearse-play" aria-label="Start rehearsal" onClick={listen.start}><Icon name="mic" size="lg" /></button><small>Start</small></>}
+            {listen.phase === "idle" && <><button type="button" className="round" data-tour-target="rehearse-play" aria-label="Start rehearsal" onClick={startRun}><Icon name="mic" size="lg" /></button><small>Start</small></>}
             {listen.phase === "countdown" && <><button type="button" className="round" aria-label="Starting" disabled><Icon name="mic" size="lg" /></button><small>Get ready</small></>}
             {listen.phase === "live" && <><button type="button" className="round" aria-label="Pause" onClick={listen.pause}><Icon name="pause" size="lg" /></button><small>Pause</small></>}
             {listen.phase === "paused" && <><button type="button" className="round" aria-label="Resume" onClick={listen.resume}><Icon name="play" size="lg" /></button><small>Resume</small></>}

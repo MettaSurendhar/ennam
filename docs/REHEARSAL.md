@@ -357,10 +357,11 @@ done ──► score (finals + any last interim) ──► report
 - Classes: `w` always, plus `st` (stress) and `sl` (slow) from the script, plus `ok`, `skip` or `cur`.
 - **Current line:** the line containing `words[pos]` gets `now`. While live, other lines dim to 58% opacity.
 - **Centring:** when the current line changes, scroll the teleprompter so that line sits in the middle (smooth). If the speaker scrolls by hand, stop auto-scrolling for 4 s.
-- **Part dots:** one per segment. `now` holds `pos`; `done` is passed.
+- **Progress bar** (changed 10 Dec at the developer's request; was a dot per part): a 3 px bar under the HUD, filled to `pos ÷ words` (`role="progressbar"`, `aria-valuenow` in percent).
+- **Fits the screen:** the stage is the viewport's height less the header (at most 820 px), and Start scrolls it fully into view, so the controls are always visible while you rehearse.
 - **HUD numbers** (time, words a minute, fillers) refresh at most 4 times a second.
   - Time counts only while listening, not while paused.
-  - Words a minute = `spoken ÷ minutes listening`, shown after 10 s (before that, "–"). It turns marigold outside 100–165.
+  - Pace is shown as one word, Fast, Good or Slow (`paceShort`), from `spoken ÷ minutes since your first word`, after 10 s of speaking (before that, "–"). It turns marigold when not Good.
 - **Filler chip:** when the filler count rises, show `Filler: "um" ×2` at the top of the teleprompter for 1.3 s.
 - **Status chip** (`aria-live="polite"`): "Starting…", "Listening", "Paused", "Didn't catch that. Keep going." (while `lost ≥ 5` for 3 s), and on fallback the reason in §4.
 

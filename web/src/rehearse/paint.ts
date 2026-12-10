@@ -44,7 +44,7 @@ export class StagePainter {
       }
     }
     this.paintLine(running ? this.lineOf[pos] ?? -1 : -1);
-    this.paintTrack(pos, running);
+    this.paintProgress(pos);
   }
 
   reset(): void {
@@ -63,16 +63,13 @@ export class StagePainter {
     this.prompter.scrollTo({ top: Math.max(0, el.offsetTop - this.prompter.clientHeight * 0.38), behavior: reduce ? "auto" : "smooth" });
   }
 
-  private paintTrack(pos: number, running: boolean): void {
-    const segs = this.script.segs;
-    const curSeg = this.script.words[pos]?.seg ?? segs.length;
-    segs.forEach((g, si) => {
-      const dot = this.root.querySelector<HTMLElement>(`[data-tk="${si}"]`);
-      if (dot) {
-        dot.className = si === curSeg && running ? "now" : si < curSeg && pos > 0 ? "done" : "";
-      }
-      const link = this.root.querySelector<HTMLElement>(`[data-tl="${si}"]`);
-      if (link) link.className = pos > 0 && si <= curSeg ? "done" : "";
-    });
+  /** The thin bar under the HUD: how far through the talk "You are here" is. */
+  private paintProgress(pos: number): void {
+    const bar = this.root.querySelector<HTMLElement>("[data-progress]");
+    if (!bar) return;
+    const pct = Math.round((Math.min(pos, this.script.words.length) / Math.max(1, this.script.words.length)) * 100);
+    bar.setAttribute("aria-valuenow", String(pct));
+    bar.style.setProperty("--p", `${pct}%`);
   }
+
 }
