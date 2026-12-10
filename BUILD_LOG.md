@@ -613,6 +613,16 @@ These were sent but not logged when they came; they belong where noted:
 - **Found while testing:** the shared `qa/fakeSpeech.ts` sends results without `resultIndex` (real browsers send it), so the dock's mic can't be tested with it; the new test has its own small fake. The helper is used by the rehearsal tests, so it's left as is.
 - **Checked:** web typecheck ✓ · web tests 106 ✓ · build ✓ · Playwright 47/47 ✓. Needs a person: a real microphone on the laptop (:5317).
 
+### R3 K6 (part): word diff, hand edits and "Looks good" (`r3/k6-hand-edits`, from `r3/k6-hold-to-talk`)
+- **Said:** "okay, now let's start with whatever is pending, you mentioned."
+- **Changed:**
+  - **Hand edits** (`lib/flowEdits.ts`, `PUT /segments/:segmentId`): the speaker's words (1–150 words, marks that parse) replace the part, tagged `edited_by_user`; a flag on the part stays only while its quoted words are still there; saved as a version made by the user, so Undo works. In the Draft, clicking a part's words or its Edit tool opens `draft/EditPart.tsx` (a textarea with the marks; Save, Cancel, Escape). The tag reads "Edited by you" (DESIGN.md's copy; it said "Your words").
+  - **"Looks good"** (`POST /flags/dismiss`): removes that flag, as a user version. Under each flag, "Looks good" and "Fix it"; the check sheet's "It's right" is now "Looks good" and really removes it.
+  - **Inserted words** (`draft/wordDiff.ts`): after a fix, the words Ennam added to each changed part (longest common run of spoken words; marks and punctuation ignored) get the mock's `mark.ins`: an indigo underline and a band that fades over 5 s.
+  - ARCHITECTURE.md's API table: `POST /flags/dismiss`.
+- **Tests:** `flowEdits.test.ts` (4), `routes/ownChanges.test.ts` (3: an edit survives a reload; broken marks and samples refused; Looks good), `wordDiff.test.ts` (3); Playwright `own-changes.spec.ts` (4: edit and reload, click-to-edit and Escape, Looks good, inserted words marked after a fix).
+- **Checked:** server typecheck ✓ · server tests 160 ✓ · web typecheck ✓ · web tests 109 ✓ · build ✓ · Playwright 51/51 ✓. K6's done-when: one-part fix byte for byte (unit) ✓, "Which part should I change?" ✓, Undo ✓, a question back ✓, a hand edit survives a reload ✓.
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"

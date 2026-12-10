@@ -11,6 +11,7 @@ import { addRehearsal, listRehearsals } from "../db/repo/rehearsals.js";
 import { listMaterials, listMaterialTexts } from "../db/repo/materials.js";
 import { ApiError, sendError } from "../lib/errors.js";
 import { createId } from "../lib/ids.js";
+import { dismissFlag, editPart, type EditResult } from "../lib/flowEdits.js";
 import { flowSchema } from "../llm/schema.js";
 import { runFix } from "../llm/fix.js";
 import { runDraft } from "../llm/draft.js";
@@ -62,6 +63,9 @@ const generateSchema = z.object({
   })).max(3).optional(),
   language: z.enum(["ta", "en"]).optional(),
 });
+
+const editPartSchema = z.object({ text: z.string().trim().min(1).max(4000) });
+const dismissFlagSchema = z.object({ segment_id: z.string().regex(/^s\d+$/), note: z.string().min(1).max(500) });
 
 const reviseSchema = z.object({
   instruction: z.string().trim().min(1).max(2000),
@@ -351,6 +355,36 @@ export function createSessionsRouter(db: EnnamDatabase, dataDir: string): expres
     `).run(id, session.id, (latest?.version ?? 0) + 1, source.flow_json);
     db.prepare("UPDATE sessions SET updated_at = datetime('now') WHERE id = ?").run(session.id);
     response.status(201).json(db.prepare("SELECT * FROM flow_versions WHERE id = ?").get(id));
+  });
+
+  /** The talk a speaker's own change applies to: their session (not a demo) and its latest version. */
+  const ownLatestFlow = (id: string, request: Request): { sessionId: string; flow: z.infer<typeof flowSchema> } => {
+    const session = getSession(db, id, clientId(request));
+    if (!session) throw new ApiError(404, "NOT_FOUND", "Session not found.");
+    if (session.is_demo === 1) throw new ApiError(403, "READ_ONLY_DEMO", "Demo sessions are read-only.");
+    const latest = getLatestFlow(db, session.id);
+    if (!latest) throw new ApiError(404, "NOT_FOUND", "No talk to change.");
+    const stored = flowSchema.safeParse(JSON.parse(latest.flow_json));
+    if (!stored.success) throw new ApiError(409, "VALIDATION_ERROR", "Ennam can't change this talk's older format. Draft it again from Prepare.");
+    return { sessionId: session.id, flow: stored.data };
+  };
+
+  const saveOwnChange = (response: Response, sessionId: string, result: EditResult): void => {
+    if (!result.ok) throw new ApiError(400, "VALIDATION_ERROR", result.message);
+    const version = addFlowVersion(db, sessionId, JSON.stringify(result.flow), "user");
+    response.status(201).json({ version, flow: result.flow });
+  };
+
+  router.put("/:id/segments/:segmentId", (request, response) => {
+    const { sessionId, flow } = ownLatestFlow(request.params.id, request);
+    const input = validate(editPartSchema, request.body);
+    saveOwnChange(response, sessionId, editPart(flow, request.params.segmentId, input.text));
+  });
+
+  router.post("/:id/flags/dismiss", (request, response) => {
+    const { sessionId, flow } = ownLatestFlow(request.params.id, request);
+    const input = validate(dismissFlagSchema, request.body);
+    saveOwnChange(response, sessionId, dismissFlag(flow, input.segment_id, input.note));
   });
 
   router.post("/:id/generate", (request, response) => {

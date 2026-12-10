@@ -132,6 +132,18 @@ export const api = {
       method: "POST",
       body: JSON.stringify(input),
     }),
+  /** A hand edit of one part (K6): saved as a version made by the user, tagged "Edited by you". */
+  editPart: (sessionId: string, segmentId: string, text: string) =>
+    request<{ version: unknown; flow: unknown }>(`/api/sessions/${sessionId}/segments/${segmentId}`, {
+      method: "PUT",
+      body: JSON.stringify({ text }),
+    }),
+  /** "Looks good" on a flag (K6): removes it, as a version made by the user. */
+  dismissFlag: (sessionId: string, flag: { segment_id: string; note: string }) =>
+    request<{ version: unknown; flow: unknown }>(`/api/sessions/${sessionId}/flags/dismiss`, {
+      method: "POST",
+      body: JSON.stringify(flag),
+    }),
   listVersions: (sessionId: string) =>
     request<unknown[]>(`/api/sessions/${sessionId}/versions`),
   restoreVersion: (sessionId: string, version: number) =>

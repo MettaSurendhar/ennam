@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { api, ApiClientError } from "../api/client";
 import type { Flow, Segment, SessionDetail } from "../api/types";
 import { findSeq, normWord } from "../rehearse/normalize";
-import { parseMarks, textTokens } from "../rehearse/script";
+import { textTokens } from "../rehearse/script";
 import { useSessions } from "../store/useSessions";
 import { estSecs, fmt, hasTerm, keyTermsOf, lengthFit, pad2, plainText, roleLabel } from "../talk/model";
 import { Icon } from "../ui/Icon";
@@ -12,15 +12,20 @@ import { HearButton } from "../ui/HearButton";
 import { stopSpeaking } from "../ui/speak";
 import { FixDock, type Asked, type Receipt } from "./FixDock";
 import { NO_FIXES, pickPart, ready, withoutApplied, type Fix, type Fixes } from "./fixes";
+import { EditPart } from "./EditPart";
 import { LengthCard } from "./LengthCard";
+import { insertedWords, wordsOf } from "./wordDiff";
 
 type Check = { kind: "flag"; index: number; note: string; quote?: string } | { kind: "question"; text: string };
 type Version = { id: string; version: number; created_by: string };
 const CREATED_BY: Record<string, string> = { llm: "Drafted by Ennam", user: "Edited by you", restore: "Restored an earlier version", demo: "Sample draft" };
 
-// Words of a part, with must-say terms underlined (the mock's proseHtml).
-function Prose({ text, terms }: { text: string; terms: string[] }): React.ReactElement {
-  const words = parseMarks(text).flatMap((t) => ("word" in t ? [t.word] : []));
+/** How long the inserted-word band shows (DESIGN.md §9: it fades over 5 s). */
+const INSERTED_MS = 5200;
+
+// Words of a part, with must-say terms underlined (the mock's proseHtml) and words Ennam just inserted marked.
+function Prose({ text, terms, inserted, onEdit }: { text: string; terms: string[]; inserted?: Set<number>; onEdit?: () => void }): React.ReactElement {
+  const words = wordsOf(text);
   const norm = words.map(normWord);
   const inTerm = new Set<number>();
   for (const term of terms) {
@@ -29,15 +34,19 @@ function Prose({ text, terms }: { text: string; terms: string[] }): React.ReactE
   }
   const out: React.ReactNode[] = [];
   let a = 0;
+  const isIns = (i: number) => inserted?.has(i) ?? false;
   while (a < words.length) {
     const kt = inTerm.has(a);
+    const ins = isIns(a);
     let b = a;
-    while (b < words.length && inTerm.has(b) === kt) b++;
+    while (b < words.length && inTerm.has(b) === kt && isIns(b) === ins) b++;
     const chunk = words.slice(a, b).join(" ");
-    out.push(<span key={a}>{a > 0 ? " " : ""}{kt ? <span className="kt">{chunk}</span> : chunk}</span>);
+    const shown = kt ? <span className="kt">{chunk}</span> : chunk;
+    out.push(<span key={a}>{a > 0 ? " " : ""}{ins ? <mark className="ins">{shown}</mark> : shown}</span>);
     a = b;
   }
-  return <p className="prose">{out}</p>;
+  // Clicking the words edits them (DESIGN.md §9); the part's Edit tool does the same from the keyboard.
+  return <p className="prose" onClick={onEdit}>{out}</p>;
 }
 
 export function Draft({ detail, onDuplicate }: { detail: SessionDetail & { latest_flow: NonNullable<SessionDetail["latest_flow"]> }; onDuplicate: () => void }): React.ReactElement {
@@ -53,6 +62,8 @@ export function Draft({ detail, onDuplicate }: { detail: SessionDetail & { lates
   const [asked, setAsked] = useState<Asked | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [versions, setVersions] = useState<Version[]>([]);
+  const [inserted, setInserted] = useState<Record<string, Set<number>>>({});
+  const [editing, setEditing] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const fit = lengthFit(flow);
   const okTerms = terms.filter((t) => hasTerm(flow, t)).length;
@@ -60,6 +71,11 @@ export function Draft({ detail, onDuplicate }: { detail: SessionDetail & { lates
   const confirm = () => navigate(`/talk/${talkId}/flow`);
 
   useEffect(() => stopSpeaking, []);
+  useEffect(() => {
+    if (!Object.keys(inserted).length) return;
+    const timer = window.setTimeout(() => setInserted({}), INSERTED_MS);
+    return () => window.clearTimeout(timer);
+  }, [inserted]);
   useEffect(() => {
     if (readOnly) return;
     let live = true;
@@ -76,6 +92,7 @@ export function Draft({ detail, onDuplicate }: { detail: SessionDetail & { lates
     const before = detail.latest_flow.version;
     const done: Fix[] = [];
     const summaries: string[] = [];
+    const changed = new Set<string>();
     setError(null);
     setAsked(null);
     try {
@@ -89,6 +106,7 @@ export function Draft({ detail, onDuplicate }: { detail: SessionDetail & { lates
         }
         done.push(fix);
         if (result.summary) summaries.push(result.summary);
+        (result.changed_segment_ids ?? []).forEach((id) => changed.add(id));
       }
     } catch (e) {
       setError(e instanceof ApiClientError && e.code === "KEY_NOT_SET"
@@ -106,6 +124,13 @@ export function Draft({ detail, onDuplicate }: { detail: SessionDetail & { lates
     });
     if (!done.length) return;
     await useSessions.getState().openSession(talkId);
+    const after = useSessions.getState().active?.latest_flow?.flow;
+    if (after) {
+      setInserted(Object.fromEntries([...changed].flatMap((id) => {
+        const next = after.segments.find((s) => s.id === id);
+        return next ? [[id, insertedWords(flow.segments.find((s) => s.id === id)?.text ?? "", next.text)]] : [];
+      })));
+    }
     const parts = done.flatMap((f) => (f.part !== null ? [`part ${f.part + 1}, ${flow.segments[f.part]?.title ?? ""}`] : []));
     const whole = done.some((f) => f.part === null);
     setReceipt({
@@ -124,6 +149,18 @@ export function Draft({ detail, onDuplicate }: { detail: SessionDetail & { lates
   };
 
   const fixPart = (index: number) => { setFixes((f) => pickPart(f, index)); setCheck(null); inputRef.current?.focus(); };
+
+  /** "Looks good" on a flag: the speaker checked it, so it goes (a version made by the user, which Undo can take back). */
+  const looksGood = async (flag: { segment_id: string; note: string }): Promise<void> => {
+    setCheck(null);
+    try {
+      await api.dismissFlag(talkId, flag);
+      await useSessions.getState().openSession(talkId);
+      useSessions.setState({ status: "Marked as checked." });
+    } catch (e) {
+      useSessions.setState({ status: e instanceof Error ? e.message : "Ennam couldn't save that. Try again." });
+    }
+  };
 
   return (
     <div className="split">
@@ -147,7 +184,12 @@ export function Draft({ detail, onDuplicate }: { detail: SessionDetail & { lates
                 readOnly={readOnly}
                 onFix={() => fixPart(i)}
                 onCheck={(note, quote) => setCheck({ kind: "flag", index: i, note, quote })}
+                onLooksGood={(note) => void looksGood({ segment_id: segment.id, note })}
                 flags={flow.flags.filter((f) => f.segment_id === segment.id)}
+                inserted={inserted[segment.id]}
+                editing={editing === segment.id}
+                onEdit={(on) => setEditing(on ? segment.id : null)}
+                talkId={talkId}
               />
             ))}
           </div>
@@ -193,7 +235,8 @@ export function Draft({ detail, onDuplicate }: { detail: SessionDetail & { lates
         )}
         <button type="button" className="btn primary lg w100" onClick={confirm}><Icon name="check" /> Looks good. Practise the flow</button>
       </aside>
-      {check && <CheckSheet check={check} flow={flow} readOnly={readOnly} onClose={() => setCheck(null)} onFix={fixPart} onAnswer={(instruction) => { setCheck(null); void apply([{ part: null, text: instruction }]); }} />}
+      {check && <CheckSheet check={check} flow={flow} readOnly={readOnly} onClose={() => setCheck(null)} onFix={fixPart}
+        onLooksGood={(index, note) => { const id = flow.segments[index]?.id; if (id) void looksGood({ segment_id: id, note }); }} onAnswer={(instruction) => { setCheck(null); void apply([{ part: null, text: instruction }]); }} />}
     </div>
   );
 }
@@ -205,9 +248,10 @@ const firstCheck = (flow: Flow): Check | null => {
   return q ? { kind: "question", text: q } : null;
 };
 
-function PartRow({ segment, index, flagged, targeted, terms, readOnly, onFix, onCheck, flags }: {
+function PartRow({ segment, index, flagged, targeted, terms, readOnly, onFix, onCheck, onLooksGood, flags, inserted, editing, onEdit, talkId }: {
   segment: Segment; index: number; flagged: boolean; targeted: boolean; terms: string[]; readOnly: boolean;
-  onFix: () => void; onCheck: (note: string, quote?: string) => void; flags: Flow["flags"];
+  onFix: () => void; onCheck: (note: string, quote?: string) => void; onLooksGood: (note: string) => void; flags: Flow["flags"];
+  inserted?: Set<number>; editing: boolean; onEdit: (on: boolean) => void; talkId: string;
 }): React.ReactElement {
   const role = roleLabel(segment);
   return (
@@ -218,26 +262,38 @@ function PartRow({ segment, index, flagged, targeted, terms, readOnly, onFix, on
         {role && <span className="role" data-r={role}>{role}</span>}
         <h3>{segment.title}</h3>
         <span className="pt">~{estSecs(segment.text)}s</span>
-        {segment.edited_by_user && <span className="tag">Your words</span>}
+        {segment.edited_by_user && <span className="tag">Edited by you</span>}
         <span className="ptools">
           {!readOnly && <button type="button" className="tbtn you" title="Change this part" onClick={onFix}><Icon name="wand" size="sm" /><span className="only-d">Fix</span></button>}
+          {!readOnly && !editing && <button type="button" className="tbtn" title="Edit the words yourself" aria-label={`Edit part ${index + 1}`} onClick={() => onEdit(true)}><Icon name="pencil" size="sm" /><span className="only-d">Edit</span></button>}
           <HearButton id={`draft-${segment.id}`} text={plainText(segment.text)} what={`part ${index + 1}`} />
         </span>
       </header>
-      <Prose text={segment.text} terms={terms} />
+      {editing
+        ? <EditPart talkId={talkId} segment={segment} index={index} onDone={() => onEdit(false)} />
+        : <Prose text={segment.text} terms={terms} inserted={inserted} onEdit={readOnly ? undefined : () => onEdit(true)} />}
       {flags.map((f) => (
-        <button type="button" className="flag" key={f.note} onClick={() => onCheck(f.note, f.quote)}>
-          <span className="flag-ic">?</span>
-          <span><b>Check before presenting</b>{f.note}</span>
-          <span className="go">Check <Icon name="arrowR" size="sm" /></span>
-        </button>
+        <div key={f.note}>
+          <button type="button" className="flag" onClick={() => onCheck(f.note, f.quote)}>
+            <span className="flag-ic">?</span>
+            <span><b>Check before presenting</b>{f.note}</span>
+            <span className="go">Check <Icon name="arrowR" size="sm" /></span>
+          </button>
+          {!readOnly && (
+            <div className="flag-acts">
+              <button type="button" className="btn sm ghost" onClick={() => onLooksGood(f.note)}><Icon name="check" size="sm" /> Looks good</button>
+              <button type="button" className="btn sm ghost" onClick={onFix}><Icon name="wand" size="sm" /> Fix it</button>
+            </div>
+          )}
+        </div>
       ))}
     </article>
   );
 }
 
-function CheckSheet({ check, flow, readOnly, onClose, onFix, onAnswer }: {
-  check: Check; flow: Flow; readOnly: boolean; onClose: () => void; onFix: (index: number) => void; onAnswer: (instruction: string) => void;
+function CheckSheet({ check, flow, readOnly, onClose, onFix, onLooksGood, onAnswer }: {
+  check: Check; flow: Flow; readOnly: boolean; onClose: () => void; onFix: (index: number) => void;
+  onLooksGood: (index: number, note: string) => void; onAnswer: (instruction: string) => void;
 }): React.ReactElement {
   const [answer, setAnswer] = useState("");
   const part = check.kind === "flag" ? flow.segments[check.index] : undefined;
@@ -248,7 +304,7 @@ function CheckSheet({ check, flow, readOnly, onClose, onFix, onAnswer }: {
       {check.kind === "flag" && check.quote && <p className="muted">The words to check: <q>{check.quote}</q></p>}
       {readOnly && <p className="note"><Icon name="info" size="sm" /><span>This sample is read only. Duplicate it to change the talk.</span></p>}
       {!readOnly && check.kind === "flag" && (
-        <div className="row"><button type="button" className="btn primary" onClick={() => onFix(check.index)}><Icon name="wand" size="sm" /> Fix this part</button><button type="button" className="btn" onClick={onClose}><Icon name="check" size="sm" /> It’s right</button></div>
+        <div className="row"><button type="button" className="btn primary" onClick={() => onFix(check.index)}><Icon name="wand" size="sm" /> Fix this part</button><button type="button" className="btn" onClick={() => onLooksGood(check.index, check.note)}><Icon name="check" size="sm" /> Looks good</button></div>
       )}
       {!readOnly && check.kind === "question" && (
         <form className="row" style={{ flexWrap: "nowrap" }} onSubmit={(e) => { e.preventDefault(); if (answer.trim()) onAnswer(`The speaker answered "${check.text}": "${answer.trim()}". Use this fact where it fits best. Change nothing else.`); }}>

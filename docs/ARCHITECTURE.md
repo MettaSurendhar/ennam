@@ -161,6 +161,7 @@ Errors always look like `{ "error": { "code", "message" } }`. Every input is val
 | `POST /api/sessions/:id/generate` | `{ transcript, target_seconds?, profile?, key_terms?, answers?, language? }` | `{ version, flow, message, checks, provider? }` | **Changed** (K3) |
 | `POST /api/sessions/:id/revise` | `{ instruction, segment_id? }` | `{ version, flow, message, summary, changed_segment_ids, checks }` or `{ ask }` | **Changed** (K6) |
 | `PUT /api/sessions/:id/segments/:segmentId` | `{ text }`, 1–150 words, valid marks | `{ version, flow }` (`created_by: "user"`, `edited_by_user: true`) | **New** (K6) |
+| `POST /api/sessions/:id/flags/dismiss` | `{ segment_id, note }` | `{ version, flow }` without that flag (`created_by: "user"`) | **New** (K6, "Looks good") |
 | `POST /api/sessions/:id/rehearsals` | `{ version_id, wpm 0–400, duration_ms, target_ms, per_segment (may be []), metrics? }` | The row, with `metrics` | **Changed** (K5) |
 | `GET /api/sessions/:id` | n/a | Adds `last_rehearsals[].metrics`, `profile`, `materials[]` (`id`, `name`, `kind`, `words`) | **Changed** (K5, K3, K1) |
 | `POST /api/sessions/:id/understand` | `{ brief }` | `{ summary, profile, key_terms, questions }` | **New** (K2) |
