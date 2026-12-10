@@ -5,6 +5,8 @@ export type ProviderConfig = {
   llmConfigured: boolean;
   fallbackConfigured: boolean;
   groqSttConfigured: boolean;
+  deepgramConfigured: boolean;
+  geminiTtsConfigured: boolean;
   wisprConfigured: boolean;
 };
 
@@ -18,6 +20,8 @@ export function readProviderConfig(): ProviderConfig {
     llmConfigured: Boolean(apiKey),
     fallbackConfigured: getFallbackConfig() !== null,
     groqSttConfigured: Boolean(apiKey && llmProvider === "openai-compatible" && baseUrl && sttModel),
+    deepgramConfigured: Boolean(process.env.DEEPGRAM_API_KEY?.trim()),
+    geminiTtsConfigured: ["GEMINI_API_KEY", "GEMINI_API_KEY_2", "GEMINI_API_KEY_3"].some((name) => Boolean(process.env[name]?.trim())),
     wisprConfigured: Boolean(process.env.WISPR_API_KEY?.trim()),
   };
 }

@@ -30,6 +30,8 @@ export type MatchOptions = {
   /** Misheard, not missed: when heard words Ennam couldn't place sit between two matched words,
    *  they stand in for up to SWAP_MAX content words there, which count as said. */
   swaps?: boolean;
+  /** Also work out what the live stage shows (REHEARSAL.md §7.1). Changes nothing else. */
+  stage?: boolean;
 };
 
 export function matchHeard(words: ScriptWord[], heard: string[], options: MatchOptions = {}): MatchResult {
@@ -40,6 +42,12 @@ export function matchHeard(words: ScriptWord[], heard: string[], options: MatchO
   let pos = 0;
   let lost = 0;
   let spoken = 0;
+  // Stage only: heard words not placed since the last accepted word, words heard just ahead but not
+  // yet accepted (a small word, or a far word still waiting for the next), and passed gaps heard as said.
+  let stray = 0;
+  let ahead = 0;
+  const hits: number[] = [];
+  const fills: [number, number][] = [];
   const heardAt = (j: number): string => heard[j] ?? "";
   const scriptAt = (k: number): ScriptWord => words[k]!;
   const like = (a: string, b: string): boolean => similar(a, b) || (options.soundAlike === true && soundsAlike(a, b));
@@ -79,6 +87,27 @@ export function matchHeard(words: ScriptWord[], heard: string[], options: MatchO
       if (u) { states[k] = "ok"; return u; }
     }
     return 0;
+  };
+
+  // The last two heard words match the script just behind the pointer: a re-read, not new words.
+  const rereading = (h: number): boolean => {
+    if (h < 1) return false;
+    for (let k = Math.max(0, pos - REPAIR_BACK); k < pos; k++) if (runLen(h - 1, k, 2) === 2) return true;
+    return false;
+  };
+  const contentIn = (from: number, to: number): number => {
+    let n = 0;
+    for (let k = from; k < to; k++) if (!scriptAt(k).small) n++;
+    return n;
+  };
+  // A word heard just ahead moves "You are here" past it straight away; the matcher still waits.
+  // A small word ("so", "the") counts only as the next word or the one after, being so common.
+  const hitAhead = (h: number, k: number): void => {
+    if (!options.stage || rereading(h)) return;
+    if (scriptAt(k).small && k > Math.max(pos, ahead) + 1) return;
+    stray++;
+    hits.push(k);
+    ahead = Math.max(ahead, k + 1);
   };
 
   for (let h = 0; h < H; h++) {
@@ -123,15 +152,18 @@ export function matchHeard(words: ScriptWord[], heard: string[], options: MatchO
     // 3. Nothing ahead: repair a recent miss, or count the word as lost.
     if (found < 0) {
       const u = repair(h);
-      if (u) { spoken += u - 1; h += u - 1; } else lost++;
+      if (u) { spoken += u - 1; h += u - 1; } else {
+        lost++;
+        if (options.stage && !rereading(h)) stray++;
+      }
       continue;
     }
 
     if (!far) {
       // A small word ahead is too weak to jump on.
-      if (found > pos && scriptAt(found).small) continue;
+      if (found > pos && scriptAt(found).small) { hitAhead(h, found); continue; }
       // A big in-window jump waits for the next heard word to confirm it.
-      if (found - pos >= BIG_JUMP && found + 1 < N && runLen(h + used, found + 1, 1) < 1) continue;
+      if (found - pos >= BIG_JUMP && found + 1 < N && runLen(h + used, found + 1, 1) < 1) { hitAhead(h, found); continue; }
     }
 
     // 4. Re-read or jump? If the words match further behind the pointer than ahead, the speaker
@@ -152,12 +184,23 @@ export function matchHeard(words: ScriptWord[], heard: string[], options: MatchO
     for (let k = pos; k < found; k++) if (!scriptAt(k).small) content++;
     const swapped = options.swaps === true && content > 0 && content <= Math.min(lost, SWAP_MAX) && found - pos <= SWAP_MAX + 2;
     for (let k = pos; k < found; k++) states[k] = swapped ? "ok" : scriptAt(k).small ? "skip" : "bad";
+    // Stage: as many heard words as passed content words means they were misheard, not skipped.
+    if (options.stage && found > pos && stray >= content) fills.push([pos, found]);
     states[found] = "ok";
     pos = found + 1;
     if (used > 1) { spoken += used - 1; h += used - 1; }
     lost = 0;
+    stray = 0;
+    ahead = 0;
+    hits.length = 0;
   }
-  return { states, pos, fillers, spoken, lost };
+  if (!options.stage) return { states, pos, fillers, spoken, lost };
+  const shown = states.slice();
+  for (const [from, to] of fills) for (let k = from; k < to; k++) shown[k] = "ok";
+  const at = Math.max(pos, ahead);
+  if (at > pos && stray >= contentIn(pos, at)) for (let k = pos; k < at; k++) shown[k] = "ok";
+  else for (const k of hits) shown[k] = "ok";
+  return { states, pos, fillers, spoken, lost, shown, ahead: at };
 }
 
 /**

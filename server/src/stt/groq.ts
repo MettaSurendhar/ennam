@@ -21,6 +21,10 @@ export function whisperRequest(language: GroqSttLanguage): { language: "ta" | "e
 }
 
 const transcriptionSchema = z.object({ text: z.string().trim().min(1) });
+const clipSchema = z.object({ text: z.string().trim() });
+
+/** Options for short rehearsal clips: a spelling hint, and silence may come back empty. */
+export type GroqClipOptions = { prompt?: string; allowEmpty?: boolean };
 
 export function requireGroqSttConfig(): GroqConfig {
   const apiKey = process.env.LLM_API_KEY?.trim() || "";
@@ -48,6 +52,7 @@ export async function transcribeWithGroq(
   mimeType: string,
   config: GroqConfig,
   language: GroqSttLanguage,
+  options: GroqClipOptions = {},
 ): Promise<string> {
   const audioBytes = new ArrayBuffer(audio.byteLength);
   new Uint8Array(audioBytes).set(audio);
@@ -58,6 +63,7 @@ export async function transcribeWithGroq(
   form.set("language", whisper.language);
   if (whisper.prompt) form.set("prompt", whisper.prompt);
   form.set("response_format", "json");
+  if (options.prompt) form.set("prompt", options.prompt);
 
   let response: Response;
   try {
@@ -71,6 +77,9 @@ export async function transcribeWithGroq(
     throw new ApiError(502, "STT_FAILED", "Groq transcription could not be reached. Check your connection and try again.");
   }
 
+  if (response.status === 429) {
+    throw new ApiError(429, "RATE_LIMITED", "Groq's limit for this minute is reached. Try again shortly.");
+  }
   if (!response.ok) {
     throw new ApiError(502, "STT_FAILED", `Groq transcription failed with HTTP ${response.status}. Check the model and audio format.`);
   }
@@ -81,7 +90,7 @@ export async function transcribeWithGroq(
   } catch {
     throw new ApiError(502, "STT_FAILED", "Groq returned an unreadable transcription response.");
   }
-  const result = transcriptionSchema.safeParse(body);
+  const result = (options.allowEmpty ? clipSchema : transcriptionSchema).safeParse(body);
   if (!result.success) {
     throw new ApiError(502, "STT_FAILED", "Groq returned an empty or invalid transcription.");
   }

@@ -1,84 +1,109 @@
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import type { Flow } from "../api/types";
 import { BrandMark } from "../components/BrandMark";
-import { fmt, plainText } from "../talk/model";
+import { fmt } from "../talk/model";
 import { Icon } from "../ui/Icon";
-import { HearButton } from "../ui/HearButton";
 import { toast } from "../ui/toasts";
 import { fullRuns, useRuns, type FinishedRun } from "./runs";
-import type { ScoreParts, Slip } from "./types";
+import { paceWord } from "./pace";
+import { MONOTONE_ST, usualRange } from "./prosody";
+import { ScoringNote, TalkReview } from "./TalkReview";
+import type { ScoreParts } from "./types";
 
 const ROWS: [keyof ScoreParts, string][] = [["accuracy", "Accuracy"], ["key_terms", "Key terms"], ["pace", "Pace"], ["fluency", "Fluency"], ["timing", "Timing"]];
 const one = (v: number): string => (Number.isInteger(v) ? String(v) : v.toFixed(1));
 
-// A slip in context: up to 6 words before and 4 after, inside its part (REHEARSAL.md §8).
-function SlipContext({ run, slip }: { run: FinishedRun; slip: Slip }): React.ReactElement {
+// How it was said, at a glance (REHEARSAL.md §8): one tile each for pace, pauses, slow phrases,
+// stress and your voice's range. The lines behind each are in the part rows below. "What's this?"
+// says, in one line each, what every tile checks.
+function DeliveryStrip({ run }: { run: FinishedRun }): React.ReactElement {
+  const [explain, setExplain] = useState(false);
+  const { pauses, slows } = run.delivery;
+  const stress = run.review?.stress ?? null;
   const words = run.script.words;
-  const first = slip.words[0];
-  const last = slip.words[slip.words.length - 1];
-  if (first === undefined || last === undefined) return <p className="ctx"><span className="gone">{slip.text}</span></p>;
-  const seg = words[first]!.seg;
-  let s = first;
-  while (s > 0 && words[s - 1]!.seg === seg && first - s < 6) s--;
-  let e = last;
-  while (e < words.length - 1 && words[e + 1]!.seg === seg && e - last < 4) e++;
-  const pick = (a: number, b: number): string => words.slice(a, b + 1).map((w) => w.raw).join(" ");
-  const more = (k: number): boolean => k >= 0 && k < words.length && words[k]!.seg === seg;
+  const raw = (a: number, b: number): string => words.slice(Math.max(0, a), b + 1).map((w) => w.raw).join(" ");
+  const tally = <T extends { status: string }>(xs: T[]): { tag: string; bad: boolean } => {
+    const judged = xs.filter((x) => x.status !== "open");
+    const held = judged.filter((x) => x.status === "held").length;
+    if (judged.length === 0) return { tag: "Not judged", bad: false };
+    return { tag: `${held} of ${judged.length} held${judged.length < xs.length ? ` · ${xs.length - judged.length} not judged` : ""}`, bad: held < judged.length };
+  };
+  const usual = usualRange(run.review?.lines ?? []);
+  const wpm = run.report.wpm;
+  const tiles: { label: string; tag: string; bad: boolean; note: string }[] = [];
+  if (wpm !== null) tiles.push({ label: "Pace", tag: paceWord(wpm), bad: paceWord(wpm) !== "Good pace", note: `You took ${fmt(run.secs)} for the talk.` });
+  if (pauses.length) {
+    const rushed = pauses.filter((p) => p.status === "rushed").slice(0, 2);
+    tiles.push({ label: "Pauses at the dot", ...tally(pauses), note: rushed.length ? `Rushed after ${rushed.map((p) => `“${raw(p.mark.after - 2, p.mark.after)}”`).join(" and ")}.` : "Every full pause held." });
+  }
+  if (slows.length) tiles.push({ label: "Slow phrases", ...tally(slows), note: "Wider letters mean slow down." });
+  tiles.push(stress && stress.length
+    ? { label: "Stress", ...tally(stress), note: "Bold words should stand out from their line." }
+    : { label: "Stress", tag: "Not judged", bad: false, note: "Judged from the recording, with Deepgram." });
+  if (usual !== null) {
+    const narrow = usual < MONOTONE_ST;
+    tiles.push({ label: "Voice range", tag: narrow ? "Narrow" : "Lively", bad: narrow, note: narrow ? `Your pitch moved about ${usual} semitones a line. Let it rise and fall more.` : `Your pitch moved about ${usual} semitones a line.` });
+  }
   return (
-    <p className="ctx">
-      {more(s - 1) ? "… " : ""}{first > s ? `${pick(s, first - 1)} ` : ""}
-      <span className="gone">{pick(first, last)}</span>
-      {e > last ? ` ${pick(last + 1, e)}` : ""}{more(e + 1) ? " …" : ""}
-    </p>
+    <section className="card" style={{ marginTop: 20 }} aria-labelledby="how-h">
+      <div className="card-h">
+        <h3 id="how-h">How you said it</h3>
+        <button type="button" className="btn sm ghost" aria-expanded={explain} aria-controls="how-strip" onClick={() => setExplain(!explain)}>
+          <Icon name="info" size="sm" /> {explain ? "Hide the explanations" : "What's this?"}
+        </button>
+      </div>
+      {explain && <p className="muted" style={{ fontSize: 14, margin: "0 0 12px" }}>Not how many words you said, but how you said them: the marks in your talk, checked against your recording. Each line that needs work is marked in your talk below.</p>}
+      <div className="dl-strip" id="how-strip">
+        {tiles.map((t) => (
+          <div className="dl-tile" key={t.label}>
+            <strong>{t.label}</strong>
+            <span className={`tag ${t.bad ? "bad" : "ok"}`}>{t.tag}</span>
+            <p>{t.note}</p>
+            {explain && <p className="dl-what">{WHAT[t.label]}</p>}
+          </div>
+        ))}
+      </div>
+    </section>
   );
 }
 
-// How it was said (REHEARSAL.md §6.2): full pauses and slow phrases, judged from timing. Stress isn't judged.
-function DeliveryCard({ run, onPractise }: { run: FinishedRun; onPractise: (segmentId: string) => void }): React.ReactElement | null {
-  const { pauses, slows } = run.delivery;
-  if (pauses.length === 0 && slows.length === 0) return null;
-  const words = run.script.words;
-  const raw = (a: number, b: number): string => words.slice(Math.max(0, a), b + 1).map((w) => w.raw).join(" ");
-  const judgedPauses = pauses.filter((p) => p.status !== "open");
-  const judgedSlows = slows.filter((x) => x.status !== "open");
-  const rushedPauses = pauses.filter((p) => p.status === "rushed");
-  const rushedSlows = slows.filter((x) => x.status === "rushed");
-  const summary = (held: number, judged: number, total: number): string =>
-    judged === 0 ? "Not enough heard to judge" : `${held} of ${judged} held${judged < total ? ` · ${total - judged} not judged` : ""}`;
+/** What each tile checks, in plain words. */
+const WHAT: Record<string, string> = {
+  "Pace": "How fast you spoke, from your first word to your last. Good is a calm, steady speed, a little over 2 words a second.",
+  "Pauses at the dot": "At each • in your talk, did you stop for at least half a second? That pause lets a point land and gives you a breath.",
+  "Slow phrases": "The phrases in wider letters. Did you say them clearly slower than the rest, so they stand out?",
+  "Stress": "The bold words. Did you say each a little louder or higher than the words around it?",
+  "Voice range": "How much your voice rises and falls across a line. A lively voice keeps people listening; one note sounds flat.",
+};
+
+/** ?debug=1: how far the stage trailed your voice in this run. */
+function StageDelay({ run }: { run: FinishedRun }): React.ReactElement {
+  const ms = run.review?.stageLagMs ?? null;
+  return <p className="debug-note">Stage delay: {ms === null ? "not measured (needs a hybrid run with a careful pass)" : `${(ms / 1000).toFixed(2)} s behind your voice (median over words)`}</p>;
+}
+
+/** The reports you can open: the full talk, and each part practised since. */
+function RunSwitch({ talkId, run, flow }: { talkId: string; run: FinishedRun; flow: Flow }): React.ReactElement | null {
+  const lastFull = useRuns((s) => s.lastFull[talkId]);
+  const practice = useRuns((s) => s.practice[talkId]) ?? {};
+  const showFull = useRuns((s) => s.showFull);
+  const showPractice = useRuns((s) => s.showPractice);
+  const parts = flow.segments.flatMap((g, k) => (practice[g.id] ? [{ id: g.id, n: k + 1, run: practice[g.id]! }] : []));
+  if (parts.length === 0) return null;
   return (
-    <section className="card" style={{ marginTop: 20 }}>
-      <div className="card-h"><h3>How you said it</h3><span className="faint" style={{ fontSize: 13 }}>From the timing of your words</span></div>
-      <div>
-        {pauses.length > 0 && (
-          <div className="dl-row">
-            <div className="spread"><strong>Pauses at the dot</strong><span className={`tag ${rushedPauses.length ? "bad" : "ok"}`}>{summary(judgedPauses.length - rushedPauses.length, judgedPauses.length, pauses.length)}</span></div>
-            {rushedPauses.slice(0, 3).map((p) => (
-              <div className="spread" key={p.mark.after}>
-                <p className="ctx">… {raw(p.mark.after - 3, p.mark.after)} <i className="pulli miss-static" /> {raw(p.mark.before, p.mark.before + 3)} …</p>
-                <button type="button" className="btn sm voice" onClick={() => onPractise(words[p.mark.before]!.segmentId)}><Icon name="mic" size="sm" /> Practise this part</button>
-              </div>
-            ))}
-            {rushedPauses.length > 0 && <p className="muted" style={{ fontSize: 14 }}>You ran through {rushedPauses.length === 1 ? "this dot" : "these dots"}. Stop, breathe, and look up before the next line.</p>}
-          </div>
-        )}
-        {slows.length > 0 && (
-          <div className="dl-row">
-            <div className="spread"><strong>Slow phrases</strong><span className={`tag ${rushedSlows.length ? "bad" : "ok"}`}>{summary(judgedSlows.length - rushedSlows.length, judgedSlows.length, slows.length)}</span></div>
-            {rushedSlows.slice(0, 3).map((x) => (
-              <div className="spread" key={x.mark.start}>
-                <p className="ctx"><span className="gone">{raw(x.mark.start, x.mark.end)}</span></p>
-                <button type="button" className="btn sm voice" onClick={() => onPractise(words[x.mark.start]!.segmentId)}><Icon name="mic" size="sm" /> Practise this part</button>
-              </div>
-            ))}
-            {rushedSlows.length > 0 && <p className="muted" style={{ fontSize: 14 }}>Wider letters mean slow down: give each of these words its own beat.</p>}
-          </div>
-        )}
-        <div className="dl-row">
-          <div className="spread"><strong>Stress</strong><span className="tag">Not judged</span></div>
-          <p className="muted" style={{ fontSize: 14 }}>Ennam hears your words, not how strongly you say them. Read the bold words with weight.</p>
-        </div>
-      </div>
-    </section>
+    <nav className="rp-runs" aria-label="Reports from this session">
+      {lastFull && (
+        <button type="button" className="chip" aria-current={run === lastFull ? "page" : undefined} onClick={() => showFull(talkId)}>
+          Full talk{lastFull.n !== null ? ` · Run ${lastFull.n}` : ""}
+        </button>
+      )}
+      {parts.map((p) => (
+        <button type="button" className="chip" key={p.id} aria-current={run === p.run ? "page" : undefined} onClick={() => showPractice(talkId, p.id)}>
+          Part {p.n} practice{p.run.report.slips.length === 0 ? " ✓" : ""}
+        </button>
+      ))}
+    </nav>
   );
 }
 
@@ -98,7 +123,6 @@ export function Report({ talkId, title, flow }: { talkId: string; title: string;
   const r = run.report;
   const isFocus = run.focusSegmentId !== null;
   const partNumber = (segmentId: string): number => flow.segments.findIndex((s) => s.id === segmentId) + 1;
-  const partText = (segmentId: string): string => plainText(flow.segments.find((s) => s.id === segmentId)?.text ?? "");
   const practise = (segmentId: string) => navigate(`/talk/${talkId}/rehearse?part=${segmentId}`);
   const trend = isFocus ? [] : fullRuns(talkId).slice(-5);
   const firstSlip = r.slips[0];
@@ -107,12 +131,13 @@ export function Report({ talkId, title, flow }: { talkId: string; title: string;
   const copySummary = () => {
     const prev = trend.length > 1 ? trend[trend.length - 2]!.score : null;
     const missed = r.keyTerms.filter((t) => !t.said).map((t) => t.term).join(", ") || "nothing";
-    const text = `Ennam · ${title} · Run ${run.n}: ${r.score}/100${prev !== null ? ` (${prev} → ${r.score})` : ""}. Pace ${r.wpm ?? "–"} wpm, ${r.fillers.total} fillers. Missed: ${missed}.`;
+    const text = `Ennam · ${title} · Run ${run.n}: ${r.score}/100${prev !== null ? ` (${prev} → ${r.score})` : ""}. Pace: ${r.wpm === null ? "–" : paceWord(r.wpm).toLowerCase()}, ${r.fillers.total} fillers. Missed: ${missed}.`;
     void navigator.clipboard?.writeText(text).then(() => toast("Summary copied."), () => toast(text, undefined, 8000));
   };
 
   return (
     <>
+      <RunSwitch talkId={talkId} run={run} flow={flow} />
       {isFocus && (
         <div className="banner"><Icon name="target" size="sm" /><span>Result for <strong>{run.focusLabel}</strong>.</span>
           {lastFull && <button type="button" className="btn sm" onClick={() => showFull(talkId)}>Back to the full-talk report</button>}</div>
@@ -120,7 +145,7 @@ export function Report({ talkId, title, flow }: { talkId: string; title: string;
       <section className="card rp-hero">
         <div className="ring" style={{ "--v": r.score } as React.CSSProperties} role="img" aria-label={`Score ${r.score} out of 100`}><b>{r.score}</b><small>out of 100</small></div>
         <div>
-          <p className="eyebrow">{isFocus ? "Practice run" : `Run ${run.n}`} · Listen · {fmt(run.secs)}{r.wpm !== null ? ` · ${r.wpm} wpm` : ""}</p>
+          <p className="eyebrow">{isFocus ? "Practice run" : `Run ${run.n}`} · Listen · {fmt(run.secs)}{r.wpm !== null ? ` · ${paceWord(r.wpm)}` : ""}</p>
           <h2 className="verdict">{r.verdict}</h2>
           <div className="row">
             {isFocus
@@ -163,27 +188,10 @@ export function Report({ talkId, title, flow }: { talkId: string; title: string;
           <div className="says"><BrandMark size={30} /><div><span className="lbl">Ennam says</span><p>{r.motivation}</p></div></div>
         </section>
       </div>
-      <DeliveryCard run={run} onPractise={practise} />
-      {r.slips.length > 0 && (
-        <section className="card" style={{ marginTop: 20 }}>
-          <div className="card-h"><h3><Icon name="flag" size="sm" /> Where you slipped</h3><span className="faint" style={{ fontSize: 13 }}>Missed words, in context</span></div>
-          <div className="mist">
-            {r.slips.map((slip, i) => {
-              const fixed = !isFocus && run.fixed.includes(slip.segmentId);
-              return (
-                <div className={`mi${fixed ? " fixed" : ""}`} key={i}>
-                  <div className="spread"><strong>Part {partNumber(slip.segmentId)} · {slip.title}</strong>{fixed && <span className="tag ok"><Icon name="check" size="sm" /> Fixed in practice</span>}</div>
-                  <SlipContext run={run} slip={slip} />
-                  <div className="row">
-                    <button type="button" className="btn sm voice" onClick={() => practise(slip.segmentId)}><Icon name="mic" size="sm" /> Practise this part</button>
-                    <HearButton id={`report-${slip.segmentId}-${i}`} text={partText(slip.segmentId)} label="Hear it" className="btn sm" what={`part ${partNumber(slip.segmentId)}`} />
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </section>
-      )}
+      {new URLSearchParams(window.location.hash.split("?")[1] ?? "").get("debug") === "1" && <StageDelay run={run} />}
+      <DeliveryStrip run={run} />
+      <TalkReview run={run} onPractise={practise} />
+      <ScoringNote stressJudged={Boolean(run.review?.stress)} />
       <div className="sticky-foot">
         <button type="button" className="btn lg" onClick={() => navigate(`/talk/${talkId}/draft`)}>Back to Draft</button>
         <button type="button" className="btn voice lg" onClick={() => (isFocus ? practise(run.focusSegmentId!) : navigate(`/talk/${talkId}/rehearse`))}><Icon name="mic" /> {isFocus ? "Practise again" : "Rehearse again"}</button>

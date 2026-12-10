@@ -69,6 +69,15 @@ The app and offline demo work without any keys. To use Groq for both transcripti
 | `LLM_JSON_MODE` | `schema` sends the talk's JSON Schema in strict mode; `object` uses JSON object mode | Empty: `schema` for `openai/gpt-oss-*`, `object` for other models |
 | `STT_MODEL` | Audio transcription model | `whisper-large-v3-turbo` |
 | `VISION_MODEL` | Reads images you add as material (Groq vision) | Empty: `qwen/qwen3.8-27b` |
+| `DEEPGRAM_API_KEY` | Live listening while you rehearse (Deepgram) | Empty (the browser's own listening is used) |
+| `DEEPGRAM_API_URL` | Deepgram base URL | `https://api.deepgram.com` |
+| `DEEPGRAM_MODEL` | Deepgram streaming model | `nova-3` |
+| `DEEPGRAM_LANGUAGE` | Deepgram language | `en-IN` |
+| `GEMINI_API_KEY` | "Play a model" in the report: a line read by Gemini TTS | Empty (the browser's own voice is used) |
+| `GEMINI_API_KEY_2`, `GEMINI_API_KEY_3` | More Gemini keys, tried in turn when one hits its limit (each from its own Google project) | Empty |
+| `GEMINI_API_URL` | Gemini API base URL | `https://generativelanguage.googleapis.com/v1beta` |
+| `GEMINI_TTS_MODEL` | Gemini speech model | `gemini-3.8-flash-tts` |
+| `GEMINI_TTS_VOICE` | Gemini voice | `Charon` |
 | `MAX_UPLOAD_MB` | Per-file upload limit | `15` |
 
 ## Develop without Docker

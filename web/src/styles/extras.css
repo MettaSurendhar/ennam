@@ -15,6 +15,7 @@
 
 /* The Timer fallback's note, and the "?debug=1" readout on the stage */
 .stage-note { margin: 12px 20px 0; padding: 10px 14px; border-radius: 14px; background: rgba(255, 255, 255, .06); color: var(--stage-dim); font-size: 14px; }
+.debug-note { margin: 16px 0 0; font: 13px/1.4 ui-monospace, monospace; color: var(--ink-2); }
 .debug { position: absolute; right: 12px; bottom: 96px; z-index: 4; padding: 6px 10px; border-radius: 10px; background: rgba(0, 0, 0, .5); color: var(--stage-dim); font: 12px/1.4 ui-monospace, monospace; }
 
 /* The recorder in Prepare */
@@ -53,18 +54,16 @@
   .print-card .st { background: none; text-decoration: underline; }
 }
 
+/* "You are here" is the line (REHEARSAL.md §7.1): it glows, with a marigold bar at its left; the
+   next word is underlined, and gold confirms words quietly behind it. */
+.stage.live .ln { position: relative; opacity: .45; }
+.stage.live .ln.now { opacity: 1; background: rgb(255 178 36 / 9%); box-shadow: -14px 0 0 rgb(255 178 36 / 9%), 14px 0 0 rgb(255 178 36 / 9%); }
+.stage.live .ln.now::before { content: ""; position: absolute; left: -22px; top: 10%; bottom: 10%; width: 4px; border-radius: 2px; background: var(--you); }
+.stage.live .w.cur { background: none; color: var(--stage-ink); box-shadow: inset 0 -4px 0 var(--you); border-radius: 0; }
+
 /* Delivery on the stage (REHEARSAL.md §6.1–6.2) */
 .stage .w.skip { color: var(--stage-dim); }
-.stage .pulli { transition: background .2s, box-shadow .2s; }
-.stage .pulli.held { box-shadow: 0 0 0 4px rgba(255, 198, 92, .28); }
-.stage .pulli.miss { background: var(--stage-miss); box-shadow: 0 0 0 4px rgba(255, 122, 128, .28); }
-.stage .w.slow-miss { text-decoration: underline dashed var(--stage-miss); text-decoration-thickness: 2px; text-underline-offset: 10px; }
 .pulli.miss-static { background: var(--miss); }
-.dl-row { display: grid; gap: 6px; padding: 12px 0; border-top: 1px solid var(--line); }
-.dl-row:first-child { border-top: 0; padding-top: 0; }
-.dl-row .spread strong { font-size: 15px; }
-.dl-row .ctx { font-size: 16px; }
-
 /* The profile chips on Prepare (K3): a chosen talk type, the style and length side by side, adding a term */
 .profile { display: grid; gap: 18px; }
 .chip.on { background: var(--btn); color: var(--on-btn); border-color: transparent; }
@@ -77,6 +76,71 @@
 .tchip.on { background: var(--you); color: var(--on-you); }
 .composer .mic.sm { width: 36px; height: 36px; }
 .receipt .rc-said + .rc-said { margin-top: 2px; }
+
+/* The report's switcher and delivery strip (REHEARSAL.md §8) */
+.rp-runs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.rp-runs .chip[aria-current="page"] { background: var(--btn); color: var(--on-btn); border-color: var(--btn); }
+.dl-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+.dl-tile { display: grid; gap: 6px; align-content: start; justify-items: start; padding: 12px 14px; border-radius: 16px; background: var(--surface-2); }
+.dl-tile strong { font-size: 14px; }
+.dl-tile p { margin: 0; font-size: 13px; color: var(--ink-2); line-height: 1.4; }
+.dl-tile p.dl-what { padding-top: 6px; border-top: 1px solid var(--line); color: var(--ink); }
+
+/* The whole talk, marked (REHEARSAL.md §8.1) */
+.rv-key { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 13px; color: var(--ink-2); margin-bottom: 6px; }
+.rv-part { display: grid; gap: 8px; padding: 14px 0; border-top: 1px solid var(--line); }
+.rv-part:first-of-type { border-top: 0; }
+.rv-part.clean > summary { cursor: pointer; list-style: none; }
+.rv-part.clean > summary::-webkit-details-marker { display: none; }
+.rv-part.clean > summary strong::before { content: "▸ "; color: var(--ink-3); }
+.rv-part.clean[open] > summary strong::before { content: "▾ "; }
+.rv-text p { margin: 0; font-size: 17px; line-height: 1.75; color: var(--ink-2); }
+.rv-miss { color: var(--miss-ink); background: var(--miss-soft); border-radius: 4px; text-decoration: underline wavy; text-decoration-color: var(--miss); text-decoration-thickness: 1.5px; text-underline-offset: 5px; }
+.rv-slow { text-decoration: underline dashed; text-decoration-color: var(--miss); text-decoration-thickness: 2px; text-underline-offset: 7px; }
+.rv-stress { color: var(--miss-ink); text-decoration: underline dotted; text-decoration-color: var(--miss); text-decoration-thickness: 2px; text-underline-offset: 5px; }
+.rv-notes { margin: 0; padding-left: 20px; display: grid; gap: 4px; font-size: 14px; color: var(--miss-ink); }
+.rv-clean { margin: 0; font-size: 14px; color: var(--ink-3); }
+.rv-how ul { margin: 12px 0 0; padding-left: 20px; display: grid; gap: 8px; font-size: 14px; color: var(--ink-2); }
+.rv-how summary { cursor: pointer; }
+
+/* A line not said as marked (REHEARSAL.md §8.2) */
+.coach { display: grid; gap: 8px; margin-top: 4px; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line); }
+.coach-line { margin: 0; font-size: 15px; color: var(--ink); font-weight: 600; }
+.coach-issues { margin: 0; padding-left: 20px; display: grid; gap: 6px; font-size: 14px; color: var(--miss-ink); }
+.coach-issues small { display: block; margin-top: 2px; font-size: 12.5px; color: var(--ink-3); }
+.coach-issues .why { padding: 0 4px; border: 0; background: none; font: inherit; font-size: 12.5px; font-weight: 650; color: var(--ink-3); text-decoration: underline dotted; text-underline-offset: 3px; cursor: pointer; }
+.coach-issues .why:hover { color: var(--ink); }
+/* Notes under the lines: a small button that opens its text. Info is indigo, a warning marigold. */
+.coach-notes { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-start; }
+.coach-notes:empty { display: none; }
+.note { position: relative; }
+.note > button { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; border: 1px solid transparent; cursor: pointer; }
+.note.info > button { background: var(--ennam-soft); color: var(--ennam-ink); }
+.note.warn > button { background: var(--you-soft); color: var(--ink); border-color: var(--you); }
+.note .tip { position: absolute; left: 0; bottom: calc(100% + 8px); z-index: 5; width: max-content; max-width: min(420px, 80vw); margin: 0; padding: 8px 12px; border-radius: 12px; font-size: 13px; line-height: 1.45; color: var(--ink); box-shadow: var(--shadow-2); opacity: 0; visibility: hidden; transition: opacity .15s; }
+.note .tip { background: var(--surface); border: 1px solid var(--line); }
+.note.info .tip { border-left: 4px solid var(--ennam); }
+.note.warn .tip { border-left: 4px solid var(--you); }
+.note:hover .tip, .note:focus-within .tip, .note.open .tip { opacity: 1; visibility: visible; }
+/* A line as a string, yours above the model's: button left, string right */
+.strings { display: grid; gap: 10px; }
+.vl { display: grid; grid-template-columns: 150px 1fr; gap: 14px; align-items: start; }
+.vl > .btn { justify-self: start; margin-top: 12px; }
+.vl-body svg { display: block; width: 100%; height: 60px; overflow: visible; }
+.vl-line { fill: none; stroke: var(--ink-3); stroke-width: 1.6; stroke-linejoin: round; vector-effect: non-scaling-stroke; opacity: .7; }
+.vl.you .vl-line.played { stroke: var(--you-strong, var(--you)); opacity: 1; stroke-width: 2.2; }
+.vl.model .vl-line.played { stroke: var(--ennam); opacity: 1; stroke-width: 2.2; }
+.vl-head { stroke: var(--ink); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.vl.you .vl-box { fill: var(--miss-soft); stroke: var(--miss); stroke-width: 1.5; stroke-dasharray: 4 3; vector-effect: non-scaling-stroke; }
+.vl.model .vl-box { fill: var(--ennam-soft); stroke: var(--ennam); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.vl-labels { position: relative; height: 36px; font-size: 12px; color: var(--ink-3); }
+.vl-labels span { position: absolute; top: 2px; white-space: nowrap; transform: translateX(-50%); }
+.vl-labels span.strong { font-weight: 700; color: var(--ink); }
+.vl-labels .vl-tag { top: 19px; transform: none; font-weight: 700; }
+.vl.you .vl-tag { color: var(--miss-ink); }
+.vl.model .vl-tag { color: var(--ennam-ink); }
+.vl-empty { margin: 14px 0 0; font-size: 13px; color: var(--ink-3); }
+@media (max-width: 640px) { .vl { grid-template-columns: 1fr; gap: 4px; } .vl > .btn { margin-top: 0; } }
 
 /* Hold left Shift to talk: a keyboard hint, hidden on touch screens. */
 .hold-hint{margin:0;font-size:12px;color:var(--ink-3);text-align:center}

@@ -159,10 +159,13 @@ The mark is a kolam loop drawn around two dots: two thoughts joined into one lin
 - **Breakdown:** five rows (label, marigold bar, `37.5/40`) with a reason line under each.
 - **Work on these:** numbered remarks; praise gets an indigo ✓ instead of a number. Below them, the "Ennam says" card: indigo tint, the mark, a label, and the motivation line at 18 px, 650.
 
-**Where you slipped:** one row per slip.
-- The context line, with the missed words in `--miss-ink`, wavy underlined.
-- The part's name, "Practise this part" (marigold) and "Hear it".
-- A slip fixed in practice shows an indigo "Fixed in practice" tag.
+**How you said it** (changed 10 Dec): a strip of tiles on `--surface-2`, each with a label, a tag and one line: Pace, Pauses at the dot, Slow phrases, Stress, Voice range.
+
+**Your talk, marked** (changed 10 Dec; it replaces "Where you slipped"): one row per part.
+- **Header:** the part's name, then tags: "Fixed in practice" (indigo), pace, and "n to work on" (red) or "Clean". A clean part is folded, with ▸ before its name.
+- **The text:** missed words in `--miss-ink`, wavy underlined. Then the notes, the line cards (the line as said, with words lifted or lowered by pitch; at most 2 things to fix; "Play yours", "Play a model"), and "Practise this part" (marigold).
+
+**Reports from this session:** chips above the hero. The one on screen is filled with `--btn`.
 
 **Sticky footer:** "Back to Draft" · "Rehearse again" (marigold). On mobile they're equal width and 46 px tall.
 
@@ -287,7 +290,7 @@ The pitch script points at these labels. Use them exactly.
 | Prepare | "Draft my talk" |
 | Draft | "Change the talk" (the dock's accessible name), "Check before presenting", "Looks good", "Undo", "Edited by you", "Try saying" |
 | Rehearse | "Start rehearsal", "Listening", "Stop and score" |
-| Report | "Practise part N", "Practise this part", "Hear it", "Rehearse again", "Back to Draft", "Ennam says", "Work on these", "Where you slipped", "Your runs", "Copy summary", "Fixed in practice" |
+| Report | "Practise part N", "Practise this part", "Play yours", "Play a model", "Rehearse again", "Back to Draft", "Ennam says", "Work on these", "How you said it", "Your talk, marked", "Your runs", "Copy summary", "Fixed in practice" |
 
 ## 14. Mock screens
 
