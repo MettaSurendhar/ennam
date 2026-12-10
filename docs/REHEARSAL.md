@@ -551,7 +551,8 @@ export type RehearsalMetricsV2 = {
   - Add an optional `metrics`, validated with zod against the type above.
   - `per_segment` may be empty.
   - The rehearsal message's `meta_json` adds `score` and `mode`.
-- **Reading:** `GET /api/sessions/:id` returns each `last_rehearsals` row with a parsed `metrics` (or `null`).
+- **Reading:** `GET /api/sessions/:id` returns the last 20 `last_rehearsals` rows (newest first), each with a parsed `metrics` (or `null`), so the trend's last 5 full runs show among practice runs.
+- **Built 11 Dec:** `metrics` is validated strictly (`.strict()`): an extra field, or a filler word not on the FILLERS list, is a 400. The browser (`runs.ts`, `loadTalkRuns`) reads a talk's runs when it opens. A run on your own talk is posted and joins the trend at once; if the post fails, a toast says so.
 - **Copying:** `duplicateSession` copies `metrics_json`.
 
 **Demo talks are read-only** (the server returns 403 `READ_ONLY_DEMO`). For demos, `runs.ts` keeps runs in `localStorage` under `ennam-runs:<sessionId>`: at most 20, newest last, same `RehearsalMetricsV2` shape. The trend merges the server's sample runs with these.

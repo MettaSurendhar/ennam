@@ -1,3 +1,4 @@
+import type { RehearsalMetricsV2 } from "../rehearse/types";
 import type { TalkProfile } from "../lib/profile";
 
 export type Session = {
@@ -83,7 +84,8 @@ export type SessionDetail = {
   latest_flow: (FlowVersion & { flow: Flow }) | null;
   assets: Asset[];
   segment_assets: { session_id: string; segment_id: string; asset_id: string }[];
-  last_rehearsals: unknown[];
+  /** Newest first, with each run's numbers and script text (REHEARSAL.md §9). */
+  last_rehearsals: { id: string; created_at: string; metrics: RehearsalMetricsV2 | null }[];
   profile?: TalkProfile | null;
   materials?: Material[];
 };

@@ -966,6 +966,23 @@ I have attached the second Gemini API key, and I have provided the screenshot to
   - Phase 2's tests passed on the merge: server 171, including K3, K6 and WP2; Playwright 48, including `draft-fix` and `files`
 - **Item 3, on-device listening by default** (branch `r3/stage-local`): the stage checks on load and uses it where the browser already has the language; `?local=0` turns it off; only `?local=1` downloads a pack. The debug line shows `local …` or `local off`. Docs: REHEARSAL §7.1.
 
+### R3 K5: runs saved through the API, and the demo's sample runs
+- **Asked for:** item 1 of the wrap-up ("I'm positive about the 1 and 3"); the prompt is logged with item 3 on `r3/stage-local`.
+- **Server:**
+  - `migrate.ts` adds `rehearsals.metrics_json`.
+  - `POST /rehearsals` takes `wpm` from 0 to 400 and an optional `metrics`, validated strictly: numbers and script text only, with filler words from the fixed list.
+  - The run's message gets `score` and `mode`. The session detail returns the last 20 runs with `metrics` parsed.
+  - Duplicating copies `metrics_json`. The student demo seeds its two `sample_runs` (52 two days ago, 74 yesterday) on its flow version.
+- **Web:**
+  - `runs.ts`: `loadTalkRuns` (wired in `App.tsx`) reads a talk's runs when it opens. Runs on your own talks are posted (`api.addRehearsal`); demos keep theirs in localStorage, after the sample runs.
+  - `last_rehearsals` is typed.
+- **Tests:**
+  - `routes/rehearsals.test.ts`, 6: the sample runs and reseeding; save and read back; wpm 0–400; an extra field or an off-list filler refused, with nothing stored; a duplicate keeps its runs; demos read-only.
+  - `runsServer.test.ts`, 2: the demo trend 52, 74, then the new run; an own-talk run is posted, not put in localStorage.
+- **Docs:** REHEARSAL §9; TODO ticked.
+- **Checked:** server typecheck ✓ · server tests 177 ✓ · web typecheck ✓ · web tests 163 ✓ · build ✓ · Playwright 48/48 ✓ (keyless server on 3100).
+- **Not checked by hand:** a saved database row with your own run, which needs your rehearsal on a drafted talk.
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"

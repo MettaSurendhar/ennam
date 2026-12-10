@@ -1,4 +1,5 @@
 import type { TalkProfile } from "../lib/profile";
+import type { RehearsalMetricsV2 } from "../rehearse/types";
 import type { DraftChecks, Material, Session, SessionDetail } from "./types";
 
 export class ApiClientError extends Error {
@@ -103,6 +104,12 @@ export const api = {
       body: JSON.stringify({ title }),
     }),
   getSession: (id: string) => request<SessionDetail>(`/api/sessions/${id}`),
+  /** A run on your own talk: numbers and script text only (REHEARSAL.md §9). */
+  addRehearsal: (sessionId: string, metrics: RehearsalMetricsV2, versionId: string, targetMs: number | null) =>
+    request<unknown>(`/api/sessions/${sessionId}/rehearsals`, {
+      method: "POST",
+      body: JSON.stringify({ version_id: versionId, wpm: metrics.wpm ?? 0, duration_ms: metrics.duration_ms, target_ms: targetMs, per_segment: [], metrics }),
+    }),
   renameSession: (id: string, title: string) =>
     request<Session>(`/api/sessions/${id}`, {
       method: "PATCH",

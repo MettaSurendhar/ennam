@@ -1,8 +1,11 @@
 // Runs (REHEARSAL.md §8–9). The last report lives in memory only, so the Report screen can show
 // slips in context and mark "Fixed in practice". What's saved is RehearsalMetricsV2: numbers and
-// script text, never what was heard. Saved per browser in localStorage (K5 adds the server for
-// your own talks; demos stay in localStorage).
+// script text, never what was heard. Your own talks save to the server; demos are read-only, so
+// their runs stay in this browser's localStorage, after the demo's seeded sample runs.
 import { create } from "zustand";
+import { api } from "../api/client";
+import type { SessionDetail } from "../api/types";
+import { toast } from "../ui/toasts";
 import { toMetrics } from "./metrics";
 import type { DeliveryResult } from "./delivery";
 import type { RunReview } from "./review";
@@ -27,7 +30,21 @@ export type FinishedRun = {
 const KEY = (talkId: string): string => `ennam-runs:${talkId}`;
 const MAX_SAVED = 20;
 
-export function savedRuns(talkId: string): RehearsalMetricsV2[] {
+/** What the server said about a talk when it was opened: whose it is, its draft, and its runs (oldest first). */
+type TalkRuns = { demo: boolean; versionId: string | null; targetMs: number | null; server: RehearsalMetricsV2[] };
+const talks = new Map<string, TalkRuns>();
+
+/** Called when a talk opens: its runs from the server. */
+export function loadTalkRuns(detail: SessionDetail): void {
+  talks.set(detail.session.id, {
+    demo: detail.session.is_demo === 1,
+    versionId: detail.latest_flow?.id ?? null,
+    targetMs: detail.latest_flow?.flow.target_seconds != null ? detail.latest_flow.flow.target_seconds * 1000 : null,
+    server: detail.last_rehearsals.flatMap((r) => (r.metrics ? [r.metrics] : [])).reverse(),
+  });
+}
+
+function localRuns(talkId: string): RehearsalMetricsV2[] {
   try {
     const rows = JSON.parse(localStorage.getItem(KEY(talkId)) ?? "[]") as unknown;
     return Array.isArray(rows) ? (rows as RehearsalMetricsV2[]) : [];
@@ -36,10 +53,23 @@ export function savedRuns(talkId: string): RehearsalMetricsV2[] {
   }
 }
 
+/** Every saved run of a talk, oldest first: the server's, then (for a demo) this browser's. */
+export function savedRuns(talkId: string): RehearsalMetricsV2[] {
+  const talk = talks.get(talkId);
+  if (!talk) return localRuns(talkId);
+  return talk.demo ? [...talk.server, ...localRuns(talkId)] : talk.server;
+}
+
 export const fullRuns = (talkId: string): RehearsalMetricsV2[] => savedRuns(talkId).filter((r) => r.focus_segment_id === null);
 
 function save(talkId: string, metrics: RehearsalMetricsV2): void {
-  localStorage.setItem(KEY(talkId), JSON.stringify([...savedRuns(talkId), metrics].slice(-MAX_SAVED)));
+  const talk = talks.get(talkId);
+  if (talk && !talk.demo && talk.versionId) {
+    talk.server = [...talk.server, metrics];
+    void api.addRehearsal(talkId, metrics, talk.versionId, talk.targetMs).catch(() => toast("This run couldn't be saved. Its report is still here until you leave."));
+    return;
+  }
+  localStorage.setItem(KEY(talkId), JSON.stringify([...localRuns(talkId), metrics].slice(-MAX_SAVED)));
 }
 
 type RunState = {
