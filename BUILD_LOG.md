@@ -475,6 +475,8 @@ The main issue is that the draft is not following the context, which means the c
   - The thin talk is honest but vague ("Each role shows measurable impact"): that's for the Faithful rating.
 - **Checked:** server typecheck ✓ · server tests 127 ✓ · web typecheck ✓
 
+- **Said:** "continue."
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"
