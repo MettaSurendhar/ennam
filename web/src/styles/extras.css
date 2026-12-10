@@ -77,3 +77,8 @@
 .tchip.on { background: var(--you); color: var(--on-you); }
 .composer .mic.sm { width: 36px; height: 36px; }
 .receipt .rc-said + .rc-said { margin-top: 2px; }
+
+/* Hold left Shift to talk: a keyboard hint, hidden on touch screens. */
+.hold-hint{margin:0;font-size:12px;color:var(--ink-3);text-align:center}
+.hold-hint kbd{font:inherit;font-weight:700;padding:1px 6px;border:1px solid var(--line);border-radius:6px;background:var(--surface-1)}
+@media (pointer: coarse){.hold-hint{display:none}}

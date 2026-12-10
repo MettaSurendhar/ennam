@@ -113,6 +113,7 @@ export const FixDock = forwardRef<HTMLInputElement, {
           placeholder={active?.part != null ? `What should change in part ${active.part + 1}?` : "Change the talk: say or type it, in any language"} />
         <button type="submit" className="btn primary" disabled={!count || working !== null}>{count > 1 ? `Apply ${count}` : "Apply"}</button>
       </form>
+      <p className="hold-hint">Hold left <kbd>Shift</kbd> and talk; let go to write it down.</p>
     </>
   );
 });

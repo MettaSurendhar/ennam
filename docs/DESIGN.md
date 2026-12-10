@@ -210,6 +210,7 @@ Shown in the Rehearse tab's **Flow** state (K8), and, more lightly, in Draft.
 
 **The fix dock** (K6) is a sticky, frosted tray at the bottom of the Draft tab:
 - a marigold mic button: it uses the existing recorder; Wispr Flow dictation also works straight into the input
+- **hold left Shift to talk** (keyboards): held alone for 0.4 s it starts the same recorder, and letting go writes what was said into the input. Left only, because holding the right Shift for 8 s turns on Windows Filter Keys; Shift with another key is typing, so nothing records. A hint under the input says so; it's hidden on touch screens.
 - an input with the placeholder "Say or type a change. Any language works."
 - an "Apply" button, and above it a row of **Try saying** chips: "Make the opening a question", "Shorter, by 20 seconds", "Simpler words"
 - a **part picker** chip: "Whole talk" or one part. Tapping a part's "Fix" tool sets it.

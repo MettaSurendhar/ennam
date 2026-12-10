@@ -606,6 +606,12 @@ These were sent but not logged when they came; they belong where noted:
 ### R3 K6 (part): hold left Shift to talk in the fix dock (`r3/k6-hold-to-talk`, from `dev`)
 - **Said:** "okay, but what I must say is there is a file called BUILD_LOG.md, which is supposed to have whatever prompts I use by this voice-to-text. I am giving a prompt using voice-to-text conversion using Wispr Flow, so I wanted to save those voice inputs in the chat as a log file. That's why I'm using build log. Now, is it possible to store whatever has been done in this chat in this session in the build log properly? I'm doing that for the other session, but missed it for this session. As you mentioned, you can start working on the things."
 - **Found:** this session's prompts were logged as they came, in this worktree's BUILD_LOG.md (now in `dev`); the main checkout is on B's `r3/report-string`, which doesn't have `dev` yet, so its copy of the log doesn't show them. Three short prompts were missing; added above.
+- **Changed:**
+  - `draft/holdToTalk.ts`: left Shift held alone for 0.4 s starts recording; release stops it; any other key first cancels (Shift for capitals still types); right Shift and Ctrl/Alt/Meta+Shift are ignored; losing window focus stops it.
+  - `draft/VoiceInput.tsx` listens while the dock is on screen and drives the same recorder as the mic, so the words land in the active fix; the mic's title and a hint under the input say "Hold left Shift and talk; let go to write it down" (hidden on touch screens). DESIGN.md §9.
+- **Tests:** `holdToTalk.test.ts` (4); Playwright: Shift with a letter types a capital, holding Shift shows Stop, letting go writes the words in the box.
+- **Found while testing:** the shared `qa/fakeSpeech.ts` sends results without `resultIndex` (real browsers send it), so the dock's mic can't be tested with it; the new test has its own small fake. The helper is used by the rehearsal tests, so it's left as is.
+- **Checked:** web typecheck ✓ · web tests 106 ✓ · build ✓ · Playwright 47/47 ✓. Needs a person: a real microphone on the laptop (:5317).
 
 <!-- Template for each step:
 ### R3 <id>: <summary>
