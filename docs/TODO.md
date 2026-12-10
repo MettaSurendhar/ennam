@@ -5,7 +5,7 @@
 - **Claude:** read this file and the last `BUILD_LOG.md` entry at the start of every session. Tick an item only when its "Done when" in ROUND3.md passes. Lines starting **You:** need the developer, so ask them; don't tick those yourself.
 - **Legend:** `[ ]` not started · `[~]` in progress · `[x]` done · `[-]` cut, moved after the finale
 
-**Now:** `r3/ui-mock` is merged into `dev`. Phase 2 runs in parallel, branch on branch: `r3/k3-draft-engine` → `r3/fix-tanglish-brief` → `r3/k1-material` → `r3/k3-faithful` → `r3/k3-chips` → `r3/k6-fix-dock` (all on :5317 for the developer's test). Open: the eval swings between runs; the rest of K6 (word diff, hand edits, "Looks good" on flags); WP2's live check needs the developer's Cerebras key. The header's Slides button is now Files (material and slides, with a way back). None of this is merged into `dev` yet.
+**Now:** Phase 2 so far is merged into `dev` (11 Dec): K3, K1, the K6 dock and revise core, WP2's fallback chain and Files, each package with `--no-ff`. Open in Phase 2: the rest of K6 (word diff, hand edits, "Looks good" on flags), WP1, K2, WP2's live check with a Cerebras key, and the eval's human rating. B's Phase 1 branches aren't in `dev` yet; expect a conflict in `server/src/stt/groq.ts`.
 **Blocker:** the organisers haven't confirmed that work before the finale is allowed. Until they do, everything goes to `dev` (one `r3/<id>-<slug>` branch per package), and `main` stays as Round 2.
 
 ---

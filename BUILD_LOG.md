@@ -581,6 +581,16 @@ The main issue is that the draft is not following the context, which means the c
 - **Checked:** server typecheck ✓ · server tests 153 ✓ · web typecheck ✓ · build ✓ · Playwright 46/46 ✓.
 - **Not yet:** Cerebras, when the developer adds a card; `EVAL_LLM_API_KEY` is set in `.env` by the developer.
 
+- **Said:** "answer me directly which model we are using, which Groq model. We are surely using 120B, right? In the NV, it was 20B. I now changed it to 120B."
+- **Answered:** the :3317 server was started with `LLM_MODEL=openai/gpt-oss-120b` on its command line, which overrides `.env`, so every draft and fix in this test used 120b. Since the `.env` change, anything else started from `.env` uses 120b too (after a restart).
+
+- **Said:** "then, now, let me know whether we are done with phase 2 and we can proceed to merge this with the dev branch, merge all the changes locally, and go now with the dev branch."
+- **Answered:** Phase 2 isn't finished: K3 and K1 are built; K6 has the dock and revise core but not the word diff, hand edits or "Looks good"; WP2 is built but not yet checked live with a fallback key; WP1 and K2 aren't started. What's built is ready for `dev`, so it's merged now, package by package.
+
+### R3 merge: Phase 2 so far into `dev`
+- **Checked first:** Docker with no `.env` (image built by compose, run on its own port beside the developer's app): health, the main page, the seeded demos, demos read-only, and `KEY_NOT_SET` for drafting and fixing. The tests at the last commit: server 153, web 102, Playwright 46/46.
+- **Merged** with `--no-ff`, in order: `r3/k3-draft-engine`, `r3/fix-tanglish-brief`, `r3/k1-material`, `r3/k3-faithful`, `r3/k3-chips`, `r3/k6-fix-dock`. Each branch contains the one before, so there were no conflicts.
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"
