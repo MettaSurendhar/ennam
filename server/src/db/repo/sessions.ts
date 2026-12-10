@@ -144,11 +144,11 @@ export function duplicateSession(db: EnnamDatabase, id: string, clientId: string
       `).run(createId(), newId, material.name, material.kind, material.text, material.words, material.created_at);
     }
 
-    for (const rehearsal of db.prepare("SELECT * FROM rehearsals WHERE session_id = ?").all(source.id) as Array<{ wpm: number; duration_ms: number; target_ms: number | null; per_segment_json: string; metrics_json: string | null; created_at: string }>) {
+    for (const rehearsal of db.prepare("SELECT * FROM rehearsals WHERE session_id = ?").all(source.id) as Array<{ wpm: number; duration_ms: number; target_ms: number | null; per_segment_json: string; metrics_json: string | null; report_json: string | null; created_at: string }>) {
       db.prepare(`
-        INSERT INTO rehearsals (id, session_id, wpm, duration_ms, target_ms, per_segment_json, metrics_json, created_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-      `).run(createId(), newId, rehearsal.wpm, rehearsal.duration_ms, rehearsal.target_ms, rehearsal.per_segment_json, rehearsal.metrics_json, rehearsal.created_at);
+        INSERT INTO rehearsals (id, session_id, wpm, duration_ms, target_ms, per_segment_json, metrics_json, report_json, created_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `).run(createId(), newId, rehearsal.wpm, rehearsal.duration_ms, rehearsal.target_ms, rehearsal.per_segment_json, rehearsal.metrics_json, rehearsal.report_json, rehearsal.created_at);
     }
 
     return getSession(db, newId, clientId)!;

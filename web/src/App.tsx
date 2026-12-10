@@ -7,7 +7,7 @@ import { Flow } from "./flow/Flow";
 import { Lines } from "./flow/Lines";
 import { Prepare } from "./prepare/Prepare";
 import { Report } from "./rehearse/Report";
-import { loadTalkRuns, useRuns } from "./rehearse/runs";
+import { hasSavedReport, loadTalkRuns, useRuns } from "./rehearse/runs";
 import { Stage } from "./rehearse/Stage";
 import { Header } from "./shell/Header";
 import { Home } from "./shell/Home";
@@ -128,7 +128,8 @@ function TalkPage({ onDuplicate }: { onDuplicate: (session: Session) => void }):
   const { id = "", step: rawStep = "prepare" } = useParams();
   const [search] = useSearchParams();
   const { active, error, openSession, renameSession } = useSessions();
-  const hasRun = useRuns((s) => Boolean(s.last[id]));
+  // A run in memory, or a report saved on the server (opened again here, or on another device).
+  const hasRun = useRuns((s) => Boolean(s.last[id])) || (active?.session.id === id && hasSavedReport(active));
   const step = (STEP_IDS as string[]).includes(rawStep) ? (rawStep as Step) : null;
 
   useEffect(() => { if (active?.session.id !== id) void openSession(id); }, [id]);

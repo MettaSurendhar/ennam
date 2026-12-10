@@ -1054,6 +1054,27 @@ Make sure the database is not conflicting with phase 1's work and is properly im
 - **Said (next):** "i meant similar to this : A "Use on another device" link (quick): opening the link on the other device shows the same talks. Anyone with the link can see them, which is probably fine for the hackathon."
 - **Decided:** a "Use on another device" link that carries this browser's talks to another device. Anyone with the link sees, and can edit, the same talks. To build after Phase 2 is merged into `dev`, with the full report stored (minus what was said) and a start-to-end test.
 
+### R3 K5: the full report saved, and opened on another device
+- **Said:** "phase 2 is working, but I think it is getting merged to dev. Just check dev and start working."
+- **Found:** the other session had already built "Use on another device" on `r3/k6-device-link` (the link shares the browser's talk key) and merged it into `dev` (`d9cd9a4`) while I checked. So I didn't build the link again: this package saves and restores the report on top of it.
+- **Changed** (branch `r3/k5-report-store`, from that `dev`):
+  - **Server:**
+    - `migrate.ts` adds `rehearsals.report_json`.
+    - `POST /rehearsals` takes a strictly validated `report`: no `heard` field, fillers from the fixed list, at most 400,000 characters.
+    - Rows say `has_report`. `GET /rehearsals/:rehearsalId/report` serves the report to the talk's own key only. Duplicating copies it.
+  - **Web:**
+    - `savedReport.ts`: `toSavedReport` drops the heard words and the recording, and keeps word times as null for "not heard"; `fromSavedReport` makes a restored run.
+    - `runs.ts` posts the report with each own-talk run. `restoreReports` opens the latest full report and the newest practice report per part, and works "Fixed in practice" out again.
+    - The Report step is open when the server holds a report; Report shows a placeholder while it opens one.
+    - A restored report says what it lacks, and its slips don't say "Not heard".
+  - **Tests:**
+    - `routes/rehearsals.test.ts` +3: save and serve, not to another key; heard words and off-list fillers refused; no report, no endpoint.
+    - `runsServer.test.ts` +2: the round trip holds nothing heard; restoring on another device gives Run 2 with the practice chip and "Fixed in practice". My K5 test was updated for the new save call.
+    - `qa/start-to-end.spec.ts`: one browser copies the demo, rehearses, and gets Run 3; a second browser opens the device link and sees the same score, the restored note, the missed words and a trend of 3.
+  - **Upgrade:** a database from the previous build opened with this code: `report_json` added, every row kept (13 talks, 16 runs), and reopening runs the migrations again without error.
+  - **Docs:** REHEARSAL §9.1; TODO.
+- **Checked:** server typecheck ✓ · server tests 188 ✓ · web typecheck ✓ · web tests 177 ✓ · build ✓ · Playwright 57/57 ✓ (keyless server on 3100).
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"
