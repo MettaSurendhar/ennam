@@ -71,3 +71,42 @@ test("with no speech recognition, the stage falls back to the timer and says why
   await expect(stage(page).getByRole("button", { name: /Timer/ })).toHaveAttribute("aria-pressed", "true");
   await expect(stage(page).getByRole("button", { name: /Listen/ })).toHaveAttribute("aria-pressed", "false");
 });
+
+// Delivery and missed words (REHEARSAL.md §6.1–6.2).
+const opening = part(1); // "Good morning. Every class … not even there." with a full pause after "Good morning."
+const afterGreeting = opening.replace(/^Good morning\.\s*/, "");
+
+test("running straight through a full pause turns its dot red, and the report says so", async ({ page }) => {
+  test.setTimeout(45_000);
+  await installFakeSpeech(page, [opening]);
+  await page.goto("/#/talk/demo-student-review/rehearse");
+  await page.getByRole("button", { name: "Start rehearsal" }).click();
+  await expect(stage(page).locator(".pulli.miss").first()).toBeVisible({ timeout: 8_000 });
+  await expect(page.getByRole("button", { name: /Stop and score/ })).toBeVisible({ timeout: 8_000 });
+  await page.getByRole("button", { name: /Stop and score/ }).click();
+  const card = page.locator(".card", { hasText: "How you said it" });
+  await expect(card).toContainText("Pauses at the dot");
+  await expect(card).toContainText("Good morning");
+  await expect(card).toContainText("Stress");
+});
+
+test("holding the full pause keeps the dot marigold", async ({ page }) => {
+  test.setTimeout(45_000);
+  await installFakeSpeech(page, ["Good morning.", "[pause 1200]", afterGreeting]);
+  await page.goto("/#/talk/demo-student-review/rehearse");
+  await page.getByRole("button", { name: "Start rehearsal" }).click();
+  await expect(stage(page).locator(".pulli.held").first()).toBeVisible({ timeout: 10_000 });
+  await expect(stage(page).locator(".pulli.miss")).toHaveCount(0);
+});
+
+test("leaving a line unfinished turns its remaining words red, before you say anything else", async ({ page }) => {
+  test.setTimeout(45_000);
+  await installFakeSpeech(page, ["Good morning.", "[pause 800]", "Every class in our college starts with five minutes of roll call, and some students answer for friends who are"]);
+  await page.goto("/#/talk/demo-student-review/rehearse");
+  await page.getByRole("button", { name: "Start rehearsal" }).click();
+  await expect(page.getByRole("button", { name: /Stop and score/ })).toBeVisible({ timeout: 8_000 });
+  await expect(stage(page).locator(".w.bad", { hasText: "even" })).toBeVisible({ timeout: 8_000 });
+  await expect(stage(page).locator(".w.bad", { hasText: /^not$/ })).toBeVisible();
+  await page.evaluate(() => (window as unknown as { __fakeSpeech: { say: (t: string) => void } }).__fakeSpeech.say("not even there."));
+  await expect(stage(page).locator(".w.ok", { hasText: "even" })).toBeVisible({ timeout: 8_000 });
+});

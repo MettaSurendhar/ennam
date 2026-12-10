@@ -52,3 +52,15 @@
   .print-card section { break-inside: avoid; border-top: 1px solid #777; padding: 10px 0; }
   .print-card .st { background: none; text-decoration: underline; }
 }
+
+/* Delivery on the stage (REHEARSAL.md §6.1–6.2) */
+.stage .w.skip { color: var(--stage-dim); }
+.stage .pulli { transition: background .2s, box-shadow .2s; }
+.stage .pulli.held { box-shadow: 0 0 0 4px rgba(255, 198, 92, .28); }
+.stage .pulli.miss { background: var(--stage-miss); box-shadow: 0 0 0 4px rgba(255, 122, 128, .28); }
+.stage .w.slow-miss { text-decoration: underline dashed var(--stage-miss); text-decoration-thickness: 2px; text-underline-offset: 10px; }
+.pulli.miss-static { background: var(--miss); }
+.dl-row { display: grid; gap: 6px; padding: 12px 0; border-top: 1px solid var(--line); }
+.dl-row:first-child { border-top: 0; padding-top: 0; }
+.dl-row .spread strong { font-size: 15px; }
+.dl-row .ctx { font-size: 16px; }

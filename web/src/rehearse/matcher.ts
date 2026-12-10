@@ -1,5 +1,5 @@
 // Ported from docs/reference/listen-engine.js. Keep the behaviour identical.
-import { BACK, BIG_JUMP, COMPARE, FILLERS, IGNORE, LOST_AFTER, REPAIR_BACK, RUN, WINDOW, similar } from "./normalize";
+import { BACK, BIG_JUMP, COMPARE, FILLERS, IGNORE, LINE_CATCHUP_AFTER, LOST_AFTER, REPAIR_BACK, RUN, WINDOW, similar } from "./normalize";
 import type { MatchResult, ScriptWord, WordState } from "./types";
 
 // End (exclusive) of the segment `ahead` segments after the one holding `pos`.
@@ -20,7 +20,14 @@ function segEndAfter(words: ScriptWord[], pos: number, ahead: number): number {
  *   "up"  not reached yet          "ok"   said
  *   "bad" passed without being said (content word)   "skip" passed without being said (small word)
  */
-export function matchHeard(words: ScriptWord[], heard: string[]): MatchResult {
+export type MatchOptions = {
+  /** Script indices where a line (phrase) starts. With these, the port catches up at a later line's
+   *  start on 2 words once LINE_CATCHUP_AFTER heard words couldn't be placed. A documented difference
+   *  from the reference (REHEARSAL.md §6.1); without them the matcher behaves exactly like the reference. */
+  lineStarts?: ReadonlySet<number>;
+};
+
+export function matchHeard(words: ScriptWord[], heard: string[], options: MatchOptions = {}): MatchResult {
   const N = words.length;
   const H = heard.length;
   const states: WordState[] = new Array<WordState>(N).fill("up");
@@ -91,6 +98,19 @@ export function matchHeard(words: ScriptWord[], heard: string[]): MatchResult {
       for (let k = pos + WINDOW; k + RUN <= end; k++) {
         if (scriptAt(k).small && scriptAt(k + 1).small && scriptAt(k + 2).small) continue;
         if (runLen(h, k, RUN) === RUN) { found = k; far = true; break; }
+      }
+    }
+
+    // 3b. Port only: people resume at the start of a phrase. After a few unplaced words,
+    //     2 words matching a later line's start are enough to catch up.
+    //     Also tried when the only window match is a small word ahead, which is too weak to jump on.
+    const weak = found > pos && !far && scriptAt(found).small;
+    if ((found < 0 || weak) && options.lineStarts && lost >= LINE_CATCHUP_AFTER) {
+      const end = segEndAfter(words, pos, 2);
+      for (let k = pos + 1; k + 1 < end; k++) {
+        // Two small words ("so we", "and the") start many lines, so they count only once clearly lost.
+        if (!options.lineStarts.has(k) || (scriptAt(k).small && scriptAt(k + 1).small && lost < LOST_AFTER)) continue;
+        if (runLen(h, k, 2) === 2) { found = k; far = true; break; }
       }
     }
 

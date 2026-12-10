@@ -232,6 +232,53 @@ Every prompt I gave, as I said it (dictated with Wispr Flow), with what changed 
   - Screenshots of every screen compared with the mock at 1440 light and 390 dark.
 - **Waiting for the developer:** a visual check against the mock, and the real-mic tests in REHEARSAL §10.3 (Chrome with a headset; Android; a blocked mic; a noisy room).
 
+### Feedback on the real-mic test: missed words, and checking the delivery
+- **Said** (with screenshots of Flow and the stage): "its able to recognize the words and highlight gold  within a second, this is good. but have problem in words that i'm misssing, which it struggles to get red .
+  the main thing here is not just recognizing the words , recognizing the flow that was mentioned and practiced , here the flow means the stress , pause, slow , etc has to be followed. this is also should be checked by rehersal and red if its not said correctly. And I would also expect you to explore many flow legends, because here we are only using two, three, or four, if I'm not wrong. It would be better to use more and use these mentionings appropriately in the flow, so the user will put that correctly. Here, since it has been focused on the set first, we'll fix it first, then go to flow next."
+- **Read as:** "the set" → the stage. Fix the stage first: missed words must turn red reliably, and the delivery marks (pauses, slow-downs, stress) must be checked, with the miss shown. Then the Flow marks: more of them, used where they help.
+- **Real-mic result:** gold follows the voice within about 1 s ✓ (REHEARSAL §10.3 test 1, first half).
+- **Diagnosis** (Kavya's talk through the engine):
+  - Red works when you skip mid-line, skip whole parts, or say a different word.
+  - It fails when you skip the end of a line and then pause, and when the words after a skip are misheard. Red waits until the engine hears you clearly carry on.
+- **Plan:**
+  - a debug readout of what was heard (screen only)
+  - catch up at the next line's start after 3 unplaced words
+  - end-of-line words turn red after about 2 s of moving on
+  - skipped small words shown dim, not gold
+  - pauses and slow phrases checked from word timing
+  - stress kept as guidance
+
+### R3 stage: missed words and delivery checks
+- **Said:** "go."
+- **Decisions:**
+  - The port may differ from the reference in the documented ways; the reference file stays untouched.
+  - Delivery misses show as red on the stage and as remarks; the score formula doesn't change yet.
+  - Stress is guidance only.
+- **Said (later):** "continue."
+- **Found:** a bug in the reference itself. Its `similar()` length shortcut loses to floating point, `(1 − 0.8) × 5 = 0.9999…`, so "bilt" never matched "built". Together with the strict 3-in-a-row re-sync, this is why one misheard word after a skip kept everything white.
+- **Changed:**
+  - **The matcher:**
+    - the epsilon fix
+    - optional `lineStarts` for catching up at a line start (`LINE_CATCHUP_AFTER = 3`; small-word pairs only once lost; also tried past a weak small-word match)
+    - `lineStartsOf` in `script.ts`
+  - **Delivery:** `rehearse/delivery.ts`. Pauses are held at 600 ms or more; slow phrases at 1.15 × or more your usual time per word, which leaves breaths out.
+  - **The run:** `useListen` keeps a run clock (stops while paused), the time each word was first heard, live delivery, and the moved-on overlay (2.5 s).
+  - **Display:** the painter shows skipped small words dim, rushed dots red (held ones get a ring), and rushed slow phrases with a red dashed underline.
+  - **Report:** a "How you said it" card (pauses, slow phrases, stress not judged).
+  - **Legend:** the new signals, and an honest stress line.
+  - **The `?debug=1` readout:** the next expected word, unplaced words, and the last words heard (screen only).
+  - **Tests:**
+    - `parity.test.ts` patches only the fixed line in its in-memory copy of the reference and checks that exactly one line changed
+    - new `matcher.port.test.ts` (5), `delivery.test.ts` (6)
+    - `fakeSpeech.ts` can pause between lines (`[pause 1200]`)
+    - 3 new `listen.spec.ts` tests (rushed dot, held dot, moved-on red)
+    - `runs.test.ts` passes the new `delivery` field: a signature change in a test from this session
+  - Docs: REHEARSAL.md §3, §6.1, §6.2, §11; TODO.md
+- **Checked:**
+  - server 32 ✓ · web typecheck ✓ · web tests 84 ✓ · build ✓ · Playwright 33/33 ✓ (on :3100)
+  - reference `listen-engine.js`: 25 passed, file untouched
+- **Waiting for:** the developer's real-mic run with `?debug=1`, to tune the thresholds. Then the Flow marks.
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"

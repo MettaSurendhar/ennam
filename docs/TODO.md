@@ -46,7 +46,10 @@
   - [x] `useListen.ts` and `Stage.tsx`: painting through refs, a centred current line, part dots, the HUD, the filler chip, the countdown, `data-tour-target="rehearse-play"`, the `?debug=1` readout
   - [x] The Listen | Timer toggle, falling back to the timer with the reason (Timer is a mode of the stage now)
   - [x] `fakeSpeech.ts` and `listen.spec.ts` pass; the guided tour test passes
-  - [ ] You: real mic in Chrome on the laptop, REHEARSAL.md §10.3 tests 1–6, logged
+  - [x] After the first real-mic test: missed words turn red reliably (catch up at a line start, moved-on red, the similarity float fix; REHEARSAL.md §6.1)
+  - [x] Delivery from timing: full pauses and slow phrases shown red when rushed, and a "How you said it" report card; stress shown as not judged (§6.2)
+  - [ ] You: real mic again with `?debug=1`: skip a line, end a line early, rush a dot, rush a slow phrase; tune the thresholds
+  - [~] You: real mic in Chrome on the laptop, REHEARSAL.md §10.3 tests 1–6, logged (test 1: gold within about 1 s ✓)
   - [ ] You: an Android phone (test 7), a blocked mic (test 8), a noisy room (test 9)
 - [~] **K5. The report**
   - [ ] `migrate.ts` adds `metrics_json`; the rehearsals route takes wpm 0–400 and `metrics`; metrics in the session detail

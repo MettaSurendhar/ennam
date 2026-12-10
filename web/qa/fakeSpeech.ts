@@ -4,7 +4,8 @@ import type { Page } from "@playwright/test";
 // SpeechRecognition and webkitSpeechRecognition. When started it plays the queued lines:
 // first an interim result with half the line, then the final result with the whole line,
 // 300 ms apart, with `results` accumulating for the whole session as Chrome does. After the
-// last line it fires onend. window.__fakeSpeech.say(text) queues more lines.
+// last line it fires onend. window.__fakeSpeech.say(text) queues more lines; a line "[pause 1200]"
+// waits that long, like a speaker pausing.
 export async function installFakeSpeech(page: Page, lines: string[]): Promise<void> {
   await page.addInitScript((initial: string[]) => {
     type Result = { transcript: string; isFinal: boolean };
@@ -38,6 +39,9 @@ export async function installFakeSpeech(page: Page, lines: string[]): Promise<vo
         if (!this.running || this.busy) return;
         const line = queue.shift();
         if (line === undefined) { setTimeout(() => this.end(), 300); return; }
+        // "[pause 1200]" waits that long before the next line, like a speaker pausing.
+        const wait = /^\[pause (\d+)\]$/.exec(line);
+        if (wait) { this.busy = true; setTimeout(() => { this.busy = false; this.pump(); }, Number(wait[1])); return; }
         this.busy = true;
         const words = line.split(" ");
         this.results.push({ transcript: words.slice(0, Math.ceil(words.length / 2)).join(" "), isFinal: false });

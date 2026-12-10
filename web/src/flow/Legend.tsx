@@ -33,7 +33,10 @@ export function LegendSheet({ onClose }: { onClose: () => void }): React.ReactEl
         <div><span className="ex stagey">coming up</span><span>Bright white: what to say next.</span></div>
         <div><span className="ex stagey"><span style={{ background: "var(--you)", color: "var(--on-you)", borderRadius: 6, padding: "0 5px" }}>here</span></span><span>The marigold block is where you are.</span></div>
         <div><span className="ex stagey" style={{ color: "var(--stage-said)" }}>said</span><span>Words fill with marigold as you say them.</span></div>
-        <div><span className="ex stagey" style={{ color: "var(--stage-miss)", textDecoration: "underline wavy", textUnderlineOffset: 6 }}>missed</span><span>Missed or said differently, once you move past it. Small words like “the” never turn red. Say it again and it fills with marigold.</span></div>
+        <div><span className="ex stagey" style={{ color: "var(--stage-miss)", textDecoration: "underline wavy", textUnderlineOffset: 6 }}>missed</span><span>Missed or said differently, once you move past it or leave the line. Small words like “the” never turn red; if you skip one it goes dim. Say it again and it fills with marigold.</span></div>
+        <div><span className="ex stagey">trust.<i className="pulli" style={{ background: "var(--stage-miss)" }} /></span><span>The dot turns red when you run straight through a full pause.</span></div>
+        <div><span className="ex stagey" style={{ fontStretch: "125%", textDecoration: "underline dashed var(--stage-miss)", textUnderlineOffset: 8 }}>still wrong</span><span>A red dashed line: you rushed a phrase marked to slow down.</span></div>
+        <div><span className="ex"><b className="st">weight</b></span><span>Stress isn’t judged yet: Ennam hears your words, not how strongly you say them.</span></div>
       </div>
       <h3>How the score works</h3>
       <div className="lgd">

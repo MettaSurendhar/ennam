@@ -10,6 +10,7 @@ export const BACK = 40; // how far behind the pointer a re-read is looked for
 export const COMPARE = 6; // words compared when deciding "re-read or jump ahead"
 export const MIN_PACE_SECS = 10; // shorter runs don't get a pace (too little to judge)
 export const PLAN_WPM = 130; // planning pace, used for targets when a talk has none
+export const LINE_CATCHUP_AFTER = 3; // unplaced heard words before 2 words at a later line's start are enough to catch up (port only)
 
 export const STOP = new Set((
   "a an the of to in on at is are was were be been being and or but it its this that thats these those " +
@@ -143,7 +144,9 @@ export function similar(a: string, b: string): boolean {
   if (/^\d+$/.test(a) && /^\d+$/.test(b)) return Number(a) === Number(b);
   if (a.length <= 3 || b.length <= 3) return false;
   const longer = Math.max(a.length, b.length);
-  if (Math.abs(a.length - b.length) > (1 - SIM) * longer) return false; // can't reach SIM
+  // Can't reach SIM. The epsilon is a documented difference from the reference, where (1 − 0.8) × 5
+  // is 0.9999… and so wrongly rejects a 5-letter word with one letter missing ("bilt" for "built").
+  if (Math.abs(a.length - b.length) > (1 - SIM) * longer + 1e-9) return false;
   const key = a < b ? `${a}|${b}` : `${b}|${a}`;
   let hit = simCache.get(key);
   if (hit === undefined) {

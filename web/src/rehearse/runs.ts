@@ -4,12 +4,14 @@
 // your own talks; demos stay in localStorage).
 import { create } from "zustand";
 import { toMetrics } from "./metrics";
+import type { DeliveryResult } from "./delivery";
 import type { RehearsalMetricsV2, RunReport, Script } from "./types";
 
 export type FinishedRun = {
   talkId: string;
   report: RunReport;
   script: Script;
+  delivery: DeliveryResult;
   focusSegmentId: string | null;
   focusLabel: string;
   secs: number;

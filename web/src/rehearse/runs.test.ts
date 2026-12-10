@@ -20,7 +20,7 @@ function run(heard: string, focus: string | null) {
   const script = buildScript(focus ? segments.filter((s) => s.id === focus) : segments);
   const m = matchHeard(script.words, heardTokens(heard));
   const report = scoreRun({ script, states: m.states, spoken: m.spoken, fillers: m.fillers, elapsedSec: 20, targetSec: null, focus: Boolean(focus) });
-  return useRuns.getState().finish({ talkId: "t1", report, script, focusSegmentId: focus, focusLabel: focus ?? "", secs: 20 });
+  return useRuns.getState().finish({ talkId: "t1", report, script, delivery: { pauses: [], slows: [] }, focusSegmentId: focus, focusLabel: focus ?? "", secs: 20 });
 }
 
 beforeEach(() => {

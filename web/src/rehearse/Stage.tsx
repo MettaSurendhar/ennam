@@ -11,6 +11,7 @@ import { focusTarget, scoreRun, talkLanguage } from "./score";
 import { buildScript } from "./script";
 import { isListenSupported, LISTEN_MESSAGES } from "./speech";
 import { useListen, type Mode } from "./useListen";
+import type { DeliveryResult } from "./delivery";
 import type { MatchResult } from "./types";
 
 type Props = { talkId: string; flow: Flow; brief: string | null; focusSegmentId: string | null };
@@ -41,7 +42,7 @@ export function Stage({ talkId, flow, brief, focusSegmentId }: Props): React.Rea
     return () => { painterRef.current = null; };
   }, [script]);
 
-  const onListened = (match: MatchResult, secs: number): void => {
+  const onListened = (match: MatchResult, secs: number, delivery: DeliveryResult): void => {
     if (match.spoken === 0) {
       toast("Ennam didn't hear any words, so there's nothing to score. Check the microphone and try again.");
       listen.reset();
@@ -54,7 +55,7 @@ export function Stage({ talkId, flow, brief, focusSegmentId }: Props): React.Rea
       elapsedSec: secs, targetSec: focus ? null : targetSec, keyTerms, focus: Boolean(focus),
       prevScore: previous, lang: talkLanguage(brief),
     });
-    finishRun({ talkId, report, script, focusSegmentId: focus?.id ?? null, focusLabel: focus ? `part ${focusIndex + 1}, ${focus.title}` : "", secs });
+    finishRun({ talkId, report, script, delivery, focusSegmentId: focus?.id ?? null, focusLabel: focus ? `part ${focusIndex + 1}, ${focus.title}` : "", secs });
     navigate(`/talk/${talkId}/report`);
   };
 
@@ -141,7 +142,7 @@ export function Stage({ talkId, flow, brief, focusSegmentId }: Props): React.Rea
                           const w = script.words[wi]!;
                           return <span key={wi}>{k > 0 ? " " : ""}<span className={`w${w.stress ? " st" : ""}${w.slow ? " sl" : ""}`} data-w={wi}>{w.raw}</span></span>;
                         })}
-                        {full && <i className="pulli" />}{" "}
+                        {full && <i className="pulli" data-pause={line.words[line.words.length - 1]} />}{" "}
                       </span>
                     );
                   })}
@@ -169,7 +170,12 @@ export function Stage({ talkId, flow, brief, focusSegmentId }: Props): React.Rea
           </div>
         </div>
         {listen.count && <div className="countdown" role="status" aria-live="assertive">{listen.count}</div>}
-        {debug && <div className="debug">pos {m?.pos ?? 0}/{script.words.length} · lost {m?.lost ?? 0} · spoken {m?.spoken ?? 0}</div>}
+        {debug && (
+          <div className="debug" aria-hidden="true">
+            next “{script.words[m?.pos ?? 0]?.raw ?? "(end)"}” · word {m?.pos ?? 0}/{script.words.length} · unplaced {m?.lost ?? 0} · spoken {m?.spoken ?? 0}<br />
+            heard: {listen.heard.split(" ").slice(-8).join(" ") || "–"}
+          </div>
+        )}
       </section>
       <div className={`filler${listen.filler ? " show" : ""}`} aria-hidden="true">{listen.filler}</div>
       <div className="legend-row">

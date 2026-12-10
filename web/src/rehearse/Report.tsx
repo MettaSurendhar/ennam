@@ -33,6 +33,55 @@ function SlipContext({ run, slip }: { run: FinishedRun; slip: Slip }): React.Rea
   );
 }
 
+// How it was said (REHEARSAL.md §6.2): full pauses and slow phrases, judged from timing. Stress isn't judged.
+function DeliveryCard({ run, onPractise }: { run: FinishedRun; onPractise: (segmentId: string) => void }): React.ReactElement | null {
+  const { pauses, slows } = run.delivery;
+  if (pauses.length === 0 && slows.length === 0) return null;
+  const words = run.script.words;
+  const raw = (a: number, b: number): string => words.slice(Math.max(0, a), b + 1).map((w) => w.raw).join(" ");
+  const judgedPauses = pauses.filter((p) => p.status !== "open");
+  const judgedSlows = slows.filter((x) => x.status !== "open");
+  const rushedPauses = pauses.filter((p) => p.status === "rushed");
+  const rushedSlows = slows.filter((x) => x.status === "rushed");
+  const summary = (held: number, judged: number, total: number): string =>
+    judged === 0 ? "Not enough heard to judge" : `${held} of ${judged} held${judged < total ? ` · ${total - judged} not judged` : ""}`;
+  return (
+    <section className="card" style={{ marginTop: 20 }}>
+      <div className="card-h"><h3>How you said it</h3><span className="faint" style={{ fontSize: 13 }}>From the timing of your words</span></div>
+      <div>
+        {pauses.length > 0 && (
+          <div className="dl-row">
+            <div className="spread"><strong>Pauses at the dot</strong><span className={`tag ${rushedPauses.length ? "bad" : "ok"}`}>{summary(judgedPauses.length - rushedPauses.length, judgedPauses.length, pauses.length)}</span></div>
+            {rushedPauses.slice(0, 3).map((p) => (
+              <div className="spread" key={p.mark.after}>
+                <p className="ctx">… {raw(p.mark.after - 3, p.mark.after)} <i className="pulli miss-static" /> {raw(p.mark.before, p.mark.before + 3)} …</p>
+                <button type="button" className="btn sm voice" onClick={() => onPractise(words[p.mark.before]!.segmentId)}><Icon name="mic" size="sm" /> Practise this part</button>
+              </div>
+            ))}
+            {rushedPauses.length > 0 && <p className="muted" style={{ fontSize: 14 }}>You ran through {rushedPauses.length === 1 ? "this dot" : "these dots"}. Stop, breathe, and look up before the next line.</p>}
+          </div>
+        )}
+        {slows.length > 0 && (
+          <div className="dl-row">
+            <div className="spread"><strong>Slow phrases</strong><span className={`tag ${rushedSlows.length ? "bad" : "ok"}`}>{summary(judgedSlows.length - rushedSlows.length, judgedSlows.length, slows.length)}</span></div>
+            {rushedSlows.slice(0, 3).map((x) => (
+              <div className="spread" key={x.mark.start}>
+                <p className="ctx"><span className="gone">{raw(x.mark.start, x.mark.end)}</span></p>
+                <button type="button" className="btn sm voice" onClick={() => onPractise(words[x.mark.start]!.segmentId)}><Icon name="mic" size="sm" /> Practise this part</button>
+              </div>
+            ))}
+            {rushedSlows.length > 0 && <p className="muted" style={{ fontSize: 14 }}>Wider letters mean slow down: give each of these words its own beat.</p>}
+          </div>
+        )}
+        <div className="dl-row">
+          <div className="spread"><strong>Stress</strong><span className="tag">Not judged</span></div>
+          <p className="muted" style={{ fontSize: 14 }}>Ennam hears your words, not how strongly you say them. Read the bold words with weight.</p>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export function Report({ talkId, title, flow }: { talkId: string; title: string; flow: Flow }): React.ReactElement {
   const navigate = useNavigate();
   const run = useRuns((s) => s.last[talkId]);
@@ -114,6 +163,7 @@ export function Report({ talkId, title, flow }: { talkId: string; title: string;
           <div className="says"><BrandMark size={30} /><div><span className="lbl">Ennam says</span><p>{r.motivation}</p></div></div>
         </section>
       </div>
+      <DeliveryCard run={run} onPractise={practise} />
       {r.slips.length > 0 && (
         <section className="card" style={{ marginTop: 20 }}>
           <div className="card-h"><h3><Icon name="flag" size="sm" /> Where you slipped</h3><span className="faint" style={{ fontSize: 13 }}>Missed words, in context</span></div>
