@@ -5,7 +5,7 @@
 - **Claude:** read this file and the last `BUILD_LOG.md` entry at the start of every session. Tick an item only when its "Done when" in ROUND3.md passes. Lines starting **You:** need the developer, so ask them; don't tick those yourself.
 - **Legend:** `[ ]` not started · `[~]` in progress · `[x]` done · `[-]` cut, moved after the finale
 
-**Now:** Phase 2 so far is merged into `dev` (11 Dec): K3, K1, the K6 dock and revise core, WP2's fallback chain and Files, each package with `--no-ff`. Open in Phase 2: the rest of K6 (word diff, hand edits, "Looks good" on flags), WP1, K2, WP2's live check with a Cerebras key, and the eval's human rating. B's Phase 1 branches aren't in `dev` yet; expect a conflict in `server/src/stt/groq.ts`.
+**Now:** Phase 2 so far is merged into `dev` (11 Dec): K3, K1, the K6 dock and revise core, WP2's fallback chain and Files, each package with `--no-ff`. The rehearsal and report trials (B's Phase 1 branches, `r3/stt-groq` through `r3/report-string`) are merged into `dev` too (11 Dec). Listening is hybrid: the browser's recogniser drives the stage, and Deepgram's careful pass on the recording feeds the report. The report has part rows, each line as a string beside the model's (Gemini, keys in turn), and practice reports to go back to. Open: K5's server part (metrics saved through the API, the seeded sample runs), the rest of K6 (word diff, hand edits, "Looks good" on flags), WP1, K2, WP2's live check with a Cerebras key, the eval's human rating, and the real-mic tests on a phone, with a blocked mic and in a noisy room.
 **Blocker:** the organisers haven't confirmed that work before the finale is allowed. Until they do, everything goes to `dev` (one `r3/<id>-<slug>` branch per package), and `main` stays as Round 2.
 
 ---

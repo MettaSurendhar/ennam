@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import type { Flow } from "../api/types";
-import { LegendSheet, PRIVACY_LINE } from "../flow/Legend";
+import { DEEPGRAM_PRIVACY_LINE, GROQ_PRIVACY_LINE, HYBRID_PRIVACY_LINE, LegendSheet, PRIVACY_LINE } from "../flow/Legend";
 import { fmt, keyTermsOf, pad2, segmentsOf } from "../talk/model";
 import { Icon } from "../ui/Icon";
 import { toast } from "../ui/toasts";
@@ -10,9 +10,15 @@ import { fullRuns, useRuns } from "./runs";
 import { focusTarget, scoreRun, talkLanguage } from "./score";
 import { buildScript } from "./script";
 import { isListenSupported, LISTEN_MESSAGES } from "./speech";
-import { useListen, type Mode } from "./useListen";
-import type { DeliveryResult } from "./delivery";
-import type { MatchResult } from "./types";
+import type { ClipStats } from "./groqListener";
+import { useEngine } from "./engine";
+import { paceShort, plainPace } from "./pace";
+import { checkOnDevice, installOnDevice, type OnDevice } from "./onDevice";
+import { useListen, type ListenResult, type Mode } from "./useListen";
+
+const lagLine = (ms: number | null): string => (ms === null ? "–" : `${(ms / 1000).toFixed(1)} s`);
+const clipLine = (c: ClipStats | null): string =>
+  c ? `groq · clips ${c.clips} · waiting ${c.waiting} · last ${c.lastMs ?? "–"} ms` : "groq";
 
 type Props = { talkId: string; flow: Flow; brief: string | null; focusSegmentId: string | null };
 
@@ -35,14 +41,20 @@ export function Stage({ talkId, flow, brief, focusSegmentId }: Props): React.Rea
   const stageRef = useRef<HTMLElement>(null);
   const prompterRef = useRef<HTMLDivElement>(null);
   const painterRef = useRef<StagePainter | null>(null);
-  const debug = new URLSearchParams(window.location.hash.split("?")[1] ?? "").get("debug") === "1";
+  const query = new URLSearchParams(window.location.hash.split("?")[1] ?? "");
+  const debug = query.get("debug") === "1";
+  const [engine, setEngine] = useEngine(query.get("stt"));
+  // The ?local=1 trial: the browser's on-device recognition, when it has the language (§7.1).
+  const trialLocal = query.get("local") === "1";
+  const [onDevice, setOnDevice] = useState<OnDevice | null>(null);
+  useEffect(() => { if (trialLocal) void checkOnDevice().then(setOnDevice); }, [trialLocal]);
 
   useEffect(() => {
     if (stageRef.current && prompterRef.current) painterRef.current = new StagePainter(stageRef.current, prompterRef.current, script);
     return () => { painterRef.current = null; };
   }, [script]);
 
-  const onListened = (match: MatchResult, secs: number, delivery: DeliveryResult): void => {
+  const onListened = ({ match, secs, delivery, review, audio }: ListenResult): void => {
     if (match.spoken === 0) {
       toast("Ennam didn't hear any words, so there's nothing to score. Check the microphone and try again.");
       listen.reset();
@@ -50,30 +62,48 @@ export function Stage({ talkId, flow, brief, focusSegmentId }: Props): React.Rea
     }
     const saved = fullRuns(talkId);
     const previous = focus ? null : saved[saved.length - 1]?.score ?? null;
-    const report = scoreRun({
+    const report = plainPace(scoreRun({
       script, states: match.states, spoken: match.spoken, fillers: match.fillers,
       elapsedSec: secs, targetSec: focus ? null : targetSec, keyTerms, focus: Boolean(focus),
       prevScore: previous, lang: talkLanguage(brief),
-    });
-    finishRun({ talkId, report, script, delivery, focusSegmentId: focus?.id ?? null, focusLabel: focus ? `part ${focusIndex + 1}, ${focus.title}` : "", secs });
-    navigate(`/talk/${talkId}/report`);
+    }), secs, match.spoken);
+    finishRun({ talkId, report, script, delivery, review, audio, focusSegmentId: focus?.id ?? null, focusLabel: focus ? `part ${focusIndex + 1}, ${focus.title}` : "", secs });
+    navigate(`/talk/${talkId}/report${debug ? "?debug=1" : ""}`);
   };
 
   const listen = useListen({
     script,
     mode,
+    engine,
+    terms: keyTerms,
+    localLang: onDevice?.lang ?? null,
     painter: () => painterRef.current,
     onListened,
     onTimed: (secs) => setTimerResult(secs),
-    onFallback: (message) => { setReason(message); setMode("timer"); },
+    onFallback: (message) => {
+      setReason(message);
+      // The browser's recogniser failing in hybrid falls back to Deepgram's live streaming; Deepgram or
+      // Groq failing falls back to the browser's listening where it can; else, the timer.
+      if (engine === "hybrid") setEngine("deepgram");
+      else if (engine !== "browser" && isListenSupported()) setEngine("browser");
+      else setMode("timer");
+    },
   });
   const running = listen.phase === "live" || listen.phase === "paused" || listen.phase === "countdown";
+  // The whole stage, controls included, in view while you rehearse.
+  const startRun = (): void => {
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    stageRef.current?.scrollIntoView({ block: "nearest", behavior: reduce ? "auto" : "smooth" });
+    // A language pack can download only from a click; this run uses the cloud, a later one the device.
+    if (onDevice?.status === "downloadable") installOnDevice();
+    listen.start();
+  };
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.code !== "Space" || (event.target as HTMLElement | null)?.closest("input, textarea, select, button")) return;
       event.preventDefault();
-      if (listen.phase === "idle") listen.start();
+      if (listen.phase === "idle") startRun();
       else if (listen.phase === "live") listen.pause();
       else if (listen.phase === "paused") listen.resume();
     };
@@ -91,7 +121,7 @@ export function Stage({ talkId, flow, brief, focusSegmentId }: Props): React.Rea
   };
   const statusText = mode === "timer" && listen.phase === "idle" ? "Timer" : listen.status;
   const stats = listen.hud;
-  const wpmWarn = stats.wpm !== null && (stats.wpm < 100 || stats.wpm > 165);
+  const wpmWarn = stats.wpm !== null && paceShort(stats.wpm) !== "Good";
   const m = debug ? listen.peek() : null;
 
   return (
@@ -105,20 +135,11 @@ export function Stage({ talkId, flow, brief, focusSegmentId }: Props): React.Rea
           </div>
           <div className="stats">
             <div className="stat"><b>{fmt(stats.secs)}</b><span>of {fmt(targetSec)}</span></div>
-            <div className={`stat${wpmWarn ? " warn" : ""}`}><b>{stats.wpm ?? "–"}</b><span>words a minute</span></div>
+            <div className={`stat${wpmWarn ? " warn" : ""}`}><b>{stats.wpm === null ? "–" : paceShort(stats.wpm)}</b><span>pace</span></div>
             <div className="stat"><b>{stats.fillers}</b><span>fillers</span></div>
           </div>
         </div>
-        {script.segs.length > 1 && (
-          <div className="track" aria-hidden="true">
-            {script.segs.map((g, si) => (
-              <span key={g.segmentId} style={{ display: "contents" }}>
-                {si > 0 && <i data-tl={si} />}
-                <b data-tk={si} title={g.title} />
-              </span>
-            ))}
-          </div>
-        )}
+        <div className="progress" role="progressbar" aria-label="How far through the talk" aria-valuemin={0} aria-valuemax={100} aria-valuenow={0} data-progress><i /></div>
         {focus && (
           <div className="sbanner"><Icon name="target" size="sm" /><span>Rehearsing <strong>part {focusIndex + 1}, {focus.title}</strong> only.</span><button type="button" className="btn sm on-stage" onClick={() => navigate(`/talk/${talkId}/rehearse`)}>Whole talk</button></div>
         )}
@@ -142,7 +163,7 @@ export function Stage({ talkId, flow, brief, focusSegmentId }: Props): React.Rea
                           const w = script.words[wi]!;
                           return <span key={wi}>{k > 0 ? " " : ""}<span className={`w${w.stress ? " st" : ""}${w.slow ? " sl" : ""}`} data-w={wi}>{w.raw}</span></span>;
                         })}
-                        {full && <i className="pulli" data-pause={line.words[line.words.length - 1]} />}{" "}
+                        {full && <i className="pulli" />}{" "}
                       </span>
                     );
                   })}
@@ -159,7 +180,7 @@ export function Stage({ talkId, flow, brief, focusSegmentId }: Props): React.Rea
               : <button type="button" className="btn sm on-stage" onClick={restart}><Icon name="rotate" size="sm" /> Restart</button>}
           </div>
           <div className="c">
-            {listen.phase === "idle" && <><button type="button" className="round" data-tour-target="rehearse-play" aria-label="Start rehearsal" onClick={listen.start}><Icon name="mic" size="lg" /></button><small>Start</small></>}
+            {listen.phase === "idle" && <><button type="button" className="round" data-tour-target="rehearse-play" aria-label="Start rehearsal" onClick={startRun}><Icon name="mic" size="lg" /></button><small>Start</small></>}
             {listen.phase === "countdown" && <><button type="button" className="round" aria-label="Starting" disabled><Icon name="mic" size="lg" /></button><small>Get ready</small></>}
             {listen.phase === "live" && <><button type="button" className="round" aria-label="Pause" onClick={listen.pause}><Icon name="pause" size="lg" /></button><small>Pause</small></>}
             {listen.phase === "paused" && <><button type="button" className="round" aria-label="Resume" onClick={listen.resume}><Icon name="play" size="lg" /></button><small>Resume</small></>}
@@ -172,7 +193,7 @@ export function Stage({ talkId, flow, brief, focusSegmentId }: Props): React.Rea
         {listen.count && <div className="countdown" role="status" aria-live="assertive">{listen.count}</div>}
         {debug && (
           <div className="debug" aria-hidden="true">
-            next “{script.words[m?.pos ?? 0]?.raw ?? "(end)"}” · word {m?.pos ?? 0}/{script.words.length} · unplaced {m?.lost ?? 0} · spoken {m?.spoken ?? 0} · sessions {listen.sessions()}<br />
+            next “{script.words[m?.pos ?? 0]?.raw ?? "(end)"}” · word {m?.pos ?? 0}/{script.words.length} · unplaced {m?.lost ?? 0} · spoken {m?.spoken ?? 0} · {engine === "groq" ? clipLine(listen.clips()) : engine === "deepgram" ? `deepgram · lag ${lagLine(listen.lag())}` : `${engine} · sessions ${listen.sessions()} · ahead ${listen.lead()}${trialLocal ? ` · local ${onDevice?.lang ?? onDevice?.status ?? "checking"}` : ""}`}<br />
             heard: {listen.heard.split(" ").slice(-8).join(" ") || "–"}
           </div>
         )}
@@ -182,10 +203,9 @@ export function Stage({ talkId, flow, brief, focusSegmentId }: Props): React.Rea
         <span><span className="sw">word</span>Coming up</span>
         <span><span className="sw" style={{ background: "var(--you)", color: "var(--on-you)" }}>word</span>You are here</span>
         <span><span className="sw" style={{ color: "var(--stage-said)" }}>word</span>Said</span>
-        <span><span className="sw" style={{ color: "var(--stage-miss)", textDecoration: "underline wavy", textUnderlineOffset: 4 }}>word</span>Missed or changed</span>
         <button type="button" className="btn sm ghost" onClick={() => setLegend(true)}><Icon name="info" size="sm" /> More</button>
       </div>
-      <p className="note" style={{ marginTop: 10 }}><Icon name="info" size="sm" /><span>{PRIVACY_LINE}</span></p>
+      <p className="note" style={{ marginTop: 10 }}><Icon name="info" size="sm" /><span>{engine === "groq" ? GROQ_PRIVACY_LINE : engine === "deepgram" ? DEEPGRAM_PRIVACY_LINE : engine === "hybrid" ? HYBRID_PRIVACY_LINE : PRIVACY_LINE}</span></p>
       {legend && <LegendSheet onClose={() => setLegend(false)} />}
     </>
   );

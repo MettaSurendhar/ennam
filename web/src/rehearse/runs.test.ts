@@ -56,4 +56,16 @@ describe("runs", () => {
     expect(savedRuns("t1")).toHaveLength(2);
     expect(fullRuns("t1")).toHaveLength(1);
   });
+
+  it("keeps each part's latest practice report to open again, until the next full run", () => {
+    useRuns.setState({ practice: {} });
+    run("every class starts with five minutes of roll call we tested it", null);
+    run("we tested it with sixty", "s2");
+    const second = run("we tested it with sixty students in one real class", "s2");
+    useRuns.getState().showFull("t1");
+    useRuns.getState().showPractice("t1", "s2");
+    expect(useRuns.getState().last.t1).toBe(second);
+    run("every class starts with five minutes of roll call", null);
+    expect(useRuns.getState().practice.t1).toEqual({});
+  });
 });

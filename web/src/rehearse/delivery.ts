@@ -1,4 +1,4 @@
-// Delivery checks from word timing (REHEARSAL.md §6.2). The browser gives Ennam words, not sound,
+// Delivery checks from word timing (REHEARSAL.md §6.2). The engines give Ennam words, not sound,
 // so only what timing can show is judged: full pauses ("//", the marigold dot) and slow phrases
 // (~slow~). Short pauses are too short to time; stress needs the sound itself and is guidance only.
 import type { Script, WordState } from "./types";
@@ -57,8 +57,8 @@ export function usualMsPerWord(saidAt: (number | undefined)[]): number | null {
   return per > 0 ? per : null;
 }
 
-function judgePause(mark: PauseMark, saidAt: (number | undefined)[], states: WordState[]): DeliveryResult["pauses"][number] {
-  const a = saidAt[mark.after];
+function judgePause(mark: PauseMark, saidAt: (number | undefined)[], states: WordState[], endAt: (number | undefined)[]): DeliveryResult["pauses"][number] {
+  const a = endAt[mark.after] ?? saidAt[mark.after];
   const b = saidAt[mark.before];
   if (a === undefined || b === undefined || states[mark.after] !== "ok" || states[mark.before] !== "ok") return { mark, status: "open", gapMs: null };
   const gapMs = b - a;
@@ -82,12 +82,16 @@ function judgeSlow(mark: SlowMark, saidAt: (number | undefined)[], states: WordS
   return { mark, status: ratio >= SLOW_RATIO ? "held" : "rushed", ratio };
 }
 
-/** saidAt: when each script word was first heard, on the run's own clock (ms, pauses excluded). */
-export function judgeDelivery(marks: DeliveryMarks, saidAt: (number | undefined)[], states: WordState[]): DeliveryResult {
+/**
+ * saidAt: when each script word was first heard, on the run's own clock (ms, pauses excluded).
+ * endAt: when each word ended, where the engine knows it (Deepgram): a pause is then timed from
+ * the end of the line's last word, not its start.
+ */
+export function judgeDelivery(marks: DeliveryMarks, saidAt: (number | undefined)[], states: WordState[], endAt: (number | undefined)[] = []): DeliveryResult {
   const usual = usualMsPerWord(saidAt);
   const boundaries = pauseBoundariesOf(marks);
   return {
-    pauses: marks.pauses.map((m) => judgePause(m, saidAt, states)),
+    pauses: marks.pauses.map((m) => judgePause(m, saidAt, states, endAt)),
     slows: marks.slows.map((m) => judgeSlow(m, saidAt, states, boundaries, usual)),
   };
 }

@@ -37,7 +37,8 @@ export const api = {
   getHealth: () => request<{
     ok: boolean;
     llm: { configured: boolean; fallbackConfigured?: boolean };
-    stt: { groqConfigured: boolean };
+    stt: { groqConfigured: boolean; deepgramConfigured?: boolean };
+    tts?: { geminiConfigured: boolean };
   }>("/api/health"),
   transcribeAudio: async (audio: Blob, language: "ta" | "en" | "ta-Latn"): Promise<{ text: string }> => {
     const form = new FormData();
@@ -53,6 +54,48 @@ export const api = {
     }
     return body as { text: string };
   },
+  // A short rehearsal clip (Groq trial). The must-say terms help Whisper spell them.
+  transcribeClip: async (wav: Blob, terms: string): Promise<{ text: string }> => {
+    const form = new FormData();
+    form.append("audio", wav, "clip.wav");
+    if (terms) form.append("terms", terms);
+    const headers = new Headers();
+    headers.set("X-Client-Id", clientId());
+    const response = await fetch("/api/stt/groq/rehearse", { method: "POST", headers, body: form });
+    const body = await response.json();
+    if (!response.ok) {
+      throw new ApiClientError(body.error?.code ?? "INTERNAL", body.error?.message ?? "Transcription failed.");
+    }
+    return body as { text: string };
+  },
+  /** The careful pass after a run: the whole recording, once, to Deepgram through our server. Nothing is kept. */
+  transcribeRun: async (wav: Blob, terms: string[]): Promise<{ words: { word: string; startMs: number; endMs: number }[] }> => {
+    const form = new FormData();
+    form.append("audio", wav, "run.wav");
+    form.append("terms", JSON.stringify(terms));
+    const headers = new Headers();
+    headers.set("X-Client-Id", clientId());
+    const response = await fetch("/api/stt/deepgram/transcribe", { method: "POST", headers, body: form });
+    const body = await response.json();
+    if (!response.ok) {
+      throw new ApiClientError(body.error?.code ?? "INTERNAL", body.error?.message ?? "Scoring failed.");
+    }
+    return body as { words: { word: string; startMs: number; endMs: number }[] };
+  },
+  /** "Play a model": one line read by Gemini TTS, as a WAV. Only the line's text is sent. */
+  modelLine: async (text: string, slow: string[]): Promise<Blob> => {
+    const headers = new Headers({ "Content-Type": "application/json" });
+    headers.set("X-Client-Id", clientId());
+    const response = await fetch("/api/tts/line", { method: "POST", headers, body: JSON.stringify({ text, slow }) });
+    if (!response.ok) {
+      const body = await response.json().catch(() => ({}));
+      throw new ApiClientError(body.error?.code ?? "INTERNAL", body.error?.message ?? "The model voice failed.");
+    }
+    return response.blob();
+  },
+  /** A short-lived token for one live Deepgram connection, and the server's listening settings. */
+  deepgramToken: () =>
+    request<{ token: string; expiresIn: number; listenUrl: string; model: string; language: string }>("/api/stt/deepgram/token", { method: "POST" }),
   listSessions: () => request<Session[]>("/api/sessions"),
   createSession: (title: string) =>
     request<Session>("/api/sessions", {
