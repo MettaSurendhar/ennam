@@ -568,6 +568,29 @@ Make sure of these things:
   - A full-page screenshot of a report at 1366 px wide: the tiles, part rows and cards lay out.
   - Not checked: the rising and falling words and the prefetch, which need a real recording and the Gemini key. That needs the developer's run.
 
+### R3 trial: stage lag, "How you said it", and the graph (plan)
+- **Said:** "one main remark is that the rehearsal is still struggling with the user's pace. Still, the UI is not able to get the actual pace of the user, which is not good from the perspective of the UI. I don't know how else it can be resolved. 
+I don't understand the section. How did you say it? Could add an eye icon for that section: what it says or what it is about, because for the last "All Trials," I was seeing the same set of things again and again. I'm not sure whether it is working correctly or not. Just make sure whether it works properly. I have attached the screenshot of the graph. I feel the graph is still not clear to the user on how to use it. I can understand that the strokes represent the pitch, but the UI is not clear to a layman or a new user. He has to struggle with the strokes of the graph and how to use it.
+
+Better think as a UI developer and from the perspective of sound waves. Try to think how to replace the stroke graph. It can be replaced with a wave graph so that it represents sound, so the user might understand, or in any other form instead of the simple stroke graph, because it is not explainable. 
+
+Better take some time and plan this thing. Think as a UI/UX developer from this perspective and plan this." (with 5 screenshots)
+- **Found:**
+  - Screenshots 3 to 5 show the report before `r3/report-v2` (the old "How you said it" card and the pitch graph). The image the developer ran was built before that commit.
+  - Screenshot 1: the debug line shows "ahead 0", with the recogniser's last word "MongoDB" and the marker on the next word, "We". The marker is where the recogniser puts it; the delay is the recogniser's.
+  - "0.0 s" pauses in every run: a pause is timed from Deepgram's word end to the next word's start, which may not match the silence in the recording. Not yet verified.
+- **Answered:** a plan, waiting for approval:
+  1. Measure and fix pauses from the recording.
+  2. An explainer on "How you said it".
+  3. Replace the graph with a voice-note wave, yours above the model's.
+  4. Measure the stage's delay, try the browser's on-device recognition, and make the line the main "you are here".
+- **Said (next):** "my bad. I just now reran the docker-compose, and I can see the changes you made earlier. Voice, the rehearsal worked better now in this version. Still, we can go with what you recommended and see how that works also." (with 3 screenshots)
+- **Plan approved:** 1 pauses from the recording, 2 an explainer on "How you said it", 3 the voice-note wave, 4 the stage's delay.
+- **Step 1, pauses from the sound** (branch `r3/report-wave`):
+  - **Found:** a word's end, as heard, often runs on to the next word's start, so a pause measured from it reads about 0 s. The same stretch put silence into a line's last word, so it looked quieter: false "trailed off".
+  - **Changed:** `trimToVoice` (`prosody.ts`) moves each word's end back to where the voice stops in the recording, before anything is judged. Docs: REHEARSAL §8.2.
+  - **Tests:** `pauses.test.ts`, 4: silences of 0.2, 0.8 and 1.5 s at a dot, with word ends running into the silence, are measured to within 0.1 s; a last word as loud as its line doesn't trail off. Without the fix, 3 of the 4 fail.
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"

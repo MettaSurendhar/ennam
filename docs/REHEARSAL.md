@@ -442,6 +442,7 @@ The card says where its judgement came from: the careful pass on the recording, 
 *Added 10 Dec at the developer's request: the report must say where the modulation was wrong, and let you hear yours beside the right way.*
 
 **Measured from the recording** (Deepgram runs only; nothing leaves the browser for this):
+- **Word ends follow the sound** (`trimToVoice`, changed 11 Dec): the careful pass's word ends often run on over the silence after a word, which made pauses read as 0 s and a line's last word look quiet ("trailed off"). Each word's end is moved back to its last loud 10 ms frame. Loud means at least 6 dB above the room, and 40% of the way from the room's level (the run's 10th percentile frame) to a loud vowel's (its 90th). Pauses, stress, trailing off and pace all use these ends.
 - **Pitch** is tracked every 20 ms with a small YIN detector on the recording, taken down to 8 kHz (75 to 400 Hz, in semitones above 100 Hz). About 0.3 s for a 3-minute run on a laptop.
 - **Flat line, against your own voice:** a line of 5 or more timed words whose pitch, from its 10th to its 90th percentile, moves less than `MONOTONE_ST = 3` semitones **and** less than `FLAT_OF_YOURS = 60%` of your usual line (the median line of the run, once 3 or more lines are judged).
   - *Changed 10 Dec:* the 3-semitone bar alone flagged most lines of a calm speaker.

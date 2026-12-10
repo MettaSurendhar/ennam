@@ -137,3 +137,37 @@ export function usualRange(lines: LineProsody[]): number | null {
 /** Flat for you: under the flat bar, and well under your own usual line, so a calm speaker isn't flagged on every line. */
 export const flatForYou = (line: LineProsody, usual: number | null): boolean =>
   line.monotone && (usual === null || line.rangeSt < usual * FLAT_OF_YOURS);
+
+const VOICE_FRAME_MS = 10;
+const MIN_VOICE_DB = 6; // above the room
+const VOICE_SHARE = 0.4; // of the way from the room's level to a loud vowel
+
+/**
+ * Each word's end, moved back to where the voice stops. A recogniser often stretches a word's end
+ * over the silence after it, which hides pauses and makes the last word of a line look quiet.
+ * The room's level is the run's 10th percentile frame, a loud vowel its 90th.
+ */
+export function trimToVoice(times: WordTimes, pcm: Int16Array): WordTimes {
+  const per = (IN_RATE * VOICE_FRAME_MS) / 1000;
+  const n = Math.floor(pcm.length / per);
+  if (n === 0) return times;
+  const db = new Float32Array(n);
+  for (let f = 0; f < n; f++) {
+    let sum = 0;
+    for (let k = f * per; k < (f + 1) * per; k++) sum += (pcm[k]! / 32768) ** 2;
+    db[f] = sum > 0 ? 10 * Math.log10(sum / per) : -120;
+  }
+  const sorted = Array.from(db).sort((a, b) => a - b);
+  const room = sorted[Math.floor(0.1 * (n - 1))]!;
+  const loud = sorted[Math.floor(0.9 * (n - 1))]!;
+  const voiced = room + Math.max(MIN_VOICE_DB, (loud - room) * VOICE_SHARE);
+  const endAt = times.endAt.map((end, i) => {
+    const start = times.saidAt[i];
+    if (end === undefined || start === undefined) return end;
+    for (let f = Math.min(n, Math.ceil(end / VOICE_FRAME_MS)) - 1; f >= Math.floor(start / VOICE_FRAME_MS); f--) {
+      if (db[f]! >= voiced) return Math.min(end, (f + 1) * VOICE_FRAME_MS);
+    }
+    return end;
+  });
+  return { saidAt: times.saidAt, endAt };
+}

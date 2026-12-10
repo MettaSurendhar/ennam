@@ -9,7 +9,7 @@ import type { TimedWord } from "./deepgramResults";
 import { matchHeard, type MatchOptions } from "./matcher";
 import { heardTokens } from "./normalize";
 import { calmSecs } from "./pace";
-import { levelDb, lineProsody, median, pitchIn, pitchTrack, STRESS_ST, type LineProsody, type PitchTrack } from "./prosody";
+import { levelDb, lineProsody, median, pitchIn, pitchTrack, STRESS_ST, trimToVoice, type LineProsody, type PitchTrack } from "./prosody";
 import type { MatchResult, Script, WordState } from "./types";
 import { WordClock, type WordTimes } from "./wordTimes";
 
@@ -124,7 +124,8 @@ export function heardInstead(times: WordTimes, states: WordState[], heard: Timed
 /** The careful pass: match the recording's words, time every script word, and judge delivery and stress. */
 export function reviewPass(script: Script, heard: TimedWord[], pcm: Int16Array, options: MatchOptions): Reviewed {
   const match = matchHeard(script.words, heardTokens(heard.map((w) => w.word).join(" ")), options);
-  const times = new WordClock(script.words, options).update(heard);
+  // Word ends trimmed to the voice, so pauses and line endings are measured from the sound.
+  const times = trimToVoice(new WordClock(script.words, options).update(heard), pcm);
   const delivery = judgeDelivery(deliveryMarks(script), times.saidAt, match.states, times.endAt);
   const track = pitchTrack(pcm);
   return {
