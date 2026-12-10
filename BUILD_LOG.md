@@ -623,6 +623,8 @@ These were sent but not logged when they came; they belong where noted:
 - **Tests:** `flowEdits.test.ts` (4), `routes/ownChanges.test.ts` (3: an edit survives a reload; broken marks and samples refused; Looks good), `wordDiff.test.ts` (3); Playwright `own-changes.spec.ts` (4: edit and reload, click-to-edit and Escape, Looks good, inserted words marked after a fix).
 - **Checked:** server typecheck ✓ · server tests 160 ✓ · web typecheck ✓ · web tests 109 ✓ · build ✓ · Playwright 51/51 ✓. K6's done-when: one-part fix byte for byte (unit) ✓, "Which part should I change?" ✓, Undo ✓, a question back ✓, a hand edit survives a reload ✓.
 
+- **Said** (with screenshots of three "Undone" notices and the Changes list showing Versions 1–5, all "Drafted by Ennam", and of the Flow view): "undo is not working, it seems, and the version mentioned at the bottom is not proper. It's not synced with whatever the draft is, so fix that. It seems that for the draft and draft versioning, storage, and the questions asked, everything has to be stored properly. The database has to be saved in the proper structure. Because whenever it is being opened in some other browser or some other device, it has to show it as it is, properly. Draft and Flow: There is an option to hear it or talk it loud, where the browser voice will talk the content, but how it's supposed to work is in the dev branch for the report. On the report, there is an option to play a model, which uses Gemini, and a backup as the browser text-to-voice. It actually uses Gemini for the voice so that the Gemini voice gives a proper human-sounding voice. I want you to use that for both the Draft and Flow text-to-voice."
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"
