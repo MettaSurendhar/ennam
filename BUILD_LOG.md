@@ -1005,6 +1005,14 @@ These were sent but not logged when they came; they belong where noted:
 - **Checked:** server typecheck ✓ · server tests 179 ✓ · web typecheck ✓ · web tests 171 ✓ · build ✓ · Playwright 54/54 ✓. Live: one line through `/api/tts/line` on the developer's server: 200, WAV, 7.6 s.
 - **Not done, needs the developer:** opening a talk in another browser or device. Talks belong to the browser that made them (its `X-Client-Id`), since Ennam has no accounts.
 
+### R3: use your talks on another device (`r3/k6-device-link`, from `r3/k6-hand-edits`)
+- **Said:** "okay, then you can continue with your recommendation, that is, the quick link option. Once this is done, we can merge with the dev branch and make sure it's not conflicting with the dev branch."
+- **Changed:**
+  - `lib/deviceLink.ts`: the link (`#/link/<key>`), the key's shape (letters, digits and dashes, 8–64), and switching keys, keeping the browser's own so it can go back.
+  - `shell/DeviceLink.tsx`: the header's link icon (and the phone menu) opens "Use on another device": the link, Copy link, and "Anyone with this link can open your talks. Send it only to yourself."; after a switch, "Back to this browser's own talks". The link's page asks "Show the talks from your other device here?" before switching; a link that isn't a key goes home.
+  - No server change: the server already keeps every talk, version, brief, profile and material under the key. ARCHITECTURE.md ("Whose talks"), DESIGN.md.
+- **Tests:** `deviceLink.test.ts` (2); Playwright `device-link.spec.ts` (2: a talk made on the "laptop" isn't on the "phone", opens there after the link, and the phone can go back; a bad link goes home).
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"

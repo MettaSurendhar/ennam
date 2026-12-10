@@ -15,6 +15,7 @@ import { rememberStep, visitStep } from "./shell/progress";
 import { TalkHead } from "./shell/TalkHead";
 import { Tour, TOUR_STEPS } from "./shell/Tour";
 import { Files } from "./slides/Files";
+import { DeviceLinkPage } from "./shell/DeviceLink";
 import { useSessions } from "./store/useSessions";
 import type { Step } from "./talk/model";
 import { applyTheme, getStoredTheme, type ThemeChoice } from "./theme";
@@ -102,6 +103,7 @@ function Shell(): React.ReactElement {
               onRename={rename} onDuplicate={(s) => void duplicate(s)} onDelete={remove} />
           } />
           <Route path="/talk/:id/:step" element={<TalkPage onDuplicate={(s) => void duplicate(s)} />} />
+          <Route path="/link/:key" element={<DeviceLinkPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>

@@ -7,8 +7,11 @@ export class ApiClientError extends Error {
   }
 }
 
-function clientId(): string {
-  const key = "ennam-client-id";
+export const CLIENT_KEY = "ennam-client-id";
+
+/** This browser's key to its talks (Ennam has no accounts): sent as X-Client-Id with every request. */
+export function clientId(): string {
+  const key = CLIENT_KEY;
   let id = localStorage.getItem(key);
   if (!id) {
     id = crypto.randomUUID();

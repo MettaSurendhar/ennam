@@ -103,6 +103,7 @@ The mark is a kolam loop drawn around two dots: two thoughts joined into one lin
 | **Rehearse** | `Rehearse`: the stage (§6) | The talk is drafted |
 | **Report** | `Report` (§7) | After a run |
 
+- **Use on another device** (a link icon in the header, and in the phone menu): a sheet with a link to this browser's talks, Copy link, and "Anyone with this link can open your talks." Opening the link on another device asks "Show the talks from your other device here?" before it switches; the sheet then offers "Back to this browser's own talks".
 - **Files** opens from the talk header; it isn't a step. It shows the talk's material (the same block as Prepare) and its slides, each slide paired with a part, and "Back to {step}" returns to the step it was opened from (pressing Files again does too). While it's open, the steps thread shows that step as the current one. Each block says what it's for: Material is what Ennam reads to write the talk; Slides are what you show.
 - **Still to come, shown as the mock's empty state, never as a button that does nothing:** Material (K1), "What Ennam understood" and Ennam asks (K2), Fix by voice and hand edits (K6). After the finale: Questions, Memory, own script.
 - The guided tour's targets: `record-talk` (the Tap card), `draft-step`, `slides-tab`, `rehearse-tab`, `rehearse-play`.

@@ -121,6 +121,8 @@ server/eval/golden-briefs.json · server/scripts/eval-draft.ts                  
 
 ## 4. Data
 
+**Whose talks:** there are no accounts. Each browser makes a random key, kept in `localStorage` and sent as `X-Client-Id`, and the server returns only that key's talks. "Use on another device" (`web/src/lib/deviceLink.ts`) is a link, `#/link/<key>`, that makes another browser use the same key, after it asks; the browser's own key is kept so it can switch back.
+
 **Tables today:** `sessions`, `messages`, `flow_versions`, `assets`, `segment_assets`, `rehearsals`. See `server/src/db/schema.sql`.
 
 **Round 3 changes.** Migrations are idempotent: check `PRAGMA table_info` before `ALTER`, and new tables use `IF NOT EXISTS`.
