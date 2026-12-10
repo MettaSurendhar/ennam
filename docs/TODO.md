@@ -5,7 +5,7 @@
 - **Claude:** read this file and the last `BUILD_LOG.md` entry at the start of every session. Tick an item only when its "Done when" in ROUND3.md passes. Lines starting **You:** need the developer, so ask them; don't tick those yourself.
 - **Legend:** `[ ]` not started · `[~]` in progress · `[x]` done · `[-]` cut, moved after the finale
 
-**Now:** `r3/ui-mock` is merged into `dev`. Phase 2 runs in parallel, branch on branch: `r3/k3-draft-engine` → `r3/fix-tanglish-brief` → `r3/k1-material` → `r3/k3-faithful` → `r3/k3-chips` (all on :5317 for the developer's test). The eval swings between runs (6/7, then 2/7), so the next decision is how to make drafting steadier. None of this is merged into `dev` yet.
+**Now:** Phase 2 so far is merged into `dev` (11 Dec): K3, K1, the K6 dock and revise core, WP2's fallback chain and Files, each package with `--no-ff`. Open in Phase 2: the rest of K6 (word diff, hand edits, "Looks good" on flags), WP1, K2, WP2's live check with a Cerebras key, and the eval's human rating. B's Phase 1 branches aren't in `dev` yet; expect a conflict in `server/src/stt/groq.ts`.
 **Blocker:** the organisers haven't confirmed that work before the finale is allowed. Until they do, everything goes to `dev` (one `r3/<id>-<slug>` branch per package), and `main` stays as Round 2.
 
 ---
@@ -71,13 +71,13 @@
   - [x] The eval on gpt-oss-20b and gpt-oss-120b, then the prompt's part targets, code-tidied marks and strict JSON: 120b meets the automatic pass bar (schema 6/6, length 5/6, must-say 6/6, twice)
   - [ ] You: rate the talks in `server/eval/out/` (Faithful and Fits ≥ 4.0), and set `LLM_MODEL=openai/gpt-oss-120b` in your `.env`
   - [ ] You: switch Style between Technical and Business on a real draft, and see the jargon change
-- [ ] **K6. Fixes by voice and by hand**
+- [~] **K6. Fixes by voice and by hand** (on `r3/k6-fix-dock`: the dock (voice, several parts at once, a notice that goes, play and pause) and the revise core (AI.md §6.2 prompt, strict JSON, scope guard, no-change retry, ask-back card); left: word diff, hand edits, "Looks good" on flags)
   - [ ] `prompts/revise.ts`, envelope parsing, `resolveTargets`, the scope guard, `{ ask }`
   - [ ] `FixDock`, `wordDiff`, the change notice with Undo, the ask-back card
   - [ ] Hand edits through `PUT /segments/:segmentId`, "Edited by you", "Looks good" on flags
-  - [ ] The byte-for-byte test for one-part fixes
+  - [x] The byte-for-byte test for one-part fixes (`llm/fix.test.ts`)
 - [ ] **WP1. Quick fixes:** the garbled "A−", no SVG uploads, asset headers, security headers, with tests
-- [ ] **WP2. AI fallback:** `chain.ts`, `ProviderError`, `PROVIDER_BUSY`, `fallbackConfigured`, the shared rate limit, the new variables, with tests
+- [~] **WP2. AI fallback:** `chain.ts`, `ProviderError`, `PROVIDER_BUSY`, `fallbackConfigured`, the shared rate limit, the new variables, with tests (built on `r3/k6-fix-dock`, with Cerebras as the planned fallback; left: the live check with a real fallback key)
 - [ ] **Freeze**
   - [ ] You: deploy, run the smoke test (ROUND3.md §6), record the backup video, freeze by 10:30 pm
   - [ ] You: send the live link to 3+ testers

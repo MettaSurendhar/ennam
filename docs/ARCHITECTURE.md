@@ -74,7 +74,7 @@ server/src/
   db/index.ts · schema.sql · repo/{sessions,messages,flows,assets,rehearsals}.ts
   routes/sessions.ts      sessions, generate, revise, versions, assets, rehearsals (one router)
   routes/stt.ts · stt/groq.ts
-  llm/index.ts · openaiCompatible.ts · gemini.ts · prompts.ts · schema.ts
+  llm/index.ts · openaiCompatible.ts · gemini.ts · schema.ts
   lib/{errors,ids,markup}.ts
   seed/demoSessions.ts · demo-talk.json · demoSlides/
 web/src/
@@ -107,6 +107,7 @@ web/src/lib/profile.ts    presets and types                                     
 web/qa/fakeSpeech.ts · listen.spec.ts                                             (K4)
 server/src/db/migrate.ts                                                          (K5, K3)
 server/src/llm/profile.ts · context.ts · checks.ts · validate.ts · draft.ts      (K3)
+server/src/llm/fix.ts · scope.ts   the Fix call and the scope guard               (K6)
 server/src/llm/provider.ts · evalScore.ts · chain.ts                              (K3, WP2)
 server/src/llm/prompts/draft.ts · revise.ts · understand.ts                       (K3, K6, K2)
 server/src/lib/words.ts   normWord and friends, shared with the checks            (K3)
@@ -204,13 +205,15 @@ Errors always look like `{ "error": { "code", "message" } }`. Every input is val
 | Variable | Purpose | Default | Status |
 |---|---|---|---|
 | `PORT`, `DATA_DIR`, `MAX_UPLOAD_MB` | Server basics | `3000`, `./data`, `15` | Existing |
+| `EVAL_LLM_API_KEY` | The prompt eval's own key, so evals don't spend the app's quota | Empty: the eval uses `LLM_API_KEY` | New (K3) |
 | `LLM_PROVIDER`, `LLM_API_KEY`, `LLM_MODEL`, `LLM_BASE_URL` | Primary LLM | `openai-compatible`, empty, `openai/gpt-oss-120b` in `.env.example` (chosen by the K3 eval), Groq's URL | Existing |
 | `LLM_REASONING_EFFORT` | `reasoning_effort` for the primary LLM (`low`, `medium`, `high`, `none`) | empty: `low` for `openai/gpt-oss-*` | New (K3; [AI.md §8](./AI.md#8-retries-fallback-and-limits)) |
 | `LLM_JSON_MODE` | `schema` for strict structured outputs, `object` for `json_object` | empty: `schema` for `openai/gpt-oss-*`, `object` for others | New (K3; [AI.md §8](./AI.md#8-retries-fallback-and-limits)) |
 | `VISION_MODEL` | Groq vision model that reads images given as material | empty: `qwen/qwen3.8-27b` | New (K1) |
 | `STT_MODEL` | Groq Whisper model | `whisper-large-v3-turbo` | Existing |
 | `WISPR_API_KEY`, `WISPR_API_BASE` | Unused in the MVP | empty | Existing |
-| `LLM_FALLBACK_PROVIDER`, `LLM_FALLBACK_API_KEY`, `LLM_FALLBACK_MODEL`, `LLM_FALLBACK_BASE_URL` | Fallback LLM | empty (no fallback) | New (WP2) |
+| `LLM_FALLBACK_API_KEY`, `LLM_FALLBACK_MODEL`, `LLM_FALLBACK_BASE_URL` | Fallback LLM, OpenAI-compatible (for example Cerebras, `gpt-oss-120b`) | empty (no fallback) | New (WP2) |
+| `LLM_FALLBACK_REASONING_EFFORT`, `LLM_FALLBACK_JSON_MODE` | As `LLM_REASONING_EFFORT` and `LLM_JSON_MODE`, for the fallback | empty (same defaults) | New (WP2) |
 | `LLM_TIMEOUT_MS` | Timeout per LLM call | `30000` | New (WP2) |
 
 Add every new variable to `.env.example` (empty), to `docker-compose.yml` (`${VAR:-}`) and to the README.

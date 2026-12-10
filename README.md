@@ -62,6 +62,7 @@ The app and offline demo work without any keys. To use Groq for both transcripti
 | `DATA_DIR` | SQLite file and uploads | `./data` |
 | `LLM_PROVIDER` | Provider mode; use `openai-compatible` for Groq | `openai-compatible` |
 | `LLM_API_KEY` | Server-side key for Groq transcription and AI steps | Empty (feature shows "key not set") |
+| `EVAL_LLM_API_KEY` | Optional key for the prompt eval (`npm run eval:draft`), kept apart from the app's | Empty (the eval uses `LLM_API_KEY`) |
 | `LLM_MODEL` | Talk-generation model (`openai/gpt-oss-120b` passed the draft eval best; see `docs/AI.md` §9) | `openai/gpt-oss-120b` in `.env.example` |
 | `LLM_BASE_URL` | OpenAI-compatible provider base URL | `https://api.groq.com/openai/v1` |
 | `LLM_REASONING_EFFORT` | `reasoning_effort` sent to the model (`low`, `medium`, `high`, or `none` to send nothing). gpt-oss models answer drafts reliably only at `low`. | Empty: `low` for `openai/gpt-oss-*`, nothing for other models |

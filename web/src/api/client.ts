@@ -36,7 +36,7 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
 export const api = {
   getHealth: () => request<{
     ok: boolean;
-    llm: { configured: boolean };
+    llm: { configured: boolean; fallbackConfigured?: boolean };
     stt: { groqConfigured: boolean };
   }>("/api/health"),
   transcribeAudio: async (audio: Blob, language: "ta" | "en" | "ta-Latn"): Promise<{ text: string }> => {
@@ -128,7 +128,7 @@ export const api = {
       body: JSON.stringify(input),
     }),
   reviseTalk: (sessionId: string, input: { instruction: string; segment_id?: string }) =>
-    request<{ version: unknown; flow: unknown; message: unknown }>(`/api/sessions/${sessionId}/revise`, {
+    request<{ version: unknown; flow: unknown; message: unknown; summary: string; changed_segment_ids: string[] } | { ask: string }>(`/api/sessions/${sessionId}/revise`, {
       method: "POST",
       body: JSON.stringify(input),
     }),

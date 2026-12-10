@@ -11,10 +11,10 @@ import { useRuns } from "./rehearse/runs";
 import { Stage } from "./rehearse/Stage";
 import { Header } from "./shell/Header";
 import { Home } from "./shell/Home";
-import { rememberStep } from "./shell/progress";
+import { rememberStep, visitStep } from "./shell/progress";
 import { TalkHead } from "./shell/TalkHead";
 import { Tour, TOUR_STEPS } from "./shell/Tour";
-import { Slides } from "./slides/Slides";
+import { Files } from "./slides/Files";
 import { useSessions } from "./store/useSessions";
 import type { Step } from "./talk/model";
 import { applyTheme, getStoredTheme, type ThemeChoice } from "./theme";
@@ -130,7 +130,7 @@ function TalkPage({ onDuplicate }: { onDuplicate: (session: Session) => void }):
   const step = (STEP_IDS as string[]).includes(rawStep) ? (rawStep as Step) : null;
 
   useEffect(() => { if (active?.session.id !== id) void openSession(id); }, [id]);
-  useEffect(() => { if (step && active?.session.id === id) rememberStep(id, step); }, [id, step, active?.session.id]);
+  useEffect(() => { if (step && active?.session.id === id) { rememberStep(id, step); visitStep(id, step); } }, [id, step, active?.session.id]);
 
   if (!step) return <Navigate to={`/talk/${id}/prepare`} replace />;
   if (active?.session.id !== id) {
@@ -156,7 +156,7 @@ function StepView({ detail, step, part, onDuplicate }: { detail: SessionDetail; 
   const flow = detail.latest_flow;
   const brief = detail.messages.find((m) => m.kind === "transcript")?.content ?? null;
   if (step === "prepare") return <Prepare key={detail.session.id} detail={detail} />;
-  if (step === "slides") return <Slides detail={detail} />;
+  if (step === "slides") return <Files detail={detail} />;
   if (!flow) return <></>;
   if (step === "draft") return <Draft detail={{ ...detail, latest_flow: flow }} onDuplicate={onDuplicate} />;
   if (step === "flow") return <Flow talkId={detail.session.id} flow={flow.flow} />;

@@ -91,7 +91,7 @@ The mark is a kolam loop drawn around two dots: two thoughts joined into one lin
 - **Addresses** like the mock's: `#/` (Home) and `#/talk/<id>/<step>`, with `?part=s3` for "Practise this part". A reload keeps your place.
 - **Header** (`shell/Header.tsx`, the mock's `Header`): the logo (all talks), the talk's name, a "Sample · read only" pill on samples, New talk, theme; a menu sheet on mobile.
 - **Home** (`shell/Home.tsx`): the hero, the dark "Tap and tell Ennam" card (starts a talk), two tiles (the demo talk, the tour), and Your talks as cards with progress dots, the step reached and the last score.
-- **Talk header** (`shell/TalkHead.tsx`): crumb, title, details, then Slides, Duplicate or Rename, Export; and the steps on the curved thread:
+- **Talk header** (`shell/TalkHead.tsx`): crumb, title, details, then Files, Duplicate or Rename, Export; and the steps on the curved thread:
 
 | Step | From the mock | Open when |
 |---|---|---|
@@ -101,7 +101,7 @@ The mark is a kolam loop drawn around two dots: two thoughts joined into one lin
 | **Rehearse** | `Rehearse`: the stage (§6) | The talk is drafted |
 | **Report** | `Report` (§7) | After a run |
 
-- **Slides** opens from the talk header; it isn't a step. Each slide pairs with a part there.
+- **Files** opens from the talk header; it isn't a step. It shows the talk's material (the same block as Prepare) and its slides, each slide paired with a part, and "Back to {step}" returns to the step it was opened from (pressing Files again does too). While it's open, the steps thread shows that step as the current one. Each block says what it's for: Material is what Ennam reads to write the talk; Slides are what you show.
 - **Still to come, shown as the mock's empty state, never as a button that does nothing:** Material (K1), "What Ennam understood" and Ennam asks (K2), Fix by voice and hand edits (K6). After the finale: Questions, Memory, own script.
 - The guided tour's targets: `record-talk` (the Tap card), `draft-step`, `slides-tab`, `rehearse-tab`, `rehearse-play`.
 

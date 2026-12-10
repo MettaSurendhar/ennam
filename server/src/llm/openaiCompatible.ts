@@ -13,6 +13,16 @@ export class BadJsonOutputError extends Error {
   }
 }
 
+/** A provider's HTTP failure or timeout, which the fallback chain (chain.ts) may pass to the next provider. */
+export class ProviderHttpError extends ApiError {
+  constructor(readonly httpStatus: number | "timeout", message: string) {
+    super(502, "LLM_FAILED", message);
+  }
+}
+
+// gpt-oss is named "openai/gpt-oss-120b" on Groq and "gpt-oss-120b" on Cerebras.
+const isGptOss = (model: string): boolean => /(^|\/)gpt-oss/.test(model);
+
 /**
  * Groq documents `reasoning_effort` (low, medium, high) only for openai/gpt-oss-20b and -120b. At the default
  * effort they returned no answer in JSON mode in our eval; "low" answered every time. LLM_REASONING_EFFORT
@@ -28,15 +38,28 @@ export type JsonMode = "object" | "schema";
 export function jsonModeFor(model: string, configured: string | undefined): JsonMode {
   const value = configured?.trim().toLowerCase();
   if (value === "schema" || value === "object") return value;
-  return model.startsWith("openai/gpt-oss") ? "schema" : "object";
+  return isGptOss(model) ? "schema" : "object";
 }
 
 export function reasoningEffortFor(model: string, configured: string | undefined): string | null {
   const value = configured?.trim().toLowerCase();
   if (value === "none") return null;
   if (value) return value;
-  return model.startsWith("openai/gpt-oss") ? "low" : null;
+  return isGptOss(model) ? "low" : null;
 }
+
+/**
+ * A 429 with a short Retry-After (seconds, the standard HTTP header) is worth one wait: on Groq's free tier a
+ * draft's retry can pass the per-minute token limit, and the window frees up within seconds (manual test, 11 Dec).
+ */
+export const MAX_RETRY_AFTER_S = 20;
+
+export function retryAfterSeconds(response: Response): number | null {
+  const seconds = Number(response.headers.get("retry-after"));
+  return Number.isFinite(seconds) && seconds > 0 && seconds <= MAX_RETRY_AFTER_S ? seconds : null;
+}
+
+const wait = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
 
 type ProviderErrorDetail = { code: string | null; message: string | null };
 
@@ -66,11 +89,45 @@ export class OpenAiCompatibleProvider implements LlmProvider {
     private readonly baseUrl: string,
     private readonly reasoningEffort: string | null = null,
     private readonly jsonMode: JsonMode = "object",
+    private readonly timeoutMs = 60000,
   ) {}
 
   async generateJson(args: LlmArgs): Promise<unknown> {
     const base = this.baseUrl.replace(/\/$/, "");
-    const response = await fetch(`${base}/chat/completions`, {
+    let response = await this.send(base, args);
+    const retryAfter = response.status === 429 ? retryAfterSeconds(response) : null;
+    if (retryAfter !== null) {
+      await wait(retryAfter * 1000);
+      response = await this.send(base, args);
+    }
+
+    if (!response.ok) {
+      const detail = await providerError(response, this.apiKey);
+      if (response.status === 400 && detail.code === "json_validate_failed") throw new BadJsonOutputError();
+      throw new ProviderHttpError(
+        response.status,
+        `LLM request failed with HTTP ${response.status}.${detail.message ? ` ${detail.message}` : ""}`,
+      );
+    }
+    const body = await response.json() as { choices?: { message?: { content?: string } }[] };
+    const content = body.choices?.[0]?.message?.content;
+    if (!content) throw new ApiError(502, "LLM_FAILED", "The LLM returned no text.");
+    return JSON.parse(content);
+  }
+
+  private async send(base: string, args: LlmArgs): Promise<Response> {
+    try {
+      return await this.post(base, args);
+    } catch (error) {
+      if (error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError")) {
+        throw new ProviderHttpError("timeout", `LLM request timed out after ${this.timeoutMs} ms.`);
+      }
+      throw new ProviderHttpError(503, "LLM request could not reach the provider.");
+    }
+  }
+
+  private post(base: string, args: LlmArgs): Promise<Response> {
+    return fetch(`${base}/chat/completions`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -88,21 +145,7 @@ export class OpenAiCompatibleProvider implements LlmProvider {
           : { type: "json_object" },
         ...(this.reasoningEffort ? { reasoning_effort: this.reasoningEffort } : {}),
       }),
-      signal: AbortSignal.timeout(60000),
+      signal: AbortSignal.timeout(this.timeoutMs),
     });
-
-    if (!response.ok) {
-      const detail = await providerError(response, this.apiKey);
-      if (response.status === 400 && detail.code === "json_validate_failed") throw new BadJsonOutputError();
-      throw new ApiError(
-        502,
-        "LLM_FAILED",
-        `LLM request failed with HTTP ${response.status}.${detail.message ? ` ${detail.message}` : ""}`,
-      );
-    }
-    const body = await response.json() as { choices?: { message?: { content?: string } }[] };
-    const content = body.choices?.[0]?.message?.content;
-    if (!content) throw new ApiError(502, "LLM_FAILED", "The LLM returned no text.");
-    return JSON.parse(content);
   }
 }

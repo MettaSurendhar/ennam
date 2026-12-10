@@ -21,7 +21,7 @@ export function createApp(db: EnnamDatabase, dataDir: string): express.Express {
     response.json({
       ok: true,
       version: "0.1.0",
-      llm: { configured: providers.llmConfigured },
+      llm: { configured: providers.llmConfigured, fallbackConfigured: providers.fallbackConfigured },
       stt: { groqConfigured: providers.groqSttConfigured },
       wispr: { configured: providers.wisprConfigured },
     });

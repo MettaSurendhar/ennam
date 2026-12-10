@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import type { SessionDetail } from "../api/types";
+import { backStep } from "./progress";
 import { formatMinutes, STEPS, type Step } from "../talk/model";
 import { Icon } from "../ui/Icon";
 import { Sheet } from "../ui/Sheet";
@@ -27,7 +28,11 @@ export function TalkHead({ detail, step, hasRun, onRename, onDuplicate, onExport
     ? [formatMinutes(latest_flow.flow.target_seconds ?? session.target_seconds) && `${formatMinutes(latest_flow.flow.target_seconds ?? session.target_seconds)} talk`, `${parts} parts`, sample ? "Sample, read only" : ""].filter(Boolean).join(" · ")
     : "New talk · tell Ennam about it below";
   const canGo = (id: Step): boolean => id === "prepare" || ((id === "draft" || id === "flow" || id === "rehearse") && Boolean(latest_flow)) || (id === "report" && hasRun);
-  const current = STEPS.findIndex((s) => s.id === step);
+  // Files isn't a step: while it's open, the thread shows the step it was opened from, and pressing it again goes back.
+  const shown = step === "slides" ? backStep(session.id, Boolean(latest_flow)) : step;
+  const current = STEPS.findIndex((s) => s.id === shown);
+  const files = detail.assets.length + (detail.materials?.length ?? 0);
+  const toggleFiles = () => navigate(`/talk/${session.id}/${step === "slides" ? shown : "slides"}`);
 
   return (
     <header className={`thead${step === "rehearse" ? " compact" : ""}`}>
@@ -44,7 +49,7 @@ export function TalkHead({ detail, step, hasRun, onRename, onDuplicate, onExport
           <p className="th-meta">{meta}</p>
         </div>
         <div className="th-actions">
-          <button type="button" className={`qa-pill${step === "slides" ? " on" : ""}`} data-tour-target="slides-tab" aria-pressed={step === "slides"} onClick={() => navigate(`/talk/${session.id}/slides`)}><Icon name="image" size="sm" /> Slides{detail.assets.length > 0 && <span className="count">{detail.assets.length}</span>}</button>
+          <button type="button" className={`qa-pill${step === "slides" ? " on" : ""}`} data-tour-target="slides-tab" aria-pressed={step === "slides"} onClick={toggleFiles}><Icon name="file" size="sm" /> Files{files > 0 && <span className="count" aria-label={`${files} files`}>{files}</span>}</button>
           {sample
             ? <button type="button" className="qa-pill" onClick={onDuplicate}><Icon name="copy" size="sm" /> Duplicate to edit</button>
             : !editing && <button type="button" className="qa-pill" onClick={() => setEditing(true)}><Icon name="pencil" size="sm" /> Rename</button>}
@@ -54,7 +59,7 @@ export function TalkHead({ detail, step, hasRun, onRename, onDuplicate, onExport
       <nav className="steps" aria-label="Steps">
         {STEPS.map((s, i) => {
           const ok = canGo(s.id);
-          const on = step === s.id;
+          const on = shown === s.id;
           const done = ok && !on && (current < 0 || i < current);
           return (
             <button type="button" key={s.id} className={`step${on ? " on" : ""}${done ? " done" : ""}`} disabled={!ok}

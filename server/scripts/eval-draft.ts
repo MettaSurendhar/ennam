@@ -11,7 +11,7 @@ import { BadDraftError, runDraft, type DraftResult } from "../src/llm/draft.js";
 import { goldenFileSchema, scoreCase, type CaseScore, type GoldenCase } from "../src/llm/evalScore.js";
 import { resolveProfile, type TalkProfile } from "../src/llm/profile.js";
 import { jsonModeFor, reasoningEffortFor } from "../src/llm/openaiCompatible.js";
-import { createProvider } from "../src/llm/provider.js";
+import { createPrimaryProvider } from "../src/llm/provider.js";
 
 const serverDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -37,7 +37,7 @@ async function runCase(goldenCase: GoldenCase, model: string): Promise<CaseRun> 
   let result: DraftResult | null = null;
   let error: string | null = null;
   try {
-    result = await runDraft(createProvider(model), input);
+    result = await runDraft(createPrimaryProvider(model), input);
   } catch (e) {
     if (e instanceof BadDraftError) error = `${e.code}: ${e.failures.join(" | ")}`;
     else error = e instanceof ApiError ? `${e.code}: ${e.message}` : e instanceof Error ? e.message : "Unknown error";
@@ -103,6 +103,9 @@ function caseReport(run: CaseRun): string {
 async function main(): Promise<void> {
   const envFile = path.resolve(serverDir, option("env") ?? "../.env");
   if (fs.existsSync(envFile)) process.loadEnvFile(envFile);
+  // Evals use their own key when one is set, so they don't spend the running app's daily quota.
+  const evalKey = process.env.EVAL_LLM_API_KEY?.trim();
+  if (evalKey) process.env.LLM_API_KEY = evalKey;
   const model = option("model") ?? process.env.LLM_MODEL?.trim();
   if (!model) throw new Error("Give a model: npm run eval:draft -- --model <id>");
 

@@ -43,6 +43,7 @@ export function Materials({ talkId, materials, readOnly }: { talkId: string; mat
   return (
     <div className="block">
       <div className="block-h"><h3>Material</h3><span className="faint" style={{ fontSize: 13 }}>Optional</span></div>
+      <p className="muted" style={{ fontSize: 14, marginTop: -4 }}>What Ennam reads to write your talk: a résumé, a report, your notes.</p>
       {materials.length > 0 && (
         <div style={{ display: "grid", gap: 8 }}>
           {materials.map((m) => (

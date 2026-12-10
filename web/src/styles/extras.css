@@ -70,3 +70,10 @@
 .chip.on { background: var(--btn); color: var(--on-btn); border-color: transparent; }
 .pf-row { display: flex; flex-wrap: wrap; gap: 18px 28px; }
 .term-add .input { height: 34px; width: 200px; padding: 0 12px; border-radius: 999px; font-size: 14px; }
+
+/* The fix dock (K6): one chip per part waiting to change; the one you're typing into is marked */
+.fix-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.tchip button.tchip-pick { width: auto; height: auto; border-radius: 0; display: inline-flex; gap: 4px; align-items: center; font: inherit; color: inherit; }
+.tchip.on { background: var(--you); color: var(--on-you); }
+.composer .mic.sm { width: 36px; height: 36px; }
+.receipt .rc-said + .rc-said { margin-top: 2px; }

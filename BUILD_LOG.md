@@ -499,6 +499,98 @@ The main issue is that the draft is not following the context, which means the c
 ### R3 manual test on :5317: the fix dock and Hear
 - **Said** (with screenshots of a one-part fix, its change notice, and the Flow view): "here, for the fix, it is missing voice input. It's supposed to have voice input. Attach the first screenshot. For the changes, if I click a particular part (let's say I click part 2, story), and I type a fix, and then I click another part (part 4), then the earlier click (part 2) and its fix are missing. The fixture must support, or the user feedback component must support, multiple parts fixing, like multiple parts fix chips and their remarks, or their fix text or content from the user. Next thing is, once the fix is done, it is showing a small tooltip that shows that the change is done, but it is staying for a long time. It should not. It should just show, and it should itself vanish. Unless the user lays the mouse pointer on that particular tooltip, it should vanish. For the voice playing, for each word, there is an option to play the text or the content. Not able to pause or play that part, so should enable pause/play instead of a simple mic icon."
 
+### R3 K6 (part): the fix dock: voice, several parts at once, a notice that goes, play and pause (`r3/k6-fix-dock`, from `r3/k3-chips`)
+- **Said:** see the manual test above.
+- **Changed:**
+  - **Voice in the dock** (`draft/VoiceInput.tsx`): a marigold mic in the composer using Prepare's recorder, so Tanglish comes back in English letters. What you say is added to the active fix.
+  - **Several parts at once** (`draft/fixes.ts`, `draft/FixDock.tsx`):
+    - Each part's Fix adds a chip that keeps its own words. Pick a chip to edit it; × drops it.
+    - "Apply N" runs the fixes in talk order, one revise call each.
+    - One notice names every part changed and quotes what you said; one Undo goes back to before the first.
+    - If a call fails, the fixes not yet applied stay in the dock.
+  - **The change notice goes by itself** after 6 s, and stays while the pointer or keyboard focus is on it.
+  - **Hear plays, pauses and resumes** (`ui/HearButton.tsx`, `ui/speak.ts`): one shared player for the Draft and Flow parts, "Hear it all" and "Hear the whole talk" (Flow) and the report's "Hear it". The small buttons also get Stop.
+  - The dock moved out of `Draft.tsx` into `FixDock.tsx`, as K6 planned; `Draft.tsx` keeps the batch runner.
+- **Not in this step** (rest of K6): the revise prompt and scope guard, the ask-back card, the word-diff highlight, hand edits.
+- **Tests:** `draft/fixes.test.ts` (4); Playwright `draft-fix.spec.ts` (5): two parts keep their words and one Apply sends both, with the right part ids; removing a chip; the notice goes by itself but stays while hovered (Playwright clock); the mic is there; Hear → Pause → Resume → Stop.
+- **Checked:** web typecheck ✓ · web tests 102 ✓ · build ✓ · Playwright 42/42 ✓ (keyless server on its own port). :5317 reloaded with no page errors.
+
+- **Said** (with a screenshot of a 429 in the dock while applying 3 fixes): "I am able to see the fixes, and it's better than before. While writing the feedback in the draft, I got this error. I attached the screenshot for that. Please check and let me know in brief why I got that error."
+- **Found:** Groq's free tier allows gpt-oss-120b 200,000 tokens a day. Today's five 120b eval runs (7 cases, up to 2 attempts each) used most of it, so the fix call hit the daily cap. The dock showed Groq's raw message, organisation id included: WP2's `PROVIDER_BUSY` should replace it.
+
+- **Said** (with a screenshot of the dock showing "The AI returned invalid revision output. Try again." with three part fixes waiting): "still not working it seems ?"
+- **Found** (replaying fixes on the talk, printing only check results): Apply still used the Round 2 revise call. On gpt-oss-120b, with no strict JSON mode, it returned `flags` as strings (schema failure, twice: the error), and in 3 of 4 tries it returned the talk unchanged, which the checks let through.
+- **Said:** "first of all, answer me directly. Don't make any change. Don't start with any changes. Brief me on what the problem is and suggest to me what other solutions we have. Don't make any changes. First, answer this."
+- **Answered:** A, a quick patch to the old call; B, the rest of K6's revise core (AI.md §6.2 prompt, strict JSON, scope guard, no-change retry, ask-back); C, 20b for fixes; D, one part per call. Recommended B.
+- **Said:** "proceed with your recommendations."
+
+### R3 K6 (part): the revise core: the Fix prompt, the scope guard and the ask-back (`r3/k6-fix-dock`)
+- **Said:** see the three prompts above.
+- **Changed:**
+  - **The Fix call** (`llm/fix.ts`, `llm/prompts/revise.ts`): the AI.md §6.2 prompt word for word, in Groq's strict JSON mode, answering `{flow, summary, question}`. Each part is parsed on its own, so a slip in a part code copies anyway (flags as strings, the error the developer saw) no longer fails the fix. The speaker's own instruction counts as a source for the number and name guards, which run on the changed parts only.
+  - **The scope guard** (`llm/scope.ts`, AI.md §7.5): code picks the parts before the call (the picked part; opening/closing/part N/title or role in English, Tanglish or Tamil; whole-talk words; add or remove a part), and copies every other part from the current version. No part named and not about the whole talk: "Which part should I change?" without a call.
+  - **Nothing changed:** a question from the model comes back as `{ask}`; else one retry ("You did not change part 5."), then "I couldn't make that change. Can you say it another way?". A silent no-op can't pass any more.
+  - **The route** returns `{version, flow, message, summary, changed_segment_ids, checks}` or `{ask}`; 10 fixes a minute per browser. The old Round 2 `llm/prompts.ts` is gone.
+  - **The dock:** an "Ennam asks" card with the question, "Answer by voice" and "Type answer"; the fix that was asked about stays in the input. The change notice shows each fix's summary.
+- **Tests:** `fix.test.ts` (14: targets in three languages, scope copying, the K6 done-when "Opening-la oru question kelunga" changes only part 1 byte for byte, ask-back, no-change retry, length retry, strings-as-flags, name guard, bad output); `prompts/revise.test.ts` (the prompt matches AI.md §6.2); Playwright: the ask card and answering it.
+- **Checked:** server typecheck ✓ · server tests 144 ✓ · web typecheck ✓ · web tests 102 ✓ · build ✓ · Playwright 43/43 ✓ (keyless server on its own port). Live on gpt-oss-120b with the developer's talk (only outcomes printed): the closing fix and "Make the opening a question" each changed only their part, every other part identical; "mention Kafka" asked which part without a call. Two more live fixes hit Groq's free-tier rate limit (429), not the code.
+- **Notes:** the dock still shows Groq's raw 429 text, organisation id included; WP2's `PROVIDER_BUSY` replaces it.
+
+- **Said:** "here, I want to ask another question too. Changing the model is not a problem, but changing it to a 20-billion-token model is a problem, right? It won't give the same results as a 120-billion-token model. I want any other recommendation for changing the provider block itself, or I can provide you with different API tokens from different accounts. I can arrange API tokens of Grok from five different accounts. Will that help? If something gets fallbacks, if it hits the limit, then changing it to the next API key could work, right? Will this approach be helpful for this hackathon purpose, till the hackathon, or are there any other recommendations? I really wanted to know this, and first answer this."
+- **Answered:** 20b is weaker, so keep 120b for drafts. Rotating keys from several Groq accounts was advised against (it works around the provider's limits, and an account could be blocked before the demo). Recommended instead: one paid Groq Developer-tier key, WP2's fallback to a second provider, and no eval runs on the demo key.
+
+- **Said:** "first, brief me on what would be the fallback, because I don't trust Gemini. Its limit gets over soon, sooner than Grok, if I'm not wrong. You are saying that the key was getting over because of you spending much on emails. If it's right, then I suppose I don't want to get a paid developer tier, right? I also want to know how much a paid developer tier is. Is there a 1-month free tier available for a fresh account? I suggested that shifting between keys would be better than having a fallback provider, right, because we don't have to change the whole part, or extra code is needed only just to change between the AP keys. That would be better from my point of view. Could you brief me on whether we can go on, and which we could select out of this?"
+
+- **Answered:** Groq's Acceptable Use policy forbids going beyond rate limits "including by registering multiple accounts", so no rotation across accounts. A fallback can be the same gpt-oss-120b on another OpenAI-compatible host (Cerebras, OpenRouter): the same code shape as switching keys. Developer tier: pay per token, no monthly fee ($0.33 in / $0.71 out per million for 120b), with a spend cap; no standing free trial.
+- **Said:** "okay, first, you don't have to stop running the web. I will provide another API key. Just add another API key name to the .env.example for Grok. I will just paste another API key. You better use one for eval and one during the run. That would solve the current problem, and you can even have both as fallbacks. If one gets a fallback, you toggle to the second one. If the second one gets quota, you can toggle to the first one, which would solve the basic problem that we have now. We can have a WPT, a fallback new path that could be, I don't know, Cerebras or OpenRouter. I'm not sure whether OpenRouter works well or not. I'm not sure about Cerebras also. Check and let me know which one is providing free and which one is best suitable for our purpose so that we can have WPT 2 also. Regarding the upgrade I'm currently not thinking of that. We'll see whether it needs it or not in the future."
+
+### R3 K3 (part): a separate key for the eval (`r3/k6-fix-dock`)
+- **Said:** see above.
+- **Changed:** `EVAL_LLM_API_KEY` in `.env.example`, README, ARCHITECTURE and AI.md §9; `scripts/eval-draft.ts` uses it in place of `LLM_API_KEY` when set. The app never reads it.
+- **Not done, and why:** switching between two Groq keys on a 429. Groq's limits are per organisation, so two keys from one account share them; across accounts, Groq's Acceptable Use policy forbids exceeding limits "including by registering multiple accounts". The fallback goes to another host instead (WP2).
+- **Checked (WP2 research, from the providers' docs):** Cerebras serves `gpt-oss-120b` with strict `json_schema` and `reasoning_effort: low` (OpenAI-compatible, `https://api.cerebras.ai/v1`); free trial is $5 credit for 30 days after adding a card, 5 requests a minute, 1M tokens a day; no permanent free tier. OpenRouter: no confirmed free `gpt-oss-120b`; reasoning goes as `reasoning: {effort}`, and strict mode depends on the host it routes to.
+- **Checked:** server typecheck ✓.
+
+- **Said** (with screenshots of the Slides view, empty, and of Prepare with a PDF in Material): "okay, proceed with the recommendation. Along with that, work on the slides button. It's supposed to be the files button and supposed to open all the files whenever it's added. Currently, it's not working, and it should have a way to come get back to the actual page where it gets redirected to."
+
+### R3 WP2: the AI fallback, and Files in place of Slides (`r3/k6-fix-dock`)
+- **Said:** see the screenshots message above.
+- **Changed:**
+  - **Fallback chain** (`llm/chain.ts`, `llm/provider.ts`): primary, then an OpenAI-compatible fallback from `LLM_FALLBACK_API_KEY`, `_MODEL`, `_BASE_URL` (Cerebras planned: `https://api.cerebras.ai/v1`, `gpt-oss-120b`). The provider now throws `ProviderHttpError` with the HTTP status, or "timeout" (`LLM_TIMEOUT_MS`, default 30 s); before, a timeout counted as bad JSON. Any provider failure moves on, so a bad primary key falls back too; bad JSON stays with the caller's retry.
+  - **`PROVIDER_BUSY`** (503, "The AI service is busy. Try again in a moment.") when a provider was busy (429, 5xx, timeout) and none answered: Groq's raw 429 text, organisation id included, no longer reaches the screen. Prepare and the fix dock show it with **Try again**.
+  - gpt-oss gets `reasoning_effort: low` and strict mode under either name (`openai/gpt-oss-120b` on Groq, `gpt-oss-120b` on Cerebras); `LLM_FALLBACK_JSON_MODE=object` if the host rejects the schema.
+  - `/api/health` reports `llm.fallbackConfigured`. The eval keeps one provider (`createPrimaryProvider`), so it measures one model.
+  - **Files** (`slides/Files.tsx`): the header's Slides button is now Files, counting material and slides. It shows the Material block (as on Prepare: add, read, remove) and the Slides, and "Back to {step}" returns to where it was opened; pressing Files again does too. Opened by link, it goes back to the Draft.
+  - Docs: `.env.example`, docker-compose, ARCHITECTURE env table, AI.md §8, DESIGN.md (header, Files), the tour text.
+- **Tests:** `chain.test.ts` (7: the WP2 done-when with an invalid primary key, busy, non-busy, bad output not falling back, timeout, HTTP status, the fallback's own URL/key/model); Playwright `files.spec.ts` (2) and a busy-then-Try-again fix.
+- **Checked:** server typecheck ✓ · server tests 151 ✓ · web typecheck ✓ · web tests 102 ✓ · build ✓ · Playwright 46/46 ✓ (keyless server on its own port).
+- **Needs a person:** the live check with a real Cerebras key (a card on cerebras.ai activates the $5 trial). Not checked against Cerebras yet: whether its strict mode takes the talk's schema (the `["string","null"]` unions); `LLM_FALLBACK_JSON_MODE=object` is the way out.
+
+- **Said** (with screenshots of Files, showing "Back to Prepare" with the steps thread looking finished, and of Prepare showing "The AI service is busy" with Try again): "okay, I added the EvalLLM API key, but I haven't yet added the Cerebras key since it requires a credit card subscription. I haven't yet started it. We can have it later. Seems the files option has two upload buttons. I don't know why it has two upload components. But the issue is, when Files is opened, the progress on the top shows Rehearsal, and the back button is showing \"Back to Draft\" and \"Back to Prepare,\" which is not quite correct. The progress has to show wherever the user had been before clicking Files, and the back button has to go back to where he was when he was picking files. Seems even the drafting is struggling now because of the API."
+
+### R3 WP2 (part): Files keeps your step, and a short rate limit is waited out (`r3/k6-fix-dock`)
+- **Said:** see above.
+- **Found:**
+  - **Files:** while it was open, no step was current, so the whole thread looked finished ("Rehearse"); "Back to" relied on navigation state, which a reload loses.
+  - **"Busy" drafts:** a probe on the developer's talk drafted fine (9 s) but needed 2 attempts. With the résumé, one attempt is about 5,000 tokens; Groq's free tier allows 8,000 a minute, so the retry in the same minute got a 429 and showed as busy.
+- **Changed:**
+  - `shell/progress.ts`: the last step visited, per tab (sessionStorage). Files shows it as current on the thread, and Back (or Files again) goes there; opened by link in a new tab, it goes to the Draft.
+  - Material and Slides each say what they're for ("What Ennam reads to write your talk" / "What you show while you talk").
+  - `openaiCompatible.ts`: a 429 with `retry-after` ≤ 20 s (Groq documents it, in seconds, on every 429) is waited out once; longer waits (the daily cap) go to the chain. AI.md §8, DESIGN.md updated.
+- **Tests:** `chain.test.ts` +2 (waits a short Retry-After once; doesn't wait a long one); Playwright `files.spec.ts` rewritten for the step and reload.
+- **Checked:** server typecheck ✓ · server tests 153 ✓ · web typecheck ✓ · build ✓ · Playwright 46/46 ✓.
+- **Not yet:** Cerebras, when the developer adds a card; `EVAL_LLM_API_KEY` is set in `.env` by the developer.
+
+- **Said:** "answer me directly which model we are using, which Groq model. We are surely using 120B, right? In the NV, it was 20B. I now changed it to 120B."
+- **Answered:** the :3317 server was started with `LLM_MODEL=openai/gpt-oss-120b` on its command line, which overrides `.env`, so every draft and fix in this test used 120b. Since the `.env` change, anything else started from `.env` uses 120b too (after a restart).
+
+- **Said:** "then, now, let me know whether we are done with phase 2 and we can proceed to merge this with the dev branch, merge all the changes locally, and go now with the dev branch."
+- **Answered:** Phase 2 isn't finished: K3 and K1 are built; K6 has the dock and revise core but not the word diff, hand edits or "Looks good"; WP2 is built but not yet checked live with a fallback key; WP1 and K2 aren't started. What's built is ready for `dev`, so it's merged now, package by package.
+
+### R3 merge: Phase 2 so far into `dev`
+- **Checked first:** Docker with no `.env` (image built by compose, run on its own port beside the developer's app): health, the main page, the seeded demos, demos read-only, and `KEY_NOT_SET` for drafting and fixing. The tests at the last commit: server 153, web 102, Playwright 46/46.
+- **Merged** with `--no-ff`, in order: `r3/k3-draft-engine`, `r3/fix-tanglish-brief`, `r3/k1-material`, `r3/k3-faithful`, `r3/k3-chips`, `r3/k6-fix-dock`. Each branch contains the one before, so there were no conflicts.
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"
