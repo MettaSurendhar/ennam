@@ -447,6 +447,28 @@ Things to note:
   - Tests: `pace.test.ts` 3; `review.test.ts` pace check now on times.
 - **Checked:** web typecheck ✓ · web tests 128 ✓ · build ✓ · Playwright 33/33 ✓ · Docker image builds ✓. Not checked: a real run with the fix (needs the mic).
 
+### R3 trial: the report works; lag and UX are next
+- **Said:** "let me provide you the screenshots of the report page. 
+Let me open up. 
+
+This rehearsal got shaped very well, but there are a few flaws that we have to address from here.
+1. Yes, the rehearsal is able to follow the user, but not to the mark. It is able to find out and highlight, but it is not highlighting at the pace of the user. For example, after I started with "good morning," I am reading the next line, and only when I reach half of the second line is it highlighting. In simple words, it is being slow in getting highlighted or marked and in following up with the user, which is a problem from the perspective of UI.
+2. The reports are now so much better than the previous ones. Now I am able to see the results of words and pace, and it clearly mentions where to slow down and where to increase the pace, which is a better version. Providing practice again is a good thing to do. I noticed that when I practiced a particular part and got a report for it separately, it is a very good thing, and I'm able to get back to the full report. It would be even much better if I rehearsed a particular portion, got a report for that particular portion, and was able to get back to the full report. Now I can't get to the rehearsed part. I hope you understand.
+3. The play yours play model was so good, but the thing is, it takes a bit of a second to retrieve and play, which is fine for now.
+4. In the reports, there is a graph which has a plot line with spaces, like misread plot lines, and a thick bar, and I don't even understand the purpose of it. If I myself am not able to understand the purpose of it, neither will the user.
+5. The UI is not quite apt and not quite getting flexible for this betterment.
+Now we were able to see the gaps. Now we were able to play viewers and play the play a model. Now we are able to rehearse a part and get a report for that particular part, but these things are not proper from a UI and UX perspective. I would suggest you think from a UI and UX perspective and think how to better that part. I hope you understand all the remarks. Create a brief and plan, and let me know." (with 6 screenshots)
+- **Seen in the screenshots:** the careful pass works ("From a careful pass on your run's recording"), score 94, line cards with Play yours and Play a model. Most lines are flagged "Flat" at 2.1 to 2.9 semitones, so the 3-semitone threshold is too strict for this speaker. "How you said it", "Your talk, marked" and "Where you slipped" repeat the same findings.
+- **Answered:** a brief and plan: (1) the live stage follows the browser's recogniser while the run is recorded in the browser for Deepgram's careful pass; (2) practice reports kept and reachable; (3) model clips fetched ahead; (4) the pitch graph replaced by the line's words rising and falling; (5) "flat" judged against the speaker's own lines, at most 2 issues a line; (6) a shorter report, mocked up first.
+- **Said (next):** "yes, it will be"
+- **Changed (step 1, on `r3/fast-stage`, from `r3/modulation`):**
+  - **Hybrid engine:** the browser's recogniser drives the stage; `createRecorder` (`mic.ts`) records the run in memory at the same time; after Stop the recording goes to Deepgram's careful pass as before.
+  - **Default** with a Deepgram key: hybrid on desktop where the browser can listen; Deepgram's live streaming on Android or without a recogniser. If the recogniser fails in a hybrid run, the stage falls back to Deepgram's streaming.
+  - **Privacy line** for hybrid; `?debug=1` shows the engine.
+  - **Tests:** Playwright 2: hybrid with no microphone (the report says no audio was recorded), and hybrid with Chromium's fake microphone (`qa/hybrid.spec.ts`: the recording fills and goes to the careful pass).
+  - **Docs:** REHEARSAL §4.3 (new).
+- **Checked:** web typecheck ✓ · web tests 128 ✓ · build ✓ · Playwright 35/35 ✓. Not checked: the real recogniser and the recording together, with the developer's mic.
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"

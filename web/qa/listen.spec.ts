@@ -127,3 +127,15 @@ test("words left unsaid stay white on the stage, can still be said, and are red 
   await expect(page.locator(".rv-part", { hasText: "Part 1" }).locator(".rv-miss")).toHaveCount(0);
   await expect(page.locator(".rv-part", { hasText: "Part 2" }).locator(".rv-miss", { hasText: "attendance" })).toBeVisible();
 });
+
+test("hybrid: the browser's recogniser drives the stage, and without a microphone recording the report says so", async ({ page }) => {
+  test.setTimeout(45_000);
+  await installFakeSpeech(page, [opening]);
+  await page.goto("/#/talk/demo-student-review/rehearse?stt=hybrid&debug=1");
+  await expect(page.getByText("records the run in this browser")).toBeVisible();
+  await page.getByRole("button", { name: "Start rehearsal" }).click();
+  await expect(stage(page).locator(".w.ok", { hasText: "there" })).toBeVisible({ timeout: 8_000 });
+  await expect(stage(page)).toContainText("hybrid · sessions");
+  await page.getByRole("button", { name: /Stop and score/ }).click();
+  await expect(page.getByText("From what Ennam heard during the run: no audio was recorded")).toBeVisible();
+});

@@ -202,6 +202,19 @@ export function createListener(opts: {
 - **Cost of the pass:** Nova-3 pre-recorded is billed by the second, with key terms added on, so a run uses roughly twice its length in Deepgram minutes.
 - **Cost:** Deepgram gives $200 of free credit. Nova-3 streaming is billed by the second, with key terms added on.
 
+### 4.3 Hybrid: the browser on the stage, Deepgram for the report (branch `r3/fast-stage`)
+
+*Added 10 Dec, after the developer's mic test: with Deepgram's live streaming, gold came about half a line late (its live guesses arrive about once a second, plus the network).*
+
+Since the careful pass (§4.2) makes the report, the live stage only needs to be quick, not exact. So with a Deepgram key the default engine is **hybrid**:
+- **The stage follows the browser's own recogniser** (`speech.ts`), whose guesses arrive every 200–300 ms. Its weak point, dropping a phrase, costs little now: a dropped word stays white (nothing is red during the run) and the stage moves on with the next words heard.
+- **The run is recorded in the browser at the same time** (`createRecorder` in `mic.ts`): 16 kHz PCM in memory while live, nothing while paused. After Stop it goes to the careful pass, exactly as with Deepgram's streaming. If the mic can't be opened for the recording, the run goes on and the report says "no audio was recorded".
+- **Where:** Chrome and Edge on desktop. On Android the recogniser and a second mic stream clash (§4), so there the default is Deepgram's live streaming. Without a Deepgram key: the browser's listening alone.
+- **Fallback:** if the browser's recogniser fails during a hybrid run, the stage switches to Deepgram's live streaming.
+- `?stt=hybrid` forces it; the `?debug=1` readout says `hybrid · sessions n`.
+- **Privacy line** (`HYBRID_PRIVACY_LINE`): the browser's speech service follows you, the run is recorded in this browser, and after Stop the recording goes once, through this app's server, to Deepgram.
+- **Not yet checked by hand:** the real recogniser and the recording together on the developer's machine. Playwright checks it with a fake recogniser and Chromium's fake microphone.
+
 ## 5. Words: `normalize.ts` and `script.ts`
 
 **Normalising a word** (`normWord`). Script words and heard words go through the same steps:

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import type { Flow } from "../api/types";
-import { DEEPGRAM_PRIVACY_LINE, GROQ_PRIVACY_LINE, LegendSheet, PRIVACY_LINE } from "../flow/Legend";
+import { DEEPGRAM_PRIVACY_LINE, GROQ_PRIVACY_LINE, HYBRID_PRIVACY_LINE, LegendSheet, PRIVACY_LINE } from "../flow/Legend";
 import { fmt, keyTermsOf, pad2, segmentsOf } from "../talk/model";
 import { Icon } from "../ui/Icon";
 import { toast } from "../ui/toasts";
@@ -76,8 +76,10 @@ export function Stage({ talkId, flow, brief, focusSegmentId }: Props): React.Rea
     onTimed: (secs) => setTimerResult(secs),
     onFallback: (message) => {
       setReason(message);
-      // Deepgram or Groq failing falls back to the browser's listening where it can, else to the timer.
-      if (engine !== "browser" && isListenSupported()) setEngine("browser");
+      // The browser's recogniser failing in hybrid falls back to Deepgram's live streaming; Deepgram or
+      // Groq failing falls back to the browser's listening where it can; else, the timer.
+      if (engine === "hybrid") setEngine("deepgram");
+      else if (engine !== "browser" && isListenSupported()) setEngine("browser");
       else setMode("timer");
     },
   });
@@ -186,7 +188,7 @@ export function Stage({ talkId, flow, brief, focusSegmentId }: Props): React.Rea
         {listen.count && <div className="countdown" role="status" aria-live="assertive">{listen.count}</div>}
         {debug && (
           <div className="debug" aria-hidden="true">
-            next “{script.words[m?.pos ?? 0]?.raw ?? "(end)"}” · word {m?.pos ?? 0}/{script.words.length} · unplaced {m?.lost ?? 0} · spoken {m?.spoken ?? 0} · {engine === "groq" ? clipLine(listen.clips()) : engine === "deepgram" ? `deepgram · lag ${lagLine(listen.lag())}` : `sessions ${listen.sessions()}`}<br />
+            next “{script.words[m?.pos ?? 0]?.raw ?? "(end)"}” · word {m?.pos ?? 0}/{script.words.length} · unplaced {m?.lost ?? 0} · spoken {m?.spoken ?? 0} · {engine === "groq" ? clipLine(listen.clips()) : engine === "deepgram" ? `deepgram · lag ${lagLine(listen.lag())}` : `${engine} · sessions ${listen.sessions()}`}<br />
             heard: {listen.heard.split(" ").slice(-8).join(" ") || "–"}
           </div>
         )}
@@ -198,7 +200,7 @@ export function Stage({ talkId, flow, brief, focusSegmentId }: Props): React.Rea
         <span><span className="sw" style={{ color: "var(--stage-said)" }}>word</span>Said</span>
         <button type="button" className="btn sm ghost" onClick={() => setLegend(true)}><Icon name="info" size="sm" /> More</button>
       </div>
-      <p className="note" style={{ marginTop: 10 }}><Icon name="info" size="sm" /><span>{engine === "groq" ? GROQ_PRIVACY_LINE : engine === "deepgram" ? DEEPGRAM_PRIVACY_LINE : PRIVACY_LINE}</span></p>
+      <p className="note" style={{ marginTop: 10 }}><Icon name="info" size="sm" /><span>{engine === "groq" ? GROQ_PRIVACY_LINE : engine === "deepgram" ? DEEPGRAM_PRIVACY_LINE : engine === "hybrid" ? HYBRID_PRIVACY_LINE : PRIVACY_LINE}</span></p>
       {legend && <LegendSheet onClose={() => setLegend(false)} />}
     </>
   );

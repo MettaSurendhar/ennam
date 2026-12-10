@@ -10,6 +10,7 @@ import { createDeepgramListener } from "./deepgramListener";
 import { vocabulary } from "./deepgramResults";
 import { createGroqListener, type ClipStats } from "./groqListener";
 import type { MatchOptions } from "./matcher";
+import { createRecorder, type Recorder } from "./mic";
 import { PLAN_WPM } from "./normalize";
 import type { StagePainter } from "./paint";
 import { joinPcm, reviewLive, reviewPass, type Reviewed } from "./review";
@@ -20,10 +21,11 @@ import type { MatchResult, Script, WordState } from "./types";
 
 export type Mode = "listen" | "timer";
 /**
- * Who turns speech into words (REHEARSAL.md §4): the browser's own service, Deepgram's live
- * streaming (with word times), or Groq's Whisper a clip at a time (trial, ?stt=groq).
+ * Who turns speech into words (REHEARSAL.md §4): the browser's own service; "hybrid", the browser's
+ * service on the stage (fast) while the run is recorded for Deepgram's careful pass (§4.3);
+ * Deepgram's live streaming; or Groq's Whisper a clip at a time (trial, ?stt=groq).
  */
-export type Engine = "browser" | "deepgram" | "groq";
+export type Engine = "browser" | "hybrid" | "deepgram" | "groq";
 export type Phase = "idle" | "countdown" | "live" | "paused" | "done";
 export type Hud = { secs: number; wpm: number | null; fillers: number };
 
@@ -72,6 +74,7 @@ export function useListen(options: Options) {
     clipStats: null as (() => ClipStats) | null,
     recording: null as { chunks: () => ArrayBuffer[]; discard: () => void } | null,
     lag: null as (() => number | null) | null,
+    recorder: null as Recorder | null,
     terms: [] as string[],
     tracker: null as RunTracker | null,
     match: null as MatchResult | null,
@@ -194,7 +197,7 @@ export function useListen(options: Options) {
     const { script, engine } = opts.current;
     const fromLive = (why: string): Reviewed & { audio: null } => ({ ...reviewLive(script, live, r.saidAt, engine !== "groq", why), audio: null });
     const chunks = r.recording?.chunks() ?? [];
-    if (!chunks.length) return fromLive(engine === "deepgram" ? "no audio was recorded" : "the browser's listening keeps no recording, so the careful pass and modulation need Deepgram");
+    if (!chunks.length) return fromLive(engine === "deepgram" || engine === "hybrid" ? "no audio was recorded" : "the browser's listening keeps no recording, so the careful pass and modulation need Deepgram");
     try {
       const pcm = joinPcm(chunks);
       const { words } = await api.transcribeRun(new Blob([encodePcmWav(pcm)], { type: "audio/wav" }), r.terms);
@@ -233,6 +236,8 @@ export function useListen(options: Options) {
         },
         onError: (_kind: string, message: string) => {
           clearTimers();
+          run.current.recorder?.close();
+          run.current.recorder = null;
           run.current.listener = null;
           setCount(null);
           go("idle");
@@ -243,6 +248,7 @@ export function useListen(options: Options) {
       r.clipStats = null;
       r.recording = null;
       r.lag = null;
+      r.recorder = null;
       const engine = opts.current.engine;
       if (engine === "deepgram") {
         r.terms = vocabulary(script, opts.current.terms);
@@ -254,6 +260,18 @@ export function useListen(options: Options) {
         const groq = createGroqListener({ terms: opts.current.terms, ...handlers });
         r.listener = groq;
         r.clipStats = groq.stats;
+      } else if (engine === "hybrid") {
+        // The stage follows the browser's quick guesses; the recording makes the report.
+        const recorder = createRecorder();
+        const browser = createListener({ lang: "en-IN", ...handlers });
+        r.recorder = recorder;
+        r.recording = { chunks: recorder.chunks, discard: recorder.discard };
+        r.listener = {
+          start: () => browser.start(),
+          pause: () => { recorder.pause(); browser.pause(); },
+          resume: () => { recorder.resume(); browser.resume(); },
+          stop: async () => { recorder.close(); await browser.stop(); },
+        };
       } else {
         r.listener = createListener({ lang: "en-IN", ...handlers });
       }
@@ -300,8 +318,9 @@ export function useListen(options: Options) {
     const r = run.current;
     clearTimers();
     void r.listener?.stop();
+    r.recorder?.close();
     r.recording?.discard();
-    Object.assign(r, { listener: null, clipStats: null, recording: null, tracker: null, match: null, liveSince: null, lostSince: null, listenedMs: 0, finishing: false, finishWhenLive: false });
+    Object.assign(r, { listener: null, clipStats: null, recording: null, recorder: null, tracker: null, match: null, liveSince: null, lostSince: null, listenedMs: 0, finishing: false, finishWhenLive: false });
     setCount(null);
     setFiller(null);
     setHeard("");
