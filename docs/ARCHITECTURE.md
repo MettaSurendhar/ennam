@@ -212,7 +212,8 @@ Errors always look like `{ "error": { "code", "message" } }`. Every input is val
 | `VISION_MODEL` | Groq vision model that reads images given as material | empty: `qwen/qwen3.8-27b` | New (K1) |
 | `STT_MODEL` | Groq Whisper model | `whisper-large-v3-turbo` | Existing |
 | `WISPR_API_KEY`, `WISPR_API_BASE` | Unused in the MVP | empty | Existing |
-| `LLM_FALLBACK_PROVIDER`, `LLM_FALLBACK_API_KEY`, `LLM_FALLBACK_MODEL`, `LLM_FALLBACK_BASE_URL` | Fallback LLM | empty (no fallback) | New (WP2) |
+| `LLM_FALLBACK_API_KEY`, `LLM_FALLBACK_MODEL`, `LLM_FALLBACK_BASE_URL` | Fallback LLM, OpenAI-compatible (for example Cerebras, `gpt-oss-120b`) | empty (no fallback) | New (WP2) |
+| `LLM_FALLBACK_REASONING_EFFORT`, `LLM_FALLBACK_JSON_MODE` | As `LLM_REASONING_EFFORT` and `LLM_JSON_MODE`, for the fallback | empty (same defaults) | New (WP2) |
 | `LLM_TIMEOUT_MS` | Timeout per LLM call | `30000` | New (WP2) |
 
 Add every new variable to `.env.example` (empty), to `docker-compose.yml` (`${VAR:-}`) and to the README.

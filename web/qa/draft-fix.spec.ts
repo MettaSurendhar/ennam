@@ -121,3 +121,23 @@ test("Hear plays, pauses and resumes a part", async ({ page }) => {
   const calls = await page.evaluate(() => (window as unknown as { speechCalls: string[] }).speechCalls);
   expect(calls).toEqual(expect.arrayContaining(["speak", "pause", "resume"]));
 });
+
+test("when the AI is busy, the dock says so and Try again sends the fix again", async ({ page }) => {
+  let calls = 0;
+  await page.route("**/api/sessions/*/revise", async (route) => {
+    calls += 1;
+    await route.fulfill(calls === 1
+      ? { status: 503, json: { error: { code: "PROVIDER_BUSY", message: "The AI service is busy. Try again in a moment." } } }
+      : { status: 201, json: { version: {}, flow: {}, message: {}, summary: "Simpler words throughout.", changed_segment_ids: ["s1"] } });
+  });
+  await ownTalk(page);
+  const dock = page.getByRole("region", { name: "Change the talk" });
+  await dock.getByRole("textbox", { name: "Change the talk" }).fill("Simpler words");
+  await dock.getByRole("button", { name: "Apply" }).click();
+  const alert = dock.getByRole("alert");
+  await expect(alert).toContainText("The AI service is busy. Try again in a moment.");
+  await expect(alert).not.toContainText("org_");
+  await alert.getByRole("button", { name: "Try again" }).click();
+  await expect(dock.getByRole("status")).toContainText("Simpler words throughout.");
+  expect(calls).toBe(2);
+});

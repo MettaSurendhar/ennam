@@ -8,8 +8,8 @@ export type TourStep = { target: string; path: string; title: string; descriptio
 export const TOUR_STEPS: TourStep[] = [
   { target: "record-talk", path: "/", title: "Start with your voice", description: "Tap the dark card to continue. The tour opens a saved sample talk instead, so you can follow along without a microphone or an API key." },
   { target: "draft-step", path: `/talk/${TOUR_DEMO_ID}/prepare`, title: "Review the brief", description: "This is the sample's spoken brief, in Tamil and English. Click Draft in the steps to see the talk Ennam made from it." },
-  { target: "slides-tab", path: `/talk/${TOUR_DEMO_ID}/draft`, title: "Shape it into a talk", description: "Each part has a job, a coaching note and a length. Click Slides to see the visuals that go with it." },
-  { target: "rehearse-tab", path: `/talk/${TOUR_DEMO_ID}/slides`, title: "Add visual support", description: "Slides pair with parts of the talk. Click Rehearse in the steps when you're ready to practise." },
+  { target: "slides-tab", path: `/talk/${TOUR_DEMO_ID}/draft`, title: "Shape it into a talk", description: "Each part has a job, a coaching note and a length. Click Files to see your material and slides." },
+  { target: "rehearse-tab", path: `/talk/${TOUR_DEMO_ID}/slides`, title: "Your files", description: "Your material and slides, in one place; slides pair with parts of the talk. Click Rehearse in the steps when you're ready to practise." },
   { target: "rehearse-play", path: `/talk/${TOUR_DEMO_ID}/rehearse`, title: "Rehearse while Ennam listens", description: "Click the marigold button to start. Ennam listens: words turn gold as you say them and red if you skip them." },
 ];
 

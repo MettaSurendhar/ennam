@@ -1,6 +1,9 @@
+import { getFallbackConfig } from "./llm/index.js";
+
 export type ProviderConfig = {
   llmProvider: string;
   llmConfigured: boolean;
+  fallbackConfigured: boolean;
   groqSttConfigured: boolean;
   wisprConfigured: boolean;
 };
@@ -13,6 +16,7 @@ export function readProviderConfig(): ProviderConfig {
   return {
     llmProvider,
     llmConfigured: Boolean(apiKey),
+    fallbackConfigured: getFallbackConfig() !== null,
     groqSttConfigured: Boolean(apiKey && llmProvider === "openai-compatible" && baseUrl && sttModel),
     wisprConfigured: Boolean(process.env.WISPR_API_KEY?.trim()),
   };

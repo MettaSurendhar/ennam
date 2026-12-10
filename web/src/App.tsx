@@ -14,7 +14,7 @@ import { Home } from "./shell/Home";
 import { rememberStep } from "./shell/progress";
 import { TalkHead } from "./shell/TalkHead";
 import { Tour, TOUR_STEPS } from "./shell/Tour";
-import { Slides } from "./slides/Slides";
+import { Files } from "./slides/Files";
 import { useSessions } from "./store/useSessions";
 import type { Step } from "./talk/model";
 import { applyTheme, getStoredTheme, type ThemeChoice } from "./theme";
@@ -125,6 +125,7 @@ function Shell(): React.ReactElement {
 function TalkPage({ onDuplicate }: { onDuplicate: (session: Session) => void }): React.ReactElement {
   const { id = "", step: rawStep = "prepare" } = useParams();
   const [search] = useSearchParams();
+  const from = (useLocation().state as { from?: unknown } | null)?.from;
   const { active, error, openSession, renameSession } = useSessions();
   const hasRun = useRuns((s) => Boolean(s.last[id]));
   const step = (STEP_IDS as string[]).includes(rawStep) ? (rawStep as Step) : null;
@@ -147,16 +148,16 @@ function TalkPage({ onDuplicate }: { onDuplicate: (session: Session) => void }):
       <TalkHead detail={active} step={step} hasRun={hasRun}
         onRename={(title) => renameSession(id, title)} onDuplicate={() => onDuplicate(active.session)}
         onExport={(format) => (format === "print" ? window.print() : void download(active, format))} />
-      <StepView detail={active} step={step} part={search.get("part")} onDuplicate={() => onDuplicate(active.session)} />
+      <StepView detail={active} step={step} part={search.get("part")} from={from} onDuplicate={() => onDuplicate(active.session)} />
     </>
   );
 }
 
-function StepView({ detail, step, part, onDuplicate }: { detail: SessionDetail; step: Step; part: string | null; onDuplicate: () => void }): React.ReactElement {
+function StepView({ detail, step, part, from, onDuplicate }: { detail: SessionDetail; step: Step; part: string | null; from: unknown; onDuplicate: () => void }): React.ReactElement {
   const flow = detail.latest_flow;
   const brief = detail.messages.find((m) => m.kind === "transcript")?.content ?? null;
   if (step === "prepare") return <Prepare key={detail.session.id} detail={detail} />;
-  if (step === "slides") return <Slides detail={detail} />;
+  if (step === "slides") return <Files detail={detail} from={from} />;
   if (!flow) return <></>;
   if (step === "draft") return <Draft detail={{ ...detail, latest_flow: flow }} onDuplicate={onDuplicate} />;
   if (step === "flow") return <Flow talkId={detail.session.id} flow={flow.flow} />;

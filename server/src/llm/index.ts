@@ -21,6 +21,14 @@ export function getLlmConfig(): { provider: string; apiKey: string; model: strin
   };
 }
 
+/** The fallback (WP2): an OpenAI-compatible provider, used only when its key, model and base URL are all set. */
+export function getFallbackConfig(): { apiKey: string; model: string; baseUrl: string } | null {
+  const apiKey = process.env.LLM_FALLBACK_API_KEY?.trim() || "";
+  const model = process.env.LLM_FALLBACK_MODEL?.trim() || "";
+  const baseUrl = process.env.LLM_FALLBACK_BASE_URL?.trim() || "";
+  return apiKey && model && baseUrl ? { apiKey, model, baseUrl } : null;
+}
+
 export function requireLlmConfig(model?: string): { provider: string; apiKey: string; model: string; baseUrl: string } {
   const config = { ...getLlmConfig(), ...(model ? { model } : {}) };
   if (!config.apiKey) {

@@ -77,7 +77,11 @@ export const FixDock = forwardRef<HTMLInputElement, {
   return (
     <>
       {working && <div className="working"><span className="spin" />{working}</div>}
-      {!working && error && <div className="alert" role="alert"><Icon name="info" size="sm" /><span>{error}</span></div>}
+      {!working && error && (
+        <div className="alert" role="alert"><Icon name="info" size="sm" /><span>{error}</span>
+          {count > 0 && <button type="button" className="btn sm" style={{ marginLeft: "auto", flex: "none" }} onClick={onApply}><Icon name="undo" size="sm" /> Try again</button>}
+        </div>
+      )}
       {!working && !error && asked && (
         <AskCard asked={asked} onDone={onAskDone} onType={() => {
           const box = inputRef && "current" in inputRef ? inputRef.current : null;

@@ -5,7 +5,7 @@
 - **Claude:** read this file and the last `BUILD_LOG.md` entry at the start of every session. Tick an item only when its "Done when" in ROUND3.md passes. Lines starting **You:** need the developer, so ask them; don't tick those yourself.
 - **Legend:** `[ ]` not started · `[~]` in progress · `[x]` done · `[-]` cut, moved after the finale
 
-**Now:** `r3/ui-mock` is merged into `dev`. Phase 2 runs in parallel, branch on branch: `r3/k3-draft-engine` → `r3/fix-tanglish-brief` → `r3/k1-material` → `r3/k3-faithful` → `r3/k3-chips` → `r3/k6-fix-dock` (all on :5317 for the developer's test). Open: the eval swings between runs; the rest of K6 (word diff, hand edits, "Looks good" on flags); Groq's free-tier daily cap on 120b. None of this is merged into `dev` yet.
+**Now:** `r3/ui-mock` is merged into `dev`. Phase 2 runs in parallel, branch on branch: `r3/k3-draft-engine` → `r3/fix-tanglish-brief` → `r3/k1-material` → `r3/k3-faithful` → `r3/k3-chips` → `r3/k6-fix-dock` (all on :5317 for the developer's test). Open: the eval swings between runs; the rest of K6 (word diff, hand edits, "Looks good" on flags); WP2's live check needs the developer's Cerebras key. The header's Slides button is now Files (material and slides, with a way back). None of this is merged into `dev` yet.
 **Blocker:** the organisers haven't confirmed that work before the finale is allowed. Until they do, everything goes to `dev` (one `r3/<id>-<slug>` branch per package), and `main` stays as Round 2.
 
 ---
@@ -75,9 +75,9 @@
   - [ ] `prompts/revise.ts`, envelope parsing, `resolveTargets`, the scope guard, `{ ask }`
   - [ ] `FixDock`, `wordDiff`, the change notice with Undo, the ask-back card
   - [ ] Hand edits through `PUT /segments/:segmentId`, "Edited by you", "Looks good" on flags
-  - [ ] The byte-for-byte test for one-part fixes
+  - [x] The byte-for-byte test for one-part fixes (`llm/fix.test.ts`)
 - [ ] **WP1. Quick fixes:** the garbled "A−", no SVG uploads, asset headers, security headers, with tests
-- [ ] **WP2. AI fallback:** `chain.ts`, `ProviderError`, `PROVIDER_BUSY`, `fallbackConfigured`, the shared rate limit, the new variables, with tests
+- [~] **WP2. AI fallback:** `chain.ts`, `ProviderError`, `PROVIDER_BUSY`, `fallbackConfigured`, the shared rate limit, the new variables, with tests (built on `r3/k6-fix-dock`, with Cerebras as the planned fallback; left: the live check with a real fallback key)
 - [ ] **Freeze**
   - [ ] You: deploy, run the smoke test (ROUND3.md §6), record the backup video, freeze by 10:30 pm
   - [ ] You: send the live link to 3+ testers

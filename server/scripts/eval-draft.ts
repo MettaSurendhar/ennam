@@ -11,7 +11,7 @@ import { BadDraftError, runDraft, type DraftResult } from "../src/llm/draft.js";
 import { goldenFileSchema, scoreCase, type CaseScore, type GoldenCase } from "../src/llm/evalScore.js";
 import { resolveProfile, type TalkProfile } from "../src/llm/profile.js";
 import { jsonModeFor, reasoningEffortFor } from "../src/llm/openaiCompatible.js";
-import { createProvider } from "../src/llm/provider.js";
+import { createPrimaryProvider } from "../src/llm/provider.js";
 
 const serverDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -37,7 +37,7 @@ async function runCase(goldenCase: GoldenCase, model: string): Promise<CaseRun> 
   let result: DraftResult | null = null;
   let error: string | null = null;
   try {
-    result = await runDraft(createProvider(model), input);
+    result = await runDraft(createPrimaryProvider(model), input);
   } catch (e) {
     if (e instanceof BadDraftError) error = `${e.code}: ${e.failures.join(" | ")}`;
     else error = e instanceof ApiError ? `${e.code}: ${e.message}` : e instanceof Error ? e.message : "Unknown error";

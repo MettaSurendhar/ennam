@@ -34,6 +34,7 @@ export function Prepare({ detail }: { detail: SessionDetail }): React.ReactEleme
   const [terms, setTerms] = useState<string[]>(() => savedTerms(detail));
   const [drafting, setDrafting] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [retry, setRetry] = useState(false);
   const recording = recorder.status === "recording" || recorder.status === "paused";
 
   useEffect(() => {
@@ -64,6 +65,7 @@ export function Prepare({ detail }: { detail: SessionDetail }): React.ReactEleme
     const brief = (editing || mode === "type" ? text : saved).trim();
     if (!brief || readOnly) return;
     setError(null);
+    setRetry(false);
     setDrafting(0);
     const ticker = window.setInterval(() => setDrafting((n) => (n === null ? null : Math.min(DRAFT_STEPS.length - 1, n + 1))), 1400);
     try {
@@ -78,6 +80,7 @@ export function Prepare({ detail }: { detail: SessionDetail }): React.ReactEleme
       await useSessions.getState().openSession(talkId);
       navigate(`/talk/${talkId}/draft`);
     } catch (e) {
+      setRetry(!(e instanceof ApiClientError && e.code === "KEY_NOT_SET"));
       setError(e instanceof ApiClientError && e.code === "KEY_NOT_SET"
         ? "No AI key is set, so Ennam can't draft the talk yet. Add your keys to .env and restart, or open a sample talk to see one."
         : e instanceof Error ? e.message : "The talk could not be drafted. Try again.");
@@ -126,7 +129,11 @@ export function Prepare({ detail }: { detail: SessionDetail }): React.ReactEleme
               <div className="part now"><span className="knot" /><span className="row muted" style={{ gap: 8 }}><span className="spin" />{DRAFT_STEPS[drafting]}…</span></div>
             </div>
           )}
-          {error && <div className="alert" role="alert"><Icon name="info" size="sm" /><span>{error}</span></div>}
+          {error && (
+            <div className="alert" role="alert"><Icon name="info" size="sm" /><span>{error}</span>
+              {retry && <button type="button" className="btn sm" style={{ marginLeft: "auto", flex: "none" }} onClick={() => void draft()}><Icon name="undo" size="sm" /> Try again</button>}
+            </div>
+          )}
           <div className="cta-row">
             {hasDraft && <button type="button" className={`btn${readOnly ? " primary lg" : ""}`} onClick={() => navigate(`/talk/${talkId}/draft`)}><Icon name="file" size="sm" /> See the draft</button>}
             {!readOnly && (

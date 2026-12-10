@@ -551,6 +551,21 @@ The main issue is that the draft is not following the context, which means the c
 - **Checked (WP2 research, from the providers' docs):** Cerebras serves `gpt-oss-120b` with strict `json_schema` and `reasoning_effort: low` (OpenAI-compatible, `https://api.cerebras.ai/v1`); free trial is $5 credit for 30 days after adding a card, 5 requests a minute, 1M tokens a day; no permanent free tier. OpenRouter: no confirmed free `gpt-oss-120b`; reasoning goes as `reasoning: {effort}`, and strict mode depends on the host it routes to.
 - **Checked:** server typecheck ✓.
 
+- **Said** (with screenshots of the Slides view, empty, and of Prepare with a PDF in Material): "okay, proceed with the recommendation. Along with that, work on the slides button. It's supposed to be the files button and supposed to open all the files whenever it's added. Currently, it's not working, and it should have a way to come get back to the actual page where it gets redirected to."
+
+### R3 WP2: the AI fallback, and Files in place of Slides (`r3/k6-fix-dock`)
+- **Said:** see the screenshots message above.
+- **Changed:**
+  - **Fallback chain** (`llm/chain.ts`, `llm/provider.ts`): primary, then an OpenAI-compatible fallback from `LLM_FALLBACK_API_KEY`, `_MODEL`, `_BASE_URL` (Cerebras planned: `https://api.cerebras.ai/v1`, `gpt-oss-120b`). The provider now throws `ProviderHttpError` with the HTTP status, or "timeout" (`LLM_TIMEOUT_MS`, default 30 s); before, a timeout counted as bad JSON. Any provider failure moves on, so a bad primary key falls back too; bad JSON stays with the caller's retry.
+  - **`PROVIDER_BUSY`** (503, "The AI service is busy. Try again in a moment.") when a provider was busy (429, 5xx, timeout) and none answered: Groq's raw 429 text, organisation id included, no longer reaches the screen. Prepare and the fix dock show it with **Try again**.
+  - gpt-oss gets `reasoning_effort: low` and strict mode under either name (`openai/gpt-oss-120b` on Groq, `gpt-oss-120b` on Cerebras); `LLM_FALLBACK_JSON_MODE=object` if the host rejects the schema.
+  - `/api/health` reports `llm.fallbackConfigured`. The eval keeps one provider (`createPrimaryProvider`), so it measures one model.
+  - **Files** (`slides/Files.tsx`): the header's Slides button is now Files, counting material and slides. It shows the Material block (as on Prepare: add, read, remove) and the Slides, and "Back to {step}" returns to where it was opened; pressing Files again does too. Opened by link, it goes back to the Draft.
+  - Docs: `.env.example`, docker-compose, ARCHITECTURE env table, AI.md §8, DESIGN.md (header, Files), the tour text.
+- **Tests:** `chain.test.ts` (7: the WP2 done-when with an invalid primary key, busy, non-busy, bad output not falling back, timeout, HTTP status, the fallback's own URL/key/model); Playwright `files.spec.ts` (2) and a busy-then-Try-again fix.
+- **Checked:** server typecheck ✓ · server tests 151 ✓ · web typecheck ✓ · web tests 102 ✓ · build ✓ · Playwright 46/46 ✓ (keyless server on its own port).
+- **Needs a person:** the live check with a real Cerebras key (a card on cerebras.ai activates the $5 trial). Not checked against Cerebras yet: whether its strict mode takes the talk's schema (the `["string","null"]` unions); `LLM_FALLBACK_JSON_MODE=object` is the way out.
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"

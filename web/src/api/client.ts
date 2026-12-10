@@ -36,7 +36,7 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
 export const api = {
   getHealth: () => request<{
     ok: boolean;
-    llm: { configured: boolean };
+    llm: { configured: boolean; fallbackConfigured?: boolean };
     stt: { groqConfigured: boolean };
   }>("/api/health"),
   transcribeAudio: async (audio: Blob, language: "ta" | "en" | "ta-Latn"): Promise<{ text: string }> => {
