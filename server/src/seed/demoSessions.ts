@@ -28,6 +28,8 @@ type DemoData = {
   profile?: unknown;
   flow: unknown;
   slides: DemoSlide[];
+  /** Runs scored by the reference engine, so the trend tells a story before anyone rehearses (REHEARSAL.md §9). */
+  sample_runs?: { days_ago: number; metrics: { wpm: number | null; duration_ms: number } & Record<string, unknown> }[];
 };
 
 export function seedDemoSessions(db: EnnamDatabase, dataDir: string): void {
@@ -82,10 +84,18 @@ function seedDemo(db: EnnamDatabase, id: string, demo: DemoData, index: number, 
     VALUES (?, ?, 'assistant', 'flow', 'Talk created')
   `).run(flowMessageId, id);
 
+  const versionId = createId();
   db.prepare(`
     INSERT INTO flow_versions (id, session_id, version, flow_json, created_by, message_id)
     VALUES (?, ?, 1, ?, 'demo', ?)
-  `).run(createId(), id, JSON.stringify(demo.flow), flowMessageId);
+  `).run(versionId, id, JSON.stringify(demo.flow), flowMessageId);
+
+  for (const run of demo.sample_runs ?? []) {
+    db.prepare(`
+      INSERT INTO rehearsals (id, session_id, version_id, wpm, duration_ms, target_ms, per_segment_json, metrics_json, created_at)
+      VALUES (?, ?, ?, ?, ?, ?, '[]', ?, datetime('now', ?))
+    `).run(createId(), id, versionId, run.metrics.wpm ?? 0, run.metrics.duration_ms, demo.target_seconds * 1000, JSON.stringify(run.metrics), `-${run.days_ago} days`);
+  }
 
   demo.slides.forEach((slide, position) => {
     const sourceName = path.basename(slide.file);

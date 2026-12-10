@@ -7,7 +7,10 @@ import { createSession, deleteSession, duplicateSession, getSession, listSession
 import { addMessage, listMessages } from "../db/repo/messages.js";
 import { addFlowVersion, getLatestFlow, listFlowVersions } from "../db/repo/flows.js";
 import { listAssets, listSegmentAssets } from "../db/repo/assets.js";
-import { addRehearsal, listRehearsals } from "../db/repo/rehearsals.js";
+import { addRehearsal, listRehearsals, rehearsalOut } from "../db/repo/rehearsals.js";
+
+// Runs returned with a talk: enough for the trend's last 5 full runs among practice runs (REHEARSAL.md §9).
+const RECENT_RUNS = 20;
 import { listMaterials, listMaterialTexts } from "../db/repo/materials.js";
 import { ApiError, sendError } from "../lib/errors.js";
 import { createId } from "../lib/ids.js";
@@ -40,15 +43,39 @@ const messageSchema = z.object({
   meta: z.unknown().optional(),
 });
 
+// A run's numbers and script text (REHEARSAL.md §9). Nothing heard is accepted: slips are script
+// text, and filler words come from a short fixed list.
+const segmentId = z.string().regex(/^s\d+$/);
+const metricsSchema = z.object({
+  v: z.literal(2),
+  mode: z.enum(["listen", "clock"]),
+  sample: z.boolean().optional(),
+  focus_segment_id: segmentId.nullable(),
+  duration_ms: z.number().int().min(0).max(3_600_000),
+  wpm: z.number().int().min(0).max(400).nullable(),
+  score: z.number().int().min(0).max(100),
+  parts: z.object({ accuracy: z.number().min(0).max(55), key_terms: z.number().min(0).max(15), pace: z.number().min(0).max(15), fluency: z.number().min(0).max(15), timing: z.number().min(0).max(15) }),
+  max: z.object({ accuracy: z.number().int().min(0).max(55), key_terms: z.number().int().min(0).max(15) }),
+  coverage: z.number().min(0).max(1),
+  key_terms: z.array(z.object({ term: z.string().trim().min(1).max(60), said: z.boolean() })).max(12),
+  fillers: z.object({
+    total: z.number().int().min(0).max(10_000),
+    top: z.array(z.object({ word: z.enum(["um", "umm", "uh", "uhh", "er", "erm", "ah", "hmm", "basically", "actually", "literally"]), count: z.number().int().min(1).max(10_000) })).max(5),
+  }),
+  slips: z.array(z.object({ segment_id: segmentId, text: z.string().max(120) })).max(10),
+  per_segment: z.array(z.object({ segment_id: segmentId, said: z.number().int().min(0), total: z.number().int().min(0) })).max(12),
+}).strict();
+
 const rehearsalSchema = z.object({
   version_id: z.string().uuid(),
-  wpm: z.number().int().min(100).max(180),
+  wpm: z.number().int().min(0).max(400),
   duration_ms: z.number().int().min(0),
   target_ms: z.number().int().min(0).nullable(),
   per_segment: z.array(z.object({
     segment_id: z.string().regex(/^s\d+$/),
     ms: z.number().int().min(0),
   })),
+  metrics: metricsSchema.optional(),
 });
 
 const generateSchema = z.object({
@@ -172,7 +199,7 @@ export function createSessionsRouter(db: EnnamDatabase, dataDir: string): expres
       materials: listMaterials(db, session.id).map(({ id, name, kind, words }) => ({ id, name, kind, words })),
       assets: listAssets(db, session.id),
       segment_assets: listSegmentAssets(db, session.id),
-      last_rehearsals: listRehearsals(db, session.id).slice(0, 5),
+      last_rehearsals: listRehearsals(db, session.id).slice(0, RECENT_RUNS).map(rehearsalOut),
     });
   });
 
@@ -543,7 +570,7 @@ export function createSessionsRouter(db: EnnamDatabase, dataDir: string): expres
     `).get(input.version_id, session.id);
     if (!version) throw new ApiError(404, "NOT_FOUND", "Flow version not found.");
 
-    response.status(201).json(addRehearsal(db, session.id, input));
+    response.status(201).json(rehearsalOut(addRehearsal(db, session.id, input)));
   });
 
   router.use((error: unknown, _request: Request, response: Response, next: NextFunction) => {
