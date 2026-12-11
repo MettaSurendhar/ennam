@@ -1108,6 +1108,27 @@ And if so, I wanted to test from start to end, so I would want you to provide id
 - **Changed:** `docs/test-demos/README.md`: demo 1's brief and fixes in Tanglish, demo 2's in broken English, demo 3's in Tamil script, with a table of which recorder button to use, and the run of show's Prepare and Draft steps in Tanglish.
 - **Note:** my first copy of these edits, uncommitted on `dev` in the main folder, was lost while the other session merged WP1 in that same folder. I redid them from my own record and committed straight away.
 
+### R3: a new look to try (UI/UX exploration mock)
+- **Said:** "assume yourself as a UI/UX developer. I am building a product for a hackathon. The product name is Yennum. Yennum means thought.
+
+Initially, I had a logo of the letter Y in Tamil script, and I framed a logo out of it. I used a green theme initially. Then, for this round, I changed the theme color and the logo, but I'm not yet satisfied with the theme, the UI, the UX, and the logo. It seems I want to upgrade all of these things.
+
+Now the product is ready for the first demo, but I wanted to take the demo with an upgraded UI. What I want from you is to help me to present this Yennam product to the hackathon in a better way, so that the judges will be able to remember it instantly. It has to work from the logo to the UI and the UX. Everything has to be like that.
+
+The UX currently is better than the previous one, but still, there are components like "new talk" in the top corner, which might be redundant. The theme icon is in the top corner, which is not handy. Moreover, the mobile responsiveness is still a tricky part, where it is not that mobile-friendly, as far as I know.
+
+Since it is an audio-first or voice-first app, it needs to be convenient for the user to reduce clicks or slides and/or to minimize other things, and to be able to use it in a normal way. At the same time, the UI part has to be something unique.
+
+I would like to have a try using colors. I'm not sure about it. Let's say you choose three unique, at the same time more apt for this enum: three UI themes, color themes, which are more suitable for this. As a fourth one, my suggestion is using shades of pink to red. For a white background, you can use a light, very light white shade with a pink shade, and for the dark one, similarly, black with a pink shade, or the shades of pink and red might be unique.
+
+Just my suggestion: keep it as the fourth one, but try the first. Look and think as a UX developer, and try to get the first three along with my fourth theme color and the UX part, as I mentioned.
+
+What I wanted to do was create a mock HTML file by understanding what the current UI is. Make sure that I'm able to change the theme in the HTML file and, if possible, able to change the UX. I'm not sure, so try to create this based on this. I test and think which works for me, then we'll proceed with that.
+
+I want you to give reasons for your selections, or I want you to give example documents or UIs you referred to for this, and how people reacted and how people accepted those UIs."
+- **Made** (branch `r3/ui-explore`, not merged): `docs/design/ennam-v3-explore.html`, a standalone mock to compare. Its top bar switches the screen (Home, Prepare, Draft, Flow, Rehearse, Report), the colour theme (today's Marigold & Indigo, then Mayil, Olai, Kolam and the developer's Kumkum pink-to-red), light or dark, the logo (4), the layout (today's, or the proposed Voice dock) and the device (desktop, or a 390 px phone). "Why these?" gives the reasons and the references. Nothing in the app changed.
+- **Said (next):** "answer me directly whether including at least Hindi for now is a challenge or can be done easily. Also, let me know: switching between languages in the UI is not quite good, so it would be better if it automatically detects and switches between them. It works like the user doesn't have to switch between them. The user just speaks, and the NMO automatically finds the turn shifts. Then it would be better, right? Answer these two questions separately."
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"
