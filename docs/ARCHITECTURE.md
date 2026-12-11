@@ -61,7 +61,7 @@ SQLite (WAL) + uploads/ in DATA_DIR. On boot: schema.sql, then migrate.ts (Round
 | API | Express + TypeScript + zod | One schema checks both API input and LLM output |
 | Database | SQLite via better-sqlite3 | One file, no extra container |
 | LLM | OpenAI-compatible (Groq `gpt-oss-20b` by default) or Gemini; a fallback chain in WP2 | Swapped through environment variables; see [AI.md](./AI.md) |
-| Speech to text | Groq Whisper after Stop; Web Speech without a key; Wispr Flow dictation into any text box | Works with no keys; Wispr Flow is used by the speaker, not called by the server |
+| Speech to text | Groq Whisper after Stop, which finds the language itself unless the speaker picks one; Web Speech without a key (it listens for Tamil unless English is picked); Wispr Flow dictation into any text box | Works with no keys; Wispr Flow is used by the speaker, not called by the server |
 | PDF | pdfjs-dist in the browser | Slide images (today) and text (K1) |
 | PPTX and DOCX | jszip on the server | Text and speaker notes (K1), with no LibreOffice |
 | Read-aloud | `speechSynthesis` | Offline and free |

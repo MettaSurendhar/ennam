@@ -3,6 +3,8 @@ import { useNavigate } from "react-router-dom";
 import { api, ApiClientError } from "../api/client";
 import type { SessionDetail, Understanding } from "../api/types";
 import { talkLanguage } from "../rehearse/score";
+import { recorderNote } from "./briefLanguage";
+import { LanguagePick } from "./LanguagePick";
 import { useRecorder } from "../store/useRecorder";
 import { useSessions } from "../store/useSessions";
 import { DEFAULT_PROFILE, type TalkProfile } from "../lib/profile";
@@ -284,13 +286,8 @@ function BriefBody({ readOnly, mode, answering, saved, text, setText, editing, s
       <button type="button" className="mic" aria-label="Start speaking" onClick={() => void recorder.start()}><Icon name="mic" size="lg" /></button>
       <p><strong>Tap and speak, in any language</strong></p>
       <p className="hint">Say what the talk is for, who will listen, how long it is, and anything it must include.</p>
-      <div className="langs">
-        <div className="seg" role="group" aria-label="You'll speak in">
-          <button type="button" className={recorder.language === "ta-IN" ? "on" : ""} aria-pressed={recorder.language === "ta-IN"} onClick={() => recorder.setLanguage("ta-IN")}>Tamil or Tanglish</button>
-          <button type="button" className={recorder.language === "en-IN" ? "on" : ""} aria-pressed={recorder.language === "en-IN"} onClick={() => recorder.setLanguage("en-IN")}>English</button>
-        </div>
-      </div>
-      <p className="faint" style={{ fontSize: 13 }}>{recorder.groqAvailable ? "After you stop, the audio goes to Groq to be written down." : "Your browser's speech service writes it down as you speak."}</p>
+      <LanguagePick language={recorder.language} onChange={recorder.setLanguage} />
+      <p className="faint" style={{ fontSize: 13 }}>{recorderNote(recorder.groqAvailable, recorder.language)}</p>
       {recorder.error && <div className="alert" role="alert"><Icon name="info" size="sm" /><span>{recorder.error}</span></div>}
     </div>
   );

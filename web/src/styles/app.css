@@ -375,7 +375,9 @@ textarea{resize:vertical;min-height:120px}
 .file small{color:var(--ink-2);font-size:13px;line-height:1.35}
 .rec{display:grid;justify-items:center;gap:14px;padding:16px 0 4px;text-align:center}
 .rec .hint{color:var(--ink-2);max-width:420px;font-size:15px}
-.langs{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.langs{display:flex;flex-direction:column;align-items:center;gap:8px}
+.langs summary{cursor:pointer;font-size:13px;font-weight:650;color:var(--ink-2);border-radius:8px;padding:2px 6px}
+.langs[open] summary{margin-bottom:8px}
 .ecard{background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:24px;display:grid;gap:20px;box-shadow:var(--shadow-2)}
 .lead{font-size:19px;line-height:1.55}
 .madlib{font-size:19px;line-height:1.95}

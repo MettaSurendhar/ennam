@@ -1185,6 +1185,20 @@ A problem in Kunku is that the dark theme is not quite good in Kunku." (with 8 s
 - **Checked:** server typecheck ✓ · server tests 209 ✓ · web typecheck ✓ · web tests 183 ✓ · build ✓ · Playwright 59/59 ✓ (keyless server on 3318) · Docker with no `.env` (own port): health, main page, both demos, Understand gives `KEY_NOT_SET` ✓ · upgrade: the :3317 test database from the previous build gained `understanding_json` on start, every talk kept ✓.
 - **Waiting for the developer:** record a brief on :5317, check the chips, the title and the questions, and answer one by voice.
 
+### R3: the recorder finds the language (`r3/lang-auto`, from `dev`)
+- **Answered (the two questions above):** Hindi is doable, not hard: Whisper and the draft model already handle it; the work is the recorder, the prompts (with an eval run), the report's "Ennam says" line, the number checks and tests. Automatic detection is better, with two limits: Whisper finds one language per recording, mostly from how it starts, and a Tanglish brief may come back in Tamil script without the Tanglish style hint.
+- **Said:** "okay then, first, we work on the automatic detection now. Create a branch and do that, and then create another branch and do the Hindi version. Let's build these two together and merge that to dev because I wanted to test everything as a final at the end. First, we build this."
+- **Changed:**
+  - **Server:** `stt/groq.ts` takes `language: "auto"` and then sends Whisper no language and no prompt, so Whisper detects it. `ta`, `en` and `ta-Latn` work as before.
+  - **Web:**
+    - `prepare/briefLanguage.ts`: the language type, Groq's and the browser's language for each choice, and the note under the recorder.
+    - `prepare/LanguagePick.tsx`: "Language: Ennam finds it", closed by default; opening it offers "Find it for me", "Tamil or Tanglish" and "English" (the old buttons). It replaces the two buttons that were always shown.
+    - `store/useRecorder.ts` starts on `auto`. Without a key, the browser's speech service can't detect a language, so `auto` listens for Tamil (as before), and the note says to choose English for an English-only brief.
+  - **Tests:** server `routes/stt.auto.test.ts` (2: no language and no prompt reach Groq); web `prepare/briefLanguage.test.ts` (3); Playwright `language.spec.ts` (closed by default, "Find it for me" pressed, picking English).
+  - **Docs:** README, ARCHITECTURE (speech to text), `docs/test-demos/README.md` (leave the language alone), TODO.
+- **Checked:** server typecheck ✓ · server tests 211 ✓ · web typecheck ✓ · web tests 186 ✓ · build ✓ · Playwright 60/60 ✓ (keyless server on 3318).
+- **Waiting for the developer:** a real recording in each language with the picker left alone.
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"

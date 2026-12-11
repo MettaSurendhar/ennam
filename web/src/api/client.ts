@@ -45,7 +45,7 @@ export const api = {
     stt: { groqConfigured: boolean; deepgramConfigured?: boolean };
     tts?: { geminiConfigured: boolean };
   }>("/api/health"),
-  transcribeAudio: async (audio: Blob, language: "ta" | "en" | "ta-Latn"): Promise<{ text: string }> => {
+  transcribeAudio: async (audio: Blob, language: "auto" | "ta" | "en" | "ta-Latn"): Promise<{ text: string }> => {
     const form = new FormData();
     const extension = audio.type.includes("ogg") ? "ogg" : audio.type.includes("mp4") ? "m4a" : "webm";
     form.append("audio", audio, `recording.${extension}`);
