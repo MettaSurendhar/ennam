@@ -132,6 +132,7 @@ server/eval/golden-briefs.json · server/scripts/eval-draft.ts                  
 | `rehearsals.metrics_json TEXT` | K5 | `RehearsalMetricsV2` ([REHEARSAL.md §9](./REHEARSAL.md#9-saving-runs)); numbers and script text only |
 | `sessions.profile_json TEXT` | K3 | `TalkProfile` ([AI.md §3](./AI.md#3-the-talk-profile)) |
 | `materials` table | K1 | Below |
+| `sessions.understanding_json TEXT` | K2 | What Ennam understood from the brief: `summary`, `title`, `key_terms`, `questions`, the speaker's `answers` and `skipped`, and `brief_sha`, the brief it was about. Copied on Duplicate |
 | `flow_versions.label TEXT`, `flow_versions.restored_from INTEGER` | K6 | What each version changed ("Drafted by Ennam", a fix's summary, "You edited part 2", "Back to version 3"), and the version a restore brought back, so Undo steps back from the version on screen |
 | Flow JSON v2 | K3 | Optional `role`, `key_terms`, `edited_by_user`, `flags[].quote`, `key_terms` on the talk ([AI.md §4](./AI.md#4-the-talk-format-flow-schema-v2)); no column change |
 | Transcript message `meta_json` | K3 | Adds `language` (`ta` or `en`), `key_terms` and `answers` |
@@ -171,8 +172,9 @@ Errors always look like `{ "error": { "code", "message" } }`. Every input is val
 | `GET /api/sessions/:id/versions` | n/a | Adds `label` and `restored_from` | **Changed** (K6) |
 | `POST /api/sessions/:id/flags/dismiss` | `{ segment_id, note }` | `{ version, flow }` without that flag (`created_by: "user"`) | **New** (K6, "Looks good") |
 | `POST /api/sessions/:id/rehearsals` | `{ version_id, wpm 0–400, duration_ms, target_ms, per_segment (may be []), metrics? }` | The row, with `metrics` | **Changed** (K5) |
-| `GET /api/sessions/:id` | n/a | Adds `last_rehearsals[].metrics`, `profile`, `materials[]` (`id`, `name`, `kind`, `words`) | **Changed** (K5, K3, K1) |
-| `POST /api/sessions/:id/understand` | `{ brief }` | `{ summary, profile, key_terms, questions }` | **New** (K2) |
+| `GET /api/sessions/:id` | n/a | Adds `last_rehearsals[].metrics`, `profile`, `materials[]` (`id`, `name`, `kind`, `words`), and `understanding` (with `current`: false once the brief has changed) | **Changed** (K5, K3, K1, K2) |
+| `POST /api/sessions/:id/understand` | none: it reads the saved brief and material | `{ summary, title, title_applied, profile, key_terms, questions }`; saves the profile, the understanding and, while the talk has no name of the speaker's, the title. 409 with no brief | **New** (K2) |
+| `PUT /api/sessions/:id/understanding/answers` | `{ answers: { q1: "…" }, skipped: ["q2"] }` | The answers and skips kept, for the questions asked only | **New** (K2) |
 | `POST /api/sessions/:id/materials` | JSON `{ name, kind, text }` (PDF/MD/TXT read in the browser) or multipart `file` (PPTX/DOCX) | `{ material: { id, name, kind, words } }` | **New** (K1) |
 | `DELETE /api/sessions/:id/materials/:materialId` | n/a | 204 | **New** (K1) |
 | Everything else | unchanged | unchanged | n/a |
@@ -206,8 +208,9 @@ Errors always look like `{ "error": { "code", "message" } }`. Every input is val
 
 **D. Understand (K2) and Material (K1)**
 1. The browser reads PDF, MD and TXT text and posts it to `/materials`; PPTX and DOCX are uploaded and read on the server.
-2. `POST /understand` returns the profile, key terms and up to 3 questions.
-3. Answers go into the next `/generate` as `answers`.
+2. Saving the brief on Prepare calls `POST /understand`, which reads the saved brief and material and returns the summary, a title, the profile, key terms and up to 3 questions. Prepare fills the chips with them; the speaker can still change each one.
+3. Answers and skips are saved as they're given (`PUT /understanding/answers`), and the answers go into the next `/generate` as `answers`.
+4. A "Check before presenting" question on Draft is answered through Fix with the §6.3 instruction; the scope guard lets it change any part, and the answered question leaves the list.
 
 ## 7. Configuration
 

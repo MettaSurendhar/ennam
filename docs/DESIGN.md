@@ -255,9 +255,11 @@ Shown in the Rehearse tab's **Flow** state (K8), and, more lightly, in Draft.
 - **Length:** the existing target picker.
 - **Must-say terms:** removable chips, plus a dashed "+ Add term" chip.
 
-**K2 (Sunday): Ennam proposes them.**
-- After the brief, Ennam fills the same chips. It shows its summary as an indigo line: "Here's what I understood: You want a 90-second project review for professors…".
-- It asks up to 3 questions as indigo **"Ennam asks"** cards, each with **Answer by voice**, **Type answer** and **Skip**.
+**K2: Ennam proposes them** (built 11 Dec).
+- After the brief is saved, Ennam reads it ("Reading your brief…", with skeleton lines), then fills the same chips. It shows its summary in an Ennam bubble: "Here's what I understood · from your voice", then "You want a 90-second project review for professors…".
+- **The title:** Ennam names the talk ("Ennam named the talk “…”.") while it's still "Untitled talk" or has Ennam's last title. If the speaker named it, Ennam's title is offered with **Use this title**.
+- If the brief changes afterwards: "Your brief changed after Ennam read it." with **Read it again**. With no key, a quiet note says Ennam can't read it, and the chips work by hand.
+- It asks up to 3 questions as indigo **"Ennam asks"** cards, each with **Answer by voice**, **Type answer** and **Skip** ("1 of 2 answered · all optional"). An answer shows as "Noted", with Change; a skip as "Skipped. Ennam won't guess this.", with Answer it. A spoken answer shows on its own card, not in the brief.
 - The mock goes further and shows this as a fill-in-the-blank sentence. That's optional.
 
 ## 11. Components

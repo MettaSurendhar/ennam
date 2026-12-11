@@ -21,6 +21,17 @@ const TANGLISH_ORDINALS: [RegExp, number][] = [
   [/\b(aaravadhu|aaraavathu)\b/i, 6],
 ];
 
+/** An answered "Check before presenting" question (AI.md §6.3): the speaker gives a fact, and it may go in any part. */
+const ANSWERED = /^The speaker answered "(.+?)": "/s;
+
+export const answeredQuestion = (instruction: string): string | null => ANSWERED.exec(instruction)?.[1] ?? null;
+
+/** Once answered, the question leaves the talk's "To confirm" list. */
+export function dropAnswered(flow: Flow, instruction: string): Flow {
+  const question = answeredQuestion(instruction);
+  return question === null ? flow : { ...flow, questions: flow.questions.filter((q) => q !== question) };
+}
+
 const squash = (text: string): string => text.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 
 /** Parts named by title ("internship story"), else by role ("the proof"), as whole words. A title is more precise. */
@@ -35,6 +46,7 @@ function namedParts(instruction: string, segments: readonly Segment[]): string[]
 export function resolveTargets(instruction: string, flow: Flow, segmentId: string | null): Scope {
   const segments = flow.segments;
   if (segmentId) return { kind: "parts", ids: [segmentId] };
+  if (answeredQuestion(instruction) !== null) return { kind: "whole", structure: false };
   if (STRUCTURE.test(instruction)) return { kind: "whole", structure: true };
 
   const ids = new Set<string>();

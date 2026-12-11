@@ -1107,6 +1107,29 @@ And if so, I wanted to test from start to end, so I would want you to provide id
 ### R3 K2: Ennam understands
 - **Said:** "okay, in the skit, along with this, add one more thing: என்னம், after reading the brief, with this understanding, it should change the title or rewrite the title appropriately."
 - **Plan changes I asked for:** K2 also gives the talk a fitting title from the brief.
+- **Changed:**
+  - **Server:**
+    - `llm/prompts/understand.ts`: AI.md §6.3 word for word, plus rule 2, the title, and a clearer rule 6 (below). A test holds it to the doc.
+    - `llm/understand.ts`: strict JSON schema; the §7.6 checks (a term stays only if it's in the brief or material; at most 3 questions, numbered q1–q3; the length clamped; unknown values become the defaults); the title check (no quotes, at most 8 words, dropped if it has a number the sources don't); one retry, then `LLM_BAD_OUTPUT`. `checks.ts` exports `squash` and `unsupportedNumbers` for it.
+    - `routes/understand.ts`: `POST /understand` reads the saved brief and material, saves the profile and the understanding, and renames the talk only while it's "Untitled talk" or has Ennam's last title. `PUT /understanding/answers` keeps answers and skips for the questions asked. 10 a minute per browser; demos 403; no brief 409; no key `KEY_NOT_SET`.
+    - `migrate.ts` adds `sessions.understanding_json`, with `brief_sha` so the detail says when the brief has changed (`current`). Duplicate copies it.
+    - **"Check before presenting" through Fix:** the §6.3 answer instruction named no part, so the scope guard answered "Which part should I change?". `scope.ts` now gives it the whole talk, and `runFix` drops the answered question from the list.
+  - **Web:**
+    - `prepare/Understood.tsx`: "Reading your brief…" with skeleton lines; "Here's what I understood · from your voice"; "Ennam named the talk" or "Use this title"; "Read it again" after the brief changes; the no-key note.
+    - The "Ennam asks" cards (Answer by voice, Type answer, Skip; Noted with Change; Skipped with Answer it). A spoken answer records on its card, not into the brief.
+    - `prepare/understanding.ts`: merging terms (yours first), the answers for the draft, question states, the title note.
+    - Prepare reads the brief after it's saved, fills the chips and terms, and sends the answers with Draft my talk.
+  - **Tests:**
+    - Server +17: `understand.test.ts` (8), `prompts/understand.test.ts`, `answered.test.ts` (2), `routes/understand.test.ts` (7, including the rename rules, a changed brief, and nothing saved on bad output).
+    - Web +4: `understanding.test.ts`.
+    - Playwright `understand.spec.ts` (2): the whole flow with a faked Understand, a reload keeping the answers, and the answers in the draft request; with no key, the note and chips by hand.
+  - **Docs:** AI.md §6.3 (rules 2 and 6, and why), §7.6, §7.7; ARCHITECTURE (column, routes, flow D); DESIGN §10; TODO.
+- **Live on gpt-oss-120b (:3317, a throwaway talk):**
+  - Kavya's brief, 4 runs with the kit's rule 6: Project review · professors · 90 s every time, the title "QR Code Attendance App Final Review", terms all from the brief, 0–1 questions, about 3 s. But Style was Plain all 4 times.
+  - Rule 6 now names professors, examiners and engineers reviewing the speaker's own work as sharing the field: Technical in 3 of 4 runs. A first-year seminar brief still got Plain.
+  - Drafting with one answer ("What data will the HOD dashboard display?") put it in the talk: "a dashboard for HODs showing attendance percentages and students below seventy five percent". The draft's own "100 percent" was flagged by the number check.
+- **Checked:** server typecheck ✓ · server tests 209 ✓ · web typecheck ✓ · web tests 183 ✓ · build ✓ · Playwright 59/59 ✓ (keyless server on 3318) · Docker with no `.env` (own port): health, main page, both demos, Understand gives `KEY_NOT_SET` ✓ · upgrade: the :3317 test database from the previous build gained `understanding_json` on start, every talk kept ✓.
+- **Waiting for the developer:** record a brief on :5317, check the chips, the title and the questions, and answer one by voice.
 
 <!-- Template for each step:
 ### R3 <id>: <summary>

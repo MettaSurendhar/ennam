@@ -10,6 +10,7 @@ const COLUMNS: readonly ColumnMigration[] = [
   { table: "rehearsals", column: "report_json", definition: "TEXT" }, // the run's full report, minus anything heard (REHEARSAL.md §9.1)
   { table: "flow_versions", column: "label", definition: "TEXT" }, // K6: what changed, for the Changes list
   { table: "flow_versions", column: "restored_from", definition: "INTEGER" }, // K6: the version a restore brought back, for Undo
+  { table: "sessions", column: "understanding_json", definition: "TEXT" }, // K2: what Ennam understood from the brief, and the answers
 ];
 
 function hasColumn(db: EnnamDatabase, table: string, column: string): boolean {
