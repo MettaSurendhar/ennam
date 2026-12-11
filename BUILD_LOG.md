@@ -1598,6 +1598,7 @@ Live demos are riskier. That's my point: that should be the live demo.
 For the pitch, of course, I have to use a PPT. I'm not sure how it will be, so I am not planning it now itself. After getting the section on day, I might be planning on the pitch.
 Of course, I wanted to show the client video, and along with that, I wanted to show the user video, not the client video. That is the user telling their problems and how they use Trainem. I have to use that video, and I also wanted to show the demo, and I also wanted to pitch. I don't know whether I am able to do all these things.
 The branding is something that is a plus, I guess, if I am not wrong, but I don't know how to use the rest of the things. With the given images and logos, should I be able to do something else? I'm not sure. I want you to help with these thoughts of mine."
+- **Changed:** `docs/FINALE.md`: the plan as said, what's still open (with a deadline and a fallback each), printing, where each sticker goes, the table (cards, the phone's GIF), the demo (live, with the seeded talk and a silent demo video as fallbacks), the pitch as blocks for a 3- or 5-minute slot, and the logos in the slides.
 
 <!-- Template for each step:
 ### R3 <id>: <summary>
