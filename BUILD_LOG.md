@@ -1199,6 +1199,28 @@ A problem in Kunku is that the dark theme is not quite good in Kunku." (with 8 s
 - **Checked:** server typecheck ✓ · server tests 211 ✓ · web typecheck ✓ · web tests 186 ✓ · build ✓ · Playwright 60/60 ✓ (keyless server on 3318).
 - **Waiting for the developer:** a real recording in each language with the picker left alone.
 
+### R3: Hindi and Hinglish briefs (`r3/lang-hindi`, from `dev` after `r3/lang-auto`)
+- **Said:** the same prompt as `r3/lang-auto` above (Hindi is its second half).
+- **Changed:**
+  - **Server:**
+    - `stt/groq.ts`: `hi-Latn` (Hinglish) goes to Whisper as `en` with `HINGLISH_PROMPT`, a style hint about no topic, like Tanglish's.
+    - **Prompts (draft, revise, understand) and AI.md §6:** the brief or instruction "may be in … Hindi (Devanagari), Hinglish (Hindi in English letters)". One phrase each; the prompt tests hold them to AI.md.
+    - `llm/checks.ts`: Hinglish and Hindi number words in the sources (ek, teen, pachaas, पचास, …), plus `pratishat` → percent and `rupaye` → rupees. "do" and "saath" are left out: in Hinglish they mostly mean "do" and "with".
+    - `llm/scope.ts`: fixes can name parts in Hinglish or Hindi (dusra, teesra, aakhri, शुरुआत, …). Only the "-a" forms count: "pehle" also means "before".
+    - `routes/sessions.ts` accepts `language: "hi"`.
+    - **Eval:** `eval/golden-briefs-hindi.json` with 2 cases (Rohit's Hinglish sprint update; Sneha's coding-club talk in Hindi script), run with the new `--golden`. They go in their own file because an existing test pins the main file's case list, and that file and test are protected.
+  - **Web:**
+    - The recorder's Language picker offers "Hindi or Hinglish".
+    - `talkLanguage` returns `hi` for Devanagari or 3+ Hinglish words, and the report's "Ennam says" line has a Hinglish template.
+    - "You said · Hindi or Hinglish"; the home screen says "Tamil, Tanglish, Hindi or English".
+  - **Tests:** server `llm/hindi.test.ts` (5) and `llm/hindiGolden.test.ts` (1); web `rehearse/hindi.test.ts` (3); Playwright `hindi.spec.ts`.
+  - **Docs:** AI.md §6 and §9, PRODUCT (the motivation line; Hindi out of "not in the MVP"), REHEARSAL §8, ARCHITECTURE, README, TODO.
+- **Eval (gpt-oss-120b):**
+  - **Hindi set, 1/2 pass.** Both briefs were understood. Rohit's talk had the facts right (20 to 8 percent, three retries, then an SMS, the Android 9 crash still open), but it was short (206/260 words) and padded with invented details. The guards flagged 95 percent, JIRA, QA and Friday; "OAuth2" and "refund flow" slipped through unflagged. Sneha's passed: natural English, every fact right. "Saturday" was flagged only because the brief wrote it in Devanagari.
+  - **Main set: 4/7 with the new prompt, against 3/7 for `dev`'s unchanged prompt in the same hour.** The same three cases fail in both (meera-board gives bad output, arun-update is short, thin-interview flags numbers), so the Hindi wording changed nothing there. The main set is below the §9 bar today whatever the prompt; that needs its own look.
+- **Checked:** server typecheck ✓ · server tests 217 ✓ · web typecheck ✓ · web tests 189 ✓ · build ✓ · Playwright 61/61 ✓ (keyless server on 3318) · Docker not re-run (no Dockerfile or dependency change).
+- **Waiting for the developer:** rate the two Hindi talks in `server/eval/out/`, and record a Hindi or Hinglish brief.
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"
