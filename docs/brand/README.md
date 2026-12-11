@@ -36,7 +36,7 @@ The black versions are brighter, so the pink doesn't look dull on fabric.
 |---|---|
 | `table-card-ennam.pdf` | Table card: A4 landscape, fold along the dashed line; the mark and **Ennam** on the lower half, about 24 cm wide |
 | `table-card-ennam-tamil.pdf` | The same card with **எண்ணம்**, about 24.5 cm wide |
-| `stickers-a4.pdf` | One A4 sticker sheet in two columns: with a 3 mm white border (cut on the grey line) and without one (cut on the edge). The mark (paper and black, 4.5 cm), the line alone (6 cm), **Ennam** (8 cm), **எண்ணம்** (8.8 cm) and a tagline sticker, *Think it in your language. Present it in English.*; the borderless column also has both names stacked (4 cm) |
+| `stickers-a4.pdf` | One A4 sticker sheet on a cutting grid (3 columns × 8 rows; the marks take two rows, the names two columns). Top half with a 3 mm white border (cut the grid, then trim on the grey outline), bottom half without. The mark (paper and black, 4.5 cm), the line alone (5.6 cm), **Ennam** (8 cm), **எண்ணம்** (8.8 cm), and a *Speak. Shape. Rehearse.* sticker (Home's headline) |
 
 Print each at **100% ("Actual size")**, not "Fit to page", or the sizes change. The table cards on thick paper (200–300 gsm) stand best; the stickers on A4 sticker paper. Each has a `.preview.png` to look at first.
 
