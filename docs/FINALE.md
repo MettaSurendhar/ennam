@@ -51,6 +51,7 @@ A working product, shown live, is what judges trust most, so **demo live**. But 
 3. The report: the missed line, Play yours / Play a model, **Practise this part** → Fixed in practice.
 
 **Ready in other tabs, in this order:**
+- **Watch the demo** on Home: the whole journey plays by itself in about 2½ minutes, with no keys and no network. Talk over it, or play it if the mic or the network fails. Esc stops it; a click pauses it.
 - The **seeded demo talk** (works with no keys and no network): if the draft is slow, say "here's one I made this morning" and go straight to Rehearse.
 - The **demo video**: if the mic or the network fails, play it and narrate over it.
 

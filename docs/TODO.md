@@ -102,6 +102,8 @@
 
 ## Sun 13 (live)
 - [ ] Anything that slipped
+- [x] **Watch the demo** (`r3/demo-autoplay`, at the developer's request): the journey plays by itself on the real screens, with recorded AI answers and voices, no keys
+  - [ ] You: watch it once on the laptop for the finale (sound on), and say if the speaker's voice should be your own recording
 - [x] **K2. Ennam understands** (pulled forward on `r3/k2-understand`): `prompts/understand.ts` and `POST /understand`; the profile chips filled in, with the summary line; "Ennam asks" cards; answers going into the draft; "Check before presenting" questions answered through Fix
   - [x] Plus, at the developer's request: Ennam gives the talk a fitting title from the brief (never over a name the speaker typed)
   - [x] Live on gpt-oss-120b: Kavya's brief gives Project review · professors · 90 s and the title, terms from the brief, 0–1 questions; Technical in 3 of 4 runs; an answered question shows up in the draft

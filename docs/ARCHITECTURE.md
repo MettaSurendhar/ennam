@@ -117,6 +117,13 @@ server/src/lib/words.ts   normWord and friends, shared with the checks          
 server/src/lib/extract.ts PPTX/DOCX text · routes/materials.ts · llm/vision.ts (images)  (K1)
 server/src/seed/student-talk.json                                                 (K9)
 server/eval/golden-briefs.json · server/scripts/eval-draft.ts                     (K3)
+web/src/demo/             "Watch the demo": DemoPlayer (cursor, caption, Pause, Stop) · director (the
+                          cursor's moves and presses) · steps (the journey) · voice (the clips as mic and
+                          recogniser) · fakes (put in and taken out around the demo)
+web/public/demo/          the speaker's clips (brief, fix, run) with each word's time
+server/src/demo/          demoPlay.ts (replays the recorded AI answers) · demoVoice.ts (the demo's model lines)
+server/src/routes/demo.ts · seed/demo-play.json · seed/demo-voice/
+server/scripts/demo-record.ts (records the AI answers once, with keys) · demo-voice.ps1 (makes the clips)
 ```
 
 ## 4. Data
@@ -133,6 +140,7 @@ server/eval/golden-briefs.json · server/scripts/eval-draft.ts                  
 | `sessions.profile_json TEXT` | K3 | `TalkProfile` ([AI.md §3](./AI.md#3-the-talk-profile)) |
 | `materials` table | K1 | Below |
 | `sessions.understanding_json TEXT` | K2 | What Ennam understood from the brief: `summary`, `title`, `key_terms`, `questions`, the speaker's `answers` and `skipped`, and `brief_sha`, what it was about: the brief's hash and the files' hash, as `brief:files` (an older reading has the brief's only). Copied on Duplicate |
+| `sessions.demo_play INTEGER NOT NULL DEFAULT 0` | Demo | 1 for "Watch the demo"'s talk: its understand, draft and fix replay the recorded answers; hidden from the list; one per browser, replaced each time |
 | `sessions.title_by_user INTEGER NOT NULL DEFAULT 0` | K2 | 1 once the speaker named the talk (created with a title, or renamed); then Ennam keeps the title. Copied on Duplicate |
 | `flow_versions.label TEXT`, `flow_versions.restored_from INTEGER` | K6 | What each version changed ("Drafted by Ennam", a fix's summary, "You edited part 2", "Back to version 3"), and the version a restore brought back, so Undo steps back from the version on screen |
 | Flow JSON v2 | K3 | Optional `role`, `key_terms`, `edited_by_user`, `flags[].quote`, `key_terms` on the talk ([AI.md §4](./AI.md#4-the-talk-format-flow-schema-v2)); no column change |
@@ -172,6 +180,7 @@ Errors always look like `{ "error": { "code", "message" } }`. Every input is val
 | `PUT /api/sessions/:id/segments/:segmentId` | `{ text }`, 1–150 words, valid marks | `{ version, flow }` (`created_by: "user"`, `edited_by_user: true`) | **New** (K6) |
 | `POST /api/sessions/:id/undo` | n/a | The new version (a restore of the one before the version on screen); 409 when there's nothing earlier | **New** (K6) |
 | `GET /api/sessions/:id/versions` | n/a | Adds `label` and `restored_from` | **Changed** (K6) |
+| `POST /api/demo/play` | n/a | A fresh demo talk (replacing this browser's last one), with the brief and fix the demo says | **New** (12 Dec) |
 | `GET /api/sessions/:id/versions/:version` | n/a | One version with its `flow`, to look at before choosing it (Draft's Changes) | **New** (12 Dec) |
 | `POST /api/sessions/:id/flags/dismiss` | `{ segment_id, note }` | `{ version, flow }` without that flag (`created_by: "user"`) | **New** (K6, "Looks good") |
 | `POST /api/sessions/:id/rehearsals` | `{ version_id, wpm 0–400, duration_ms, target_ms, per_segment (may be []), metrics? }` | The row, with `metrics` | **Changed** (K5) |
@@ -243,6 +252,7 @@ Add every new variable to `.env.example` (empty), to `docker-compose.yml` (`${VA
 | **Listening rehearsal and report** | **Works:** it uses the browser's speech service, not ours |
 | Record and transcript | Works in Chrome (Web Speech); typing and pasting always work |
 | Draft, Fix, Understand | A banner, and 503 `KEY_NOT_SET` from the API |
+| **Watch the demo** | **Works:** its AI answers and model voice were recorded once (`npm run demo:record`, then one run with `DEMO_VOICE_RECORD=1`) and are replayed through the same checks; the mic, recogniser and careful pass are stand-ins fed by its clips |
 
 ## 9. Security and privacy
 
