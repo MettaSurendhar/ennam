@@ -1074,6 +1074,8 @@ Make sure the database is not conflicting with phase 1's work and is properly im
   - **Upgrade:** a database from the previous build opened with this code: `report_json` added, every row kept (13 talks, 16 runs), and reopening runs the migrations again without error.
   - **Docs:** REHEARSAL §9.1; TODO.
 - **Checked:** server typecheck ✓ · server tests 188 ✓ · web typecheck ✓ · web tests 177 ✓ · build ✓ · Playwright 57/57 ✓ (keyless server on 3100).
+- **Said (next):** "so now, everything from phase one got merged with the dev branch, right? There is still something pending on phase two, which I am working on separately. I just want to make sure that everything from phase one is implemented and merged to the dev branch."
+- **Checked:** every local branch except `r3/wp1-quick-fixes` (Phase 2, one log commit) is in `dev`. Phase 1's packages (K0, K0b, K4a, K4b, K5, K8, K9) have no build item open in TODO; what's left is the developer's own checks: the visual check against the mock, the real-mic tests (thresholds; phone, blocked mic, noisy room), and a saved database row by hand.
 
 <!-- Template for each step:
 ### R3 <id>: <summary>
