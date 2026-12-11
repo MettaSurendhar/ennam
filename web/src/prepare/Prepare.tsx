@@ -18,7 +18,8 @@ import { AskList, Understood, type ReadError } from "./Understood";
 const DRAFT_STEPS = ["Reading your brief", "Writing for your audience", "Checking every number"];
 const EXAMPLE = "Final review ku oru one and half minute talk venum, professors munnadi. Namma QR attendance app pathi…";
 
-const langLabel = (text: string): string => (talkLanguage(text) === "ta" ? "Tamil or Tanglish" : "English");
+const LANG_LABEL = { ta: "Tamil or Tanglish", hi: "Hindi or Hinglish", en: "English" } as const;
+const langLabel = (text: string): string => LANG_LABEL[talkLanguage(text)];
 const listening = (label: string): React.ReactElement => (
   <span className="lbl" style={{ display: "flex", gap: 10, alignItems: "center" }}>{label} <span className="bars" aria-hidden="true"><i /><i /><i /><i /><i /></span></span>
 );

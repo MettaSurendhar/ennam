@@ -29,12 +29,12 @@ export function Home(props: HomeProps): React.ReactElement {
       <section className="hero">
         <p className="eyebrow"><span lang="ta">எண்ணம்</span> · ennam means “thought”</p>
         <h1 className="display">Think it in Tamil.<br /><span className="hl">Say it in English.</span></h1>
-        <p className="lede">Tell Ennam what you need in Tamil, Tanglish or English. Get a talk that fits your audience, then rehearse while Ennam listens, word by word.</p>
+        <p className="lede">Tell Ennam what you need in Tamil, Tanglish, Hindi or English. Get a talk that fits your audience, then rehearse while Ennam listens, word by word.</p>
       </section>
       <section className="start-grid">
         <button type="button" className="start-voice" data-tour-target="record-talk" onClick={props.onNewTalk}>
           <span className="mic" aria-hidden="true"><Icon name="mic" size="lg" /></span>
-          <span><strong>Tap and tell Ennam about your next talk</strong><small>Tamil, Tanglish or English. You can type it too.</small></span>
+          <span><strong>Tap and tell Ennam about your next talk</strong><small>Tamil, Tanglish, Hindi or English. You can type it too.</small></span>
         </button>
         <div className="start-alt">
           <button type="button" className="tile" disabled={!featured} onClick={() => featured && props.onOpen(featured)}>

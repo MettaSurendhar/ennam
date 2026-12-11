@@ -500,8 +500,8 @@ The card says where its judgement came from: the careful pass on the recording, 
 **Remarks:** up to 3. The first is praise when one part was word-perfect. Then, in this order: missed key terms; pace; fillers; timing; the first slip. The wording is in the reference.
 
 **Motivation:** one line, from templates. It starts with "58 → 74." when there's an earlier run.
-- Use Tanglish when the talk's brief was Tamil or Tanglish (`talkLanguage`), otherwise English.
-- `talkLanguage(transcript)` returns `"ta"` if the text has Tamil script, or 3+ different words from: pannunga, pannanum, venum, irukku, aagum, aagidum, namma, naan, enna, kulla, oda, la (each as a separate word). Otherwise `"en"`.
+- Use Tanglish when the talk's brief was Tamil or Tanglish, Hinglish when it was Hindi or Hinglish (`talkLanguage`), otherwise English.
+- `talkLanguage(transcript)` returns `"ta"` if the text has Tamil script, or 3+ different words from: pannunga, pannanum, venum, irukku, aagum, aagidum, namma, naan, enna, kulla, oda, la (each as a separate word). `"hi"` if the text has Hindi (Devanagari) script, or 3+ different words from: hai, hain, mujhe, chahiye, karna, karni, hamara, hamari, nahi, kya, aur, bhi, raha, rahe, wala, wali, baare, mein. With 3+ of both, the larger count wins (a tie is `"ta"`). Otherwise `"en"`.
 
 **Report layout** (see [DESIGN.md §7](./DESIGN.md#7-the-report))
 - **Hero:** the score ring, the run line (Run 3 · Listen · 1:24 · 142 wpm), the verdict and **one** next step:

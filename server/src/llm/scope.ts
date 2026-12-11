@@ -7,18 +7,24 @@ export type Scope = { kind: "parts"; ids: string[] } | { kind: "whole"; structur
 
 export const WHICH_PART = "Which part should I change? You can tap a part's Fix button.";
 
-const FIRST = /\b(opening|intro|introduction|hook|start|beginning|first part|aarambam|arambam)\b|தொடக்கம்/i;
-const LAST = /\b(close|closing|ending|conclusion|conclude|last part|mudivu|mudivula)\b|முடிவு/i;
+const FIRST = /\b(opening|intro|introduction|hook|start|beginning|first part|aarambam|arambam|shuruaat|shuru)\b|தொடக்கம்|शुरुआत/i;
+const LAST = /\b(close|closing|ending|conclusion|conclude|last part|mudivu|mudivula|aakhri|akhri)\b|முடிவு|आखिरी/i;
 const WHOLE = /\b(shorter|longer|simpler|simple|easier|formal|casual|friendly|tone|time|seconds?|minutes?|every part|all parts|all the parts|whole|entire|overall|full|full-a|throughout|everywhere|grammar|faster|slower)\b/i;
 const STRUCTURE = /\b(add|new|another|extra|remove|delete|drop|merge|split)\b.{0,30}\b(part|point|section)\b/i;
 const NUMBERED = /\b(?:part|point|section)\s*(\d{1,2})\b|\b(\d{1,2})(?:st|nd|rd|th)\s+(?:part|point)\b/gi;
-const TANGLISH_ORDINALS: [RegExp, number][] = [
+const SPOKEN_ORDINALS: [RegExp, number][] = [
   [/\b(onnavadhu|onnaavathu|mudhal)\b/i, 1],
   [/\b(rendavadhu|rendaavathu|irandaavadhu)\b/i, 2],
   [/\b(moonavadhu|moonaavathu|moonavathu)\b/i, 3],
   [/\b(naalavadhu|naalaavathu|nalavathu)\b/i, 4],
   [/\b(anjavadhu|anjaavathu|ainthavathu)\b/i, 5],
   [/\b(aaravadhu|aaraavathu)\b/i, 6],
+  // Hinglish and Hindi: only the "-a" forms, since "pehle" also means "before" and "dusre" "others".
+  [/\b(pehla|pahla|pehli)\b|पहला/i, 1],
+  [/\b(doosra|dusra)\b|दूसरा/i, 2],
+  [/\b(teesra|tisra)\b|तीसरा/i, 3],
+  [/\b(chautha|chotha)\b|चौथा/i, 4],
+  [/\b(paanchva|panchva|paanchvan)\b|पांचवां|पाँचवाँ/i, 5],
 ];
 
 /** An answered "Check before presenting" question (AI.md §6.3): the speaker gives a fact, and it may go in any part. */
@@ -56,7 +62,7 @@ export function resolveTargets(instruction: string, flow: Flow, segmentId: strin
     const part = segments[Number(match[1] ?? match[2]) - 1];
     if (part) ids.add(part.id);
   }
-  for (const [pattern, n] of TANGLISH_ORDINALS) {
+  for (const [pattern, n] of SPOKEN_ORDINALS) {
     const part = segments[n - 1];
     if (part && pattern.test(instruction)) ids.add(part.id);
   }

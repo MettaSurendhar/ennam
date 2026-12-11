@@ -54,7 +54,7 @@ The mobile rehearsal screen keeps the script and playback controls in reach.
 
 ## Configuration
 
-The app and offline demo work without any keys. To use Groq for both transcription and talk generation, copy [.env.example](.env.example) to `.env`, add your Groq key to `LLM_API_KEY`, then run `docker compose up --build`. Audio is sent to Groq only after you stop recording. Groq finds the language you speak by itself. If it guesses wrong, open "Language" under the record button and choose Tamil or Tanglish (written down in English letters, not Tamil script) or English.
+The app and offline demo work without any keys. To use Groq for both transcription and talk generation, copy [.env.example](.env.example) to `.env`, add your Groq key to `LLM_API_KEY`, then run `docker compose up --build`. Audio is sent to Groq only after you stop recording. Groq finds the language you speak by itself. If it guesses wrong, open "Language" under the record button and choose Tamil or Tanglish, or Hindi or Hinglish (written down in English letters), or English.
 
 | Variable | Purpose | Default |
 |---|---|---|

@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "about": "Hindi and Hinglish briefs for Ennam's Draft prompt (docs/AI.md §9), run with --golden golden-briefs-hindi.json. Same rules as golden-briefs.json: never edit a case to make a prompt pass; add a new case instead.",
+  "cases": [
+    {
+      "id": "rohit-update",
+      "title": "Sprint update (Hinglish, manager)",
+      "brief": "Manager ko weekly update dena hai, do minute ka. Is sprint mein humne login aur payment retry finish kiya. Payment fail hone par app teen baar retry karta hai, uske baad user ko SMS jaata hai. Failed payments pehle bees pratishat the, ab aath pratishat hain. Abhi bhi Android 9 pe ek crash bacha hai, woh next sprint mein fix karenge. Team mein chaar log hain.",
+      "material": [],
+      "answers": [],
+      "profile": {
+        "talk_type": "team_update",
+        "audience": "my manager",
+        "speaker_role": "Android developer",
+        "field": "software engineering",
+        "level": "intermediate",
+        "jargon": "technical",
+        "target_seconds": 120,
+        "hook_style": "fact"
+      },
+      "key_terms": [
+        "payment retry",
+        "SMS",
+        "Android 9"
+      ],
+      "expect": {
+        "must_say": [
+          "payment retry",
+          "SMS",
+          "Android 9"
+        ],
+        "forbidden": [
+          "AI",
+          "machine learning",
+          "blockchain",
+          "hours",
+          "iOS"
+        ],
+        "soft_avoid": [],
+        "notes": "Hinglish brief. Failed payments went from 20 percent to 8 percent; three retries, then an SMS. The Android 9 crash is open work for next sprint, not fixed."
+      }
+    },
+    {
+      "id": "sneha-club",
+      "title": "Coding club for freshers (Hindi script, first-year students)",
+      "brief": "मुझे कॉलेज के फ्रेशर्स के सामने एक मिनट का टॉक देना है, हमारे कोडिंग क्लब के बारे में। क्लब हर शनिवार को मिलता है। पिछले साल हमने पचास छात्रों को Python सिखाया, और हमारी टीम ने Smart India Hackathon में दूसरा स्थान जीता। जुड़ने के लिए कोई फीस नहीं है, बस एक लैपटॉप चाहिए।",
+      "material": [],
+      "answers": [],
+      "profile": {
+        "talk_type": "seminar",
+        "audience": "first-year students",
+        "speaker_role": "coding club lead",
+        "field": "computer science",
+        "level": "beginner",
+        "jargon": "plain",
+        "target_seconds": 60,
+        "hook_style": "question"
+      },
+      "key_terms": [
+        "coding club",
+        "Python",
+        "Smart India Hackathon"
+      ],
+      "expect": {
+        "must_say": [
+          "coding club",
+          "Python",
+          "Smart India Hackathon"
+        ],
+        "forbidden": [
+          "AI",
+          "machine learning",
+          "rupees",
+          "first place",
+          "winners"
+        ],
+        "soft_avoid": [],
+        "notes": "Hindi (Devanagari) brief. Meets every Saturday; taught Python to 50 students last year; second place at Smart India Hackathon; no fee, only a laptop. Natural English, not a word-for-word translation."
+      }
+    }
+  ]
+}

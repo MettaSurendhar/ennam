@@ -28,7 +28,8 @@ export function missingTerms(flow: Flow, terms: readonly string[]): string[] {
   });
 }
 
-// §7.4: Tanglish and Tamil number words in the sources, spelling variants included.
+// §7.4: Tanglish, Tamil, Hinglish and Hindi number words in the sources, spelling variants included.
+// "do" and "saath" are left out: in Hinglish they mostly mean "do" (or "give") and "with", not 2 and 60.
 const SOURCE_NUMBERS: Record<string, number> = {
   oru: 1, onnu: 1, ondru: 1, rendu: 2, irandu: 2, moonu: 3, moondru: 3, naalu: 4, naangu: 4,
   anju: 5, aindhu: 5, ainthu: 5, aaru: 6, ezhu: 7, yezhu: 7, ettu: 8, ombodhu: 9, onbadhu: 9, pathu: 10,
@@ -39,17 +40,23 @@ const SOURCE_NUMBERS: Record<string, number> = {
   "ஐந்து": 5, "அஞ்சு": 5, "ஆறு": 6, "ஏழு": 7, "எட்டு": 8, "ஒன்பது": 9, "பத்து": 10, "இருபது": 20,
   "முப்பது": 30, "நாற்பது": 40, "ஐம்பது": 50, "அறுபது": 60, "எழுபது": 70, "எண்பது": 80,
   "தொண்ணூறு": 90, "நூறு": 100, "ஆயிரம்": 1000,
+  ek: 1, teen: 3, char: 4, chaar: 4, paanch: 5, panch: 5, chhe: 6, chheh: 6, saat: 7, aath: 8, nau: 9, das: 10, dus: 10,
+  bees: 20, tees: 30, chalis: 40, chaalis: 40, pachas: 50, pachaas: 50, sattar: 70, assi: 80, nabbe: 90,
+  sau: 100, hazaar: 1000, hazar: 1000,
+  "एक": 1, "दो": 2, "तीन": 3, "चार": 4, "पांच": 5, "पाँच": 5, "छह": 6, "छः": 6, "सात": 7, "आठ": 8, "नौ": 9,
+  "दस": 10, "बीस": 20, "तीस": 30, "चालीस": 40, "पचास": 50, "साठ": 60, "सत्तर": 70, "अस्सी": 80, "नब्बे": 90,
+  "सौ": 100, "हजार": 1000, "हज़ार": 1000,
 };
 
 // Units that must match for a number to count as supported. Other units aren't compared (§7.4.3).
 const STRICT_UNITS: Record<string, string> = {
   percent: "percent", crore: "crore", crores: "crore", lakh: "lakh", lakhs: "lakh",
-  rupees: "rupees", rupee: "rupees", rs: "rupees", dollars: "dollars", dollar: "dollars",
+  rupees: "rupees", rupee: "rupees", rs: "rupees", rupaye: "rupees", pratishat: "percent", dollars: "dollars", dollar: "dollars",
 };
 
 export type FoundNumber = { value: string; unit: string | null };
 
-// Words that join two numbers into a range; "x" stands for a Tamil-script word.
+// Words that join two numbers into a range; "x" stands for a Tamil- or Hindi-script word.
 const RANGE_WORDS = new Set(["to", "from", "and", "or", "x"]);
 
 const SYMBOL_UNITS: Record<string, string> = { rupeesign: "rupees", dollarsign: "dollars" };
@@ -68,7 +75,7 @@ export function numbersIn(text: string, { sourceWords = false } = {}): FoundNumb
     .map((word) => {
       const value = sourceWords ? SOURCE_NUMBERS[word.toLowerCase().replace(/[^\p{L}\p{M}]/gu, "")] : undefined;
       if (value !== undefined) return String(value);
-      // A word with no Latin letters or digits (Tamil script) would vanish and let numbers either side merge.
+      // A word with no Latin letters or digits (Tamil or Hindi script) would vanish and let numbers either side merge.
       return /\S/.test(word) && !/[a-z0-9%]/i.test(word) ? "x" : word;
     })
     .join("");
