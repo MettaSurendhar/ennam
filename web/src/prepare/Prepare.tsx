@@ -13,6 +13,7 @@ import { Icon } from "../ui/Icon";
 import { Materials } from "./Materials";
 import { ProfileChips } from "./ProfileChips";
 import { answersForDraft, mergeTerms } from "./understanding";
+import { useHoldSpace } from "./useHoldSpace";
 import { AskList, Understood, type ReadError } from "./Understood";
 
 const DRAFT_STEPS = ["Reading your brief", "Writing for your audience", "Checking every number"];
@@ -147,7 +148,35 @@ export function Prepare({ detail }: { detail: SessionDetail }): React.ReactEleme
   const brief = saved || (mode === "type" ? text : "");
   const hasDraft = Boolean(detail.latest_flow);
 
+  // The Voice dock: the brief's mic in the middle, with the draft beside it (only one of each button on the page).
+  const mic = readOnly || !recorder.supported || answering !== null ? null
+    : recording ? { label: "Stop recording", icon: "stop" as const, run: recorder.stop, on: true }
+    : recorder.status === "transcribing" ? { label: "Turning your voice into text", icon: "mic" as const, run: null, on: false }
+    : saved ? { label: "Say it again", icon: "mic" as const, run: () => void recorder.start(), on: false }
+    : { label: "Start speaking", icon: "mic" as const, run: () => void recorder.start(), on: false };
+  // Hold Space to talk: on while a brief can be recorded (it stays on while recording, so letting go stops it).
+  useHoldSpace(!readOnly && recorder.supported && answering === null,
+    () => { const r = useRecorder.getState(); if (r.status !== "recording" && r.status !== "paused" && r.status !== "transcribing") void r.start(); },
+    () => { const r = useRecorder.getState(); if (r.status === "recording" || r.status === "paused") r.stop(); });
+  const dock = (hasDraft || mic || !readOnly) && (
+    <div className="prep-dock" role="toolbar" aria-label="Your brief and the draft">
+      {hasDraft && <button type="button" className={`btn${readOnly ? " primary lg" : ""}`} onClick={() => navigate(`/talk/${talkId}/draft`)}><Icon name="file" size="sm" /> See the draft</button>}
+      {mic && (
+        <button type="button" className={`dock-mic${mic.on ? " on" : ""}`} aria-label={mic.label} disabled={!mic.run} onClick={mic.run ?? undefined}>
+          <span className="dm-ic" aria-hidden="true"><Icon name={mic.icon} /></span><span className="dm-l">{mic.label}</span>
+        </button>
+      )}
+      {mic && <span className="hold-space" aria-hidden="true">or hold <kbd>Space</kbd></span>}
+      {!readOnly && (
+        <button type="button" className="btn primary lg" disabled={!brief.trim() || drafting !== null || recording || reading} onClick={() => void draft()}>
+          {drafting !== null ? <><span className="spin" /> Drafting…</> : <><Icon name="wand" /> {hasDraft ? "Draft it again" : "Draft my talk"}</>}
+        </button>
+      )}
+    </div>
+  );
+
   return (
+    <>
     <div className="prep">
       <section className="prep-col you">
         <div className="sec-h"><span className="who you"><i />You</span><h2>Your material and your brief</h2></div>
@@ -198,17 +227,11 @@ export function Prepare({ detail }: { detail: SessionDetail }): React.ReactEleme
               {retry && <button type="button" className="btn sm" style={{ marginLeft: "auto", flex: "none" }} onClick={() => void draft()}><Icon name="undo" size="sm" /> Try again</button>}
             </div>
           )}
-          <div className="cta-row">
-            {hasDraft && <button type="button" className={`btn${readOnly ? " primary lg" : ""}`} onClick={() => navigate(`/talk/${talkId}/draft`)}><Icon name="file" size="sm" /> See the draft</button>}
-            {!readOnly && (
-              <button type="button" className="btn primary lg" disabled={!brief.trim() || drafting !== null || recording || reading} onClick={() => void draft()}>
-                {drafting !== null ? <><span className="spin" /> Drafting…</> : <><Icon name="wand" /> {hasDraft ? "Draft it again" : "Draft my talk"}</>}
-              </button>
-            )}
-          </div>
         </div>
       </section>
     </div>
+    {dock}
+    </>
   );
 }
 
@@ -244,7 +267,6 @@ function BriefBody({ readOnly, mode, answering, saved, text, setText, editing, s
     return (
       <>
         <div className="rec">
-          <button type="button" className="mic on" aria-label="Stop recording" onClick={recorder.stop}><Icon name="stop" size="lg" /></button>
           <div className="row" style={{ justifyContent: "center" }}>
             <span className="rec-time">{fmt(recorder.elapsedMs / 1000)}</span>
             {recorder.status === "recording"
@@ -275,7 +297,6 @@ function BriefBody({ readOnly, mode, answering, saved, text, setText, editing, s
       <>
         <div className="bubble you"><span className="lbl">You said · {langLabel(saved)}</span><p>{saved}</p></div>
         <div className="row">
-          <button type="button" className="btn sm" onClick={() => void recorder.start()}><Icon name="mic" size="sm" /> Say it again</button>
           <button type="button" className="btn sm ghost" onClick={() => setEditing(true)}><Icon name="pencil" size="sm" /> Edit the text</button>
         </div>
         {recorder.error && <div className="alert" role="alert"><Icon name="info" size="sm" /><span>{recorder.error}</span></div>}
@@ -284,8 +305,7 @@ function BriefBody({ readOnly, mode, answering, saved, text, setText, editing, s
   }
   return (
     <div className="rec">
-      <button type="button" className="mic" aria-label="Start speaking" onClick={() => void recorder.start()}><Icon name="mic" size="lg" /></button>
-      <p><strong>Tap and speak, in any language</strong></p>
+      <p><strong>Tap the mic below and speak, in any language</strong></p>
       <p className="hint">Say what the talk is for, who will listen, how long it is, and anything it must include.</p>
       <LanguagePick language={recorder.language} onChange={recorder.setLanguage} />
       <p className="faint" style={{ fontSize: 13 }}>{recorderNote(recorder.groqAvailable, recorder.language)}</p>

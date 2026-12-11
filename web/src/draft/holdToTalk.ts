@@ -1,6 +1,7 @@
 // Hold left Shift to talk (the developer's request, 11 Dec), like Wispr Flow's hold-a-key dictation.
 // Only the left Shift: holding the right one for 8 s turns on Windows Filter Keys. Recording starts only when
 // Shift is held alone for HOLD_MS, so Shift for capitals still types; any other key first cancels it.
+// Prepare uses the same helper with Space (`code: "Space"`); its caller keeps Space out of text fields.
 
 export const HOLD_MS = 400;
 
@@ -11,7 +12,7 @@ export type HoldToTalk = {
   cancel: () => void;
 };
 
-export function createHoldToTalk({ start, stop, delayMs = HOLD_MS }: { start: () => void; stop: () => void; delayMs?: number }): HoldToTalk {
+export function createHoldToTalk({ start, stop, delayMs = HOLD_MS, code = "ShiftLeft" }: { start: () => void; stop: () => void; delayMs?: number; code?: string }): HoldToTalk {
   let timer: ReturnType<typeof setTimeout> | null = null;
   let talking = false;
   const clear = () => { if (timer !== null) clearTimeout(timer); timer = null; };
@@ -22,7 +23,7 @@ export function createHoldToTalk({ start, stop, delayMs = HOLD_MS }: { start: ()
   };
   return {
     keyDown(event) {
-      if (event.code !== "ShiftLeft") {
+      if (event.code !== code) {
         clear(); // Shift + a letter is typing, not talking.
         return;
       }
@@ -34,7 +35,7 @@ export function createHoldToTalk({ start, stop, delayMs = HOLD_MS }: { start: ()
       }, delayMs);
     },
     keyUp(event) {
-      if (event.code === "ShiftLeft") end();
+      if (event.code === code) end();
     },
     cancel: end,
   };
