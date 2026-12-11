@@ -72,3 +72,18 @@ body {
   .thead.slim .th-actions { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; width: 100%; }
   .thead.slim .qa-pill { flex: none; height: 36px; font-size: 14px; }
 }
+
+/* Home: one big mic in the middle */
+.orb-hero { justify-items: center; text-align: center; padding-bottom: 36px; }
+.orb-hero .lede { margin: 0 auto; }
+.orb { width: 148px; height: 148px; border-radius: 50%; margin: 30px 0 34px; display: grid; place-items: center; background: var(--you-grad); color: var(--on-you);
+  box-shadow: 0 0 0 14px var(--you-band), 0 0 0 30px color-mix(in srgb, var(--you-band) 40%, transparent), 0 24px 50px -16px var(--you); transition: transform .15s; }
+.orb:hover { transform: scale(1.03); }
+.orb:active { transform: scale(.97); }
+.orb .ic { width: 46px; height: 46px; }
+.orb-cap { font-size: 19px; font-weight: 700; }
+.orb-sub { color: var(--ink-3); font-size: 14px; }
+.orb-alt { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 8px; }
+.orb-alt .chip { min-height: 40px; font-weight: 650; }
+@media (max-width: 720px) { .orb { width: 124px; height: 124px; } }
+@media (prefers-reduced-motion: reduce) { .orb { transition: none; } }
