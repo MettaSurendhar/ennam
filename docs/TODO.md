@@ -5,7 +5,7 @@
 - **Claude:** read this file and the last `BUILD_LOG.md` entry at the start of every session. Tick an item only when its "Done when" in ROUND3.md passes. Lines starting **You:** need the developer, so ask them; don't tick those yourself.
 - **Legend:** `[ ]` not started · `[~]` in progress · `[x]` done · `[-]` cut, moved after the finale
 
-**Now:** Phase 2 so far is in `dev` (11 Dec): K3, K1, K6 (the dock and revise core, hold left Shift to talk, hand edits, the word diff, "Looks good", Undo that steps back with labelled versions, the Gemini voice on Draft and Flow), WP1's security fixes, WP2's fallback chain, Files, "Use on another device", and K2 (Ennam reads the brief: the chips, the terms, a title and its questions). The recorder now finds the brief's language by itself (`r3/lang-auto`); Hindi is next (`r3/lang-hindi`). B's work is in `dev` too: hybrid listening (on-device by default where Chrome has the language, Deepgram's careful pass for the report), the report with part rows and each line as a string beside Gemini's model voice, and K5's server part (runs saved through the API, the demo's sample runs, 52 then 74). Each run on your own talk now saves its full report (minus what was said), so it opens again after a reload or on another device; a start-to-end test covers a run in one browser and its report in another. Open: WP2's live check with a Cerebras key, the eval's human rating, hold-to-talk with a real microphone, and the real-mic tests on a phone, with a blocked mic and in a noisy room.
+**Now:** Phase 2 so far is in `dev` (11 Dec): K3, K1, K6 (the dock and revise core, hold left Shift to talk, hand edits, the word diff, "Looks good", Undo that steps back with labelled versions, the Gemini voice on Draft and Flow), WP1's security fixes, WP2's fallback chain, Files, "Use on another device", and K2 (Ennam reads the brief: the chips, the terms, a title and its questions). The recorder now finds the brief's language by itself (`r3/lang-auto`), and Hindi or Hinglish briefs work (`r3/lang-hindi`). B's work is in `dev` too: hybrid listening (on-device by default where Chrome has the language, Deepgram's careful pass for the report), the report with part rows and each line as a string beside Gemini's model voice, and K5's server part (runs saved through the API, the demo's sample runs, 52 then 74). Each run on your own talk now saves its full report (minus what was said), so it opens again after a reload or on another device; a start-to-end test covers a run in one browser and its report in another. Open: WP2's live check with a Cerebras key, the eval's human rating, hold-to-talk with a real microphone, and the real-mic tests on a phone, with a blocked mic and in a noisy room.
 **Blocker:** the organisers haven't confirmed that work before the finale is allowed. Until they do, everything goes to `dev` (one `r3/<id>-<slug>` branch per package), and `main` stays as Round 2.
 
 ---
@@ -82,6 +82,8 @@
 - [~] **WP2. AI fallback:** `chain.ts`, `ProviderError`, `PROVIDER_BUSY`, `fallbackConfigured`, the shared rate limit, the new variables, with tests (built on `r3/k6-fix-dock`, with Cerebras as the planned fallback; left: the live check with a real fallback key)
 - [x] **Languages: the recorder finds the language** (`r3/lang-auto`): Groq's Whisper detects it; "Language" under the record button picks one; without a key the browser listens for Tamil
   - [ ] You: record a Tanglish, a Tamil and an English brief with the language left alone, and check what comes back
+- [x] **Languages: Hindi and Hinglish briefs** (`r3/lang-hindi`): the recorder's "Hindi or Hinglish", the three prompts and AI.md, Hindi number words, Hinglish and Hindi part names in fixes, the report's Hinglish line, two Hindi golden briefs
+  - [ ] You: rate the Hindi eval's talks in `server/eval/out/` (Faithful and Fits), and record a Hindi or Hinglish brief
 - [ ] **Freeze**
   - [ ] You: deploy, run the smoke test (ROUND3.md §6), record the backup video, freeze by 10:30 pm
   - [ ] You: send the live link to 3+ testers
@@ -100,4 +102,4 @@
 - [ ] You: freeze 2 hours before your pitch slot
 
 ## After the finale (don't build now)
-K7 own draft · K10 edit engine and memory · Hindi and other languages · the Wispr API · AI-written remarks · "Hear yourself" · talks over 5 minutes
+K7 own draft · K10 edit engine and memory · Telugu, Kannada, Malayalam and other languages · the Wispr API · AI-written remarks · "Hear yourself" · talks over 5 minutes

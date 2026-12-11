@@ -39,13 +39,13 @@ Chat assistants write text. They don't build the talk from the speaker's own wor
 - **Plain, short, warm English,** to "you": "You skipped the result in Test result."
 - **Numbers as digits:** "60 students", "1:30".
 - **Buttons say what happens:** "Draft my talk", "Start rehearsal", "Stop and score".
-- **Tanglish only in the motivation line,** and only when the brief was in Tamil or Tanglish.
+- **Tanglish or Hinglish only in the motivation line,** and only when the brief was in Tamil or Tanglish, or Hindi or Hinglish.
 - **No jargon** in the interface: say "part", not "segment"; "talk", not "flow JSON". See the words table in `CLAUDE.md`.
 
 ## Not in the MVP
 Don't build these unless asked:
 - login
-- Hindi and other languages
+- Languages other than Tamil, Hindi and English (Telugu, Kannada, Malayalam and others)
 - memory
 - your own draft kept word for word
 - patch-style edits

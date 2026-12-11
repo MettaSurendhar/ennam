@@ -61,7 +61,7 @@ SQLite (WAL) + uploads/ in DATA_DIR. On boot: schema.sql, then migrate.ts (Round
 | API | Express + TypeScript + zod | One schema checks both API input and LLM output |
 | Database | SQLite via better-sqlite3 | One file, no extra container |
 | LLM | OpenAI-compatible (Groq `gpt-oss-20b` by default) or Gemini; a fallback chain in WP2 | Swapped through environment variables; see [AI.md](./AI.md) |
-| Speech to text | Groq Whisper after Stop, which finds the language itself unless the speaker picks one; Web Speech without a key (it listens for Tamil unless English is picked); Wispr Flow dictation into any text box | Works with no keys; Wispr Flow is used by the speaker, not called by the server |
+| Speech to text | Groq Whisper after Stop, which finds the language itself unless the speaker picks one (Tamil or Tanglish, Hindi or Hinglish, English); Web Speech without a key (it listens for Tamil unless English is picked); Wispr Flow dictation into any text box | Works with no keys; Wispr Flow is used by the speaker, not called by the server |
 | PDF | pdfjs-dist in the browser | Slide images (today) and text (K1) |
 | PPTX and DOCX | jszip on the server | Text and speaker notes (K1), with no LibreOffice |
 | Read-aloud | `speechSynthesis` | Offline and free |
@@ -135,7 +135,7 @@ server/eval/golden-briefs.json · server/scripts/eval-draft.ts                  
 | `sessions.understanding_json TEXT` | K2 | What Ennam understood from the brief: `summary`, `title`, `key_terms`, `questions`, the speaker's `answers` and `skipped`, and `brief_sha`, the brief it was about. Copied on Duplicate |
 | `flow_versions.label TEXT`, `flow_versions.restored_from INTEGER` | K6 | What each version changed ("Drafted by Ennam", a fix's summary, "You edited part 2", "Back to version 3"), and the version a restore brought back, so Undo steps back from the version on screen |
 | Flow JSON v2 | K3 | Optional `role`, `key_terms`, `edited_by_user`, `flags[].quote`, `key_terms` on the talk ([AI.md §4](./AI.md#4-the-talk-format-flow-schema-v2)); no column change |
-| Transcript message `meta_json` | K3 | Adds `language` (`ta` or `en`), `key_terms` and `answers` |
+| Transcript message `meta_json` | K3 | Adds `language` (`ta`, `hi` or `en`), `key_terms` and `answers` |
 
 ```sql
 CREATE TABLE IF NOT EXISTS materials (
@@ -154,7 +154,7 @@ CREATE INDEX IF NOT EXISTS idx_materials_session ON materials(session_id, create
 
 **Demo sessions** are seeded on every boot from the list `DEMO_SESSIONS` in `server/src/seed/demoSessions.ts`: `demo-wispr-flow` (`demo-talk.json`) and `demo-student-review` (`student-talk.json`).
 - Demo sessions not in the list are deleted; browsers' own talks are never touched.
-- The transcript message's `meta_json` holds the brief's `language` (`ta` or `en`).
+- The transcript message's `meta_json` holds the brief's `language` (`ta`, `hi` or `en`).
 - The API lists demos in the list's order. Home shows the student demo first (`web/src/lib/demos.ts`). The guided tour uses the Wispr demo, because it has slides.
 - Demos are read-only for every browser.
 

@@ -478,7 +478,9 @@ Count the plain words of all parts.
 
 Each case lists its profile, its key terms and what must not appear.
 
-**Runner (K3):** `server/scripts/eval-draft.ts`, run with `npm run eval:draft -- --model <id>` in `server`. Real keys come from the environment, or from `--env <path>` (default `../.env`). If `EVAL_LLM_API_KEY` is set, the eval uses it instead of `LLM_API_KEY`, so evals don't spend the running app's daily quota. `--case <id>` runs one case. On Groq's free tier (8,000 tokens a minute; a draft uses about 2,300 per attempt) it pauses `--pause` seconds between cases (default 20) and runs a rate-limited case again once after 60 s.
+**Hindi briefs:** [`server/eval/golden-briefs-hindi.json`](../server/eval/golden-briefs-hindi.json) holds 2 more, run with `--golden golden-briefs-hindi.json`: Rohit's sprint update in Hinglish, and Sneha's coding-club talk to freshers in Hindi script. They're kept apart so the pass bar keeps counting the main file's cases only.
+
+**Runner (K3):** `server/scripts/eval-draft.ts`, run with `npm run eval:draft -- --model <id>` in `server`. Real keys come from the environment, or from `--env <path>` (default `../.env`). If `EVAL_LLM_API_KEY` is set, the eval uses it instead of `LLM_API_KEY`, so evals don't spend the running app's daily quota. `--case <id>` runs one case; `--golden <file>` runs another file in `server/eval/`. On Groq's free tier (8,000 tokens a minute; a draft uses about 2,300 per attempt) it pauses `--pause` seconds between cases (default 20) and runs a rate-limited case again once after 60 s.
 - For each case: build the context, call the provider through the same code as the route, and run every check in §7.
 - Write `server/eval/out/<date>-<model>.md` (gitignored). For each case it holds the profile, the talk (with marks), every check's result, the attempts, the seconds taken, and a blank rubric to fill in.
 - Print a one-line summary for each case.
