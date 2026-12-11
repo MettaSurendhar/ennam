@@ -1550,6 +1550,12 @@ I want that icon animation which is being used in the header navbar icon as a GI
   - A `.preview.png` for each PDF, and the README.
 - **Checked:** looked at each preview and a strip of GIF frames. Fixed two things found there: the line-only sticker had no cut line (its own stroke width overrode the border's), and the GIF's first frame showed a stray dot at the line's end (the dash pattern repeating; a longer gap removes it). Each PDF is one A4 page.
 
+### Table card, stickers and GIF: second pass
+- **Said (pasted):** "two changes needed:
+1. The table card Tamil, that is, the English script card, right? It is good, and I want the size of that to be a little bit larger. The table card Tamil is good, and there are no changes needed in that.
+2. The stickers: it seems the stickers have more spaces around them. It is good that it is being separated into two columns, but still, that is too much space. You could replace that space and add any other thing as a sticker. Try to look at what can be done. You can still
+3. For Yennum, the Yennum logo animated GIF and the doll GIF: those two are good. Similarly, I want another GIF without that pink background. The logo unwind part alone, without that pink background, the unwind logo has to be in pink color."
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"
