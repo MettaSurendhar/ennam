@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { api, ApiClientError } from "../api/client";
-import type { SessionDetail } from "../api/types";
+import type { SessionDetail, Understanding } from "../api/types";
 import { talkLanguage } from "../rehearse/score";
 import { useRecorder } from "../store/useRecorder";
 import { useSessions } from "../store/useSessions";
@@ -10,6 +10,8 @@ import { fmt } from "../talk/model";
 import { Icon } from "../ui/Icon";
 import { Materials } from "./Materials";
 import { ProfileChips } from "./ProfileChips";
+import { answersForDraft, mergeTerms } from "./understanding";
+import { AskList, Understood, type ReadError } from "./Understood";
 
 const DRAFT_STEPS = ["Reading your brief", "Writing for your audience", "Checking every number"];
 const EXAMPLE = "Final review ku oru one and half minute talk venum, professors munnadi. Namma QR attendance app pathi…";
@@ -20,7 +22,8 @@ const listening = (label: string): React.ReactElement => (
 );
 
 // Prepare (from the mock): what you give Ennam on the left, what Ennam needs on the right.
-// "What Ennam understood" (K2) arrives later; until then the speaker sets the profile chips (K3).
+// Once the brief is saved, Ennam reads it (K2): it fills the profile chips, the must-say terms and the title,
+// and asks what's missing. The speaker can still change every chip by hand (K3).
 export function Prepare({ detail }: { detail: SessionDetail }): React.ReactElement {
   const navigate = useNavigate();
   const recorder = useRecorder();
@@ -31,7 +34,15 @@ export function Prepare({ detail }: { detail: SessionDetail }): React.ReactEleme
   const [editing, setEditing] = useState(false);
   const [text, setText] = useState(saved);
   const [profile, setProfile] = useState<TalkProfile>(() => detail.profile ?? { ...DEFAULT_PROFILE, target_seconds: detail.session.target_seconds ?? 120 });
-  const [terms, setTerms] = useState<string[]>(() => savedTerms(detail));
+  const [terms, setTerms] = useState<string[]>(() => {
+    const own = savedTerms(detail);
+    return own.length ? own : detail.understanding?.key_terms ?? [];
+  });
+  const [understanding, setUnderstanding] = useState<Understanding | null>(detail.understanding ?? null);
+  const [reading, setReading] = useState(false);
+  const [readError, setReadError] = useState<ReadError | null>(null);
+  /** The question being answered by voice: the recording goes to it, not to the brief. */
+  const [answering, setAnswering] = useState<string | null>(null);
   const [drafting, setDrafting] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [retry, setRetry] = useState(false);
@@ -45,20 +56,59 @@ export function Prepare({ detail }: { detail: SessionDetail }): React.ReactEleme
   }, [talkId]);
 
   useEffect(() => { setText(saved); }, [saved]);
+  useEffect(() => { setUnderstanding(detail.understanding ?? null); }, [detail.understanding]);
 
-  // When a recording ends with words, keep them as the brief.
+  // When a recording ends with words, keep them as the brief, or as the answer being given.
   useEffect(() => {
-    if (recorder.status !== "stopped" || !recorder.transcript.trim() || readOnly) return;
-    void saveBrief(recorder.transcript);
+    if (recorder.status !== "stopped" || readOnly) return;
+    const said = recorder.transcript.trim();
+    if (answering) {
+      setAnswering(null);
+      if (said && understanding) void saveAnswers({ ...understanding.answers, [answering]: said }, understanding.skipped.filter((id) => id !== answering));
+      recorder.reset();
+      return;
+    }
+    if (said) void saveBrief(said);
   }, [recorder.status]);
 
-  const saveBrief = async (value: string): Promise<void> => {
+  /** Ennam reads the saved brief (K2): the chips, terms and title take what it understood. */
+  const read = async (): Promise<void> => {
+    if (readOnly) return;
+    setReading(true);
+    setReadError(null);
+    try {
+      const result = await api.understand(talkId);
+      setProfile(result.profile);
+      setTerms((mine) => mergeTerms(mine, result.key_terms));
+      await useSessions.getState().openSession(talkId);
+      if (result.title_applied) await useSessions.getState().loadSessions();
+    } catch (e) {
+      setReadError(e instanceof ApiClientError && e.code === "KEY_NOT_SET"
+        ? { message: "No AI key is set, so Ennam can't read the brief. Choose the details below yourself.", retry: false }
+        : { message: e instanceof Error ? e.message : "Ennam couldn't read the brief. Try again.", retry: true });
+    } finally {
+      setReading(false);
+    }
+  };
+
+  const saveAnswers = async (answers: Record<string, string>, skipped: string[]): Promise<void> => {
+    if (!understanding) return;
+    setUnderstanding({ ...understanding, answers, skipped });
+    try {
+      await api.saveAnswers(talkId, answers, skipped);
+    } catch {
+      useSessions.setState({ status: "Your answer couldn't be saved. Try again." });
+    }
+  };
+
+  const saveBrief = async (value: string, thenRead = true): Promise<void> => {
     const content = value.trim();
     if (!content || readOnly) return;
     await api.addMessage(talkId, { role: "user", kind: "transcript", content, meta: { language: talkLanguage(content), duration_ms: recorder.elapsedMs } });
     await useSessions.getState().openSession(talkId);
     setEditing(false);
     useSessions.setState({ status: "Brief saved" });
+    if (thenRead) void read();
   };
 
   const draft = async (): Promise<void> => {
@@ -69,12 +119,13 @@ export function Prepare({ detail }: { detail: SessionDetail }): React.ReactEleme
     setDrafting(0);
     const ticker = window.setInterval(() => setDrafting((n) => (n === null ? null : Math.min(DRAFT_STEPS.length - 1, n + 1))), 1400);
     try {
-      if (brief !== saved) await saveBrief(brief);
+      if (brief !== saved) await saveBrief(brief, false);
       await api.generateTalk(talkId, {
         transcript: brief,
         target_seconds: profile.target_seconds,
         profile,
         key_terms: terms,
+        answers: answersForDraft(understanding),
         language: talkLanguage(brief),
       });
       await useSessions.getState().openSession(talkId);
@@ -109,7 +160,7 @@ export function Prepare({ detail }: { detail: SessionDetail }): React.ReactEleme
             )}
           </div>
           <BriefBody
-            readOnly={readOnly} mode={mode} saved={saved} text={text} setText={setText}
+            readOnly={readOnly} mode={mode} answering={answering !== null} saved={saved} text={text} setText={setText}
             editing={editing} setEditing={setEditing} onSave={() => void saveBrief(text)}
           />
           {!recorder.supported && !readOnly && <p className="note"><Icon name="info" size="sm" /><span>This browser can't record speech. Type your brief, or open Ennam in Chrome or Edge.</span></p>}
@@ -122,7 +173,17 @@ export function Prepare({ detail }: { detail: SessionDetail }): React.ReactEleme
           <p style={{ fontSize: 17, color: "var(--ink)" }}>Ennam listens for four things. Say them in any order, in any language.</p>
           <ul className="hints"><li>What the talk is for</li><li>Who will listen</li><li>How long it should be</li><li>Anything it must include</li></ul>
           {!brief && <p className="example">“{EXAMPLE}”</p>}
-          {brief && !readOnly && <ProfileChips profile={profile} onProfile={setProfile} terms={terms} onTerms={setTerms} />}
+          {brief && !readOnly && (
+            <Understood understanding={understanding} reading={reading} error={readError} title={detail.session.title}
+              source={mode === "type" ? "text" : "voice"}
+              files={detail.materials?.length ?? 0} onRead={() => void read()}
+              onUseTitle={(title) => void useSessions.getState().renameSession(talkId, title)} />
+          )}
+          {brief && !readOnly && !reading && <ProfileChips profile={profile} onProfile={setProfile} terms={terms} onTerms={setTerms} />}
+          {brief && !readOnly && !reading && understanding && (
+            <AskList understanding={understanding} answering={answering}
+              onVoice={(id) => { setAnswering(id); void recorder.start(); }} onSave={(answers, skipped) => void saveAnswers(answers, skipped)} />
+          )}
           {drafting !== null && (
             <div className="drafting thread">
               {DRAFT_STEPS.slice(0, drafting).map((s) => <div className="part done" key={s}><span className="knot" />{s}</div>)}
@@ -137,7 +198,7 @@ export function Prepare({ detail }: { detail: SessionDetail }): React.ReactEleme
           <div className="cta-row">
             {hasDraft && <button type="button" className={`btn${readOnly ? " primary lg" : ""}`} onClick={() => navigate(`/talk/${talkId}/draft`)}><Icon name="file" size="sm" /> See the draft</button>}
             {!readOnly && (
-              <button type="button" className="btn primary lg" disabled={!brief.trim() || drafting !== null || recording} onClick={() => void draft()}>
+              <button type="button" className="btn primary lg" disabled={!brief.trim() || drafting !== null || recording || reading} onClick={() => void draft()}>
                 {drafting !== null ? <><span className="spin" /> Drafting…</> : <><Icon name="wand" /> {hasDraft ? "Draft it again" : "Draft my talk"}</>}
               </button>
             )}
@@ -160,12 +221,13 @@ function savedTerms(detail: SessionDetail): string[] {
   }
 }
 
-function BriefBody({ readOnly, mode, saved, text, setText, editing, setEditing, onSave }: {
-  readOnly: boolean; mode: "speak" | "type"; saved: string; text: string; setText: (v: string) => void;
+function BriefBody({ readOnly, mode, answering, saved, text, setText, editing, setEditing, onSave }: {
+  readOnly: boolean; mode: "speak" | "type"; answering: boolean; saved: string; text: string; setText: (v: string) => void;
   editing: boolean; setEditing: (v: boolean) => void; onSave: () => void;
 }): React.ReactElement {
   const recorder = useRecorder();
-  const recording = recorder.status === "recording" || recorder.status === "paused";
+  // A spoken answer to "Ennam asks" shows on its own card, not here.
+  const recording = !answering && (recorder.status === "recording" || recorder.status === "paused");
 
   if (readOnly) {
     return (
@@ -191,7 +253,7 @@ function BriefBody({ readOnly, mode, saved, text, setText, editing, setEditing, 
       </>
     );
   }
-  if (recorder.status === "transcribing") {
+  if (recorder.status === "transcribing" && !answering) {
     return <div className="row muted"><span className="spin" /> Turning your voice into text…</div>;
   }
   if ((mode === "type" && !saved) || editing) {

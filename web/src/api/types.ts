@@ -88,4 +88,29 @@ export type SessionDetail = {
   last_rehearsals: { id: string; created_at: string; metrics: RehearsalMetricsV2 | null; has_report?: boolean }[];
   profile?: TalkProfile | null;
   materials?: Material[];
+  /** What Ennam understood from the brief (K2); `current` is false once the brief has changed. */
+  understanding?: Understanding | null;
+};
+
+export type Question = { id: string; text: string; why: string };
+
+export type Understanding = {
+  summary: string;
+  /** Ennam's title for the talk; null when it didn't pass the code checks. */
+  title: string | null;
+  key_terms: string[];
+  questions: Question[];
+  answers: Record<string, string>;
+  skipped: string[];
+  current: boolean;
+};
+
+/** What POST /understand returns (docs/AI.md §7.7). */
+export type UnderstandResult = {
+  summary: string;
+  title: string | null;
+  title_applied: boolean;
+  profile: TalkProfile;
+  key_terms: string[];
+  questions: Question[];
 };

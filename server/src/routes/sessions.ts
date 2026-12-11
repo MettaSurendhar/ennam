@@ -20,6 +20,7 @@ import { runDraft } from "../llm/draft.js";
 import { budgetFor, PRESETS, profileInputSchema, resolveProfile, type TalkProfile } from "../llm/profile.js";
 import { validateFlowOutput } from "../llm/validate.js";
 import { createProvider } from "../llm/provider.js";
+import { understandingOut } from "./understand.js";
 import multer from "multer";
 import crypto from "node:crypto";
 import { addAsset, deleteAsset, reorderAssets, assignAsset, type AssetRow } from "../db/repo/assets.js";
@@ -224,6 +225,7 @@ export function createSessionsRouter(db: EnnamDatabase, dataDir: string): expres
       messages: listMessages(db, session.id),
       latest_flow: latest ? { ...latest, flow: JSON.parse(latest.flow_json) } : null,
       profile: session.profile_json ? JSON.parse(session.profile_json) as TalkProfile : null,
+      understanding: understandingOut(db, session.id),
       materials: listMaterials(db, session.id).map(({ id, name, kind, words }) => ({ id, name, kind, words })),
       assets: listAssets(db, session.id),
       segment_assets: listSegmentAssets(db, session.id),

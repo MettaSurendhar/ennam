@@ -1,7 +1,7 @@
 import type { TalkProfile } from "../lib/profile";
 import type { SavedReport } from "../rehearse/savedReport";
 import type { RehearsalMetricsV2 } from "../rehearse/types";
-import type { DraftChecks, Material, Session, SessionDetail } from "./types";
+import type { DraftChecks, Material, Session, SessionDetail, UnderstandResult } from "./types";
 
 export class ApiClientError extends Error {
   constructor(public readonly code: string, message: string) {
@@ -178,11 +178,20 @@ export const api = {
     target_seconds?: number;
     profile?: Partial<TalkProfile>;
     key_terms?: string[];
+    answers?: { question: string; answer: string }[];
     language?: "ta" | "en";
   }) =>
     request<{ version: unknown; flow: unknown; message: unknown; checks: DraftChecks }>(`/api/sessions/${sessionId}/generate`, {
       method: "POST",
       body: JSON.stringify(input),
+    }),
+  /** Ennam reads the saved brief and material (K2): profile, must-say terms, a title and up to 3 questions. */
+  understand: (sessionId: string) =>
+    request<UnderstandResult>(`/api/sessions/${sessionId}/understand`, { method: "POST" }),
+  saveAnswers: (sessionId: string, answers: Record<string, string>, skipped: string[]) =>
+    request<{ answers: Record<string, string>; skipped: string[] }>(`/api/sessions/${sessionId}/understanding/answers`, {
+      method: "PUT",
+      body: JSON.stringify({ answers, skipped }),
     }),
   reviseTalk: (sessionId: string, input: { instruction: string; segment_id?: string }) =>
     request<{ version: unknown; flow: unknown; message: unknown; summary: string; changed_segment_ids: string[] } | { ask: string }>(`/api/sessions/${sessionId}/revise`, {

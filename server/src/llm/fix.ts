@@ -7,7 +7,7 @@ import type { Budget } from "./profile.js";
 import { draftRetryMessage } from "./prompts/draft.js";
 import { FIX_SYSTEM_PROMPT, fixSchemaHint, fixUserMessage, unchangedMessage, type FixMessageInput } from "./prompts/revise.js";
 import { flowSchema, segmentSchema, type Flow } from "./schema.js";
-import { allowedIds, applyScope, changedIds, resolveTargets, WHICH_PART, type Scope } from "./scope.js";
+import { allowedIds, applyScope, changedIds, dropAnswered, resolveTargets, WHICH_PART, type Scope } from "./scope.js";
 import { validateFlowOutput } from "./validate.js";
 
 // The Fix call (docs/AI.md §6.2, §7.5): scope first, then the model, then code builds and checks the result.
@@ -130,7 +130,7 @@ export async function runFix(provider: LlmProvider, input: FixInput): Promise<Fi
       failures = validation.failures;
       continue;
     }
-    const guarded = guard(validation.flow, changed, sources);
+    const guarded = guard(dropAnswered(validation.flow, input.instruction), changed, sources);
     return {
       kind: "changed",
       flow: guarded.flow,

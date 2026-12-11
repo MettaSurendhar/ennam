@@ -149,3 +149,7 @@
 
 /* "Looks good" and "Fix it" under a flag (K6). */
 .flag-acts{display:flex;gap:6px;justify-content:flex-end;margin-top:4px}
+
+/* K2: what Ennam understood from the brief, above the profile chips (DESIGN.md §10). */
+.understood{display:grid;gap:12px}
+.understood .lead{color:var(--ink)}

@@ -127,10 +127,17 @@ export function numberGuard(flow: Flow, sources: readonly string[]): { flow: Flo
   return { flow: { ...flow, flags: flags.slice(0, 20) }, unverified };
 }
 
+/** The numbers in a short text (other than 1) that the sources don't support, as in §7.4. */
+export function unsupportedNumbers(text: string, sources: readonly string[]): string[] {
+  const known = sources.flatMap((source) => numbersIn(source, { sourceWords: true }));
+  return numbersIn(text).filter((n) => Number(n.value) !== 1 && !supported(n, known)).map(label);
+}
+
 // Name guard (K3, after the manual test): names in the talk that the sources don't have become flags,
 // as numbers do. "XYZ Corp" and "ABC Ltd" were invented for a brief that named no employer.
 const NOT_NAMES = new Set(["I", "I'm", "I've", "I'll", "I'd", "OK", "Okay"]);
-const squash = (text: string): string => text.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+/** Lower case, letters and digits only: how terms and names are matched against the sources. */
+export const squash = (text: string): string => text.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
 
 function nameLike(token: string, first: boolean): boolean {
   if (!token || NOT_NAMES.has(token)) return false;

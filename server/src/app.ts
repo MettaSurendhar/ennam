@@ -8,6 +8,7 @@ import { createMaterialsRouter } from "./routes/materials.js";
 import { createSessionsRouter } from "./routes/sessions.js";
 import { createSttRouter } from "./routes/stt.js";
 import { createTtsRouter } from "./routes/tts.js";
+import { createUnderstandRouter } from "./routes/understand.js";
 import { ApiError, sendError } from "./lib/errors.js";
 import { deleteAsset } from "./db/repo/assets.js";
 import { securityHeaders, setAssetHeaders } from "./lib/securityHeaders.js";
@@ -34,6 +35,7 @@ export function createApp(db: EnnamDatabase, dataDir: string): express.Express {
   app.use("/api/stt", createSttRouter());
   app.use("/api/sessions/:id/materials", createMaterialsRouter(db));
   app.use("/api/tts", createTtsRouter());
+  app.use("/api/sessions/:id", createUnderstandRouter(db));
   app.use("/api/sessions", createSessionsRouter(db, dataDir));
 
   app.get("/api/assets/:id/file", (request, response) => {

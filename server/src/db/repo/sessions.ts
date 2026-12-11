@@ -11,6 +11,7 @@ export type SessionRow = {
   target_seconds: number | null;
   is_demo: number;
   profile_json: string | null;
+  understanding_json?: string | null;
   created_at: string;
   updated_at: string;
 };
@@ -84,9 +85,9 @@ export function duplicateSession(db: EnnamDatabase, id: string, clientId: string
   const duplicate = db.transaction(() => {
     const newId = createId();
     db.prepare(`
-      INSERT INTO sessions (id, client_id, title, mode, target_seconds, profile_json)
-      VALUES (?, ?, ?, ?, ?, ?)
-    `).run(newId, clientId, `${source.title} (copy)`, source.mode, source.target_seconds, source.profile_json);
+      INSERT INTO sessions (id, client_id, title, mode, target_seconds, profile_json, understanding_json)
+      VALUES (?, ?, ?, ?, ?, ?, ?)
+    `).run(newId, clientId, `${source.title} (copy)`, source.mode, source.target_seconds, source.profile_json, source.understanding_json ?? null);
 
     const latest = db.prepare(`
       SELECT * FROM flow_versions

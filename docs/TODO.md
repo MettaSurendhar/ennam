@@ -5,7 +5,7 @@
 - **Claude:** read this file and the last `BUILD_LOG.md` entry at the start of every session. Tick an item only when its "Done when" in ROUND3.md passes. Lines starting **You:** need the developer, so ask them; don't tick those yourself.
 - **Legend:** `[ ]` not started · `[~]` in progress · `[x]` done · `[-]` cut, moved after the finale
 
-**Now:** Phase 2 so far is in `dev` (11 Dec): K3, K1, K6, WP1 (the dock and revise core, hold left Shift to talk, hand edits, the word diff, "Looks good", Undo that steps back with labelled versions, the Gemini voice on Draft and Flow), WP2's fallback chain, Files, and "Use on another device". B's work is in `dev` too: hybrid listening (on-device by default where Chrome has the language, Deepgram's careful pass for the report), the report with part rows and each line as a string beside Gemini's model voice, and K5's server part (runs saved through the API, the demo's sample runs, 52 then 74). Each run on your own talk now saves its full report (minus what was said), so it opens again after a reload or on another device; a start-to-end test covers a run in one browser and its report in another. WP1's security fixes are in too. Open: K2, WP2's live check with a Cerebras key, the eval's human rating, hold-to-talk with a real microphone, and the real-mic tests on a phone, with a blocked mic and in a noisy room.
+**Now:** Phase 2 so far is in `dev` (11 Dec): K3, K1, K6 (the dock and revise core, hold left Shift to talk, hand edits, the word diff, "Looks good", Undo that steps back with labelled versions, the Gemini voice on Draft and Flow), WP1's security fixes, WP2's fallback chain, Files, "Use on another device", and K2 (Ennam reads the brief: the chips, the terms, a title and its questions). B's work is in `dev` too: hybrid listening (on-device by default where Chrome has the language, Deepgram's careful pass for the report), the report with part rows and each line as a string beside Gemini's model voice, and K5's server part (runs saved through the API, the demo's sample runs, 52 then 74). Each run on your own talk now saves its full report (minus what was said), so it opens again after a reload or on another device; a start-to-end test covers a run in one browser and its report in another. Open: WP2's live check with a Cerebras key, the eval's human rating, hold-to-talk with a real microphone, and the real-mic tests on a phone, with a blocked mic and in a noisy room.
 **Blocker:** the organisers haven't confirmed that work before the finale is allowed. Until they do, everything goes to `dev` (one `r3/<id>-<slug>` branch per package), and `main` stays as Round 2.
 
 ---
@@ -89,7 +89,10 @@
 
 ## Sun 13 (live)
 - [ ] Anything that slipped
-- [ ] **K2. Ennam understands:** `prompts/understand.ts` and `POST /understand`; the profile chips filled in, with the summary line; "Ennam asks" cards; answers going into the draft; "Check before presenting" questions answered through Fix
+- [x] **K2. Ennam understands** (pulled forward on `r3/k2-understand`): `prompts/understand.ts` and `POST /understand`; the profile chips filled in, with the summary line; "Ennam asks" cards; answers going into the draft; "Check before presenting" questions answered through Fix
+  - [x] Plus, at the developer's request: Ennam gives the talk a fitting title from the brief (never over a name the speaker typed)
+  - [x] Live on gpt-oss-120b: Kavya's brief gives Project review · professors · 90 s and the title, terms from the brief, 0–1 questions; Technical in 3 of 4 runs; an answered question shows up in the draft
+  - [ ] You: record a brief on :5317 and check the chips, the title and the questions; answer one by voice
 - [~] **K1. Material** (pulled forward at the developer's request, on `r3/k1-material`): PDF, Markdown and text read in the browser; PPTX and DOCX on the server; images by Groq vision; "Ennam read…"; material fed into Draft (up to 6,000 words). Waiting for the developer's test with a real résumé. Understand (K2) will use it too.
 - [ ] One mentor suggestion
 - [ ] You: freeze 2 hours before your pitch slot
