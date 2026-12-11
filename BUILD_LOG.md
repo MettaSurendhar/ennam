@@ -1104,6 +1104,10 @@ And if so, I wanted to test from start to end, so I would want you to provide id
   - **Docs:** ARCHITECTURE §9; TODO.
 - **Checked:** server typecheck ✓ · server tests 191 ✓ · web typecheck ✓ · web tests 179 ✓ · build ✓ · Playwright 57/57 ✓ (keyless server on 3318, so the microphone policy doesn't break listening) · Docker with no `.env` (own port): health, main page with the headers, both demos, an SVG upload refused (415), a keyless fix gives `KEY_NOT_SET` ✓.
 
+### R3 K2: Ennam understands
+- **Said:** "okay, in the skit, along with this, add one more thing: என்னம், after reading the brief, with this understanding, it should change the title or rewrite the title appropriately."
+- **Plan changes I asked for:** K2 also gives the talk a fitting title from the brief.
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"
