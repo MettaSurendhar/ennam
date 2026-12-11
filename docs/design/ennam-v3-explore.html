@@ -38,92 +38,84 @@ button { cursor: pointer; }
 
 /* ---------- The app ---------- */
 .app { --font-sans: "Anek Tamil Mock", "Anek Tamil Variable", "Nirmala UI", "Segoe UI", system-ui, sans-serif;
-  container: app / inline-size; position: relative; overflow: hidden; display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; grid-template-columns: minmax(0, 1fr);
+  container: app / inline-size; position: relative; overflow: hidden; display: grid; grid-template-rows: auto auto minmax(0, 1fr); grid-template-columns: minmax(0, 1fr);
   background: var(--bg); color: var(--text); font-family: var(--font-sans); font-size: 16px; line-height: 1.5; font-synthesis: none; }
+.app > .hdr { grid-row: 1; } .app > .ministeps { grid-row: 2; } .app > .main { grid-row: 3; }
 .app :focus-visible { outline: 2px solid var(--ennam); outline-offset: 2px; border-radius: 8px; }
 .app h1, .app h2, .app h3, .app p { margin: 0; }
-.main { overflow-y: auto; overflow-x: hidden; min-height: 0; scroll-behavior: smooth; }
-.wrap { max-width: 1120px; margin: 0 auto; padding: 28px clamp(16px, 4vw, 40px) 40px; }
-.app .main { background-image: radial-gradient(var(--dot) 1.25px, transparent 1.5px); background-size: 22px 22px; }
+.main { overflow-y: auto; overflow-x: hidden; min-height: 0; scroll-behavior: smooth; background-image: radial-gradient(var(--dot) 1.25px, transparent 1.5px); background-size: 22px 22px; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 24px clamp(16px, 4vw, 40px) 40px; }
+.has-dock .wrap { padding-bottom: 124px; }
 
-/* Each part keeps its row, even when the phone step bar is hidden */
-.app > .hdr { grid-row: 1; } .app > .ministeps { grid-row: 2; } .app > .main { grid-row: 3; } .app > .vdock { grid-row: 4; }
-
-/* Header */
-.hdr { display: flex; align-items: center; gap: 12px; padding: 10px clamp(14px, 3vw, 28px); min-height: 64px; border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--surface-1) 70%, var(--bg)); }
-.brand { display: flex; align-items: center; gap: 10px; background: none; border: 0; padding: 4px; color: var(--text); }
-.wordmark { font-size: 23px; font-weight: 760; font-stretch: 115%; letter-spacing: -.03em; font-family: var(--font-display, var(--font-sans)); }
+/* Header: logo, talk, the curved steps thread, More */
+.hdr { display: flex; align-items: center; gap: 14px; padding: 8px clamp(14px, 3vw, 28px); min-height: 68px; border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--surface-1) 72%, var(--bg)); }
+.brand { display: flex; align-items: center; gap: 10px; background: none; border: 0; padding: 4px; color: var(--text); flex: none; }
+.wordmark { font-size: 23px; font-weight: 760; font-stretch: 115%; letter-spacing: -.03em; }
 .logo { width: 38px; height: 38px; flex: none; overflow: visible; }
-.crumb { display: flex; gap: 8px; color: var(--text-3); font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-.crumb b { color: var(--text-2); font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
+.crumb { color: var(--text-2); font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; max-width: 260px; }
+.crumb::before { content: "/"; color: var(--text-3); margin-right: 8px; font-weight: 400; }
 .sp { flex: 1; }
-.pill { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border-radius: 999px; border: 1px dashed var(--line-2); font-size: 13px; font-weight: 600; color: var(--text-2); white-space: nowrap; }
-.pill i { width: 7px; height: 7px; border-radius: 50%; background: var(--you); }
-.icon-btn { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 12px; border: 0; background: transparent; color: var(--text-2); }
+.icon-btn { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 12px; border: 0; background: transparent; color: var(--text-2); flex: none; }
 .icon-btn:hover { background: var(--surface-3); }
 .ic { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 .ic.fill { fill: currentColor; stroke: none; }
+.ic.sm { width: 16px; height: 16px; }
 
-/* Step tabs in the header (Voice dock layout) */
-.seg { display: flex; gap: 2px; padding: 4px; border-radius: 999px; background: var(--surface-3); }
-.seg button { height: 36px; padding: 0 14px; border: 0; border-radius: 999px; background: transparent; color: var(--text-3); font-weight: 600; font-size: 14px; display: flex; align-items: center; gap: 7px; }
-.seg button .n { width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; background: var(--surface-1); color: var(--text-3); }
-.seg button.done .n { background: var(--you); color: var(--on-you); }
-.seg button[aria-current="step"] { background: var(--surface-1); color: var(--text); box-shadow: var(--shadow-1); }
-.seg button[aria-current="step"] .n { background: var(--text); color: var(--bg); }
+.steps { position: relative; display: grid; grid-template-columns: repeat(5, minmax(66px, 1fr)); width: min(540px, 100%); }
+.steps svg { position: absolute; left: 10%; top: 0; width: 80%; height: 26px; pointer-events: none; }
+.steps button { position: relative; display: grid; justify-items: center; gap: 4px; padding: 0 0 2px; border: 0; background: none; color: var(--text-3); font-size: 13px; font-weight: 600; min-height: 44px; border-radius: 10px; }
+.steps i { width: 16px; height: 16px; margin-top: 5px; border-radius: 50%; border: 2px solid var(--line-2); background: var(--surface-1); display: grid; place-items: center; transition: box-shadow .2s; }
+.steps .done { color: var(--text-2); }
+.steps .done i { background: var(--you); border-color: var(--you); }
+.steps .done i::after { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--on-you); }
+.steps [aria-current] { color: var(--text); font-weight: 750; }
+.steps [aria-current] i { border: 4px solid var(--you); background: var(--surface-1); box-shadow: 0 0 0 5px var(--you-band); }
+.steps button:hover i { box-shadow: 0 0 0 5px var(--you-band); }
 .ministeps { display: none; }
 
-/* Curved-thread steps (today's layout) */
-.talkhead { margin-bottom: 22px; }
-.talkhead .who { color: var(--text-3); font-size: 14px; }
-.talkhead h1 { font-size: clamp(26px, 3.4vw, 38px); font-weight: 760; font-stretch: 112%; letter-spacing: -.02em; line-height: 1.15; margin: 6px 0; font-family: var(--font-display, var(--font-sans)); }
-.talkhead .meta { color: var(--text-2); font-size: 15px; }
-.thread { position: relative; display: grid; grid-template-columns: repeat(5, 1fr); max-width: 720px; margin-top: 18px; }
-.thread svg { position: absolute; left: 10%; top: 0; width: 80%; height: 24px; }
-.thread button { position: relative; display: grid; justify-items: center; gap: 6px; background: none; border: 0; padding: 0; color: var(--text-4, var(--text-3)); font-size: 14px; font-weight: 600; min-height: 44px; }
-.thread .dot { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--line-2); background: var(--bg); margin-top: 3px; }
-.thread .done .dot { background: var(--primary); border-color: var(--primary); }
-.thread .done, .thread [aria-current] { color: var(--text-2); }
-.thread [aria-current] .dot { background: var(--you); border-color: var(--you); box-shadow: 0 0 0 5px var(--you-band); }
-
 /* Buttons, chips, tags, cards */
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 46px; padding: 0 18px; border-radius: 14px; border: 1px solid var(--line-2); background: var(--surface-1); color: var(--text); font-weight: 650; font-size: 15px; white-space: nowrap; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 16px; border-radius: 14px; border: 1px solid var(--line-2); background: var(--surface-1); color: var(--text); font-weight: 650; font-size: 15px; white-space: nowrap; }
+.btn:disabled { opacity: .4; cursor: default; }
 .btn.primary { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
-.btn.voice { background: var(--you-grad); border: 0; color: var(--on-you); box-shadow: 0 8px 22px -10px var(--you); }
+.btn.voice { background: var(--you-grad); border: 0; color: var(--on-you); box-shadow: 0 8px 22px -12px var(--you); }
 .btn.ennam { background: var(--ennam); border-color: var(--ennam); color: var(--on-ennam); }
 .btn.ghost { background: transparent; border-color: transparent; color: var(--text-2); }
 .btn.ghost:hover { background: var(--surface-3); }
-.btn.sm { height: 38px; padding: 0 13px; font-size: 14px; border-radius: 12px; }
+.btn.sm { height: 36px; padding: 0 12px; font-size: 14px; border-radius: 11px; }
 .chip { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--surface-1); font-size: 14px; font-weight: 550; color: var(--text-2); }
-.chip.on { background: var(--primary-tint); border-color: var(--text-3); color: var(--text); }
+.chip.on { background: var(--you-tint); border-color: color-mix(in srgb, var(--you) 45%, transparent); color: var(--you-ink); }
 .chip.add { border-style: dashed; }
-.tag { display: inline-flex; align-items: center; height: 24px; padding: 0 9px; border-radius: 999px; font-size: 11.5px; font-weight: 750; letter-spacing: .06em; text-transform: uppercase; background: var(--surface-3); color: var(--text-2); }
+.tag { display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 9px; border-radius: 999px; font-size: 11.5px; font-weight: 750; letter-spacing: .06em; text-transform: uppercase; background: var(--surface-3); color: var(--text-2); white-space: nowrap; }
 .tag.you { background: var(--you-tint); color: var(--you-ink); }
 .tag.ennam { background: var(--ennam-tint); color: var(--ennam-ink); }
 .tag.miss { background: var(--miss-tint); color: var(--miss-ink); }
 .card { background: linear-gradient(180deg, var(--wash), var(--surface-1) 160px); border: 1px solid var(--line); border-radius: 24px; box-shadow: var(--shadow-2); padding: 22px; }
+.card-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+.card-h h2, .card-h h3 { font-size: 19px; }
 .label { font-size: 12px; font-weight: 750; letter-spacing: .1em; text-transform: uppercase; color: var(--text-3); }
 .row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .spread { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .muted { color: var(--text-3); }
 .says { display: flex; gap: 12px; padding: 14px 16px; border-radius: 18px; background: var(--ennam-tint); color: var(--ennam-ink); }
 .says p { font-weight: 600; }
+.says .logo { width: 30px; height: 30px; }
+.segctl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; border-radius: 14px; background: var(--surface-3); }
+.segctl button { height: 36px; border: 0; border-radius: 10px; background: transparent; font-weight: 600; font-size: 14px; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 0 12px; color: var(--text-2); }
+.segctl button[aria-pressed="true"] { background: var(--surface-1); color: var(--text); box-shadow: var(--shadow-1); }
+kbd { font-family: inherit; font-size: 12px; font-weight: 700; padding: 1px 7px; border-radius: 6px; border: 1px solid var(--line-2); border-bottom-width: 2px; background: var(--surface-1); color: var(--text-2); }
 
-/* Home */
-.hero { padding: 26px 0 28px; }
+/* Home: one big button */
+.orb-hero { display: grid; justify-items: center; text-align: center; padding: 18px 0 30px; }
 .eyebrow { font-size: 14px; font-weight: 650; color: var(--text-3); letter-spacing: .02em; }
 .eyebrow [lang="ta"] { color: var(--you-ink); font-weight: 700; }
-.display { font-size: clamp(34px, 5.4vw, 64px); line-height: 1.04; font-weight: 780; font-stretch: 112%; letter-spacing: -.03em; margin: 12px 0 14px !important; font-family: var(--font-display, var(--font-sans)); }
+.display { font-size: clamp(34px, 5.4vw, 64px); line-height: 1.04; font-weight: 780; font-stretch: 112%; letter-spacing: -.03em; margin: 12px 0 14px !important; }
 .hl { background: var(--hl); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.lede { font-size: 18px; color: var(--text-2); max-width: 600px; }
-.start-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 16px; margin-bottom: 36px; }
-.start-voice { display: flex; align-items: center; gap: 18px; padding: 26px; border-radius: 26px; border: 0; text-align: left; background: var(--stage); color: var(--stage-ink); box-shadow: var(--shadow-3); }
-.start-voice .m { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; background: var(--you-grad); color: var(--on-you); flex: none; box-shadow: 0 0 0 9px var(--you-band); }
-.start-voice strong { display: block; font-size: 20px; }
-.start-voice small, .tile small { display: block; color: inherit; opacity: .75; font-size: 14px; margin-top: 2px; }
-.tiles { display: grid; gap: 12px; }
-.tile { display: flex; align-items: center; gap: 14px; padding: 16px 18px; border-radius: 20px; border: 1px solid var(--line); background: var(--surface-1); text-align: left; }
-.tile .ti { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; background: var(--surface-3); flex: none; }
+.lede { font-size: 18px; color: var(--text-2); max-width: 600px; margin: 0 auto; }
+.orb { position: relative; width: 148px; height: 148px; border-radius: 50%; border: 0; margin: 34px 0 40px; display: grid; place-items: center; background: var(--you-grad); color: var(--on-you); box-shadow: 0 0 0 14px var(--you-band), 0 0 0 30px color-mix(in srgb, var(--you-band) 40%, transparent), 0 24px 50px -16px var(--you); }
+.orb .ic { width: 46px; height: 46px; }
+.orb-cap { font-size: 19px; font-weight: 700; }
+.orb-sub { color: var(--text-3); font-size: 14px; margin-top: 2px; }
+.orb-alt { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 18px; }
 .talks { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
 .talk-card { text-align: left; border: 1px solid var(--line); background: var(--surface-1); border-radius: 20px; padding: 18px; display: grid; gap: 10px; box-shadow: var(--shadow-1); }
 .talk-card h3 { font-size: 17px; }
@@ -131,81 +123,114 @@ button { cursor: pointer; }
 .prog i { width: 22px; height: 5px; border-radius: 9px; background: var(--surface-3); }
 .prog i.on { background: var(--you); }
 
-/* Voice-dock home: one big button */
-.orb-hero { display: grid; justify-items: center; text-align: center; padding: 10px 0 34px; }
-.orb-hero .lede { margin: 0 auto; }
-.orb { position: relative; width: 148px; height: 148px; border-radius: 50%; border: 0; margin: 34px 0 40px; display: grid; place-items: center; background: var(--you-grad); color: var(--on-you); box-shadow: 0 0 0 14px var(--you-band), 0 0 0 30px color-mix(in srgb, var(--you-band) 40%, transparent), 0 24px 50px -16px var(--you); }
-.orb .ic { width: 46px; height: 46px; }
-.orb-cap { font-size: 19px; font-weight: 700; }
-.orb-sub { color: var(--text-3); font-size: 14px; margin-top: 2px; }
-.orb-alt { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 18px; }
-kbd { font-family: inherit; font-size: 12px; font-weight: 700; padding: 1px 7px; border-radius: 6px; border: 1px solid var(--line-2); border-bottom-width: 2px; background: var(--surface-1); color: var(--text-2); }
-
 /* Prepare */
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; }
 .who-h { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
-.who-h .av { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-weight: 750; font-size: 14px; }
+.who-h .av { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-weight: 750; font-size: 13px; flex: none; }
 .av.you { background: var(--you-tint); color: var(--you-ink); }
-.av.en { background: var(--ennam-tint); color: var(--ennam-ink); }
-.brief { min-height: 150px; padding: 16px; border-radius: 16px; border: 1px solid var(--line); background: var(--surface-2); font-size: 17px; line-height: 1.6; color: var(--text); }
+.av.en { background: var(--ennam-tint); }
+.av.en .logo { width: 24px; height: 24px; }
+.brief { min-height: 150px; padding: 16px; border-radius: 16px; border: 1px solid var(--line); background: var(--surface-2); font-size: 17px; line-height: 1.6; }
 .brief.rec { border-color: var(--you); box-shadow: 0 0 0 4px var(--you-band); }
-.wave { display: flex; align-items: center; gap: 3px; height: 34px; }
+.wave { display: flex; align-items: center; gap: 3px; height: 30px; }
 .wave i { width: 4px; border-radius: 4px; background: var(--you); height: 20%; }
 .listening .wave i { animation: wv 0.9s ease-in-out infinite; }
 .wave i:nth-child(3n) { animation-delay: -.3s; } .wave i:nth-child(3n+1) { animation-delay: -.6s; } .wave i:nth-child(4n) { animation-duration: .7s; }
 @keyframes wv { 0%, 100% { height: 18%; } 50% { height: 95%; } }
 .field { display: grid; gap: 8px; margin-top: 16px; }
+.files-list { display: grid; gap: 8px; }
+.file-row { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface-1); }
+.file-ic { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; font-size: 10.5px; font-weight: 800; letter-spacing: .04em; color: #fff; flex: none; }
+.file-ic.pptx { background: #d24726; } .file-ic.pdf { background: #b3261e; } .file-ic.docx { background: #2b579a; }
+.file-row b { display: block; font-size: 14.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.file-row small { color: var(--text-3); font-size: 13px; }
+.file-row > div { min-width: 0; flex: 1; }
+
+/* Files */
+.drop { display: grid; justify-items: center; gap: 10px; text-align: center; padding: 34px 20px; border-radius: 22px; border: 2px dashed var(--line-2); background: color-mix(in srgb, var(--surface-1) 70%, transparent); }
+.drop .big { width: 56px; height: 56px; border-radius: 16px; display: grid; place-items: center; background: var(--you-tint); color: var(--you-ink); }
 
 /* Draft */
-.draft-grid { display: grid; grid-template-columns: 1fr 320px; gap: 20px; align-items: start; }
+.draft-grid { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 20px; align-items: start; }
 .part { position: relative; padding: 4px 0 22px 30px; }
 .part::before { content: ""; position: absolute; left: 7px; top: 12px; bottom: -6px; width: 2px; background: var(--line-2); border-radius: 2px; }
 .part:last-child::before { display: none; }
-.part .knot { position: absolute; left: 0; top: 4px; width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--line-2); background: var(--surface-1); }
+.part .knot { position: absolute; left: 0; top: 6px; width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--line-2); background: var(--surface-1); }
 .part .knot.ch { border-color: var(--ennam); }
 .part-h { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
 .part-h .num { font-size: 13px; font-weight: 750; color: var(--text-3); }
 .part-h b { font-size: 16px; }
+.ptools { margin-left: auto; display: flex; gap: 2px; }
+.ptools .btn { height: 32px; padding: 0 10px; font-size: 13.5px; }
 .ptext { font-size: clamp(17px, 1.35vw, 20px); line-height: 1.7; }
 .kt { text-decoration: underline dotted var(--text-3) 2px; text-underline-offset: 6px; }
 mark.ins { background: var(--ennam-band); color: inherit; border-bottom: 2px solid var(--ennam); padding: 0 1px; }
 .flag { margin-top: 12px; padding: 14px 16px; border-radius: 16px; background: var(--ennam-tint); color: var(--ennam-ink); display: grid; gap: 10px; }
-.flag .row .btn { height: 38px; }
 .panel { display: grid; gap: 14px; position: sticky; top: 0; }
 .meter { height: 8px; border-radius: 9px; background: var(--surface-3); position: relative; margin-top: 12px; }
-.meter b { position: absolute; inset: 0 auto 0 0; width: 86%; border-radius: 9px; background: var(--you-grad); }
+.meter b { position: absolute; inset: 0 auto 0 0; width: var(--w, 86%); border-radius: 9px; background: var(--you-grad); }
 .meter i { position: absolute; left: 94%; top: -5px; bottom: -5px; width: 2px; background: var(--text); }
 .ticks { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 8px; font-size: 15px; }
 .ticks li { display: flex; align-items: center; gap: 8px; }
 .ticks .ic { color: var(--ennam); width: 17px; height: 17px; }
-.fixdock { position: sticky; bottom: 0; margin-top: 8px; padding: 10px; border-radius: 26px; background: color-mix(in srgb, var(--surface-1) 80%, transparent); backdrop-filter: blur(16px); border: 1px solid var(--line); box-shadow: var(--shadow-3); display: grid; gap: 8px; }
-.composer { display: flex; align-items: center; gap: 10px; padding: 6px; border-radius: 20px; border: 1px solid var(--line-2); background: var(--surface-1); }
-.composer input { flex: 1; min-width: 0; border: 0; background: transparent; outline: none; font-size: 16px; padding: 8px 4px; }
-.mic-sm { width: 44px; height: 44px; border-radius: 50%; border: 0; display: grid; place-items: center; background: var(--you-grad); color: var(--on-you); flex: none; }
-.notice { display: flex; gap: 12px; padding: 12px 14px; border-radius: 16px; border: 1px solid var(--ennam-band); background: var(--ennam-tint); color: var(--ennam-ink); }
+.notice { display: flex; gap: 12px; padding: 12px 14px; border-radius: 16px; border: 1px solid var(--ennam-band); background: var(--ennam-tint); color: var(--ennam-ink); margin-bottom: 16px; }
 .notice .ok { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--ennam); color: var(--on-ennam); flex: none; }
 .notice .ok .ic { width: 15px; height: 15px; }
 .notice q { color: var(--you-ink); font-weight: 650; }
 .chipstrip { display: none; }
 
-/* Flow: the talk as a score */
-.score-card { max-width: 820px; margin: 0 auto; }
-.fpart { margin-bottom: 30px; }
+/* Flow: the talk as a score, with your slides or document beside it */
+.flow-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 20px; align-items: start; }
+.flow-grid.solo { grid-template-columns: minmax(0, 840px); justify-content: center; }
+.fpart { padding: 12px 14px; margin: 0 -14px 10px; border-radius: 18px; border: 1px solid transparent; transition: background .2s, border-color .2s; }
+.has-deck .fpart { cursor: pointer; }
+.has-deck .fpart:hover { background: var(--surface-2); }
+.fpart.linked { background: var(--you-tint); border-color: color-mix(in srgb, var(--you) 35%, transparent); }
 .cue { display: flex; align-items: center; gap: 8px; font-size: 15px; font-style: italic; color: var(--ennam-ink); margin-bottom: 8px; }
 .cue .ic { width: 17px; height: 17px; }
-.ln { font-size: clamp(19px, 1.5vw, 24px); line-height: 1.65; }
-.ln.brk { margin-top: 14px; }
+.ln { font-size: clamp(19px, 1.5vw, 23px); line-height: 1.62; }
+.ln.brk { margin-top: 12px; }
 .st { font-weight: 730; padding: 0 2px; margin: 0 -2px; border-radius: 3px; background: linear-gradient(transparent 60%, var(--you-band) 60%, var(--you-band) 92%, transparent 92%); }
 .sl { font-stretch: 125%; letter-spacing: .012em; text-decoration: underline dashed var(--text-3) 1.5px; text-underline-offset: 8px; }
 .pulli { display: inline-block; width: .32em; height: .32em; border-radius: 50%; background: var(--you); margin-left: .35em; vertical-align: .12em; }
-.legend { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 14px; color: var(--text-2); margin: 4px 0 22px; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 14px; color: var(--text-2); margin: 0 0 16px; }
+.viewer { position: sticky; top: 0; display: grid; gap: 12px; }
+.vtabs { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.vtab { height: 36px; padding: 0 12px 0 6px; border-radius: 11px; border: 1px solid var(--line-2); background: var(--surface-1); display: flex; gap: 8px; align-items: center; font-weight: 600; font-size: 13.5px; }
+.vtab .file-ic { width: 26px; height: 26px; border-radius: 7px; font-size: 8px; }
+.vtab[aria-selected="true"] { border-color: var(--you); box-shadow: 0 0 0 3px var(--you-band); }
+.vbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.vbar .count { font-weight: 650; font-variant-numeric: tabular-nums; min-width: 90px; text-align: center; }
+.slide { aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; background: #fff; color: #1b1f3b; box-shadow: var(--shadow-2); border: 1px solid var(--line); position: relative; container-type: inline-size; font-family: "Segoe UI", system-ui, sans-serif; }
+.slide .sb { position: absolute; inset: 0; padding: 6cqw 7cqw; display: flex; flex-direction: column; justify-content: center; gap: 2cqw; }
+.slide .sb::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 1.6cqw; background: #0e7490; }
+.slide h4 { margin: 0; font-size: 6cqw; line-height: 1.1; color: #0b2545; }
+.slide p, .slide li { margin: 0; font-size: 3.2cqw; color: #334155; }
+.slide ul { margin: 0; padding-left: 4cqw; display: grid; gap: 1.4cqw; }
+.slide .kicker { font-size: 2.4cqw; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #0e7490; }
+.slide .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3cqw; }
+.slide .stats b { display: block; font-size: 7cqw; color: #0e7490; line-height: 1; }
+.slide .flowbox { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; align-items: center; gap: 2cqw; text-align: center; font-size: 3cqw; }
+.slide .flowbox span { padding: 3cqw 2cqw; border-radius: 2cqw; background: #e0f2fe; font-size: 2.8cqw; font-weight: 650; color: #0b2545; }
+.thumbs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; }
+.thumb { flex: none; width: 92px; padding: 0; border: 2px solid transparent; border-radius: 9px; background: none; }
+.thumb .slide { border-radius: 7px; box-shadow: none; }
+.thumb[aria-current="true"] { border-color: var(--you); }
+.doc { height: min(64vh, 600px); overflow: auto; border-radius: 14px; background: var(--surface-3); padding: 16px; border: 1px solid var(--line); }
+.page { width: calc(var(--z, 100) * 1%); margin: 0 auto 16px; background: #fff; color: #1f2937; border-radius: 4px; box-shadow: 0 2px 10px rgb(0 0 0 / 15%); padding: 7% 8%; container-type: inline-size; font-family: Georgia, serif; }
+.page h5 { margin: 0 0 3cqw; font-size: 4.4cqw; color: #111827; }
+.page p { font-size: 2.7cqw; line-height: 1.6; margin: 0 0 2.2cqw; }
+.page table { width: 100%; border-collapse: collapse; font-size: 2.6cqw; margin: 2cqw 0 3cqw; }
+.page td, .page th { border: 1px solid #d1d5db; padding: 1.4cqw 2cqw; text-align: left; }
+.page th { background: #f3f4f6; }
+.page .hl-row td { background: #fef9c3; }
 
 /* Rehearse stage */
-.stage::before { content: ""; position: absolute; inset: 0; pointer-events: none; background-image: radial-gradient(rgb(255 255 255 / 7%) 1.2px, transparent 1.4px); background-size: 26px 26px; }
-.stage > :not(.countdown) { position: relative; }
-.stage-wrap { height: 100%; display: flex; flex-direction: column; padding: 16px clamp(12px, 3vw, 32px) 16px; }
+.stage-wrap { height: 100%; display: flex; flex-direction: column; padding: 16px clamp(12px, 3vw, 32px) 96px; }
 .stage { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; border-radius: 28px; overflow: hidden; color: var(--stage-ink);
   background: radial-gradient(120% 90% at 50% -10%, var(--stage-2), var(--stage) 62%); box-shadow: var(--shadow-3); }
+.stage::before { content: ""; position: absolute; inset: 0; pointer-events: none; background-image: radial-gradient(rgb(255 255 255 / 7%) 1.2px, transparent 1.4px); background-size: 26px 26px; }
+.stage > :not(.countdown) { position: relative; }
 .hud { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 14px 20px; border-bottom: 1px solid var(--stage-line); }
 .status { display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 14px; border-radius: 999px; background: rgb(255 255 255 / 7%); font-weight: 650; font-size: 14px; }
 .status i { width: 8px; height: 8px; border-radius: 50%; background: var(--stage-dim); }
@@ -230,72 +255,120 @@ mark.ins { background: var(--ennam-band); color: inherit; border-bottom: 2px sol
 .w.ok { color: var(--stage-said); }
 .w.bad { color: var(--stage-miss); text-decoration: underline wavy var(--stage-miss) 2px; text-underline-offset: 9px; }
 .w.cur { background: var(--you); color: var(--on-you); box-shadow: 0 0 0 4px var(--you); }
-.stage-ctl { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 14px 20px; border-top: 1px solid var(--stage-line); }
-.stage-ctl .btn { background: transparent; color: var(--stage-ink); border-color: var(--stage-line); }
-.stage-ctl .btn.light { background: var(--stage-ink); color: var(--stage); border: 0; justify-self: end; }
-.round { width: 68px; height: 68px; border-radius: 50%; border: 0; display: grid; place-items: center; background: var(--you-grad); color: var(--on-you); box-shadow: 0 0 0 8px var(--you-band); }
 .countdown { position: absolute; inset: 0; display: grid; place-items: center; font-size: 120px; font-weight: 800; background: rgb(0 0 0 / 45%); color: var(--stage-said); z-index: 3; }
+.stage-legend { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; padding: 10px 0 0; font-size: 13.5px; color: var(--text-2); }
+.stage-legend span { display: inline-flex; gap: 6px; align-items: center; }
+.stage-legend i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
 
 /* Report */
-.rep-hero { display: grid; grid-template-columns: auto 1fr; gap: 28px; align-items: center; }
+.sess { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; }
+.sess .chip.on { background: var(--primary); color: var(--on-primary); border-color: var(--primary); }
+.rep-hero { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 28px; align-items: center; }
 .ring { --v: 83; width: 170px; height: 170px; border-radius: 50%; position: relative; display: grid; place-items: center; background: conic-gradient(var(--you) calc(var(--v) * 1%), var(--surface-3) 0); }
 .ring::before { content: ""; position: absolute; inset: 14px; border-radius: 50%; background: var(--surface-1); }
 .ring div { position: relative; text-align: center; }
 .ring b { display: block; font-size: 58px; font-weight: 780; line-height: 1; font-variant-numeric: tabular-nums; }
 .ring small { color: var(--text-3); font-size: 13px; }
 .runline { font-size: 12.5px; font-weight: 750; letter-spacing: .08em; color: var(--text-3); }
-.verdict { font-size: clamp(26px, 3vw, 32px); font-weight: 760; margin: 4px 0 14px !important; font-family: var(--font-display, var(--font-sans)); }
-.bars { display: grid; gap: 14px; }
-.bar-row .spread { font-size: 15px; font-weight: 600; }
-.bar-row .meter { margin-top: 6px; }
-.bar-row .meter b { width: var(--w); }
-.bar-row p { font-size: 13.5px; color: var(--text-3); margin-top: 4px; }
-.miss-w { color: var(--miss-ink); text-decoration: underline wavy var(--miss) 2px; text-underline-offset: 6px; }
+.verdict { font-size: clamp(26px, 3vw, 34px); font-weight: 760; margin: 4px 0 6px !important; }
+.runs { display: grid; gap: 8px; justify-items: end; }
+.runs .bars { display: flex; gap: 12px; align-items: flex-end; height: 120px; }
+.runs .bars div { display: grid; justify-items: center; gap: 4px; font-size: 12px; color: var(--text-3); }
+.runs .bars b { font-size: 15px; color: var(--text); }
+.runs .bars span { width: 54px; border-radius: 10px 10px 4px 4px; background: var(--surface-3); display: block; }
+.runs .bars .now span { background: var(--you-grad); }
 .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 18px; }
-.todo { list-style: none; padding: 0; margin: 12px 0 16px; display: grid; gap: 12px; }
+.brow { display: grid; grid-template-columns: 110px minmax(0, 1fr) 64px; gap: 4px 14px; align-items: center; }
+.brow + .brow { margin-top: 14px; }
+.brow strong { font-size: 15px; } .brow .val { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+.brow .meter { margin: 0; } .brow p { grid-column: 2 / 4; font-size: 13.5px; color: var(--text-3); }
+.todo { list-style: none; padding: 0; margin: 0 0 16px; display: grid; gap: 12px; }
 .todo li { display: flex; gap: 12px; }
 .todo .n { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--miss-tint); color: var(--miss-ink); font-weight: 750; font-size: 13px; flex: none; }
-.rep-foot { position: sticky; bottom: 0; display: flex; justify-content: flex-end; gap: 10px; padding: 12px 0 0; }
+.todo .n.ok { background: var(--ennam-tint); color: var(--ennam-ink); } .todo .n .ic { width: 15px; height: 15px; }
+.says.big { padding: 18px; }
+.says.big small { display: block; font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; margin-bottom: 4px; }
+.says.big p { font-size: 18px; font-weight: 650; line-height: 1.45; }
+.dl-strip { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+.dl-tile { padding: 14px; border-radius: 16px; background: var(--surface-2); border: 1px solid var(--line); display: grid; gap: 8px; align-content: start; }
+.dl-tile strong { font-size: 14.5px; } .dl-tile p { font-size: 13.5px; color: var(--text-2); }
+.rv-part { border-top: 1px solid var(--line); padding: 12px 0; }
+.rv-part:first-of-type { border-top: 0; }
+.rv-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; width: 100%; border: 0; background: none; padding: 4px 0; text-align: left; font-size: 16px; min-height: 44px; }
+.rv-head b { font-size: 16px; }
+.rv-head .car { width: 18px; color: var(--text-3); transition: transform .2s; }
+.rv-head[aria-expanded="true"] .car { transform: rotate(90deg); }
+.rv-text { font-size: 17px; line-height: 1.7; margin: 6px 0 0 28px; }
+.rv-body { margin-left: 28px; }
+.miss-w { color: var(--miss-ink); text-decoration: underline wavy var(--miss) 2px; text-underline-offset: 6px; }
+.coach { margin-top: 14px; padding: 16px; border-radius: 18px; border: 1px solid var(--line); background: var(--surface-1); display: grid; gap: 14px; }
+.coach-line { font-size: 18px; font-weight: 600; }
+.coach-issues { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+.coach-issues li { display: flex; gap: 10px; }
+.coach-issues li > span:first-child { width: 22px; height: 22px; border-radius: 50%; background: var(--miss-tint); color: var(--miss-ink); display: grid; place-items: center; font-weight: 800; font-size: 12px; flex: none; margin-top: 1px; }
+.coach-issues small { display: block; color: var(--text-3); font-size: 13px; }
+.vl { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 14px; align-items: center; }
+.vl .btn { justify-self: start; }
+.vl-body { position: relative; padding: 22px 0 22px; }
+.vl-body svg { width: 100%; height: 64px; display: block; }
+.vl-line { fill: none; stroke: var(--text-3); stroke-width: 1.6; opacity: .75; }
+.vl.you .vl-line.played { stroke: var(--you); opacity: 1; stroke-width: 2; }
+.vl.model .vl-line.played { stroke: var(--ennam); opacity: 1; stroke-width: 2; }
+.vl-head { stroke: var(--text); stroke-width: 2; }
+.vl.you .vl-box { fill: var(--miss-tint); stroke: var(--miss); stroke-width: 1.5; }
+.vl.model .vl-box { fill: var(--ennam-tint); stroke: var(--ennam); stroke-width: 1.5; }
+.vl-labels { position: absolute; inset: 0; font-size: 12px; color: var(--text-3); pointer-events: none; }
+.vl-labels span { position: absolute; bottom: 0; transform: translateX(-50%); white-space: nowrap; }
+.vl-labels .strong { font-weight: 800; color: var(--text); }
+.vl-labels .vl-tag { top: 0; bottom: auto; transform: none; font-size: 11px; font-weight: 750; padding: 1px 7px; border-radius: 999px; }
+.vl.you .vl-tag { background: var(--miss); color: #fff; } .vl.model .vl-tag { background: var(--ennam); color: var(--on-ennam); }
+details.how { margin-top: 18px; }
+details.how summary { cursor: pointer; font-weight: 700; }
+details.how ul { margin: 12px 0 0; padding-left: 20px; display: grid; gap: 6px; color: var(--text-2); }
 
-/* The Voice dock: one place for the voice, at the bottom, always */
-.vdock { padding: 10px 16px 12px; display: flex; justify-content: center; }
-.vdock-in { width: 100%; max-width: 680px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; padding: 8px 10px; border-radius: 999px;
-  background: color-mix(in srgb, var(--surface-1) 85%, transparent); backdrop-filter: blur(16px); border: 1px solid var(--line); box-shadow: var(--shadow-3); }
+/* The Voice dock: a floating pill, one mic in the middle */
+.vdock { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); width: min(600px, calc(100% - 32px)); z-index: 6;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 10px; padding: 6px 8px; border-radius: 999px;
+  background: color-mix(in srgb, var(--surface-1) 84%, transparent); backdrop-filter: blur(18px) saturate(1.4); border: 1px solid var(--line); box-shadow: var(--shadow-3); }
 .vdock .l { justify-self: start; } .vdock .r { justify-self: end; }
-.vdock .btn { border-radius: 999px; }
-.micwrap { display: flex; align-items: center; gap: 12px; }
-.micfab { width: 60px; height: 60px; border-radius: 50%; border: 0; display: grid; place-items: center; background: var(--you-grad); color: var(--on-you); box-shadow: 0 0 0 6px var(--you-band); transition: transform .15s; }
+.vdock .btn { border-radius: 999px; height: 42px; font-size: 14.5px; }
+.micwrap { display: flex; align-items: center; gap: 10px; }
+.micfab { width: 52px; height: 52px; border-radius: 50%; border: 0; display: grid; place-items: center; background: var(--you-grad); color: var(--on-you); box-shadow: 0 0 0 5px var(--you-band); transition: transform .15s; flex: none; }
 .micfab:active { transform: scale(.94); }
-.micfab .ic { width: 26px; height: 26px; }
+.micfab .ic { width: 24px; height: 24px; }
 .miclabel { display: grid; line-height: 1.2; }
-.miclabel b { font-size: 15px; } .miclabel small { font-size: 12px; color: var(--text-3); }
+.miclabel b { font-size: 14.5px; } .miclabel small { font-size: 12px; color: var(--text-3); }
 .listening .micfab { animation: ring 1.4s ease-out infinite; }
-@keyframes ring { 0% { box-shadow: 0 0 0 0 var(--you-band), 0 0 0 0 var(--you-band); } 100% { box-shadow: 0 0 0 14px transparent, 0 0 0 26px transparent; } }
-.app[data-screen="rehearse"] .vdock-in { background: var(--stage); border-color: var(--stage-line); color: var(--stage-ink); }
+@keyframes ring { 0% { box-shadow: 0 0 0 0 var(--you-band), 0 0 0 0 var(--you-band); } 100% { box-shadow: 0 0 0 12px transparent, 0 0 0 22px transparent; } }
+.app[data-screen="rehearse"] .vdock { background: color-mix(in srgb, var(--stage) 88%, transparent); border-color: var(--stage-line); color: var(--stage-ink); }
 .app[data-screen="rehearse"] .vdock .btn { background: transparent; color: var(--stage-ink); border-color: var(--stage-line); }
 .app[data-screen="rehearse"] .vdock .btn.light { background: var(--stage-ink); color: var(--stage); }
 .app[data-screen="rehearse"] .miclabel small { color: var(--stage-dim); }
-.typebar { position: absolute; left: 50%; bottom: 96px; transform: translateX(-50%); width: min(640px, calc(100% - 24px)); z-index: 5; }
-.said { max-width: 640px; margin: 0 auto 6px; font-size: 14px; color: var(--text-2); text-align: center; }
+.typebar { position: absolute; left: 50%; bottom: 88px; transform: translateX(-50%); width: min(640px, calc(100% - 24px)); z-index: 7; }
+.composer { display: flex; align-items: center; gap: 8px; padding: 6px; border-radius: 20px; border: 1px solid var(--line-2); background: var(--surface-1); box-shadow: var(--shadow-3); }
+.composer input { flex: 1; min-width: 0; border: 0; background: transparent; outline: none; font-size: 16px; padding: 8px 6px; }
+.toast { position: absolute; left: 50%; top: 84px; transform: translateX(-50%); z-index: 9; padding: 10px 16px; border-radius: 14px; background: var(--primary); color: var(--on-primary); font-weight: 600; font-size: 14px; box-shadow: var(--shadow-3); }
 
 /* Logo motion: the logo listens with you */
-.logo .pd, .logo .bar { transform-box: fill-box; transform-origin: center; }
-.listening .logo .pd { animation: pd 1.1s ease-in-out infinite; }
+.logo .bar { transform-box: fill-box; transform-origin: center; }
 .listening .logo .bar { animation: bar .8s ease-in-out infinite; }
-.listening .logo .bar:nth-of-type(2) { animation-delay: -.25s; } .listening .logo .bar:nth-of-type(3) { animation-delay: -.5s; }
-@keyframes pd { 50% { transform: scale(1.45); } }
+.listening .logo .bar + .bar { animation-delay: -.3s; }
 @keyframes bar { 50% { transform: scaleY(.45); } }
+.logo .draw { stroke-dasharray: 100; }
+.listening .logo .draw { animation: draw 1.8s ease-in-out infinite; }
+@keyframes draw { 0% { stroke-dashoffset: 100; } 55%, 100% { stroke-dashoffset: 0; } }
+.listening .logo .arc { animation: arc 1.2s ease-in-out infinite; }
+@keyframes arc { 50% { opacity: .2; } }
 
 /* Brand board (mock only) */
 .brand-board { display: grid; gap: 18px; }
-.mark-card { display: grid; grid-template-columns: 200px 1fr; gap: 26px; align-items: center; }
+.mark-card { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 26px; align-items: center; }
 .mark-big .logo { width: 168px; height: 168px; filter: drop-shadow(0 18px 30px color-mix(in srgb, var(--logoB) 35%, transparent)); }
-.mark-card h3 { font-size: 22px; margin-bottom: 4px; font-family: var(--font-display, var(--font-sans)); }
+.mark-card h3 { font-size: 22px; margin: 8px 0 4px; }
 .mark-card .story { color: var(--text-2); margin: 6px 0 14px; max-width: 560px; }
 .lockups { display: flex; flex-wrap: wrap; gap: 12px; align-items: stretch; }
 .lock { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-radius: 16px; border: 1px solid var(--line); }
 .lock.light { background: #ffffff; color: #111; } .lock.dark { background: #0d0e1a; color: #f2f2f7; border-color: #23253a; }
-.lock .wordmark { color: inherit; }
 .lock .logo { width: 36px; height: 36px; }
 .homescreen { display: flex; gap: 14px; padding: 14px 16px; border-radius: 16px; background: linear-gradient(160deg, #3a3f63, #1a1c2e); color: #fff; font-size: 11px; }
 .homescreen span { display: grid; justify-items: center; gap: 5px; width: 58px; }
@@ -303,16 +376,6 @@ mark.ins { background: var(--ennam-band); color: inherit; border-bottom: 2px sol
 .homescreen i { width: 54px; height: 54px; border-radius: 14px; background: rgb(255 255 255 / 16%); display: block; }
 .sizes { display: flex; align-items: flex-end; gap: 12px; padding: 12px 16px; border-radius: 16px; border: 1px solid var(--line); background: var(--surface-1); }
 .sizes .logo:nth-child(1) { width: 16px; height: 16px; } .sizes .logo:nth-child(2) { width: 24px; height: 24px; } .sizes .logo:nth-child(3) { width: 32px; height: 32px; }
-.mark-card .pickme { margin-top: 12px; }
-@container app (max-width: 760px) { .mark-card { grid-template-columns: 1fr; justify-items: start; } .mark-big .logo { width: 120px; height: 120px; } }
-
-/* Logo motion while listening */
-.logo .draw { stroke-dasharray: 100; }
-.listening .logo .draw { animation: draw 1.8s ease-in-out infinite; }
-@keyframes draw { 0% { stroke-dashoffset: 100; } 55%, 100% { stroke-dashoffset: 0; } }
-.listening .logo .arc { animation: arc 1.2s ease-in-out infinite; }
-.listening .logo .arc + .arc { animation-delay: -.4s; }
-@keyframes arc { 50% { opacity: .2; } }
 
 /* Sheets */
 .scrim { position: absolute; inset: 0; background: rgb(0 0 0 / 40%); z-index: 10; display: grid; place-items: center; }
@@ -321,63 +384,66 @@ mark.ins { background: var(--ennam-band); color: inherit; border-bottom: 2px sol
 .menu-list { display: grid; gap: 4px; }
 .menu-list button { display: flex; align-items: center; gap: 12px; height: 48px; padding: 0 12px; border: 0; border-radius: 12px; background: transparent; font-size: 16px; text-align: left; }
 .menu-list button:hover { background: var(--surface-3); }
-.segctl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; border-radius: 14px; background: var(--surface-3); }
-.segctl button { height: 40px; border: 0; border-radius: 10px; background: transparent; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 6px; }
-.segctl button[aria-pressed="true"] { background: var(--surface-1); box-shadow: var(--shadow-1); }
 
-/* ---------- Phone (the app's own width, so the phone frame works too) ---------- */
+/* ---------- Narrower screens (the app's own width, so the phone frame works too) ---------- */
+@container app (max-width: 1100px) {
+  .hdr .crumb { display: none; }
+  .draft-grid { grid-template-columns: minmax(0, 1fr); }
+  .panel { display: none; }
+  .chipstrip { display: flex; gap: 8px; overflow-x: auto; margin: 0 0 16px; scrollbar-width: none; }
+  .chipstrip .chip { flex: none; }
+  .dl-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@container app (max-width: 860px) {
+  .hdr .steps { display: none; }
+  .ministeps { display: flex; justify-content: center; padding: 6px 12px; border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--surface-1) 72%, var(--bg)); }
+  .ministeps .steps { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .flow-grid { grid-template-columns: minmax(0, 1fr); }
+  .viewer { position: static; order: -1; }
+  .rep-hero { grid-template-columns: auto minmax(0, 1fr); }
+  .runs { grid-column: 1 / -1; justify-items: start; }
+}
 @container app (max-width: 760px) {
-  .wrap { padding: 18px 16px 28px; }
-  .only-d { display: none !important; }
+  .wrap { padding: 16px 16px 28px; }
+  .has-dock .wrap { padding-bottom: 108px; }
   .hdr { min-height: 56px; gap: 8px; }
+  .hdr .crumb { display: block; max-width: 150px; }
   .wordmark { font-size: 21px; }
   .logo { width: 34px; height: 34px; }
-  .seg { display: none; }
-  .ministeps { display: flex; gap: 4px; justify-content: space-between; padding: 8px 16px 10px; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; background: color-mix(in srgb, var(--surface-1) 70%, var(--bg)); }
-  .ministeps button { flex: 0 1 auto; height: 34px; padding: 0 9px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--surface-1); font-size: 13.5px; font-weight: 600; color: var(--text-3); display: flex; align-items: center; gap: 6px; }
-  .ministeps button.done { color: var(--text-2); border-color: var(--you); box-shadow: inset 0 -2px 0 var(--you); }
-  .ministeps button[aria-current="step"] { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
-  .start-grid, .two, .draft-grid, .grid2, .rep-hero { grid-template-columns: 1fr; }
+  .ministeps .steps button { font-size: 11.5px; }
+  .two, .grid2, .rep-hero { grid-template-columns: 1fr; }
   .rep-hero { justify-items: start; }
   .ring { width: 140px; height: 140px; } .ring b { font-size: 46px; }
-  .panel { display: none; }
-  .chipstrip { display: flex; gap: 8px; overflow-x: auto; margin: 0 -16px 16px; padding: 0 16px; scrollbar-width: none; }
-  .chipstrip .chip { flex: none; }
-  .thread button { font-size: 12px; }
+  .dl-strip { grid-template-columns: 1fr 1fr; }
+  .brow { grid-template-columns: 90px minmax(0, 1fr) 54px; }
+  .vl { grid-template-columns: 1fr; }
+  .rv-text, .rv-body { margin-left: 0; }
+  .ptools .btn span { display: none; }
   .display { font-size: 38px; }
   .orb { width: 128px; height: 128px; }
-  .stage-wrap { padding: 0; }
+  .stage-wrap { padding: 0 0 84px; }
   .stage { border-radius: 0; }
   .hud { padding: 10px 14px; gap: 8px; } .nums { gap: 14px; margin-left: 0; width: 100%; justify-content: space-between; }
   .nums div { text-align: left; } .nums b { font-size: 18px; }
   .prompter { padding: 6vh 18px 30vh; }
   .tele { font-size: 25px; }
-  .stage-ctl .btn:not(.light) span { display: none; }
-  .vdock { padding: 0; }
-  .vdock-in { border-radius: 0; max-width: none; border-width: 1px 0 0; box-shadow: none; padding: 10px 12px 14px; }
+  .stage-legend { display: none; }
+  .vdock { bottom: 10px; width: calc(100% - 20px); }
   .miclabel { display: none; }
-  .vdock-in { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
   .vdock .l .dl { display: none; }
-  .vdock .l .btn { width: 46px; padding: 0; }
-  .micfab { width: 64px; height: 64px; }
-  .vdock .btn { height: 44px; padding: 0 14px; font-size: 14px; }
-  .typebar { bottom: 104px; }
+  .vdock .l .btn { width: 42px; padding: 0; }
+  .typebar { bottom: 78px; }
   .scrim { place-items: end center; }
   .sheet { width: 100%; border-radius: 24px 24px 0 0; padding-bottom: 28px; }
-  .sheet::before { content: ""; width: 40px; height: 5px; border-radius: 9px; background: var(--line-2); justify-self: center; margin-top: -6px; }
-  .rep-foot .btn { flex: 1; }
-  .fixdock .tryrow { display: none; }
+  .mark-card { grid-template-columns: 1fr; justify-items: start; } .mark-big .logo { width: 120px; height: 120px; }
 }
 
 /* ---------- The reasons panel (mock only) ---------- */
 .why { position: fixed; inset: 0; z-index: 100; background: rgb(0 0 0 / 55%); display: grid; place-items: center; padding: 16px; }
 .why[hidden] { display: none; }
 .why-in { width: min(860px, 100%); max-height: 100%; overflow-y: auto; background: #fbfbfa; color: #1b1b1f; border-radius: 18px; padding: 26px 30px; font-size: 15px; line-height: 1.6; }
-.why-in h2 { margin: 0 0 6px; font-size: 24px; } .why-in h3 { margin: 26px 0 6px; font-size: 18px; }
-.why-in .now { background: #fff3c4; border-radius: 6px; padding: 0 6px; font-size: 12px; font-weight: 700; margin-left: 6px; }
-.why-in a { color: #2340ff; }
+.why-in h2 { margin: 0 0 6px; font-size: 24px; } .why-in h3 { margin: 22px 0 6px; font-size: 18px; }
 .why-in .close { float: right; border: 0; background: #1b1b1f; color: #fff; border-radius: 8px; padding: 7px 14px; font-weight: 650; }
-.why-in table { border-collapse: collapse; width: 100%; font-size: 14px; margin-top: 8px; } .why-in td, .why-in th { border-top: 1px solid #e4e4e0; padding: 7px 8px; text-align: left; vertical-align: top; }
 .why-in .sws { display: inline-flex; gap: 3px; vertical-align: middle; } .why-in .sws i { width: 14px; height: 14px; border-radius: 4px; display: inline-block; border: 1px solid rgb(0 0 0 / 10%); }
 
 @media (prefers-reduced-motion: reduce) { .app *, .app *::before { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
@@ -390,9 +456,8 @@ mark.ins { background: var(--ennam-band); color: inherit; border-bottom: 2px sol
   <div class="swatches" role="group" aria-label="Colour theme" id="l-pal"></div>
   <label>Mode <select id="l-mode"><option value="light">Light</option><option value="dark">Dark</option></select></label>
   <label>Logo <select id="l-logo"></select></label>
-  <label>Layout <select id="l-ux"><option value="dock">Voice dock (proposed)</option><option value="classic">Today's layout</option></select></label>
   <label>Device <select id="l-device"><option value="desktop">Desktop</option><option value="phone">Phone (390 px)</option></select></label>
-  <span class="hint">Hold <b>Space</b> to talk (Voice dock)</span>
+  <span class="hint">Hold <b>Space</b> to talk</span>
   <button class="why-btn" id="l-why" type="button">Why these?</button>
 </div>
 <div class="vp desktop" id="vp"><div class="app" id="app"></div></div>
@@ -400,51 +465,47 @@ mark.ins { background: var(--ennam-band); color: inherit; border-bottom: 2px sol
 
 <script>
 "use strict";
-/* ============ Themes: the same token names as web/src/styles/tokens.css, so a pick ports straight in ============ */
+/* ============ Themes: the same token names as web/src/styles/tokens.css, so the pick ports straight in ============ */
 const PALETTES = {
-  /* Neelam: Mayil's light, Marigold & Indigo's dark, Kolam's dots. Azure is your voice, indigo is Ennam: shades of one blue. */
-  neelam: { name: "Neelam", note: "kolam dots, shades of blue", sw: ["#2f6feb", "#4338ca", "#0f1733"],
+  /* Kumkum: blush and plum-night on the kolam dots. Bright pink is your voice, deep wine is Ennam.
+     Missed is amber, not red: red sits too close to pink; amber is a different hue and still says "look here". */
+  kumkum: { name: "Kumkum", note: "pink, the pick", sw: ["#d81b6a", "#8a1c4a", "#e8930c"],
+    light: { bg:"#fff3f7", s1:"#ffffff", s2:"#fff8fa", s3:"#fce6ee", line:"#f6dbe5", line2:"#ecc2d2", text:"#2a0b18", text2:"#5c2d40", text3:"#77475a",
+      primary:"#2a0b18", onPrimary:"#ffffff", you:"#d81b6a", onYou:"#ffffff", youTint:"#ffe2ee", youInk:"#a3124f", youBand:"rgb(216 27 106 / 18%)",
+      ennam:"#8a1c4a", onEnnam:"#ffffff", ennamTint:"#f6e7ee", ennamInk:"#7a1541", ennamBand:"rgb(138 28 74 / 14%)", miss:"#e8930c", missTint:"#fff1d9", missInk:"#8a5300",
+      stage:"#170a17", stage2:"#3d1239", stageLine:"#4c1d47", stageInk:"#fff0f6", stageDim:"#c9a0b8", stageSaid:"#ff9cc9", stageMiss:"#ffb547",
+      youGrad:"linear-gradient(135deg,#f472b6,#e0245e)", hl:"linear-gradient(90deg,#c2185b,#8a1c4a)", dot:"#efc6d5", wash:"#fff4f8", logoA:"#ff7ab6", logoB:"#c8174f" },
+    dark: { bg:"#150b16", s1:"#1f1222", s2:"#25162a", s3:"#301d36", line:"#3a2440", line2:"#4f3257", text:"#fceef5", text2:"#e2c3d3", text3:"#bc98ac",
+      primary:"#fceef5", onPrimary:"#150b16", you:"#ff6fae", onYou:"#2a0016", youTint:"rgb(255 111 174 / 15%)", youInk:"#ffa3cb", youBand:"rgb(255 111 174 / 26%)",
+      ennam:"#e9a3c0", onEnnam:"#2a0016", ennamTint:"rgb(233 163 192 / 12%)", ennamInk:"#f5c9db", ennamBand:"rgb(233 163 192 / 22%)", miss:"#ffb547", missTint:"rgb(255 181 71 / 14%)", missInk:"#ffcf85",
+      stage:"#10060f", stage2:"#3d1239", stageLine:"#4c1d47", stageInk:"#fff0f6", stageDim:"#c9a0b8", stageSaid:"#ff9cc9", stageMiss:"#ffb547",
+      youGrad:"linear-gradient(135deg,#ff8cc2,#ff4f8b)", hl:"linear-gradient(90deg,#ffa3cb,#ff7ab0)", dot:"#3d2442", wash:"#25162a", logoA:"#ff8cc2", logoB:"#d6246a" } },
+
+  /* Neelam: kept to compare. Azure is your voice, indigo is Ennam. */
+  neelam: { name: "Neelam", note: "blue, to compare", sw: ["#2f6feb", "#4338ca", "#0f1733"],
     light: { bg:"#edf1f8", s1:"#ffffff", s2:"#f6f8fc", s3:"#e4e9f4", line:"#dbe1ee", line2:"#c5cee2", text:"#0f1733", text2:"#3e4866", text3:"#57617f",
-      primary:"#0f1733", onPrimary:"#ffffff", primaryTint:"#e4e9f4", you:"#2f6feb", onYou:"#ffffff", youTint:"#e3ecff", youInk:"#1f4fbf", youBand:"rgb(47 111 235 / 20%)",
+      primary:"#0f1733", onPrimary:"#ffffff", you:"#2f6feb", onYou:"#ffffff", youTint:"#e3ecff", youInk:"#1f4fbf", youBand:"rgb(47 111 235 / 20%)",
       ennam:"#4338ca", onEnnam:"#ffffff", ennamTint:"#ebe9fb", ennamInk:"#3a2fb0", ennamBand:"rgb(67 56 202 / 15%)", miss:"#e5484d", missTint:"#fdecec", missInk:"#b4232c",
       stage:"#0b0d1f", stage2:"#1b2050", stageLine:"#2a3062", stageInk:"#f2f4ff", stageDim:"#9ca3cc", stageSaid:"#8fb4ff", stageMiss:"#ff7a80",
-      youGrad:"linear-gradient(135deg,#4f8cff,#3b4fd8)", hl:"linear-gradient(90deg,#1f4fbf,#4338ca)",
-      dot:"#c3cbe0", wash:"#f5f8ff", logoA:"#5b95ff", logoB:"#3a3fc9" },
+      youGrad:"linear-gradient(135deg,#4f8cff,#3b4fd8)", hl:"linear-gradient(90deg,#1f4fbf,#4338ca)", dot:"#c3cbe0", wash:"#f5f8ff", logoA:"#5b95ff", logoB:"#3a3fc9" },
     dark: { bg:"#0c0e1d", s1:"#151833", s2:"#1a1e3b", s3:"#232848", line:"#2a2f52", line2:"#3b4170", text:"#f0f2fc", text2:"#bac0dc", text3:"#969dbe",
-      primary:"#f0f2fc", onPrimary:"#0c0e1d", primaryTint:"#232848", you:"#6fa8ff", onYou:"#071331", youTint:"rgb(111 168 255 / 14%)", youInk:"#a9caff", youBand:"rgb(111 168 255 / 26%)",
+      primary:"#f0f2fc", onPrimary:"#0c0e1d", you:"#6fa8ff", onYou:"#071331", youTint:"rgb(111 168 255 / 14%)", youInk:"#a9caff", youBand:"rgb(111 168 255 / 26%)",
       ennam:"#a99cff", onEnnam:"#0c0e1d", ennamTint:"rgb(169 156 255 / 14%)", ennamInk:"#cec6ff", ennamBand:"rgb(169 156 255 / 24%)", miss:"#ff6b70", missTint:"rgb(255 107 112 / 14%)", missInk:"#ff9ea2",
       stage:"#080a19", stage2:"#191d4a", stageLine:"#2a3062", stageInk:"#f2f4ff", stageDim:"#9ca3cc", stageSaid:"#8fb4ff", stageMiss:"#ff7a80",
-      youGrad:"linear-gradient(135deg,#8cbcff,#6b7dff)", hl:"linear-gradient(90deg,#9cc2ff,#b3a8ff)",
-      dot:"#2b3158", wash:"#191d3a", logoA:"#6fa8ff", logoB:"#5a4fe0" } },
-
-  /* Kumkum: blush and plum-night on the kolam dots. Bright pink is your voice, deep wine is Ennam: shades of one pink. Missed is vermilion, not pink. */
-  kumkum: { name: "Kumkum", note: "kolam dots, shades of pink", sw: ["#d81b6a", "#8a1c4a", "#2a0b18"],
-    light: { bg:"#fff3f7", s1:"#ffffff", s2:"#fff8fa", s3:"#fce6ee", line:"#f6dbe5", line2:"#ecc2d2", text:"#2a0b18", text2:"#5c2d40", text3:"#77475a",
-      primary:"#2a0b18", onPrimary:"#ffffff", primaryTint:"#fce6ee", you:"#d81b6a", onYou:"#ffffff", youTint:"#ffe2ee", youInk:"#a3124f", youBand:"rgb(216 27 106 / 18%)",
-      ennam:"#8a1c4a", onEnnam:"#ffffff", ennamTint:"#f6e7ee", ennamInk:"#7a1541", ennamBand:"rgb(138 28 74 / 14%)", miss:"#e2531d", missTint:"#fdebe2", missInk:"#b03a0c",
-      stage:"#170a17", stage2:"#3d1239", stageLine:"#4c1d47", stageInk:"#fff0f6", stageDim:"#c9a0b8", stageSaid:"#ff9cc9", stageMiss:"#ff8a4c",
-      youGrad:"linear-gradient(135deg,#f472b6,#e0245e)", hl:"linear-gradient(90deg,#c2185b,#8a1c4a)",
-      dot:"#efc6d5", wash:"#fff4f8", logoA:"#ff7ab6", logoB:"#c8174f" },
-    dark: { bg:"#150b16", s1:"#1f1222", s2:"#25162a", s3:"#301d36", line:"#3a2440", line2:"#4f3257", text:"#fceef5", text2:"#e2c3d3", text3:"#bc98ac",
-      primary:"#fceef5", onPrimary:"#150b16", primaryTint:"#301d36", you:"#ff6fae", onYou:"#2a0016", youTint:"rgb(255 111 174 / 15%)", youInk:"#ffa3cb", youBand:"rgb(255 111 174 / 26%)",
-      ennam:"#e9a3c0", onEnnam:"#2a0016", ennamTint:"rgb(233 163 192 / 12%)", ennamInk:"#f5c9db", ennamBand:"rgb(233 163 192 / 22%)", miss:"#ff8a4c", missTint:"rgb(255 138 76 / 15%)", missInk:"#ffb38a",
-      stage:"#10060f", stage2:"#3d1239", stageLine:"#4c1d47", stageInk:"#fff0f6", stageDim:"#c9a0b8", stageSaid:"#ff9cc9", stageMiss:"#ff8a4c",
-      youGrad:"linear-gradient(135deg,#ff8cc2,#ff4f8b)", hl:"linear-gradient(90deg,#ffa3cb,#ff7ab0)",
-      dot:"#3d2442", wash:"#25162a", logoA:"#ff8cc2", logoB:"#d6246a" } },
+      youGrad:"linear-gradient(135deg,#8cbcff,#6b7dff)", hl:"linear-gradient(90deg,#9cc2ff,#b3a8ff)", dot:"#2b3158", wash:"#191d3a", logoA:"#6fa8ff", logoB:"#5a4fe0" } },
 };
-const VAR = { s1:"surface-1", s2:"surface-2", s3:"surface-3", line2:"line-2", text2:"text-2", text3:"text-3", onPrimary:"on-primary", primaryTint:"primary-tint",
+const VAR = { s1:"surface-1", s2:"surface-2", s3:"surface-3", line2:"line-2", text2:"text-2", text3:"text-3", onPrimary:"on-primary",
   onYou:"on-you", youTint:"you-tint", youInk:"you-ink", youBand:"you-band", onEnnam:"on-ennam", ennamTint:"ennam-tint", ennamInk:"ennam-ink", ennamBand:"ennam-band",
-  missTint:"miss-tint", missInk:"miss-ink", stage2:"stage-2", stageLine:"stage-line", stageInk:"stage-ink", stageDim:"stage-dim", stageSaid:"stage-said", stageMiss:"stage-miss",
-  youGrad:"you-grad", display:"font-display" };
+  missTint:"miss-tint", missInk:"miss-ink", stage2:"stage-2", stageLine:"stage-line", stageInk:"stage-ink", stageDim:"stage-dim", stageSaid:"stage-said", stageMiss:"stage-miss", youGrad:"you-grad" };
 
 /* ============ Icons ============ */
 const P = {
   mic: '<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M19 10v1a7 7 0 0 1-14 0v-1M12 18v4"/>',
   play: '<path d="M7 4.5v15l12.5-7.5z"/>', pause: '<rect x="6" y="4" width="4" height="16" rx="1.2"/><rect x="14" y="4" width="4" height="16" rx="1.2"/>',
-  stop: '<rect x="6" y="6" width="12" height="12" rx="2"/>', back: '<path d="M15 18l-6-6 6-6"/>', next: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  stop: '<rect x="6" y="6" width="12" height="12" rx="2"/>', back: '<path d="M15 18l-6-6 6-6"/>', next: '<path d="M5 12h14M13 6l6 6-6 6"/>', chev: '<path d="m9 18 6-6-6-6"/>',
   more: '<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>',
   link: '<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>',
-  plus: '<path d="M12 5v14M5 12h14"/>', moon: '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>', minus: '<path d="M5 12h14"/>', moon: '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
   monitor: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
   check: '<path d="M20 6 9 17l-5-5"/>', info: '<circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/>',
@@ -452,28 +513,30 @@ const P = {
   restart: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>', speaker: '<path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/>',
   keyboard: '<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/>',
   home: '<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>', book: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/>',
-  x: '<path d="M18 6 6 18M6 6l12 12"/>', file: '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/>',
+  x: '<path d="M18 6 6 18M6 6l12 12"/>', upload: '<path d="M12 16V4M6 10l6-6 6 6M4 20h16"/>', wand: '<path d="m15 4 5 5M3 21l11-11"/><path d="M19 13l.7-1.3L21 11l-1.3-.7L19 9l-.7 1.3L17 11l1.3.7z"/>',
+  slides: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M12 16v4M8 20h8"/>', copy: '<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>',
+  target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
 };
 const FILLED = new Set(["play", "pause", "stop"]);
 const ic = (n, cls = "") => `<svg class="ic ${FILLED.has(n) ? "fill" : ""} ${cls}" viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;
 
-/* ============ Logos: each is an app icon (gradient tile) that also works small and in one colour ============ */
+/* ============ Logos: app icons. Unwind is the pick. ============ */
 const TA = 'style="font-family:var(--font-sans)"';
 let gid = 0;
 const tile = (id) => `<defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--logoA)"/><stop offset="1" style="stop-color:var(--logoB)"/></linearGradient></defs>`;
 const LOGOS = {
-  voice: { name: "Thought to voice", short: "Dots become a voice",
-    story: "A speech bubble. Inside, two dots (a thought, like the “…” you see when someone is thinking) rise into sound bars (your voice). The whole product in one glyph: you think it, Ennam helps you say it. While Ennam listens, the bars move.",
+  unwind: { name: "Unwind", short: "The pick",
+    story: "One white line, drawn without lifting the pen, like a kolam. It starts as a spiral (a thought turning in your head) and unwinds into a sound wave (the talk you give). Its first loop also echoes எ, the Tamil letter you started with. While Ennam listens, the line draws itself.",
+    svg: () => { const id = "lg" + ++gid; return `<svg class="logo" viewBox="0 0 48 48" aria-hidden="true">${tile(id)}<rect width="48" height="48" rx="13" fill="url(#${id})"/>
+      <path class="draw" pathLength="100" d="M16 24a2.5 2.5 0 0 1 5 0a5 5 0 0 1-10 0a7.5 7.5 0 0 1 15 0q2.5-6.5 5 0t5 0t5 0" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`; } },
+  voice: { name: "Thought to voice", short: "To compare",
+    story: "A speech bubble where two “thinking” dots rise into sound bars.",
     svg: () => { const id = "lg" + ++gid; return `<svg class="logo" viewBox="0 0 48 48" aria-hidden="true">${tile(id)}<rect width="48" height="48" rx="13" fill="url(#${id})"/>
       <rect x="8" y="10" width="32" height="23" rx="11.5" fill="#fff"/><path d="M13.5 29 11 39.5 22.5 32z" fill="#fff"/>
       <circle cx="16.4" cy="21.5" r="2.3" style="fill:var(--logoB)"/><circle cx="22.4" cy="21.5" r="2.3" style="fill:var(--logoB)"/>
       <rect class="bar" x="27" y="17.2" width="3.4" height="8.6" rx="1.7" style="fill:var(--logoB)"/><rect class="bar" x="32.2" y="14.2" width="3.4" height="14.6" rx="1.7" style="fill:var(--logoB)"/></svg>`; } },
-  unwind: { name: "Unwind", short: "A thought unwinds into a voice",
-    story: "One white line, drawn without lifting the pen, like a kolam. It starts as a spiral (a thought turning in your head) and unwinds into a sound wave (the talk you give). Reads as a brand mark, not a letter. While Ennam listens, the line draws itself.",
-    svg: () => { const id = "lg" + ++gid; return `<svg class="logo" viewBox="0 0 48 48" aria-hidden="true">${tile(id)}<rect width="48" height="48" rx="13" fill="url(#${id})"/>
-      <path class="draw" pathLength="100" d="M16 24a2.5 2.5 0 0 1 5 0a5 5 0 0 1-10 0a7.5 7.5 0 0 1 15 0q2.5-6.5 5 0t5 0t5 0" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`; } },
-  speak: { name: "Speaking எ", short: "Your Tamil letter, speaking",
-    story: "Keeps the letter you started with, எ, the first letter of எண்ணம், but the whole icon is a speech bubble and the letter is speaking (two sound arcs). A Tamil word that speaks: the brand promise. While Ennam listens, the arcs pulse.",
+  speak: { name: "Speaking எ", short: "To compare",
+    story: "Your Tamil letter, speaking, inside a bubble-shaped icon.",
     svg: () => { const id = "lg" + ++gid; return `<svg class="logo" viewBox="0 0 48 48" aria-hidden="true">${tile(id)}<path d="M13 0h22a13 13 0 0 1 13 13v17a13 13 0 0 1-13 13H17l-11 5 2.6-7.4A13 13 0 0 1 0 30V13A13 13 0 0 1 13 0z" fill="url(#${id})"/>
       <text x="19.5" y="30.5" text-anchor="middle" font-size="25" font-weight="700" fill="#fff" ${TA}>எ</text>
       <path class="arc" d="M32.5 15.5a8.5 8.5 0 0 1 0 11" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path class="arc" d="M37 12a13.5 13.5 0 0 1 0 18" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".65"/></svg>`; } },
@@ -481,7 +544,7 @@ const LOGOS = {
 
 /* ============ The demo talk (Kavya's project review) ============ */
 const TALK = {
-  title: "QR attendance app · final review", who: "Kavya · Final-year B.E. CSE, Thanjavur", meta: "Project review · Professors · Technical · 1.5 min",
+  title: "QR attendance app · final review",
   terms: ["QR code", "Node.js", "MongoDB", "60 students", "under one minute"],
   parts: [
     { role: "Hook", name: "Opening", secs: 17, cue: "Look at the panel, not the slide.", text: "How many students / in a class of *sixty* / answer roll call / for a friend / who is not even there? //" },
@@ -494,12 +557,38 @@ const TALK = {
 const BRIEF = "Final year project review-ku 90 seconds pesanum. QR code attendance app pannirukom, Node.js and MongoDB use pannom. Proxy attendance problem solve pannum. 60 students-oda test pannom, roll call one minute-kulla mudinjiduchu.";
 const SKIP = { part: 1, line: 1 }; // the line the simulated run skips: "It wastes five minutes"
 
+/* The material: what Ennam reads, and what opens beside the talk on Flow. */
+const FILES = {
+  deck: { name: "qr-attendance-review.pptx", kind: "pptx", meta: "7 slides", role: "Slides, paired with your 5 parts" },
+  pdf: { name: "test-results.pdf", kind: "pdf", meta: "2 pages", role: "Read by Ennam; opens beside the talk" },
+  notes: { name: "project-notes.docx", kind: "docx", meta: "1 page", role: "Read by Ennam; opens beside the talk" },
+};
+const SLIDES = [
+  '<div class="sb"><span class="kicker">Final-year project review</span><h4>QR Attendance</h4><p>Kavya · B.E. CSE · Thanjavur</p></div>',
+  '<div class="sb"><span class="kicker">Every class</span><h4>Roll call, every period</h4><ul><li>A class of 60</li><li>Names called one by one</li><li>Friends answer for absent students</li></ul></div>',
+  '<div class="sb"><span class="kicker">The problem</span><h4>Proxy attendance</h4><ul><li>Five minutes lost in every class</li><li>The register is still wrong</li></ul></div>',
+  '<div class="sb"><span class="kicker">What we built</span><h4>How it works</h4><div class="flowbox"><span>Teacher shows a QR code</span>→<span>Students scan it</span>→<span>Marked on its own</span></div></div>',
+  '<div class="sb"><span class="kicker">What we built</span><h4>Built with</h4><ul><li><b>Node.js</b> server</li><li><b>MongoDB</b> stores every scan</li></ul></div>',
+  '<div class="sb"><span class="kicker">Test result</span><h4>Tested in one class</h4><div class="stats"><p><b>60</b>students</p><p><b>&lt;1 min</b>roll call</p><p><b>0</b>proxy entries</p></div></div>',
+  '<div class="sb" style="align-items:center;text-align:center"><span class="kicker">Thank you</span><h4>Five minutes back in every class</h4><p>Questions?</p></div>',
+];
+const SLIDE_PART = [0, 0, 1, 2, 2, 3, 4];
+const PART_SLIDE = [0, 2, 3, 5, 6];
+const DOCS = {
+  pdf: [`<h5>Pilot test: one class of 60</h5><p>We ran the app for one week in a second-year class of 60 students, alongside the usual roll call.</p>
+    <table><tr><th>Method</th><th>Time per class</th><th>Proxy entries</th></tr><tr><td>Roll call</td><td>about 5 minutes</td><td>not known</td></tr><tr class="hl-row"><td>QR app</td><td>under one minute</td><td>0</td></tr></table>
+    <p>Every scan was stored in MongoDB with the student's college ID and the time.</p>`,
+    `<h5>Notes</h5><p>The code changes for every class, so a photo of yesterday's code does not work today.</p><p>Students without a phone were marked by the teacher by hand.</p>`],
+  notes: [`<h5>Project notes</h5><p>Team: Kavya and two classmates.</p><p>Stack: Node.js, Express, MongoDB. The teacher's page shows a new QR code for each class.</p><p>Next: a check for shared phones.</p>`],
+};
+
 function parseLines(text) {
   const out = [];
   const groups = text.split("//").map((g) => g.trim()).filter(Boolean);
   groups.forEach((g, gi) => {
     const lines = g.split(" / ").map((l) => l.trim()).filter(Boolean);
-    lines.forEach((l, li) => out.push({ words: parseWords(l), brk: li === 0 && gi > 0, pause: li === lines.length - 1 && text.trim().endsWith("//") || (li === lines.length - 1 && gi < groups.length - 1) }));
+    const endsWithPause = gi < groups.length - 1 || text.trim().endsWith("//");
+    lines.forEach((l, li) => out.push({ words: parseWords(l), brk: li === 0 && gi > 0, pause: li === lines.length - 1 && endsWithPause }));
   });
   return out;
 }
@@ -516,118 +605,115 @@ function parseWords(line) {
 }
 TALK.parts.forEach((p) => { p.lines = parseLines(p.text); p.plain = p.lines.map((l) => l.words.map((w) => w.t).join(" ")).join(" "); });
 const FLAT = [];
-TALK.parts.forEach((p, pi) => p.lines.forEach((l, li) => l.words.forEach((w) => FLAT.push({ pi, li, skip: pi === SKIP.part && li === SKIP.line }))));
+TALK.parts.forEach((p, pi) => p.lines.forEach((l, li) => l.words.forEach(() => FLAT.push({ pi, li, skip: pi === SKIP.part && li === SKIP.line }))));
 
 /* ============ State (kept in the address so a view can be shared) ============ */
-const SCREENS = [["brand", "Brand (logos)"], ["home", "Home"], ["prepare", "Prepare"], ["draft", "Draft"], ["flow", "Flow"], ["rehearse", "Rehearse"], ["report", "Report"]];
-const STEPS = SCREENS.slice(2);
+const SCREENS = [["brand", "Brand (logos)"], ["home", "Home"], ["prepare", "Prepare"], ["files", "Files"], ["draft", "Draft"], ["flow", "Flow"], ["rehearse", "Rehearse"], ["report", "Report"]];
+const STEPS = [["prepare", "Prepare"], ["draft", "Draft"], ["flow", "Flow"], ["rehearse", "Rehearse"], ["report", "Report"]];
 const q = new URLSearchParams(location.search);
 const pick = (k, list, d) => (list.includes(q.get(k)) ? q.get(k) : d);
 const S = {
-  screen: pick("screen", SCREENS.map((s) => s[0]), "home"), palette: pick("theme", Object.keys(PALETTES), "neelam"), mode: pick("mode", ["light", "dark"], "light"),
-  logo: pick("logo", Object.keys(LOGOS), "voice"), ux: pick("ux", ["dock", "classic"], "dock"), device: pick("device", ["desktop", "phone"], "desktop"),
-  rec: false, understood: true, fixed: true, typing: false, sheet: null, playing: false, idx: 0, count: 0, flagOk: false,
+  screen: pick("screen", SCREENS.map((s) => s[0]), "home"), palette: pick("theme", Object.keys(PALETTES), "kumkum"), mode: pick("mode", ["light", "dark"], "light"),
+  logo: pick("logo", Object.keys(LOGOS), "unwind"), device: pick("device", ["desktop", "phone"], "desktop"),
+  files: ["deck"], view: "deck", slide: 0, zoom: 100, showDoc: true, keyWords: false,
+  rec: false, fixed: true, typing: false, fixPart: null, sheet: null, playing: false, idx: 0, flagOk: false,
+  open: new Set([1, 2]), play: null, toast: null,
 };
 const app = document.getElementById("app");
-let timer = null;
+let timer = null, playRaf = null, toastT = null;
 
 function saveUrl() {
-  const p = new URLSearchParams({ screen: S.screen, theme: S.palette, mode: S.mode, logo: S.logo, ux: S.ux, device: S.device });
+  const p = new URLSearchParams({ screen: S.screen, theme: S.palette, mode: S.mode, logo: S.logo, device: S.device });
   history.replaceState(null, "", "?" + p.toString());
 }
 function applyTheme() {
   const t = PALETTES[S.palette][S.mode];
-  for (const [k, v] of Object.entries(t)) if (k !== "hl") app.style.setProperty("--" + (VAR[k] || k), v);
-  app.style.setProperty("--hl", t.hl);
-  if (!t.display) app.style.removeProperty("--font-display");
-  app.style.setProperty("--shadow-1", S.mode === "dark" ? "0 1px 2px rgb(0 0 0 / 40%)" : "0 1px 2px rgb(20 20 40 / 6%)");
-  app.style.setProperty("--shadow-2", S.mode === "dark" ? "0 1px 2px rgb(0 0 0 / 35%), 0 16px 36px -18px rgb(0 0 0 / 70%)" : "0 1px 2px rgb(20 20 40 / 4%), 0 12px 32px -16px rgb(20 20 40 / 20%)");
-  app.style.setProperty("--shadow-3", S.mode === "dark" ? "0 30px 70px -24px rgb(0 0 0 / 80%)" : "0 28px 64px -24px rgb(20 20 40 / 38%)");
+  for (const [k, v] of Object.entries(t)) app.style.setProperty("--" + (VAR[k] || k), v);
+  const dark = S.mode === "dark";
+  app.style.setProperty("--shadow-1", dark ? "0 1px 2px rgb(0 0 0 / 40%)" : "0 1px 2px rgb(40 10 25 / 6%)");
+  app.style.setProperty("--shadow-2", dark ? "0 1px 2px rgb(0 0 0 / 35%), 0 16px 36px -18px rgb(0 0 0 / 70%)" : "0 1px 2px rgb(40 10 25 / 4%), 0 12px 32px -16px rgb(40 10 25 / 18%)");
+  app.style.setProperty("--shadow-3", dark ? "0 30px 70px -24px rgb(0 0 0 / 80%)" : "0 24px 56px -22px rgb(40 10 25 / 34%)");
   app.style.colorScheme = S.mode;
 }
-
-/* ============ Pieces ============ */
-const stepIndex = () => STEPS.findIndex((s) => s[0] === S.screen);
-const brand = (full = true) => `<button class="brand" data-act="go:home" aria-label="Ennam (எண்ணம்), all talks">${LOGOS[S.logo].svg()}${full ? '<span class="wordmark">ennam</span>' : ""}</button>`;
-
-function header() {
-  const inTalk = S.screen !== "home" && S.screen !== "brand";
-  if (S.ux === "classic") {
-    return `<header class="hdr">${brand()}${inTalk ? `<div class="crumb only-d"><span>/</span><b>${TALK.title}</b></div>` : ""}<span class="sp"></span>
-      ${inTalk ? '<span class="pill"><i></i>Sample<span class="only-d">&nbsp;· read only</span></span>' : ""}
-      <button class="icon-btn only-d" aria-label="Use on another device" title="Use on another device">${ic("link")}</button>
-      <button class="icon-btn only-d" aria-label="New talk" title="New talk" data-act="go:prepare">${ic("plus")}</button>
-      <button class="icon-btn only-d" aria-label="Change theme" title="Theme" data-act="toggle-mode">${ic(S.mode === "dark" ? "moon" : "sun")}</button>
-      <button class="icon-btn" style="display:none" data-m aria-label="Menu" data-act="sheet:menu">${ic("more")}</button></header>`;
-  }
-  const done = stepIndex();
-  const seg = inTalk ? `<nav class="seg" aria-label="Steps">${STEPS.map(([id, n], i) => `<button data-act="go:${id}" class="${i < done ? "done" : ""}" ${i === done ? 'aria-current="step"' : ""}><span class="n">${i < done ? "✓" : i + 1}</span>${n}</button>`).join("")}</nav>` : "";
-  return `<header class="hdr">${brand()}${inTalk ? `<div class="crumb"><span class="only-d">/</span><b>${TALK.title}</b></div>` : ""}<span class="sp"></span>${seg}<span class="sp only-d"></span>
-    <button class="icon-btn" aria-label="More: theme, devices, marks" title="Theme, devices, marks" data-act="sheet:menu">${ic("more")}</button></header>`;
+function toast(text) {
+  S.toast = text; clearTimeout(toastT);
+  toastT = setTimeout(() => { S.toast = null; app.querySelector(".toast")?.remove(); }, 2200);
+  render();
 }
-function ministeps() {
-  if (S.ux !== "dock" || S.screen === "home" || S.screen === "brand") return "<div></div>";
-  const done = stepIndex();
-  return `<nav class="ministeps" aria-label="Steps">${STEPS.map(([id, n], i) => `<button data-act="go:${id}" class="${i < done ? "done" : ""}" ${i === done ? 'aria-current="step"' : ""}>${n}</button>`).join("")}</nav>`;
-}
-function talkhead() {
-  if (S.ux === "dock") return "";
+
+/* ============ Header: logo, talk, the curved steps thread, More ============ */
+const stepIndex = () => (S.screen === "files" ? 0 : STEPS.findIndex((s) => s[0] === S.screen));
+const inTalk = () => !["home", "brand"].includes(S.screen);
+const brandBtn = () => `<button class="brand" data-act="go:home" aria-label="Ennam (எண்ணம்), all talks">${LOGOS[S.logo].svg()}<span class="wordmark">ennam</span></button>`;
+function stepsThread() {
   const cur = stepIndex();
-  const svg = `<svg viewBox="0 0 80 24" preserveAspectRatio="none" aria-hidden="true">${[0, 1, 2, 3].map((i) => {
+  const svg = `<svg viewBox="0 0 80 26" preserveAspectRatio="none" aria-hidden="true">${[0, 1, 2, 3].map((i) => {
     const a = i * 20, b = a + 20, up = i % 2 === 0;
-    return `<path d="M${a} 12 C ${a + 6} ${up ? 1 : 23}, ${b - 6} ${up ? 1 : 23}, ${b} 12" fill="none" stroke="${i < cur ? "var(--you)" : "var(--line-2)"}" stroke-width="1.6" vector-effect="non-scaling-stroke"/>`;
+    return `<path d="M${a} 13 C ${a + 6} ${up ? 2 : 24}, ${b - 6} ${up ? 2 : 24}, ${b} 13" fill="none" stroke="${i < cur ? "var(--you)" : "var(--line-2)"}" stroke-width="2" vector-effect="non-scaling-stroke"/>`;
   }).join("")}</svg>`;
-  return `<div class="talkhead"><div class="who">Talks / ${TALK.who}</div><h1>${TALK.title}</h1><div class="meta">${TALK.meta}</div>
-    <nav class="thread" aria-label="Steps">${svg}${STEPS.map(([id, n], i) => `<button data-act="go:${id}" class="${i < cur ? "done" : ""}" ${i === cur ? 'aria-current="step"' : ""}><span class="dot"></span>${n}</button>`).join("")}</nav></div>`;
+  return `<nav class="steps" aria-label="Steps">${svg}${STEPS.map(([id, n], i) => `<button data-act="go:${id}" class="${i < cur ? "done" : ""}" ${i === cur ? 'aria-current="step"' : ""}><i></i>${n}</button>`).join("")}</nav>`;
 }
+function header() {
+  return `<header class="hdr">${brandBtn()}${inTalk() ? `<div class="crumb">${TALK.title}</div>` : ""}<span class="sp"></span>${inTalk() ? stepsThread() : ""}<span class="sp"></span>
+    <button class="icon-btn" aria-label="More: theme, files, devices, marks" title="More" data-act="sheet:menu">${ic("more")}</button></header>`;
+}
+const ministeps = () => (inTalk() ? `<div class="ministeps">${stepsThread()}</div>` : "<div></div>");
 const waveBars = (n = 28) => `<div class="wave" aria-hidden="true">${"<i></i>".repeat(n)}</div>`;
+const fileIc = (kind) => `<span class="file-ic ${kind}">${kind.toUpperCase()}</span>`;
 
 /* ============ Screens ============ */
 function brandBoard() {
   const lockup = (k, cls) => `<div class="lock ${cls}">${LOGOS[k].svg()}<span class="wordmark">ennam</span></div>`;
-  return `<div class="wrap"><div class="spread" style="margin-bottom:18px"><div><h1 class="display" style="font-size:36px;margin:0 0 4px!important">Three marks to choose from</h1>
-    <p class="muted">Each shown as an app icon, in the header, on a phone’s home screen and at favicon size. Turn the mic on (Prepare) to see each one listen.</p></div></div>
+  return `<div class="wrap"><h1 class="display" style="font-size:36px;margin:0 0 4px!important">The mark</h1>
+    <p class="muted" style="margin-bottom:18px">Unwind is the pick; the other two stay here to compare. Turn the mic on (Prepare) to see the logo listen.</p>
     <div class="brand-board">${Object.entries(LOGOS).map(([k, l]) => `<section class="card mark-card"><div class="mark-big">${l.svg()}</div>
-      <div><span class="tag ${S.logo === k ? "you" : ""}">${S.logo === k ? "In use now" : l.short}</span><h3 style="margin-top:8px">${l.name}</h3><p class="story">${l.story}</p>
+      <div><span class="tag ${k === "unwind" ? "you" : ""}">${l.short}</span><h3>${l.name}</h3><p class="story">${l.story}</p>
       <div class="lockups">${lockup(k, "light")}${lockup(k, "dark")}<div class="homescreen" aria-hidden="true"><span><i></i>Maps</span><span>${l.svg()}Ennam</span><span><i></i>Notes</span></div>
       <div class="sizes" title="16, 24 and 32 px">${l.svg()}${l.svg()}${l.svg()}</div></div>
-      ${S.logo === k ? "" : `<button class="btn sm pickme" data-act="logo:${k}">Use this one</button>`}</div></section>`).join("")}</div></div>`;
-}
-function home() {
-  const cards = `<div class="spread" style="margin-bottom:14px"><h2 style="font-size:22px">Your talks</h2><span class="muted" style="font-size:14px">Samples to start with</span></div>
-    <div class="talks">${[["QR attendance app · final review", "Sample · 1.5 min", 4, "Last run 83"], ["Tell me about yourself", "Sample · 1 min", 2, "Not rehearsed yet"], ["Thattu: canteen food waste", "Yesterday · 3 min", 1, "Drafted"]].map(([t, m, p, s]) =>
-      `<button class="talk-card" data-act="go:${p >= 4 ? "report" : p >= 2 ? "flow" : "draft"}"><h3>${t}</h3><span class="muted" style="font-size:14px">${m}</span><span class="prog" aria-label="${p} of 5 steps">${[0, 1, 2, 3, 4].map((i) => `<i class="${i < p ? "on" : ""}"></i>`).join("")}</span><span style="font-size:14px;font-weight:600">${s}</span></button>`).join("")}</div>`;
-  if (S.ux === "dock") {
-    return `<div class="wrap"><section class="orb-hero"><p class="eyebrow"><span lang="ta">எண்ணம்</span> · ennam means “thought”</p>
-      <h1 class="display">Think it in Tamil.<br><span class="hl">Say it in English.</span></h1>
-      <p class="lede">Tell Ennam about your talk in Tamil, Tanglish or English. Get a talk that fits your audience, then rehearse while Ennam listens, word by word.</p>
-      <button class="orb" data-act="start-talk" aria-label="Tap and tell Ennam about your next talk">${ic("mic")}</button>
-      <div class="orb-cap">Tap and tell Ennam about your talk</div><div class="orb-sub">or hold <kbd>Space</kbd> · Tamil, Tanglish or English</div>
-      <div class="orb-alt"><button class="chip" data-act="type-talk">${ic("keyboard")} Type it instead</button><button class="chip" data-act="go:flow">${ic("play")} Open the demo talk</button><button class="chip">${ic("book")} Quick tour</button></div></section>${cards}</div>`;
-  }
-  return `<div class="wrap"><section class="hero"><p class="eyebrow"><span lang="ta">எண்ணம்</span> · ennam means “thought”</p>
-    <h1 class="display">Think it in Tamil.<br><span class="hl">Say it in English.</span></h1>
-    <p class="lede">Tell Ennam what you need in Tamil, Tanglish or English. Get a talk that fits your audience, then rehearse while Ennam listens, word by word.</p></section>
-    <section class="start-grid"><button class="start-voice" data-act="start-talk"><span class="m">${ic("mic")}</span><span><strong>Tap and tell Ennam about your next talk</strong><small>Tamil, Tanglish or English. You can type it too.</small></span></button>
-    <div class="tiles"><button class="tile" data-act="go:flow"><span class="ti">${ic("play")}</span><span><strong>Open the demo talk</strong><small>Kavya’s project review, ready to rehearse.</small></span></button>
-    <button class="tile"><span class="ti">${ic("book")}</span><span><strong>Take a quick tour</strong><small>Five steps. No microphone or key needed.</small></span></button></div></section>${cards}</div>`;
+      ${S.logo === k ? "" : `<button class="btn sm" style="margin-top:12px" data-act="logo:${k}">Use in the header</button>`}</div></section>`).join("")}</div></div>`;
 }
 
+function home() {
+  const cards = `<div class="spread" style="margin-bottom:14px"><h2 style="font-size:22px">Your talks</h2><span class="muted" style="font-size:14px">Samples to start with</span></div>
+    <div class="talks">${[["QR attendance app · final review", "Sample · 1.5 min", 4, "Last run 83", "report"], ["Tell me about yourself", "Sample · 1 min", 2, "Not rehearsed yet", "flow"], ["Thattu: canteen food waste", "Yesterday · 3 min", 1, "Drafted", "draft"]].map(([t, m, p, s, to]) =>
+      `<button class="talk-card" data-act="go:${to}"><h3>${t}</h3><span class="muted" style="font-size:14px">${m}</span><span class="prog" aria-label="${p} of 5 steps">${[0, 1, 2, 3, 4].map((i) => `<i class="${i < p ? "on" : ""}"></i>`).join("")}</span><span style="font-size:14px;font-weight:600">${s}</span></button>`).join("")}</div>`;
+  return `<div class="wrap"><section class="orb-hero"><p class="eyebrow"><span lang="ta">எண்ணம்</span> · ennam means “thought”</p>
+    <h1 class="display">Think it in Tamil.<br><span class="hl">Say it in English.</span></h1>
+    <p class="lede">Tell Ennam about your talk in Tamil, Tanglish or English. Get a talk that fits your audience, then rehearse while Ennam listens, word by word.</p>
+    <button class="orb" data-act="start-talk" aria-label="Tap and tell Ennam about your next talk">${ic("mic")}</button>
+    <div class="orb-cap">Tap and tell Ennam about your talk</div><div class="orb-sub">or hold <kbd>Space</kbd> · Tamil, Tanglish or English</div>
+    <div class="orb-alt"><button class="chip" data-act="type-talk">${ic("keyboard", "sm")} Type it instead</button><button class="chip" data-act="go:flow">${ic("play", "sm")} Open the demo talk</button><button class="chip">${ic("book", "sm")} Quick tour</button></div></section>${cards}</div>`;
+}
+
+function materialList(withRemove) {
+  return `<div class="files-list">${S.files.map((id) => { const f = FILES[id]; return `<div class="file-row">${fileIc(f.kind)}<div><b>${f.name}</b><small>${f.meta} · ${f.role}</small></div>
+    ${withRemove ? `<button class="icon-btn" data-act="rm-file:${id}" aria-label="Remove ${f.name}">${ic("x")}</button>` : ""}</div>`; }).join("")}</div>`;
+}
 function prepare() {
   const brief = S.rec ? `<span>${BRIEF.split(" ").slice(0, 14).join(" ")}</span> <span class="muted">…</span>` : BRIEF;
-  return `<div class="wrap">${talkhead()}<div class="two">
+  return `<div class="wrap"><div class="two">
     <section class="card"><div class="who-h"><span class="av you">You</span><div><b>Your brief</b><div class="muted" style="font-size:14px">Say it in any language. Ennam keeps your facts.</div></div></div>
       <div class="brief ${S.rec ? "rec" : ""}" aria-live="polite">${brief}</div>
-      <div class="row" style="margin-top:12px">${S.rec ? waveBars(22) + '<span style="font-weight:650">Listening…</span>' : `<span class="muted" style="font-size:14px">${ic("info")} Tanglish · 0:38 · your voice isn’t kept</span>`}</div>
-      ${S.ux === "classic" ? `<div class="row" style="margin-top:14px"><button class="btn voice" data-act="mic">${ic(S.rec ? "stop" : "mic")} ${S.rec ? "Stop" : "Speak again"}</button><button class="btn">${ic("keyboard")} Type</button><button class="btn">${ic("file")} Add slides or notes</button></div>` : `<div class="row" style="margin-top:14px"><button class="chip">${ic("file")} Add slides or notes</button></div>`}
+      <div class="row" style="margin-top:12px">${S.rec ? waveBars(22) + '<span style="font-weight:650">Listening…</span>' : `<span class="muted" style="font-size:14px">Tanglish · 0:38 · your voice isn’t kept</span>`}</div>
+      <div class="field"><span class="label">Material · ${S.files.length}</span>${S.files.length ? materialList(false) : '<p class="muted" style="font-size:14px">Nothing yet. Slides open beside your talk on Flow; notes and PDFs help Ennam write it.</p>'}
+      <div><button class="btn sm" data-act="go:files">${ic("upload", "sm")} ${S.files.length ? "Add or change files" : "Add slides or notes"}</button></div></div>
     </section>
-    <section class="card"><div class="who-h"><span class="av en">${LOGOS[S.logo].svg().replace('class="logo"', 'class="logo" style="width:22px;height:22px"')}</span><div><b>What Ennam understood</b></div></div>
-      <div class="says"><p>You want a 90-second project review for your professors: the proxy problem, your QR app, and the 60-student test.</p></div>
+    <section class="card"><div class="who-h"><span class="av en">${LOGOS[S.logo].svg()}</span><div><b>What Ennam understood</b></div></div>
+      <div class="says"><p>You want a 90-second project review for your professors: the proxy problem, your QR app, and the 60-student test.${S.files.includes("pdf") ? " From test-results.pdf: roll call took about 5 minutes before." : ""}</p></div>
       <div class="field"><span class="label">Talk type</span><div class="row"><span class="chip on">Project review</span><span class="chip">Viva</span><span class="chip">Interview</span><span class="chip">Team update</span></div></div>
       <div class="field"><span class="label">Audience · style · length</span><div class="row"><span class="chip on">Professors</span><span class="chip on">Technical</span><span class="chip on">1.5 min</span></div></div>
-      <div class="field"><span class="label">Must-say terms</span><div class="row">${TALK.terms.map((t) => `<span class="chip">${t}</span>`).join("")}<span class="chip add">${ic("plus")} Add</span></div></div>
-      ${S.ux === "classic" ? `<div style="margin-top:18px"><button class="btn primary" data-act="go:draft">Draft my talk ${ic("next")}</button></div>` : ""}
+      <div class="field"><span class="label">Must-say terms</span><div class="row">${TALK.terms.map((t) => `<span class="chip">${t}</span>`).join("")}<span class="chip add">${ic("plus", "sm")} Add</span></div></div>
     </section></div></div>`;
+}
+
+function files() {
+  const missing = Object.keys(FILES).filter((id) => !S.files.includes(id));
+  return `<div class="wrap" style="max-width:860px"><button class="btn sm ghost" data-act="go:prepare" style="margin-left:-8px">${ic("back", "sm")} Back to Prepare</button>
+    <h2 style="font-size:26px;margin:8px 0 4px">Your material</h2><p class="muted" style="margin-bottom:18px">Slides are what you show: each slide is paired with a part and opens beside your talk on Flow. Notes and PDFs are what Ennam reads to write the talk.</p>
+    <div class="drop"><span class="big">${ic("upload")}</span><b>Drop slides, PDFs or notes here</b><span class="muted" style="font-size:14px">PPTX, PDF, DOCX or TXT, up to 20 MB each</span><button class="btn sm">Choose files</button></div>
+    ${missing.length ? `<div class="row" style="margin-top:14px"><span class="muted" style="font-size:14px">Try adding:</span>${missing.map((id) => `<button class="chip" data-act="add-file:${id}">${ic("plus", "sm")} ${FILES[id].name}</button>`).join("")}</div>` : ""}
+    <div class="field" style="margin-top:22px"><span class="label">Added · ${S.files.length}</span>${S.files.length ? materialList(true) : '<p class="muted">No files yet.</p>'}</div>
+    <div class="row" style="margin-top:20px;justify-content:flex-end"><button class="btn primary" data-act="go:prepare">${ic("check", "sm")} Done</button></div></div>`;
 }
 
 function draftText(p, i) {
@@ -638,53 +724,120 @@ function draftText(p, i) {
 }
 function draft() {
   const parts = TALK.parts.map((p, i) => `<div class="part"><span class="knot ${i === 0 && S.fixed ? "ch" : ""}"></span>
-    <div class="part-h"><span class="num">0${i + 1}</span><span class="tag ${i === 0 ? "you" : i === 4 ? "ennam" : ""}">${p.role}</span><b>${p.name}</b><span class="muted" style="font-size:13px">~${p.secs}s</span>${i === 0 && S.fixed ? '<span class="tag ennam">Changed</span>' : ""}</div>
+    <div class="part-h"><span class="num">0${i + 1}</span><span class="tag ${i === 0 ? "you" : i === 4 ? "ennam" : ""}">${p.role}</span><b>${p.name}</b><span class="muted" style="font-size:13px">~${p.secs}s</span>${i === 0 && S.fixed ? '<span class="tag ennam">Changed</span>' : ""}
+      <span class="ptools"><button class="btn ghost" data-act="hear" aria-label="Hear part ${i + 1}">${ic("speaker", "sm")}<span>Hear</span></button><button class="btn ghost" data-act="fix:${i}" aria-label="Fix part ${i + 1}">${ic("wand", "sm")}<span>Fix</span></button></span></div>
     <p class="ptext">${draftText(p, i)}</p>
-    ${i === 2 && !S.flagOk ? `<div class="flag"><b>${ic("eye")} Check before presenting</b><span>Can a photo of the QR code be shared? A professor may ask. Ennam didn’t find this in your brief.</span><div class="row"><button class="btn sm ennam" data-act="flag-ok">Looks good</button><button class="btn sm" data-act="type">Fix it</button></div></div>` : ""}</div>`).join("");
+    ${i === 2 && !S.flagOk ? `<div class="flag"><b>${ic("eye", "sm")} Check before presenting</b><span>Can a photo of the QR code be shared? A professor may ask. Ennam didn’t find this in your brief.</span><div class="row"><button class="btn sm ennam" data-act="flag-ok">Looks good</button><button class="btn sm" data-act="fix:2">Fix it</button></div></div>` : ""}</div>`).join("");
   const notice = S.fixed ? `<div class="notice" role="status"><span class="ok">${ic("check")}</span><div><b>Rewrote part 1.</b> You said <q>Opening-la good morning venaam, question kelunga.</q> The other 4 parts are the same, word for word.</div><button class="btn sm ghost" data-act="undo">Undo</button></div>` : "";
   const panel = `<aside class="panel"><div class="card"><div class="spread"><span class="label">Length</span><span class="tag ennam">Fits</span></div><div style="margin-top:6px"><b style="font-size:30px">1:21</b> <span class="muted">of 1:30</span></div><div class="meter"><b></b><i></i></div></div>
     <div class="card"><div class="spread"><span class="label">Must-say</span><span class="muted">5/5</span></div><ul class="ticks">${TALK.terms.map((t) => `<li>${ic("check")}${t}</li>`).join("")}</ul></div>
-    ${S.ux === "classic" ? `<button class="btn primary" data-act="go:flow">${ic("check")} Looks good. Practise the flow</button>` : ""}</aside>`;
+    <div class="card"><div class="spread"><span class="label">To confirm</span><span class="muted">${S.flagOk ? 0 : 1}</span></div><p style="margin-top:8px;font-size:15px">${S.flagOk ? "Nothing left to confirm." : "Part 3: can a photo of the QR code be shared?"}</p></div></aside>`;
   const strip = `<div class="chipstrip"><span class="chip">1:21 of 1:30 · Fits</span><span class="chip">Must-say 5/5</span><span class="chip">${S.flagOk ? "Nothing" : "1"} to confirm</span></div>`;
-  const fixdock = S.ux === "classic" ? `<div class="fixdock">${notice}<div class="row tryrow"><span class="muted" style="font-size:14px">Try saying</span><span class="chip">Shorter, by 20 seconds</span><span class="chip">Simpler words</span></div>
-    <div class="composer"><button class="mic-sm" data-act="mic" aria-label="Say a change">${ic(S.rec ? "stop" : "mic")}</button><input placeholder="Change the talk: say or type, in any language" aria-label="Change the talk"><button class="btn primary sm">Apply</button></div></div>` : "";
-  return `<div class="wrap">${talkhead()}<div class="draft-grid"><section class="card"><div class="spread" style="margin-bottom:16px"><div><h2 style="font-size:22px">Draft</h2><p class="muted" style="font-size:15px">Tap any sentence to edit it, or say what to change.</p></div></div>
-    ${strip}${S.ux === "dock" && S.fixed ? `<div style="margin-bottom:16px">${notice}</div>` : ""}${parts}${fixdock}</section>${panel}</div></div>`;
+  return `<div class="wrap"><div class="draft-grid"><section class="card">${strip}${notice}${parts}</section>${panel}</div></div>`;
 }
 
 function flow() {
-  const parts = TALK.parts.map((p, i) => `<div class="fpart"><div class="part-h"><span class="num">0${i + 1}</span><span class="tag ${i === 0 ? "you" : i === 4 ? "ennam" : ""}">${p.role}</span><b>${p.name}</b>
-    ${S.ux === "classic" ? `<button class="btn sm ghost">${ic("speaker")} Hear</button>` : ""}</div>${p.cue ? `<div class="cue">${ic("eye")} ${p.cue}</div>` : ""}
-    ${p.lines.map((l) => `<div class="ln ${l.brk ? "brk" : ""}">${l.words.map((w) => `<span class="${w.st ? "st" : ""} ${w.sl ? "sl" : ""}">${w.t}</span>`).join(" ")}${l.pause ? '<span class="pulli" title="Breathe"></span>' : ""}</div>`).join("")}</div>`).join("");
-  return `<div class="wrap">${talkhead()}<section class="card score-card"><div class="spread" style="margin-bottom:6px"><h2 style="font-size:22px">How to say it</h2><div class="segctl" style="grid-template-columns:1fr 1fr;width:220px"><button aria-pressed="true">Full script</button><button aria-pressed="false">Key words</button></div></div>
-    <div class="legend"><span><span class="st">Bold</span> stress</span><span><span class="sl">wide</span> slow down</span><span>new line: short pause</span><span><span class="pulli" style="margin:0"></span> breathe</span></div>
-    ${parts}${S.ux === "classic" ? `<div class="row" style="justify-content:flex-end"><button class="btn">${ic("speaker")} Hear the whole talk</button><button class="btn voice" data-act="go:rehearse">${ic("mic")} Start rehearsal</button></div>` : ""}</section></div>`;
+  const hasDoc = S.files.length > 0 && S.showDoc;
+  const deckOpen = hasDoc && S.files.includes("deck") && S.view === "deck";
+  const keyWords = (l) => l.words.reduce((acc, w, i) => { if (i < 2 || w.st) acc.push(w); else if (acc[acc.length - 1] !== "…") acc.push("…"); return acc; }, []);
+  const parts = TALK.parts.map((p, i) => `<div class="fpart ${deckOpen && SLIDE_PART[S.slide] === i ? "linked" : ""}" ${deckOpen ? `data-act="part-slide:${i}"` : ""} id="fp${i}">
+    <div class="part-h"><span class="num">0${i + 1}</span><span class="tag ${i === 0 ? "you" : i === 4 ? "ennam" : ""}">${p.role}</span><b>${p.name}</b>${S.files.includes("deck") ? `<span class="muted" style="font-size:13px;display:inline-flex;gap:4px;align-items:center">${ic("slides", "sm")} Slide ${PART_SLIDE[i] + 1}</span>` : ""}</div>
+    ${p.cue ? `<div class="cue">${ic("eye")} ${p.cue}</div>` : ""}
+    ${p.lines.map((l) => `<div class="ln ${l.brk ? "brk" : ""}">${(S.keyWords ? keyWords(l) : l.words).map((w) => (w === "…" ? '<span class="muted">…</span>' : `<span class="${w.st ? "st" : ""} ${w.sl ? "sl" : ""}">${w.t}</span>`)).join(" ")}${l.pause ? '<span class="pulli" title="Breathe"></span>' : ""}</div>`).join("")}</div>`).join("");
+  const docBtn = S.files.length ? `<button class="btn sm" data-act="toggle-doc">${ic("slides", "sm")} ${S.showDoc ? "Hide files" : "Show files"}</button>` : `<button class="btn sm" data-act="go:files">${ic("upload", "sm")} Add slides</button>`;
+  const score = `<section class="card ${deckOpen ? "has-deck" : ""}"><div class="card-h"><h2>How to say it</h2><div class="row"><div class="segctl" style="grid-template-columns:1fr 1fr"><button aria-pressed="${!S.keyWords}" data-act="kw:0">Full script</button><button aria-pressed="${S.keyWords}" data-act="kw:1">Key words</button></div>${docBtn}</div></div>
+    <div class="legend"><span><span class="st">Bold</span> stress</span><span><span class="sl">wide</span> slow down</span><span>new line: short pause</span><span><span class="pulli" style="margin:0"></span> breathe</span></div>${parts}</section>`;
+  return `<div class="wrap" style="max-width:1320px"><div class="flow-grid ${hasDoc ? "" : "solo"}">${score}${hasDoc ? viewer() : ""}</div></div>`;
+}
+function viewer() {
+  if (!S.files.includes(S.view)) S.view = S.files[0];
+  const tabs = `<div class="vtabs" role="tablist" aria-label="Your files">${S.files.map((id) => `<button class="vtab" role="tab" aria-selected="${S.view === id}" data-act="view:${id}">${fileIc(FILES[id].kind)}${FILES[id].name}</button>`).join("")}</div>`;
+  if (S.view === "deck") {
+    const pi = SLIDE_PART[S.slide];
+    return `<aside class="viewer" aria-label="Slides">${tabs}<div class="slide" role="img" aria-label="Slide ${S.slide + 1}">${SLIDES[S.slide]}</div>
+      <div class="vbar"><button class="btn sm" data-act="slide:-1" aria-label="Previous slide" ${S.slide === 0 ? "disabled" : ""}>${ic("back", "sm")}</button><span class="count">Slide ${S.slide + 1} of ${SLIDES.length}</span><button class="btn sm" data-act="slide:1" aria-label="Next slide" ${S.slide === SLIDES.length - 1 ? "disabled" : ""}>${ic("chev", "sm")}</button>
+      <span class="sp"></span><span class="tag you">With part ${pi + 1} · ${TALK.parts[pi].name}</span></div>
+      <div class="thumbs">${SLIDES.map((s, i) => `<button class="thumb" data-act="goto-slide:${i}" aria-label="Slide ${i + 1}" aria-current="${i === S.slide}"><div class="slide">${s}</div></button>`).join("")}</div></aside>`;
+  }
+  const pages = DOCS[S.view];
+  return `<aside class="viewer" aria-label="${FILES[S.view].name}">${tabs}<div class="vbar"><button class="btn sm" data-act="zoom:-25" aria-label="Zoom out">${ic("minus", "sm")}</button><span class="count">${S.zoom}%</span><button class="btn sm" data-act="zoom:25" aria-label="Zoom in">${ic("plus", "sm")}</button><button class="btn sm ghost" data-act="zoom:0">Fit</button><span class="sp"></span><span class="muted" style="font-size:13.5px">${pages.length} page${pages.length > 1 ? "s" : ""}</span></div>
+    <div class="doc" style="--z:${S.zoom}">${pages.map((p) => `<div class="page">${p}</div>`).join("")}</div></aside>`;
 }
 
 function rehearse() {
   let k = 0;
   const lines = TALK.parts.map((p, pi) => `<div class="phead">0${pi + 1} · ${p.role} · ${p.name}</div>` + p.lines.map((l, li) => `<div class="ln ${l.brk ? "brk" : ""}" data-l="${pi}-${li}">${l.words.map((w) => `<span class="w ${w.st ? "st" : ""} ${w.sl ? "sl" : ""}" data-i="${k++}">${w.t}</span>`).join(" ")}${l.pause ? '<span class="pulli"></span>' : ""}</div>`).join("")).join("");
   const track = TALK.parts.map((_, i) => `<i data-t="${i}"></i>`).join("<b></b>");
-  const ctl = S.ux === "classic" ? `<div class="stage-ctl"><button class="btn" data-act="restart">${ic("restart")}<span> Restart</span></button><button class="round" data-act="play" aria-label="${S.playing ? "Pause" : "Start rehearsal"}">${ic(S.playing ? "pause" : "play")}</button><button class="btn light" data-act="go:report">${ic("stop")} Stop and score</button></div>` : "";
-  return `${S.ux === "classic" ? `<div class="wrap" style="padding-bottom:0">${talkhead()}</div>` : ""}<div class="stage-wrap" style="${S.ux === "classic" ? "height:auto;min-height:560px" : ""}"><div class="stage ${S.playing ? "listening" : ""}" id="stage">
-    <div class="hud"><span class="status" aria-live="polite"><i></i><span id="st-text">${S.playing ? "Listening" : "Ready · press Start"}</span></span>
+  return `<div class="stage-wrap"><div class="stage ${S.playing ? "listening" : ""}" id="stage">
+    <div class="hud"><span class="status" aria-live="polite"><i></i><span>${S.playing ? "Listening" : "Ready · press Start"}</span></span>
     <div class="nums"><div><b id="n-time">0:00</b><small>of 1:30</small></div><div><b id="n-wpm" style="color:var(--stage-said)">—</b><small>words a minute</small></div><div><b id="n-fill">0</b><small>fillers</small></div></div></div>
-    <div class="track" id="track">${track}</div><div class="prompter" id="prompter"><div class="tele">${lines}</div></div>${ctl}</div></div>`;
+    <div class="track" id="track">${track}</div><div class="prompter" id="prompter"><div class="tele">${lines}</div></div></div>
+    <div class="stage-legend"><span><i style="background:var(--stage-said)"></i>Said</span><span><i style="background:var(--you)"></i>You are here</span><span><i style="background:var(--stage-miss)"></i>Missed, with a wavy line</span></div></div>`;
 }
 
+/* A voice as a string: it swings wider where the voice is louder and lies flat in silence. */
+function envelope(seed, n, gaps) {
+  let x = seed;
+  const r = () => (x = (x * 9301 + 49297) % 233280) / 233280;
+  const raw = Array.from({ length: n }, (_, i) => (gaps.some(([a, b]) => i >= a * n && i < b * n) ? 0.03 : 0.3 + 0.65 * r()));
+  return raw.map((v, i) => (raw[i - 1] ?? v) * 0.25 + v * 0.5 + (raw[i + 1] ?? v) * 0.25);
+}
+function stringPath(env, W, H) {
+  let d = `M0 ${H / 2}`;
+  const n = env.length * 4;
+  for (let k = 1; k <= n; k++) d += ` L${((k / n) * W).toFixed(1)} ${(H / 2 + Math.sin(k * 1.35) * env[Math.min(env.length - 1, Math.floor(k / 4))] * H * 0.42).toFixed(1)}`;
+  return d;
+}
+const LINE = {
+  text: "and attendance is marked on its own.",
+  issues: [["No full pause at the dot. Stop, breathe, and look up before the next line.", "Your pause: 0.1 s. Hold it for 0.6 s or more."],
+    ["“on its own” didn't stand out. Say it a little louder or higher than the words around it.", "1 dB quieter than the rest of the line. Stressed is 2 dB louder or 1.5 semitones higher."]],
+  words: ["and", "attendance", "is", "marked", "on its own"],
+  yours: { env: envelope(7, 60, [[0.86, 0.9]]), at: [0.06, 0.24, 0.42, 0.55, 0.75], boxes: [[0.66, 0.84, "not stressed"], [0.84, 0.9, "no pause"]] },
+  model: { env: envelope(19, 60, [[0.8, 1]]), at: [0.06, 0.22, 0.38, 0.49, 0.69], boxes: [[0.58, 0.8, "stressed"], [0.8, 1, "full pause"]] },
+};
+function stringRow(who) {
+  const v = LINE[who], W = 600, H = 64, playing = S.play === who;
+  return `<div class="vl ${who === "yours" ? "you" : "model"}"><button class="btn sm ${who === "model" ? "voice" : ""}" data-act="play-line:${who}" aria-pressed="${playing}">${ic(playing ? "pause" : who === "model" ? "speaker" : "play", "sm")} ${playing ? "Stop" : who === "yours" ? "Play yours" : "Play a model"}</button>
+    <div class="vl-body"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${v.boxes.map(([a, b]) => `<rect class="vl-box" x="${a * W}" y="1" width="${(b - a) * W}" height="${H - 2}" rx="6"/>`).join("")}
+      <path class="vl-line" d="${stringPath(v.env, W, H)}"/><clipPath id="cp-${who}"><rect id="cpr-${who}" x="0" y="0" width="0" height="${H}"/></clipPath>
+      <path class="vl-line played" d="${stringPath(v.env, W, H)}" clip-path="url(#cp-${who})"/><line class="vl-head" id="hd-${who}" x1="-5" x2="-5" y1="0" y2="${H}"/></svg>
+    <div class="vl-labels">${LINE.words.map((w, i) => `<span class="${i === 4 ? "strong" : ""}" style="left:${v.at[i] * 100}%">${w}</span>`).join("")}${v.boxes.map(([a, , l]) => `<span class="vl-tag" style="left:${a * 100}%">${l}</span>`).join("")}</div></div></div>`;
+}
 function report() {
-  const rows = [["Words said", 36, 40, "You skipped one line in Proxy attendance."], ["Must-say terms", 20, 20, "All 5 said."], ["Pace", 12, 15, "158 a minute: a little fast in What we built."], ["Pauses", 9, 15, "You breathed at 3 of 5 dots."], ["Fillers", 6, 10, "2 “um” in the opening."]];
+  const rows = [["Accuracy", 36, 40, "93 of 99 content words said. You skipped one line in Proxy attendance."], ["Key terms", 15, 15, "All 5 must-say terms said."], ["Pace", 12, 15, "158 words a minute. The comfortable band is 100 to 165; What we built ran at 172."], ["Fluency", 11.5, 15, "“um” ×2: 1.4 a minute."], ["Timing", 8.5, 15, "1:24 against 1:30."]];
+  const tiles = [["Pace", "Good", "158 a minute overall; fast in What we built.", false], ["Pauses at the dot", "3 of 5", "You rushed the dots in parts 2 and 3.", true], ["Slow phrases", "Good", "“five minutes” and “under one minute” were slower.", false], ["Stress", "4 of 6", "“on its own” and “zero” didn't stand out.", true], ["Voice range", "Lively", "Your pitch moved 6 semitones a line.", false]];
   const p2 = TALK.parts[1].lines.map((l, li) => l.words.map((w) => (li === SKIP.line ? `<span class="miss-w">${w.t}</span>` : w.t)).join(" ")).join(" ");
-  return `<div class="wrap">${talkhead()}<section class="card rep-hero"><div class="ring" style="--v:83"><div><b>83</b><small>out of 100</small></div></div>
-    <div><div class="runline">RUN 2 · LISTEN · 1:24 · 158 WPM</div><h2 class="verdict">Almost ready.</h2><div class="says" style="margin-bottom:14px"><p>Nalla pannite! Only one line slipped. Say “five minutes” slowly and you’re there.</p></div>
-    ${S.ux === "classic" ? `<button class="btn voice" data-act="go:rehearse">${ic("mic")} Practise part 2</button>` : ""}</div></section>
-    <div class="grid2"><section class="card"><h3 style="font-size:18px;margin-bottom:14px">Breakdown</h3><div class="bars">${rows.map(([l, v, m, r]) => `<div class="bar-row"><div class="spread"><span>${l}</span><span>${v}/${m}</span></div><div class="meter"><b style="--w:${(v / m) * 100}%"></b></div><p>${r}</p></div>`).join("")}</div></section>
-    <section class="card"><h3 style="font-size:18px">Work on these</h3><ol class="todo"><li><span class="n">1</span><span>You skipped <b>“It wastes five minutes”</b> in Proxy attendance.</span></li><li><span class="n">2</span><span>Slow down in What we built: 172 words a minute there.</span></li></ol>
-    <div class="label" style="margin:6px 0 8px">Your talk, marked · Proxy attendance</div><p style="font-size:17px;line-height:1.7">${p2}</p></section></div>
-    ${S.ux === "classic" ? `<div class="rep-foot"><button class="btn" data-act="go:draft">Back to Draft</button><button class="btn voice" data-act="go:rehearse">${ic("mic")} Rehearse again</button></div>` : ""}</div>`;
+  const partRow = (i, tags, body) => {
+    const open = S.open.has(i);
+    return `<div class="rv-part"><button class="rv-head" data-act="part:${i}" aria-expanded="${open}">${ic("chev", "car")}<b>${TALK.parts[i].name}</b>${tags}</button>${open ? body : ""}</div>`;
+  };
+  const clean = (i, extra = "") => partRow(i, `<span class="tag ennam">Clean</span>${extra}`, `<p class="rv-text">${TALK.parts[i].plain}</p>`);
+  const practise = `<button class="btn sm voice" data-act="go-rehearse">${ic("target", "sm")} Practise this part</button>`;
+  return `<div class="wrap">
+    <div class="sess"><span class="label">This session</span><button class="chip">Run 1 · 71</button><button class="chip on">Run 2 · 83</button></div>
+    <section class="card rep-hero"><div class="ring" style="--v:83"><div><b>83</b><small>out of 100</small></div></div>
+      <div><div class="runline">RUN 2 · LISTEN · 1:24 · 158 WPM</div><h2 class="verdict">Almost ready.</h2><p class="muted">One line slipped in part 2. Practise that part, then run the whole talk once more.</p></div>
+      <div class="runs"><div class="spread" style="gap:18px"><span class="label">Your runs</span><button class="btn sm ghost" data-act="copy">${ic("copy", "sm")} Copy summary</button></div>
+        <div class="bars"><div><b>71</b><span style="height:${Math.round(71 * 0.9)}px"></span>Run 1</div><div class="now"><b>83</b><span style="height:${Math.round(83 * 0.9)}px"></span>Run 2</div></div></div></section>
+    <div class="grid2"><section class="card"><div class="card-h"><h3>Breakdown</h3><span class="muted" style="font-size:13.5px">Calculated from what you said</span></div>
+      ${rows.map(([l, v, m, r]) => `<div class="brow"><strong>${l}</strong><div class="meter"><b style="--w:${(v / m) * 100}%"></b></div><span class="val">${v}/${m}</span><p>${r}</p></div>`).join("")}</section>
+    <section class="card"><div class="card-h"><h3>Work on these</h3></div><ol class="todo"><li><span class="n ok">${ic("check")}</span><span>Part 1, Opening, was word-perfect.</span></li><li><span class="n">1</span><span>You skipped <b>“It wastes five minutes”</b> in Proxy attendance. Professors listen for the problem.</span></li><li><span class="n">2</span><span>Stop at the dot in What we built, and lift “on its own”.</span></li></ol>
+      <div class="says big">${LOGOS[S.logo].svg()}<div><small>Ennam says</small><p>71 → 83. Nalla pannite, Kavya! “Five minutes” line mattum miss aayiduchu. Adha oru thadava practise pannunga; next run 90+ easy-aa varum.</p></div></div></section></div>
+    <section class="card" style="margin-top:18px"><div class="card-h"><h3>How you said it</h3><button class="btn sm ghost">${ic("info", "sm")} What's this?</button></div>
+      <div class="dl-strip">${tiles.map(([l, t, n, bad]) => `<div class="dl-tile"><strong>${l}</strong><span class="tag ${bad ? "miss" : "ennam"}" style="justify-self:start">${t}</span><p>${n}</p></div>`).join("")}</div></section>
+    <section class="card" style="margin-top:18px"><div class="card-h"><h3>Your talk, marked</h3><span class="muted" style="font-size:13.5px">Tap a part to open it</span></div>
+      ${clean(0, '<span class="tag">142 wpm</span>')}
+      ${partRow(1, '<span class="tag miss">1 to work on</span><span class="tag">150 wpm</span>', `<p class="rv-text">${p2}</p><div class="rv-body"><p class="muted" style="margin:8px 0 10px;font-size:14px">You skipped “It wastes five minutes”: the reason the problem matters.</p>${practise}</div>`)}
+      ${partRow(2, '<span class="tag miss">2 to work on</span><span class="tag miss">172 wpm</span>', `<p class="rv-text">${TALK.parts[2].plain}</p><div class="rv-body"><div class="coach"><div class="label">One line to fix</div><div class="coach-line">“${LINE.text}”</div>
+        <ul class="coach-issues">${LINE.issues.map(([t, n], i) => `<li><span>${i + 1}</span><span>${t}<small>${n}</small></span></li>`).join("")}</ul>${stringRow("yours")}${stringRow("model")}</div>
+        <div style="margin-top:12px">${practise}</div></div>`)}
+      ${clean(3, '<span class="tag ennam">Fixed in practice</span>')}
+      ${clean(4)}
+      <details class="how"><summary>How this is scored</summary><ul><li><b>Accuracy (40):</b> the share of the talk's content words you said. Small words like “the” don't count against you.</li><li><b>Key terms (15):</b> each must-say term said.</li><li><b>Pace (15):</b> words a minute, against a comfortable 100 to 165.</li><li><b>Fluency (15):</b> fillers like “um” and “basically”.</li><li><b>Timing (15):</b> how close you came to your target length.</li></ul></details></section></div>`;
 }
 
-/* ============ The Voice dock: one mic, its job changes with the step ============ */
+/* ============ The Voice dock: one mic in the middle, its job changes with the step ============ */
 function dockConfig() {
   const rec = S.rec;
   switch (S.screen) {
@@ -698,13 +851,14 @@ function dockConfig() {
 }
 function dock() {
   const c = dockConfig();
-  if (S.ux !== "dock" || !c) return "<div></div>";
+  if (!c) return "";
   const btn = ([act, icon, label, kind = ""]) => `<button class="btn ${kind}" data-act="${act}" aria-label="${label}">${ic(icon)}<span class="dl">${label}</span></button>`;
-  const typebar = S.typing ? `<div class="typebar"><div class="composer" style="box-shadow:var(--shadow-3)"><input id="typein" placeholder="${S.screen === "draft" ? "Type a change, in any language" : "Type your brief"}" aria-label="Type"><button class="btn primary sm" data-act="typed">Apply</button><button class="icon-btn" data-act="type" aria-label="Close">${ic("x")}</button></div></div>` : "";
-  return `${typebar}<div class="vdock" role="toolbar" aria-label="Voice controls"><div class="vdock-in ${S.rec || S.playing ? "listening" : ""}">
+  const fixing = S.fixPart !== null ? `<span class="chip on" style="flex:none;padding-right:4px">Part ${S.fixPart + 1}<button class="icon-btn" style="width:28px;height:28px" data-act="fix-all" aria-label="Change the whole talk instead">${ic("x", "sm")}</button></span>` : "";
+  const typebar = S.typing ? `<div class="typebar"><div class="composer">${fixing}<input id="typein" placeholder="${S.screen === "draft" ? "Type a change, in any language" : "Type your brief"}" aria-label="Type"><button class="btn primary sm" data-act="typed">Apply</button><button class="icon-btn" data-act="type" aria-label="Close">${ic("x")}</button></div></div>` : "";
+  return `${typebar}<div class="vdock ${S.rec || S.playing ? "listening" : ""}" role="toolbar" aria-label="Voice controls">
     <div class="l">${btn(c.l)}</div>
     <div class="micwrap"><button class="micfab" data-act="${c.micAct || "mic"}" aria-label="${c.mic[0]}">${ic(c.micIcon || (S.rec ? "stop" : "mic"))}</button><span class="miclabel"><b>${c.mic[0]}</b><small>${c.mic[1]}</small></span></div>
-    <div class="r">${btn(c.r)}</div></div></div>`;
+    <div class="r">${btn(c.r)}</div></div>`;
 }
 
 function sheet() {
@@ -712,22 +866,26 @@ function sheet() {
   if (S.sheet === "legend") {
     return `<div class="scrim" data-act="close"><div class="sheet" role="dialog" aria-modal="true" aria-label="What the marks mean" data-stop><h2>What the marks mean</h2>
       <div class="ln"><span class="st">Bold</span>: stress this word</div><div class="ln"><span class="sl">Wide letters</span>: slow down</div><div class="ln">A new line: a short pause</div><div class="ln">A dot <span class="pulli"></span>: breathe</div>
-      <p class="muted" style="font-size:14px">On the stage, said words turn ${S.palette === "kumkum" ? "pink" : "light blue"} and missed words turn red, with a wavy line.</p><button class="btn primary" data-act="close">Got it</button></div></div>`;
+      <p class="muted" style="font-size:14px">On the stage, said words turn ${S.palette === "kumkum" ? "pink" : "light blue"}; missed words turn ${S.palette === "kumkum" ? "amber" : "red"}, with a wavy line.</p><button class="btn primary" data-act="close">Got it</button></div></div>`;
   }
-  const modeBtn = (m, icon, label) => `<button aria-pressed="${S.mode === m}" data-act="mode:${m}">${ic(icon)} ${label}</button>`;
+  const modeBtn = (m, icon, label) => `<button aria-pressed="${S.mode === m}" data-act="mode:${m}">${ic(icon, "sm")} ${label}</button>`;
   return `<div class="scrim" data-act="close"><div class="sheet" role="dialog" aria-modal="true" aria-label="More" data-stop><h2>More</h2>
-    <div><div class="label" style="margin-bottom:8px">Look</div><div class="segctl">${modeBtn("light", "sun", "Light")}${modeBtn("dark", "moon", "Dark")}<button aria-pressed="false">${ic("monitor")} System</button></div></div>
-    <div class="menu-list"><button data-act="go:home">${ic("home")} All talks</button><button data-act="start-talk">${ic("plus")} New talk</button><button>${ic("link")} Use on another device</button><button data-act="sheet:legend">${ic("info")} What the marks mean</button></div></div></div>`;
+    <div><div class="label" style="margin-bottom:8px">Look</div><div class="segctl">${modeBtn("light", "sun", "Light")}${modeBtn("dark", "moon", "Dark")}<button aria-pressed="false">${ic("monitor", "sm")} System</button></div></div>
+    <div class="menu-list"><button data-act="go:home">${ic("home")} All talks</button><button data-act="start-talk">${ic("plus")} New talk</button><button data-act="go:files">${ic("upload")} Files</button><button>${ic("link")} Use on another device</button><button data-act="sheet:legend">${ic("info")} What the marks mean</button></div></div></div>`;
 }
 
 /* ============ Render ============ */
 function render() {
   stopRun();
   applyTheme();
-  Object.assign(app.dataset, { palette: S.palette, mode: S.mode, ux: S.ux, screen: S.screen });
+  Object.assign(app.dataset, { palette: S.palette, mode: S.mode, screen: S.screen });
+  const d = dock();
   app.classList.toggle("listening", S.rec || S.playing);
-  const screens = { brand: brandBoard, home, prepare, draft, flow, rehearse, report };
-  app.innerHTML = header() + ministeps() + `<main class="main" id="main">${screens[S.screen]()}</main>` + dock() + sheet();
+  app.classList.toggle("has-dock", d !== "");
+  const screens = { brand: brandBoard, home, prepare, files, draft, flow, rehearse, report };
+  const top = document.getElementById("main")?.scrollTop ?? 0;
+  app.innerHTML = header() + ministeps() + `<main class="main" id="main">${screens[S.screen]()}</main>` + d + sheet() + (S.toast ? `<div class="toast" role="status">${S.toast}</div>` : "");
+  document.getElementById("main").scrollTop = top;
   const vp = document.getElementById("vp");
   vp.className = "vp " + S.device;
   app.style.setProperty("--phone-h", Math.min(844, vp.clientHeight - 24) + "px");
@@ -735,32 +893,32 @@ function render() {
   saveUrl();
   if (S.screen === "rehearse") paintStage();
   if (S.typing) document.getElementById("typein")?.focus();
-  // Classic layout shows its menu button only on phones, like today's app.
-  app.querySelectorAll("[data-m]").forEach((b) => { b.style.display = app.clientWidth <= 760 ? "grid" : "none"; });
+}
+function go(screen) {
+  cancelAnimationFrame(playRaf);
+  S.screen = screen; S.rec = false; S.typing = false; S.fixPart = null; S.sheet = null; S.playing = false; S.play = null;
+  if (screen !== "rehearse") S.idx = 0;
+  render(); document.getElementById("main").scrollTop = 0;
 }
 
-/* The simulated run: words turn gold as they're "said"; one line is skipped and turns red. */
+/* The simulated run: words light up as they're "said"; one line is skipped and is marked missed. */
 function paintStage() {
-  const ws = app.querySelectorAll(".w");
-  ws.forEach((el, i) => {
+  app.querySelectorAll(".w").forEach((el, i) => {
     el.classList.toggle("ok", i < S.idx && !FLAT[i].skip);
     el.classList.toggle("bad", i < S.idx && FLAT[i].skip);
     el.classList.toggle("cur", i === S.idx && S.idx > 0);
   });
   const cur = FLAT[Math.min(S.idx, FLAT.length - 1)];
   app.querySelectorAll(".tele .ln").forEach((l) => l.classList.toggle("now", l.dataset.l === `${cur.pi}-${cur.li}`));
-  app.querySelectorAll("#track i").forEach((t, i) => {
-    const missed = i === SKIP.part && S.idx > FLAT.findIndex((f) => f.skip);
-    t.className = i < cur.pi ? (missed ? "bad" : "done") : i === cur.pi && S.idx > 0 ? "now" : "";
-  });
+  const firstSkip = FLAT.findIndex((f) => f.skip);
+  app.querySelectorAll("#track i").forEach((t, i) => { t.className = i < cur.pi ? (i === SKIP.part && S.idx > firstSkip ? "bad" : "done") : i === cur.pi && S.idx > 0 ? "now" : ""; });
   app.querySelectorAll("#track b").forEach((b, i) => b.classList.toggle("done", i < cur.pi));
   const secs = Math.round(S.idx * 0.42);
   const set = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
   set("n-time", `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")}`);
   set("n-wpm", S.idx > 8 ? String(150 + (S.idx % 7) * 3) : "—");
   set("n-fill", S.idx > 30 ? "1" : "0");
-  const now = app.querySelector(".tele .ln.now");
-  const pr = document.getElementById("prompter");
+  const now = app.querySelector(".tele .ln.now"), pr = document.getElementById("prompter");
   if (now && pr && S.idx > 0) pr.scrollTo({ top: now.offsetTop - pr.clientHeight * 0.38, behavior: "smooth" });
 }
 function stopRun() { if (timer) { clearInterval(timer); timer = null; } }
@@ -768,9 +926,9 @@ function togglePlay() {
   if (S.playing) { S.playing = false; render(); return; }
   const stage = document.getElementById("stage");
   if (S.idx === 0 && stage) {
-    S.count = 3;
+    let n = 3;
     const cd = document.createElement("div"); cd.className = "countdown"; cd.textContent = "3"; stage.appendChild(cd);
-    const t = setInterval(() => { S.count--; if (S.count > 0) cd.textContent = String(S.count); else { clearInterval(t); cd.remove(); begin(); } }, 600);
+    const t = setInterval(() => { n--; if (n > 0) cd.textContent = String(n); else { clearInterval(t); cd.remove(); begin(); } }, 600);
     return;
   }
   begin();
@@ -779,15 +937,36 @@ function begin() {
   S.playing = true; render();
   timer = setInterval(() => {
     S.idx++;
-    if (FLAT[S.idx]?.skip) S.idx += 1; // jump through the skipped line quickly
-    if (S.idx >= FLAT.length) { stopRun(); S.playing = false; S.idx = 0; S.screen = "report"; render(); return; }
+    if (FLAT[S.idx]?.skip) S.idx += 1;
+    if (S.idx >= FLAT.length) { stopRun(); S.open = new Set([1, 2]); go("report"); return; }
     paintStage();
   }, 330);
 }
+/* Play yours / Play a model: the string fills in up to a playhead. */
+function playLine(who) {
+  cancelAnimationFrame(playRaf);
+  if (S.play === who) { S.play = null; render(); return; }
+  S.play = who; render();
+  const t0 = performance.now(), dur = 2600;
+  const step = (t) => {
+    const f = Math.min(1, (t - t0) / dur), x = String(f * 600);
+    document.getElementById(`cpr-${who}`)?.setAttribute("width", x);
+    const h = document.getElementById(`hd-${who}`);
+    if (h) { h.setAttribute("x1", x); h.setAttribute("x2", x); }
+    if (f < 1 && S.play === who) playRaf = requestAnimationFrame(step);
+    else if (S.play === who) { S.play = null; render(); }
+  };
+  playRaf = requestAnimationFrame(step);
+}
 function toggleMic() {
   S.rec = !S.rec;
-  if (!S.rec && S.screen === "draft") S.fixed = true;
+  if (!S.rec && S.screen === "draft") { S.fixed = true; S.fixPart = null; }
   render();
+}
+function showSlide(i) {
+  S.slide = Math.max(0, Math.min(SLIDES.length - 1, i));
+  render();
+  document.getElementById(`fp${SLIDE_PART[S.slide]}`)?.scrollIntoView({ block: "nearest", behavior: "smooth" });
 }
 
 app.addEventListener("click", (e) => {
@@ -795,81 +974,91 @@ app.addEventListener("click", (e) => {
   if (!el) return;
   if (el.dataset.act === "close" && e.target.closest("[data-stop]") && !e.target.closest("button")) return;
   const [act, arg] = el.dataset.act.split(":");
+  const n = Number(arg);
   switch (act) {
-    case "go": S.screen = arg; S.rec = false; S.typing = false; S.sheet = null; S.playing = false; if (arg !== "rehearse") S.idx = 0; render(); if (arg !== "rehearse") document.getElementById("main")?.scrollTo(0, 0); break;
-    case "go-rehearse": S.screen = "rehearse"; S.idx = 0; S.sheet = null; render(); togglePlay(); break;
-    case "start-talk": S.screen = "prepare"; S.sheet = null; S.rec = true; render(); break;
-    case "type-talk": S.screen = "prepare"; S.typing = true; render(); break;
+    case "go": go(arg); break;
+    case "go-rehearse": go("rehearse"); togglePlay(); break;
+    case "start-talk": go("prepare"); S.rec = true; render(); break;
+    case "type-talk": go("prepare"); S.typing = true; render(); break;
     case "mic": toggleMic(); break;
     case "play": togglePlay(); break;
     case "restart": S.idx = 0; S.playing = false; render(); break;
-    case "type": S.typing = !S.typing; S.rec = false; render(); break;
-    case "typed": S.typing = false; if (S.screen === "draft") S.fixed = true; render(); break;
-    case "hear": break;
+    case "type": S.typing = !S.typing; S.rec = false; if (!S.typing) S.fixPart = null; render(); break;
+    case "fix": S.fixPart = n; S.typing = true; render(); break;
+    case "fix-all": S.fixPart = null; render(); break;
+    case "typed": S.typing = false; if (S.screen === "draft") { S.fixed = true; S.fixPart = null; } render(); break;
+    case "hear": toast("Playing the model voice (mock)"); break;
+    case "copy": toast("Summary copied"); break;
     case "undo": S.fixed = false; render(); break;
     case "flag-ok": S.flagOk = true; render(); break;
     case "sheet": S.sheet = arg; render(); break;
     case "close": S.sheet = null; render(); break;
     case "mode": S.mode = arg; render(); break;
     case "logo": S.logo = arg; render(); break;
-    case "toggle-mode": S.mode = S.mode === "dark" ? "light" : "dark"; render(); break;
+    case "add-file": S.files.push(arg); S.view = arg; render(); break;
+    case "rm-file": S.files = S.files.filter((f) => f !== arg); render(); break;
+    case "view": S.view = arg; render(); break;
+    case "toggle-doc": S.showDoc = !S.showDoc; render(); break;
+    case "kw": S.keyWords = arg === "1"; render(); break;
+    case "slide": showSlide(S.slide + n); break;
+    case "goto-slide": showSlide(n); break;
+    case "part-slide": S.slide = PART_SLIDE[n]; render(); break;
+    case "zoom": S.zoom = n === 0 ? 100 : Math.max(75, Math.min(200, S.zoom + n)); render(); break;
+    case "part": if (S.open.has(n)) S.open.delete(n); else S.open.add(n); render(); break;
+    case "play-line": playLine(arg); break;
   }
 });
 
-/* Hold Space to talk (Voice dock): press starts the step's voice action, letting go stops it. */
+/* Hold Space to talk: press starts the step's voice action, letting go stops it. */
 let spaceDown = false;
 addEventListener("keydown", (e) => {
   if (e.code === "Escape" && S.sheet) { S.sheet = null; render(); return; }
-  if (e.code !== "Space" || e.repeat || S.ux !== "dock") return;
+  if (e.code !== "Space" || e.repeat) return;
   if (e.target.closest("input, textarea, select, button")) return;
   e.preventDefault(); spaceDown = true;
   if (S.screen === "rehearse") { togglePlay(); return; }
-  if (S.screen === "home") { S.screen = "prepare"; S.rec = true; render(); return; }
-  if (S.screen === "prepare" || S.screen === "draft") { if (!S.rec) toggleMic(); }
+  if (S.screen === "home") { go("prepare"); S.rec = true; render(); return; }
+  if ((S.screen === "prepare" || S.screen === "draft") && !S.rec) toggleMic();
 });
 addEventListener("keyup", (e) => {
   if (e.code !== "Space" || !spaceDown) return;
   spaceDown = false;
   if (S.rec && (S.screen === "prepare" || S.screen === "draft")) toggleMic();
 });
-addEventListener("resize", () => { const vp = $("vp"); app.style.setProperty("--phone-h", Math.min(844, vp.clientHeight - 24) + "px"); }); addEventListener("resize", () => app.querySelectorAll("[data-m]").forEach((b) => { b.style.display = app.clientWidth <= 760 ? "grid" : "none"; }));
 
 /* ============ Mock controls ============ */
 const $ = (id) => document.getElementById(id);
+addEventListener("resize", () => app.style.setProperty("--phone-h", Math.min(844, $("vp").clientHeight - 24) + "px"));
 $("l-screen").innerHTML = SCREENS.map(([id, n]) => `<option value="${id}">${n}</option>`).join("");
 $("l-logo").innerHTML = Object.entries(LOGOS).map(([id, l]) => `<option value="${id}">${l.name}</option>`).join("");
 $("l-pal").innerHTML = Object.entries(PALETTES).map(([id, p]) => `<button type="button" class="sw" data-pal="${id}" title="${p.name}: ${p.note}"><i style="background:conic-gradient(${p.sw[0]} 0 50%, ${p.sw[1]} 0 75%, ${p.sw[2]} 0)"></i>${p.name}</button>`).join("");
 function syncLab() {
-  $("l-screen").value = S.screen; $("l-mode").value = S.mode; $("l-logo").value = S.logo; $("l-ux").value = S.ux; $("l-device").value = S.device;
+  $("l-screen").value = S.screen; $("l-mode").value = S.mode; $("l-logo").value = S.logo; $("l-device").value = S.device;
   document.querySelectorAll(".sw").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.pal === S.palette)));
 }
 $("l-pal").addEventListener("click", (e) => { const b = e.target.closest("[data-pal]"); if (b) { S.palette = b.dataset.pal; render(); } });
-$("l-screen").onchange = (e) => { S.screen = e.target.value; S.idx = 0; S.playing = false; S.rec = false; render(); };
+$("l-screen").onchange = (e) => go(e.target.value);
 $("l-mode").onchange = (e) => { S.mode = e.target.value; render(); };
 $("l-logo").onchange = (e) => { S.logo = e.target.value; render(); };
-$("l-ux").onchange = (e) => { S.ux = e.target.value; S.typing = false; render(); };
 $("l-device").onchange = (e) => { S.device = e.target.value; render(); };
 
 /* ============ Why these? ============ */
 const sw = (id) => `<span class="sws">${PALETTES[id].sw.map((c) => `<i style="background:${c}"></i>`).join("")}</span>`;
-const now = (cond) => (cond ? '<span class="now">on screen now</span>' : "");
-const WHY = () => `<button class="close" data-close>Close</button><h2 id="why-title">Round 2: two themes, three new marks</h2>
-<p><b>Decided (from round 1):</b> the Voice dock layout. One mic at the bottom centre, no “New talk” or theme icon in the header (both in “More”), steps always visible, the dock in thumb reach on the phone, hold Space to talk.</p>
-
-<h3>The two themes</h3>
-<p>Both keep the <b>kolam dot grid</b> you liked, on the page and faintly on the rehearsal stage, and both now follow one rule: <b>the bright shade is your voice, the deep shade is Ennam.</b> So each theme is shades of one colour, as you asked, and the cards get a soft wash of it at the top instead of plain white or plain black.</p>
-<table><tr><th></th><th>Theme</th><th>What changed</th></tr>
-<tr><td>${sw("neelam")}</td><td><b>Neelam</b> (blue)${now(S.palette === "neelam")}</td><td>Light is Mayil’s blue-grey; dark is Marigold &amp; Indigo’s indigo night, not plain black. The blue is softer than Kolam’s: azure for your voice (said words glow light blue on the stage), indigo for Ennam’s notes, so it isn’t “too blue”.</td></tr>
-<tr><td>${sw("kumkum")}</td><td><b>Kumkum</b> (pink)${now(S.palette === "kumkum")}</td><td>Dark rebuilt: a plum night instead of the muddy brown-black, with pink-tinted cards. Light keeps the blush that worked on Home, and the other pages now use shades: bright pink for you, deep wine for Ennam, blush cards and chips. Missed words moved to vermilion (orange-red) so they never read as pink.</td></tr></table>
-<p><b>How to choose:</b> Neelam is calm and safe, reads as “trustworthy tool”. Kumkum is the one judges will remember after 20 demos of blue apps, but it’s a bolder bet. Try both on Rehearse and Report, in dark, with the room lights you expect.</p>
-
-<h3>The three marks</h3>
-<p>You wanted something that feels like a real app or company logo, not a letter with a dot. So each mark is now an <b>app icon</b>: a gradient tile with one white symbol, the way most apps on a phone look. Open <b>Screen → Brand (logos)</b> to see each one on a home screen, in the header, light and dark, and at 16 px.</p>
-<ul><li><b>Thought to voice</b>${now(S.logo === "voice")}: a speech bubble where two dots rise into sound bars. It tells the story without words. <b>My pick:</b> clearest at a glance.</li>
-<li><b>Unwind</b>${now(S.logo === "unwind")}: one kolam-like line, a spiral unwinding into a wave. The most “brand” of the three, least literal.</li>
-<li><b>Speaking எ</b>${now(S.logo === "speak")}: your Tamil letter, speaking, inside a bubble-shaped icon. Keeps the Tamil identity.</li></ul>
-<p>Why a single symbol on a tile: the icons people remember (WhatsApp’s phone in a bubble, Spotify’s three sound arcs) are one simple shape in one bold colour that reads at 16 px. A detailed mark or a lone letter gets lost at that size.</p>
-<p style="color:#666;font-size:13.5px">These are directions, drawn in code. Once you pick one, it’s worth an hour of polish: exact curves, an optical check at 16 px, and a one-colour version.</p>`;
+const WHY = () => `<button class="close" data-close>Close</button><h2 id="why-title">Round 3: Kumkum, Unwind, and the pages filled in</h2>
+<h3>Decided</h3>
+<ul><li><b>Layout:</b> the Voice dock. Home keeps the one big mic. On every other page the dock is now a smaller floating pill (Type · the mic · the next step), so the page shows around it and nothing is pushed off the bottom.</li>
+<li><b>No repeated title block:</b> the talk's name sits in the header; each page starts with its content.</li>
+<li><b>Steps:</b> the curved thread is back, inside the header (under it on narrow screens). Done steps are filled pink; the current one is ringed.</li>
+<li><b>Theme:</b> Kumkum ${sw("kumkum")}, light and dark, on the kolam dots. Neelam stays in the switcher only to compare.</li>
+<li><b>Logo:</b> Unwind.</li></ul>
+<h3>Pink and “missed” no longer clash</h3>
+<p>Red sat too close to pink, so in Kumkum anything <i>missed</i> is now <b>amber</b>: skipped words on the stage, the part's dot on the track, “to work on” tags and numbers, and the boxes on your voice's string. It always comes with a wavy line too. Pink means you said it; amber means look here. They're far apart on the colour wheel, so they stay apart for most colour-blind viewers, and the wavy line works with no colour at all.</p>
+<h3>New in this round</h3>
+<ul><li><b>Files:</b> “Add slides or notes” on Prepare opens Files; Done brings you back, and Prepare lists what you added. Try adding test-results.pdf.</li>
+<li><b>Draft:</b> each part has Hear and Fix. Fix opens the change box with that part picked.</li>
+<li><b>Flow with your files:</b> your deck opens on the right, the marked talk on the left. Turning a slide highlights its part; tapping a part turns to its slide. A PDF or document opens the same way, with zoom. <i>This is a new feature, not in ROUND3.md: it needs your go-ahead and a plan before it's built. Rendering a PPTX in the browser is the hard part; showing slide images extracted on upload is the cheaper way.</i></li>
+<li><b>Report:</b> the real report's pieces: session chips, Your runs and Copy summary, the five-row breakdown, Work on these with Ennam says, the How you said it tiles, and Your talk, marked, with each part folded or open. Part 3 has a line card with the two voice strings: Play yours (amber boxes where it went wrong) and Play a model (wine boxes showing how).</li></ul>
+<p style="color:#666;font-size:13.5px">Mobile is roughed in for the mock; it gets proper work when this is built into the app.</p>`;
 $("l-why").onclick = () => { $("why-in").innerHTML = WHY(); $("why").hidden = false; $("why-in").querySelector("[data-close]").focus(); };
 $("why").addEventListener("click", (e) => { if (e.target.id === "why" || e.target.closest("[data-close]")) $("why").hidden = true; });
 addEventListener("keydown", (e) => { if (e.code === "Escape") $("why").hidden = true; });
