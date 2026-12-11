@@ -1577,6 +1577,11 @@ I want that icon animation which is being used in the header navbar icon as a GI
 - **Changed:** `docs/brand/stickers-a4.pdf`: the first sheet's sizes again (the mark 4.5 cm, the line 6 cm, Ennam 8 cm, எண்ணம் 8.8 cm), one per row, with half the gap between rows; the tagline sticker kept, and the stacked names (4 cm) in the borderless column, which has the room.
 - **Checked:** looked at the preview; the columns end at 271 and 265 mm of 297.
 
+### Stickers on a cutting grid
+- **Said:** "tagline is changed, so the tagline you are using is not quite correct. And the way you place the icons is not quite correct. You had better place them in a grid so that it is easy for me to cut that grid. The grid is not a literal square grid. You can place a few icons which need a rectangular space by combining two grids together."
+- **Changed:** `docs/brand/stickers-a4.pdf`: a cutting grid of 3 columns × 8 rows (6.5 × 3.3 cm cells) with thin grey lines; the marks span two rows, Ennam and எண்ணம் two columns. Top half with a white border and its grey trim outline, bottom half without. Sizes as before (the line 5.6 cm, to fit its cell with the border). The tagline sticker now says **"Speak. Shape. Rehearse."**, Home's headline from `r3/home-story`.
+- **Checked:** looked at the preview: every sticker inside its cell, the grid ending about 1.5 cm above the page's edge.
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"
