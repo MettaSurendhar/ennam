@@ -149,7 +149,7 @@ Green is gone. Don't use it, even for "success": a success is either said (pink)
 
 **Your talk, marked** (changed 10 Dec; it replaces "Where you slipped"): one row per part.
 - **Header:** the part's name, then tags: "Fixed in practice" (wine), pace, and "n to work on" (amber) or "Clean". A clean part is folded, with ▸ before its name.
-- **The text:** missed words in `--miss-ink`, wavy underlined. Then the notes, the line cards (the line as said, with words lifted or lowered by pitch; at most 2 things to fix; "Play yours", "Play a model"), and "Practise this part" (pink).
+- **The text:** missed words in `--miss-ink`, wavy underlined. Then the notes, the line cards (the line as said, with words lifted or lowered by pitch; at most 2 things to fix; "Play yours", "Play a model"), then, on a part with missed words, "Hear the missed words" (the model voice reads them) beside "Practise this part" (pink).
 
 **Reports from this session:** chips above the hero. The one on screen is filled with `--btn`.
 
