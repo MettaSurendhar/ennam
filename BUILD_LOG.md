@@ -1258,6 +1258,21 @@ That's it. The mobile-responsive UI is fine for now since it is a mock but it st
 ### Check: is anything from Phase 2 missing in `dev`?
 - **Said:** "I have updated the dev branch. I have updated the UI divets of the enum in the dev branch. I wanted to check whether there is something missing from whatever we built in phase two. Whatever we have done with phase two, is there something missing, both from the UI and as code, whether something is missing which has to be fixed? List me all those things."
 
+### Discussion: how to win, and the name
+- **Said:** "I'm not sure about what the in-house build means, but the enum core certainly is something. We just want to grab a core thing from the enum core, not everything."
+- **Said (pasted):** "I want to discuss a few things.
+
+First, this is a hackathon project, connected by Scalar and Wispr Flow, which you know, I guess. For the finals, there are 500 teams competing, and I am one of those teams, where I am a solo participant. The 500 teams could have more than one creator in the team, more than one participant in the team.
+
+I wanted to win. What should I do? What are the things I should do? What are things I could do? The main matter, the main thing here, is what I believe: the branding, the pitch, the demo, the impact, and business perspective. There is something. I think these are the things that matter, and how I deliver these things matters.
+
+I really wanted to know, in the POV of the need, what to do to make myself unique, make myself remembered, and make this app remembered by the judges, so that there will be a chance of me getting the winning.
+
+I wanted to check the internet and check the previous workshops that made Wispr Flow, and rate the current application: whether this is qualified to be one of the top 15, one of the top 10, one of the top 5, or something.
+
+Final question: the name of this app is Yenam (ENNEM), but my question is: Yenam is derived from a Tamil word Yenam, which means "thought" in English. My question is whether the English transcription of that word, the Tamil word Yenam, is correct. Is that ENNAM, YENNAM, or YENNUM? What could be the correct word? If the ENNAM could be mispronounced by people, then it seems I should rename it, right?"
+- **Outcome:** looked up the hackathon and past Wispr Flow events on the web; answered on winning, a rating, and the name (in the conversation).
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"
