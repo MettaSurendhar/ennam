@@ -1271,6 +1271,16 @@ Put with that pink theme, that coral theme. We can proceed with that if it's fin
 - **Checked:** web typecheck ✓ · web tests 189 ✓ · build ✓ · contrast: every token pair AA (lowest 4.90 light, 6.07 dark) · Playwright 63/63 ✓, including no-green (keyless server on 3420) · screenshots of every page at 390 and 1440 px, light and dark, plus a run to the report · Docker image from this branch, no `.env`, own port: health, the new first paint, both demos, a keyless draft gives `KEY_NOT_SET` ✓.
 - **Not merged:** `dev` is checked out in the main folder by another session with uncommitted work, so the merge into `dev` is left to the developer.
 
+### R3: what's missing (UI, Phase 1, Phase 2)
+- **Said:** "a bunch of things that are missing. Can you find out those things, both in UI and as a part of phase 1 and phase 2 construction? I feel like a few things are missing. Can you find them? List them for me if you find them. Otherwise, I list them."
+- **Checked:** ROUND3.md §5–§7 against TODO, the code on `r3/ui-kumkum` and `dev`, and the unmerged branches (only `r3/ui-explore` and `r3/ui-kumkum`). Read the other session's Phase 1 check (no Phase 1 code removed by the new look).
+- **K5's database check, done by hand:** the scratch database from the Playwright runs (219 rehearsal rows, 7 with a saved report) has no heard text or audio: `said` is a count or true/false, and slip text is the talk's own script.
+- **Found:**
+  - **UI, agreed but not built:** the dock's centre mic (each page's own action bar floats instead); hold Space to talk; the Flow file viewer (deferred by the developer); Rehearse's controls sit below the fold until you scroll; the old mock and `docs/design/screens/` still show Marigold.
+  - **Phase 1:** code complete; open are the developer's checks (real mic, Android, blocked mic, noisy room, the visual check), CI on `dev`, and WP0.
+  - **Phase 2:** the eval's human rating, Technical vs Business, hold-to-talk with a real mic, WP2's live fallback check, K2 and K1 by hand (K1's résumé "Done when"), the language checks; the report has no "Hear it" on a missed slip (K5 lists it); deploy, smoke test, backup video, testers.
+  - **Docs drift:** ROUND3 §3 still puts Hindi after the finale; CLAUDE.md's intro omits Hindi; TODO's K6 line still says hold-to-talk and hand edits wait on their branches, though both are merged.
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"
