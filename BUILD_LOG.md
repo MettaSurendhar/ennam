@@ -1574,6 +1574,8 @@ I want that icon animation which is being used in the header navbar icon as a GI
 
 ### Stickers: back to the first sizes
 - **Said:** "everything is good. The only thing is, the stickers are not quite good. The previous version had too much space, but the sizes of each logo used were correct. Now the sizes used are not correct. It's too small."
+- **Changed:** `docs/brand/stickers-a4.pdf`: the first sheet's sizes again (the mark 4.5 cm, the line 6 cm, Ennam 8 cm, எண்ணம் 8.8 cm), one per row, with half the gap between rows; the tagline sticker kept, and the stacked names (4 cm) in the borderless column, which has the room.
+- **Checked:** looked at the preview; the columns end at 271 and 265 mm of 297.
 
 <!-- Template for each step:
 ### R3 <id>: <summary>
