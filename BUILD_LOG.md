@@ -1281,6 +1281,13 @@ Put with that pink theme, that coral theme. We can proceed with that if it's fin
   - **Phase 2:** the eval's human rating, Technical vs Business, hold-to-talk with a real mic, WP2's live fallback check, K2 and K1 by hand (K1's résumé "Done when"), the language checks; the report has no "Hear it" on a missed slip (K5 lists it); deploy, smoke test, backup video, testers.
   - **Docs drift:** ROUND3 §3 still puts Hindi after the finale; CLAUDE.md's intro omits Hindi; TODO's K6 line still says hold-to-talk and hand edits wait on their branches, though both are merged.
 
+### R3: plan for what's missing (with the Phase 1 and Phase 2 implementers' lists)
+- **Said:** "along with what you mentioned, add these two. These are the things mentioned by the Phase 1 and Phase 2 implementer agents." Then two pasted lists: Phase 1 pieces the v3 mock leaves out (the recorder's language and Hindi, the model voice note, the careful second listen, the saved-report note, the `?debug=1` line); and Phase 2's (the new look not in `dev`; files don't make Ennam re-read; the draft eval below the pass bar; the Understand prompt's style rule waiting for a decision; samples can't show K2; and the Phase 2 pieces the mock leaves out). "Check these and what you mentioned, and come up with a plan and let me know."
+- **Checked:**
+  - Every piece both lists name is on `r3/ui-kumkum`: the language picker with Hindi, the voice note (`voices.ts`, with Gemini's limit), the careful pass, "Opened from your saved runs", `?debug=1`, "Ennam asks" (Answer by voice, Type answer, Skip, Noted, Skipped), "Here's what I understood", "Ennam named the talk" and "Use this title", "Read it again", "Edited by you", "Try saying", the left Shift hint, Try again, Rename, Duplicate and Export. The new look restyled these components without rebuilding any, and the 63 Playwright tests cover most of them.
+  - **Files don't make Ennam re-read:** confirmed. `current` compares only the brief's hash (`server/src/routes/understand.ts:50`).
+- **Planned** (waiting for the developer): merge `r3/ui-kumkum`; files in the reading's fingerprint; "Hear it" on a missed slip; Rehearse fits the screen; the dock's centre mic; hold Space to talk; docs and screenshots; then decisions on the sample's reading, the style rule and the eval.
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"
