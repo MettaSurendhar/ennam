@@ -75,6 +75,26 @@ Build the slides as blocks, and cut from the bottom of this list when time is sh
 
 If the slot is under 3 minutes, drop the users' video into one slide of quotes, and keep the live demo.
 
+## Links and the QR code
+**One link page, one QR code.** The QR points to the link page's address, which never changes; the links on the page can change any time. Claim the page's name now (for example `linktr.ee/ennam`), so the QR can be made before everything is ready.
+
+**On the page, in this order** (what a judge wants first):
+1. **Try Ennam** (the live app). The live site is Round 2 until `dev` is deployed: deploy `dev` first, or leave this link out.
+2. **Watch the 2-minute demo** (the demo video).
+3. **Hear from users** (the users' video), and their LinkedIn posts.
+4. **Built by voice with Wispr Flow** (the build log, `BUILD_LOG.md` on GitHub: every prompt, as dictated).
+5. **The code** (the GitHub repo).
+6. **About me** (your LinkedIn).
+
+Leave out the stickers and brand files: they don't help a judge. No phone number.
+
+**The QR itself:**
+- Make a **static** QR of the link page's address. Avoid "dynamic QR" sites: many stop working or show ads after a free trial.
+- Dark pink on white (`#c8174f`), never pink on pink; the mark in the centre needs the highest error correction (H).
+- At least 3 cm wide, with white space around it. Test it with two phones, from about 1 m away.
+
+**Where it goes:** on the table cards, as a sticker on the laptop beside the mark, and on the last slide.
+
 ## Using the logos in the slides
 - **Title slide:** `ennam-line-animated.gif` (the line drawing itself) above the name, or the stacked logo.
 - **Every slide:** the small mark in a corner, the same pink, nothing else.
