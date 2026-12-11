@@ -58,7 +58,7 @@ export function Understood({ understanding, reading, error, title, source, files
         </div>
       )}
       {!understanding.current && (
-        <p className="note"><Icon name="info" size="sm" /><span>Your brief changed after Ennam read it.</span>
+        <p className="note"><Icon name="info" size="sm" /><span>{understanding.changed === "files" ? "Your files changed after Ennam read them." : "Your brief changed after Ennam read it."}</span>
           <button type="button" className="btn sm" style={{ marginLeft: "auto", flex: "none" }} onClick={onRead}><Icon name="wand" size="sm" /> Read it again</button>
         </p>
       )}

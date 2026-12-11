@@ -88,7 +88,7 @@ export type SessionDetail = {
   last_rehearsals: { id: string; created_at: string; metrics: RehearsalMetricsV2 | null; has_report?: boolean }[];
   profile?: TalkProfile | null;
   materials?: Material[];
-  /** What Ennam understood from the brief (K2); `current` is false once the brief has changed. */
+  /** What Ennam understood from the brief and files (K2); `current` is false once either has changed. */
   understanding?: Understanding | null;
 };
 
@@ -103,6 +103,8 @@ export type Understanding = {
   answers: Record<string, string>;
   skipped: string[];
   current: boolean;
+  /** What changed since Ennam read: the brief, or the files (added, removed or changed). */
+  changed?: "brief" | "files" | null;
 };
 
 /** What POST /understand returns (docs/AI.md §7.7). */

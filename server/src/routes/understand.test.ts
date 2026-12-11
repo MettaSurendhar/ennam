@@ -103,6 +103,21 @@ describe("POST /understand (K2)", () => {
     expect((await detail(id)).session.title).toBe("QR attendance in one minute");
   });
 
+  it("says the files changed when one is added or removed after Ennam read, and is current again after it reads them", async () => {
+    const id = await talkWithBrief();
+    await understand(id);
+    const changed = async () => (await detail(id)).understanding as { current: boolean; changed?: string | null } | null;
+    expect(await changed()).toMatchObject({ current: true, changed: null });
+
+    const added = await (await fetch(`${base}/${id}/materials`, { method: "POST", headers, body: JSON.stringify({ name: "notes.txt", kind: "txt", text: "We tested it with 60 students in one class." }) })).json() as { material: { id: string } };
+    expect(await changed()).toMatchObject({ current: false, changed: "files" });
+    await understand(id);
+    expect(await changed()).toMatchObject({ current: true, changed: null });
+
+    await fetch(`${base}/${id}/materials/${added.material.id}`, { method: "DELETE", headers });
+    expect(await changed()).toMatchObject({ current: false, changed: "files" });
+  });
+
   it("saves answers and skips for the questions asked, and nothing else", async () => {
     const id = await talkWithBrief();
     await understand(id);

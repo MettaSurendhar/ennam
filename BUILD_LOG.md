@@ -1314,6 +1314,10 @@ Put with that pink theme, that coral theme. We can proceed with that if it's fin
   - **Files don't make Ennam re-read:** confirmed. `current` compares only the brief's hash (`server/src/routes/understand.ts:50`).
 - **Planned** (waiting for the developer): merge `r3/ui-kumkum`; files in the reading's fingerprint; "Hear it" on a missed slip; Rehearse fits the screen; the dock's centre mic; hold Space to talk; docs and screenshots; then decisions on the sample's reading, the style rule and the eval.
 
+### R3 gaps: the plan's steps 0–9 (`r3/ui-gaps`)
+- **Said:** "for all the conclusions, I can go with your recommendations. For the decisions, it's okay."
+- **Step 0, done:** merged `r3/ui-kumkum` into `dev` (`--no-ff`; the `BUILD_LOG.md` conflict kept both sides). Before the merge commit: web typecheck ✓ and tests 189 ✓, server typecheck ✓ and tests 217 ✓. Steps 1–6 go on `r3/ui-gaps`, from that `dev`, in its own worktree.
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"
