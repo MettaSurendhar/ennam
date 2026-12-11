@@ -1077,6 +1077,18 @@ Make sure the database is not conflicting with phase 1's work and is properly im
 - **Said (next):** "so now, everything from phase one got merged with the dev branch, right? There is still something pending on phase two, which I am working on separately. I just want to make sure that everything from phase one is implemented and merged to the dev branch."
 - **Checked:** every local branch except `r3/wp1-quick-fixes` (Phase 2, one log commit) is in `dev`. Phase 1's packages (K0, K0b, K4a, K4b, K5, K8, K9) have no build item open in TODO; what's left is the developer's own checks: the visual check against the mock, the real-mic tests (thresholds; phone, blocked mic, noisy room), and a saved database row by hand.
 
+### R3: what's stored, and three demos to test start to end
+- **Said:** "good. Now I wanted to know whether ennam has a database and, if so, whether it is able to store everything from start to end: from preparation to draft to flow to rehearse to record everything . 
+
+And if so, I wanted to test from start to end, so I would want you to provide ideas or the script to talk for 2 to 3 different demos:
+1. I would like to add a PPT. I would want you to create a PPT so that I could insert the PPT with proper content and a voice record with voice content, which I wanted to provide. The one script, one demo will be a PPT with the voice record of what I wanted to say. Along with that, provide me with what fixes need to be done in the draft. This would be one demo.
+2. The demo would be my resume, along with what I wanted to ask to draft my experience in it.
+3. The demo would be demonstrating the whole Yennam application, a talk or a pitch. You want to demonstrate the whole application, so I want that."
+- **Answered:** yes, SQLite (`data/ennam.db`). It stores the talk, its brief as text, every draft version, slides, material text, the profile, and each run's numbers and full report. It never stores your voice, the brief's audio, what was heard in a rehearsal, or the recording.
+- **Made** (`docs/test-demos/`, branch `r3/test-demos`):
+  - `thattu-pitch.pptx`: a 7-slide student pitch about canteen food waste, with sample figures and speaker notes. Built with pptxgenjs in the scratch folder (not a project dependency); every slide rendered through PowerPoint and checked, and three layout issues fixed.
+  - `README.md`: three demos (Thattu from slides plus a Tanglish voice brief; "tell me about yourself" from a resume; a pitch of Ennam itself plus a 5-minute run of show), each with the brief to speak, what to check, the fixes to try, and the deliberate mistakes that test the report.
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"
