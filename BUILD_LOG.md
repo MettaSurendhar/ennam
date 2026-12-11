@@ -1377,6 +1377,10 @@ Privacy: உங்க voiceஐ, நீங்க பேசுனதையோ, ந
 Last line இது: “Rehearse like it’s the real stage, and the real stage will feel like a rehearsal.”"
 - **Changed:** `docs/test-demos/demo-video.md`: scene 1's voice-over and scene 2's brief now follow the developer's own words, with the brief in English letters (Tanglish), not Tamil script.
 
+### R3: what step 8 is, and why it hasn't started
+- **Said:** "what is debate, and why hasn't it yet started?" ("debate": Wispr Flow's "step eight")
+- **Answered:** step 8 is fixing the draft eval, which is below the pass bar (4 of 7 talks; K3's first "Done when"). Not started because the last message asked for a go before spending the Groq free-tier quota in the main folder's `.env` on several eval runs.
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"
