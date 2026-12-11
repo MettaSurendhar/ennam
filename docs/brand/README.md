@@ -34,11 +34,13 @@ The black versions are brighter, so the pink doesn't look dull on fabric.
 ## Ready to print (A4)
 | File | What it is |
 |---|---|
-| `table-card-ennam.pdf` | Table card: A4 landscape, fold along the dashed line; the mark and **Ennam** on the lower half |
-| `table-card-ennam-tamil.pdf` | The same card with **எண்ணம்**; the mark is the same size on both cards |
-| `stickers-a4.pdf` | One A4 sticker sheet: the mark (paper and black), the line alone, **Ennam** and **எண்ணம்**, each with a 3 mm white border (cut on the grey line) and without one (cut on the edge) |
+| `table-card-ennam.pdf` | Table card: A4 landscape, fold along the dashed line; the mark and **Ennam** on the lower half, about 24 cm wide |
+| `table-card-ennam-tamil.pdf` | The same card with **எண்ணம்**, about 24.5 cm wide |
+| `stickers-a4.pdf` | One full A4 sticker sheet in two columns: with a 3 mm white border (cut on the grey line) and without one (cut on the edge). The mark (paper and black, three sizes), the line alone, **Ennam** and **எண்ணம்** (side by side and stacked) and a tagline sticker, *Think it in your language. Present it in English.* |
 
 Print each at **100% ("Actual size")**, not "Fit to page", or the sizes change. The table cards on thick paper (200–300 gsm) stand best; the stickers on A4 sticker paper. Each has a `.preview.png` to look at first.
 
 ## The animated logo
-`ennam-logo-animated.gif` (on white) and `ennam-logo-animated-dark.gif` (on the dark theme's plum night): the header icon's animation, the line drawing itself, 512 px, 1.8 s, looping.
+The header icon's animation, the line drawing itself, 1.8 s, looping:
+- `ennam-logo-animated.gif` (on white) and `ennam-logo-animated-dark.gif` (on the dark theme's plum night): on the pink tile, 512 px.
+- `ennam-line-animated.gif` (on white) and `ennam-line-animated-dark.gif`: the pink line alone, no tile, 640 px wide.
