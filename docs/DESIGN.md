@@ -1,4 +1,4 @@
-# Design: Marigold & Indigo
+# Design: Kumkum
 
 How Ennam looks and why. This is the build spec for **K0** (re-skin), plus the screens built in K4–K6 and K8. The visual target is the clickable mock: [`docs/design/ennam-mock.html`](./design/ennam-mock.html) (open it in Chrome or Edge), with screenshots in [`docs/design/screens/`](./design/screens/). The mock is 570 KB, mostly embedded fonts. **Don't read it whole:** search it for the class you need, or look at the screenshots.
 
@@ -22,50 +22,32 @@ How Ennam looks and why. This is the build spec for **K0** (re-skin), plus the s
 
 ## 1. The idea
 
-**Your voice is marigold; Ennam is indigo; your talk is ink.** Anyone can tell at a glance who did what: what you said, what Ennam suggested, and what's still yours to fix.
+*Changed on 11 Dec: the new look, Kumkum, chosen by the developer from [`docs/design/ennam-v3-explore.html`](./design/ennam-v3-explore.html) (three rounds). It replaced Marigold & Indigo. Every token name was kept, so the components didn't change; only the values, the logo, the header and the docks did.*
 
-The talk is shown like a **music score**: the letters themselves say how to deliver it. Bold is stress, wider letters mean slow down, a new line is a short pause, and a marigold dot means breathe. The rehearsal stage is always dark, like a teleprompter, so the gold words glow as you say them.
+**Your voice is pink; Ennam is deep wine; your talk is ink; anything missed is amber.** Anyone can tell at a glance who did what: what you said, what Ennam suggested, and what's still yours to fix. Missed is amber, never red, because red sits too close to pink; it always comes with a wavy line too, so it reads without colour.
+
+The page sits on a **kolam dot grid** (rice-flour dots, as a kolam is drawn around), and cards carry a soft wash of the theme at the top. The talk is shown like a **music score**: the letters themselves say how to deliver it. Bold is stress, wider letters mean slow down, a new line is a short pause, and a pink dot means breathe. The rehearsal stage is always dark, a plum night with faint dots, so the pink words glow as you say them.
 
 ## 2. Colour roles
 
 | Role | Token | Use it for | Never for |
 |---|---|---|---|
 | **Ink: your talk** | `--text`, `--primary` | Body text, the talk, primary buttons (Draft my talk, Confirm) | Feedback states |
-| **Marigold: your voice** | `--you`, `--you-tint`, `--you-ink`, `--on-you`, `--you-band` | Mic and voice buttons, said words, the current word, stress band, score ring, "Start rehearsal" | Errors, Ennam's suggestions |
-| **Indigo: Ennam** | `--ennam`, `--ennam-tint`, `--ennam-ink`, `--ennam-band` | Ennam's questions, "Check before presenting", change highlights and notices, coaching cues, "Ennam says" | Your own words or actions |
-| **Vermilion: missed** | `--miss`, `--miss-tint`, `--miss-ink`, `--stage-miss` | Missed words, red slips, failed checks | Decoration; destructive actions use `--danger` |
+| **Pink: your voice** | `--you`, `--you-tint`, `--you-ink`, `--on-you`, `--you-band`, `--you-grad` | Mic and voice buttons (the gradient), said words, the current word, stress band, score ring, "Start rehearsal" | Errors, Ennam's suggestions |
+| **Deep wine: Ennam** | `--ennam`, `--ennam-tint`, `--ennam-ink`, `--ennam-band` | Ennam's questions, "Check before presenting", change highlights and notices, coaching cues, "Ennam says" | Your own words or actions |
+| **Amber: missed** | `--miss`, `--miss-tint`, `--miss-ink`, `--stage-miss` | Missed words, slips, "to work on", failed checks, the boxes on your voice's string | Decoration; destructive actions use `--danger` |
 | **Stage** | `--stage`, `--stage-2`, `--stage-line`, `--stage-ink`, `--stage-dim`, `--stage-said` | The rehearsal stage only | Anywhere else |
+| **Surface** | `--dot`, `--wash`, `--hl`, `--logo-a`, `--logo-b` | The kolam dots, the card wash, the hero's gradient words, the logo tile | Text |
 
-Green is gone. Don't use it, even for "success": a success is either said (marigold) or confirmed by Ennam (indigo).
+Green is gone. Don't use it, even for "success": a success is either said (pink) or confirmed by Ennam (wine).
 
-## 3. Tokens and the re-skin (K0)
+## 3. Tokens and the logo
 
-1. **Tokens:** replace `web/src/styles/tokens.css` with the kit's version. Every existing name is kept, so `layout.css` keeps working. It has been checked: no variable is left undefined, and all text pairs meet WCAG AA, the lowest at 5.15:1.
-2. **Default theme:** light. The app still follows "system" when the user hasn't chosen.
-3. **First paint:** update `web/index.html`'s first-paint colours and `theme-color` (`#0D0C1A` dark, `#F4F3F8` light), and the same two values in `web/src/theme.ts`.
-4. **Hard-coded colours** in `layout.css`: replace `rgb(255 122 102 / 18%)` with `var(--you-band)`. It's the recording pulse on a voice control, so it's marigold, not vermilion (changed from `--miss-tint` in K0). Keep the black scrims and the print colours.
-5. **Voice controls become marigold:**
-   - the record button, every mic button, and the rehearsal Start/Pause button: background `--you`, text `--on-you`
-   - the listening waveform (`KolamWave`) strokes: `--you`
-6. **Ennam's notes become indigo:** the "Check before presenting" panel, flags, questions, change notices and coaching cues.
-7. **Logo:** replace the PNG logos in `BrandLogo` with an inline SVG component (below). `web/public/logo/ennam-mark.svg` is the static version, for the favicon.
-8. **Done when:** no green anywhere in light or dark; the existing Playwright suite passes (update tab names, §5); screenshots at 390 px and 1440 px look like the mock's colours.
-
-```tsx
-export function BrandMark({ size = 34 }: { size?: number }): React.ReactElement {
-  return (
-    <svg width={size} height={size} viewBox="0 0 34 34" aria-hidden="true">
-      <rect width="34" height="34" rx="10" fill="var(--primary)" />
-      <path d="M17 17c-2.8-5.6-9.6-5.6-9.6 0s6.8 5.6 9.6 0 9.6-5.6 9.6 0-6.8 5.6-9.6 0z"
-        fill="none" stroke="var(--you)" strokeWidth="2.3" strokeLinecap="round" />
-      <circle cx="11.7" cy="17" r="1.7" fill="var(--on-primary)" />
-      <circle cx="22.3" cy="17" r="1.7" fill="var(--on-primary)" />
-    </svg>
-  );
-}
-```
-
-The mark is a kolam loop drawn around two dots: two thoughts joined into one line.
+1. **Tokens:** `web/src/styles/tokens.css` holds Kumkum, light and dark, with every Marigold & Indigo name kept. Checked: all text pairs meet WCAG AA, the lowest 4.90:1 (light), 6.07:1 (dark).
+2. **The new-look layer:** `web/src/styles/kumkum.css`, loaded last. `app.css` stays the mock's stylesheet; `kumkum.css` adds the dots, the card wash, the voice gradient, the header with the steps, Home's big mic and the floating docks.
+3. **Default theme:** light; the app follows "system" until you choose in More.
+4. **First paint:** `web/index.html` and `web/src/theme.ts` use `#150B16` (dark) and `#FFF3F7` (light).
+5. **Logo: Unwind** (`components/BrandMark.tsx`; `web/public/logo/ennam-mark.svg` for the favicon). One white line on a pink gradient tile, drawn without lifting the pen like a kolam: it starts as a spiral (a thought) and unwinds into a sound wave (the talk). While Ennam listens (the recorder records, or the stage is live), the page carries a `listening` mark (`shell/listening.ts`) and the line draws itself.
 
 ## 4. Type
 
@@ -89,9 +71,10 @@ The mark is a kolam loop drawn around two dots: two thoughts joined into one lin
 *Changed on 10 Dec: the developer asked for every screen to be built from the mock's own components, not the Round 1 ones. The mock's stylesheet is `web/src/styles/app.css`, kept as written; its colour names are aliases of the tokens.*
 
 - **Addresses** like the mock's: `#/` (Home) and `#/talk/<id>/<step>`, with `?part=s3` for "Practise this part". A reload keeps your place.
-- **Header** (`shell/Header.tsx`, the mock's `Header`): the logo (all talks), the talk's name, a "Sample · read only" pill on samples, New talk, theme; a menu sheet on mobile.
-- **Home** (`shell/Home.tsx`): the hero, the dark "Tap and tell Ennam" card (starts a talk), two tiles (the demo talk, the tour), and Your talks as cards with progress dots, the step reached and the last score.
-- **Talk header** (`shell/TalkHead.tsx`): crumb, title, details, then Files, Duplicate or Rename, Export; and the steps on the curved thread:
+- **Header** (`shell/Header.tsx`): the logo (all talks), the talk's name as the page heading, the steps on the curved thread (TalkHead puts them in `#hdr-steps`; under the logo on screens under 900 px), a "Sample · read only" pill on samples, and **More**: the look (Light, Dark, System), All talks, New talk, Use on another device, What the marks mean. No New talk or theme icon in the header.
+- **Home** (`shell/Home.tsx`): the hero, one big pink mic, "Tap and tell Ennam about your next talk" (starts a talk), the demo talk and the tour as chips, and Your talks as cards with progress dots, the step reached and the last score.
+- **The Voice dock:** each page's action bar floats as a pill at the bottom: Draft's change dock, Prepare's "Draft my talk", Flow's "Hear it all · Start rehearsal", the Report's "Back to Draft · Rehearse again".
+- **Talk row** (`shell/TalkHead.tsx`): a slim row under the header with the details, then Files, Duplicate or Rename, Export. Its steps sit in the header:
 
 | Step | From the mock | Open when |
 |---|---|---|
@@ -114,10 +97,10 @@ The mark is a kolam loop drawn around two dots: two thoughts joined into one lin
 1. **HUD:**
    - the status chip (`aria-live`)
    - the **Listen | Timer** toggle
-   - on the right: time `0:28 of 1:30`, words a minute (marigold outside 100–165), fillers
-2. **Part track:** one dot per part, joined by a line. Done: gold. Missed: vermilion. Now: ringed in marigold.
+   - on the right: time `0:28 of 1:30`, words a minute (pink outside 100–165), fillers
+2. **Part track:** one dot per part, joined by a line. Done: pink. Missed: amber. Now: ringed in pink.
 3. **Teleprompter:** one line per phrase; a full pause adds space above the line. The current line is centred, and the other lines dim while live. A filler chip pops at the top.
-4. **Controls:** left "Back to Flow" or "Restart"; centre a round marigold Start/Pause (66 px); right "Stop and score" (a light button on the dark stage).
+4. **Controls:** left "Back to Flow" or "Restart"; centre a round pink Start/Pause (66 px); right "Stop and score" (a light button on the dark stage).
 
 ```css
 .stage { position: relative; display: flex; flex-direction: column;
@@ -159,18 +142,18 @@ The mark is a kolam loop drawn around two dots: two thoughts joined into one lin
 - on the right: "Your runs", with bars for the last 5 runs and "Copy summary"
 
 **Then two cards side by side** (stacked on mobile):
-- **Breakdown:** five rows (label, marigold bar, `37.5/40`) with a reason line under each.
-- **Work on these:** numbered remarks; praise gets an indigo ✓ instead of a number. Below them, the "Ennam says" card: indigo tint, the mark, a label, and the motivation line at 18 px, 650.
+- **Breakdown:** five rows (label, pink bar, `37.5/40`) with a reason line under each.
+- **Work on these:** numbered remarks; praise gets an wine ✓ instead of a number. Below them, the "Ennam says" card: wine tint, the mark, a label, and the motivation line at 18 px, 650.
 
 **How you said it** (changed 10 Dec): a strip of tiles on `--surface-2`, each with a label, a tag and one line: Pace, Pauses at the dot, Slow phrases, Stress, Voice range.
 
 **Your talk, marked** (changed 10 Dec; it replaces "Where you slipped"): one row per part.
-- **Header:** the part's name, then tags: "Fixed in practice" (indigo), pace, and "n to work on" (red) or "Clean". A clean part is folded, with ▸ before its name.
-- **The text:** missed words in `--miss-ink`, wavy underlined. Then the notes, the line cards (the line as said, with words lifted or lowered by pitch; at most 2 things to fix; "Play yours", "Play a model"), and "Practise this part" (marigold).
+- **Header:** the part's name, then tags: "Fixed in practice" (wine), pace, and "n to work on" (amber) or "Clean". A clean part is folded, with ▸ before its name.
+- **The text:** missed words in `--miss-ink`, wavy underlined. Then the notes, the line cards (the line as said, with words lifted or lowered by pitch; at most 2 things to fix; "Play yours", "Play a model"), and "Practise this part" (pink).
 
 **Reports from this session:** chips above the hero. The one on screen is filled with `--btn`.
 
-**Sticky footer:** "Back to Draft" · "Rehearse again" (marigold). On mobile they're equal width and 46 px tall.
+**Sticky footer:** "Back to Draft" · "Rehearse again" (pink). On mobile they're equal width and 46 px tall.
 
 ```css
 .ring { --v: 0; position: relative; width: 170px; height: 170px; border-radius: 50%; display: grid; place-items: center;
@@ -187,12 +170,12 @@ Shown in the Rehearse tab's **Flow** state (K8), and, more lightly, in Draft.
 
 | Mark | Markup | Looks like | CSS |
 |---|---|---|---|
-| Stress | `*word*` | Weight 720 with a marigold marker band | `.st` |
+| Stress | `*word*` | Weight 720 with a pink marker band | `.st` |
 | Slow | `~phrase~` | Wider letters (`font-stretch: 125%`) and a dashed underline | `.sl` |
 | Short pause | ` / ` | A new line | one `.ln` per phrase |
-| Full pause | ` // ` | Extra space, then a marigold dot at the end of the line before | `.ln.brk` and `.pulli` |
-| Coaching cue | `delivery.cue` | An indigo italic line with an eye icon, above the part | `.direction` |
-| Part role | `role` | A small caps tag; hook in marigold tint, close in indigo tint | `.role` |
+| Full pause | ` // ` | Extra space, then a pink dot at the end of the line before | `.ln.brk` and `.pulli` |
+| Coaching cue | `delivery.cue` | An wine italic line with an eye icon, above the part | `.direction` |
+| Part role | `role` | A small caps tag; hook in pink tint, close in wine tint | `.role` |
 | Must-say term (Draft) | `key_terms` | A dotted underline | `.kt` |
 
 ```css
@@ -215,7 +198,7 @@ Shown in the Rehearse tab's **Flow** state (K8), and, more lightly, in Draft.
 ## 9. Draft: fixing by voice and by hand
 
 **The fix dock** (K6) is a sticky, frosted tray at the bottom of the Draft tab:
-- a marigold mic button: it uses the existing recorder; Wispr Flow dictation also works straight into the input
+- a pink mic button: it uses the existing recorder; Wispr Flow dictation also works straight into the input
 - **hold left Shift to talk** (keyboards): held alone for 0.4 s it starts the same recorder, and letting go writes what was said into the input. Left only, because holding the right Shift for 8 s turns on Windows Filter Keys; Shift with another key is typing, so nothing records. A hint under the input says so; it's hidden on touch screens.
 - an input with the placeholder "Say or type a change. Any language works."
 - an "Apply" button, and above it a row of **Try saying** chips: "Make the opening a question", "Shorter, by 20 seconds", "Simpler words"
@@ -229,19 +212,19 @@ Shown in the Rehearse tab's **Flow** state (K8), and, more lightly, in Draft.
 ```
 
 **After a change:**
-- **Words Ennam inserted** get an indigo underline and a band that fades over 5 s (`mark.ins`). Compute the word diff on the client between the old and new text of each changed part.
-- **A change notice** appears in the dock: an indigo ✓, the `summary`, "Undo" (restores the previous version) and ×.
-- **When Ennam asks back** (`{ ask }`): an indigo card with the question and "Answer by voice" / "Type answer".
+- **Words Ennam inserted** get an wine underline and a band that fades over 5 s (`mark.ins`). Compute the word diff on the client between the old and new text of each changed part.
+- **A change notice** appears in the dock: an wine ✓, the `summary`, "Undo" (restores the previous version) and ×.
+- **When Ennam asks back** (`{ ask }`): an wine card with the question and "Answer by voice" / "Type answer".
 
 **Hand edits:**
 - Click a part's text to edit it in a textarea. Save creates a version.
 - The part then shows a neutral "Edited by you" tag. Its marks are kept only if the user kept them.
 
-**Flags:** an indigo callout under the part: "Check before presenting", the note, the quoted words highlighted in the text, and "Looks good" (removes the flag) or "Fix it" (opens the dock on that part).
+**Flags:** an wine callout under the part: "Check before presenting", the note, the quoted words highlighted in the text, and "Looks good" (removes the flag) or "Fix it" (opens the dock on that part).
 
 **Side panel (≥ 1100 px)**, a "Talk check" column:
 - **Length:** the estimate against the target, as a meter with a target tick.
-- **Must-say:** ticks in indigo, misses in vermilion.
+- **Must-say:** ticks in wine, misses in amber.
 - **To confirm:** the questions and flags.
 - **Changes:** a log of summaries.
 - Below 1100 px it becomes a strip of chips above the talk.
@@ -259,7 +242,7 @@ Shown in the Rehearse tab's **Flow** state (K8), and, more lightly, in Draft.
 - After the brief is saved, Ennam reads it ("Reading your brief…", with skeleton lines), then fills the same chips. It shows its summary in an Ennam bubble: "Here's what I understood · from your voice", then "You want a 90-second project review for professors…".
 - **The title:** Ennam names the talk ("Ennam named the talk “…”.") while it's still "Untitled talk" or has Ennam's last title. If the speaker named it, Ennam's title is offered with **Use this title**.
 - If the brief changes afterwards: "Your brief changed after Ennam read it." with **Read it again**. With no key, a quiet note says Ennam can't read it, and the chips work by hand.
-- It asks up to 3 questions as indigo **"Ennam asks"** cards, each with **Answer by voice**, **Type answer** and **Skip** ("1 of 2 answered · all optional"). An answer shows as "Noted", with Change; a skip as "Skipped. Ennam won't guess this.", with Answer it. A spoken answer shows on its own card, not in the brief.
+- It asks up to 3 questions as wine **"Ennam asks"** cards, each with **Answer by voice**, **Type answer** and **Skip** ("1 of 2 answered · all optional"). An answer shows as "Noted", with Change; a skip as "Skipped. Ennam won't guess this.", with Answer it. A spoken answer shows on its own card, not in the brief.
 - The mock goes further and shows this as a fill-in-the-blank sentence. That's optional.
 
 ## 11. Components
@@ -267,10 +250,10 @@ Shown in the Rehearse tab's **Flow** state (K8), and, more lightly, in Draft.
 | Component | Spec |
 |---|---|
 | Primary button | Ink background (`--primary`), `--on-primary` text, radius 12, height 44 (46 on mobile) |
-| Voice button | `--you` background, `--on-you` text, a mic icon, a soft marigold shadow. For every action that listens or rehearses. |
+| Voice button | `--you` background, `--on-you` text, a mic icon, a soft pink shadow. For every action that listens or rehearses. |
 | Ghost button | Transparent, `--text-2`; hover `--surface-3` |
 | Chip | A 34 px pill, 1 px `--line-2` border; selected: `--primary-tint` with `--text` |
-| Tag | A 24 px pill, 12 px, 700. `.you` marigold tint, `.ennam` indigo tint, `.miss` vermilion tint. |
+| Tag | A 24 px pill, 12 px, 700. `.you` pink tint, `.ennam` wine tint, `.miss` amber tint. |
 | Card | `--surface-1`, 1 px `--line`, radius 20–26, `--shadow-2` |
 | Sheet | Centred dialog on desktop; on mobile a bottom sheet with a grab handle, radius 24 at the top |
 | Toast | At the top, below the header, so it never covers the dock |

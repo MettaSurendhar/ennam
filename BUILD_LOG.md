@@ -1257,6 +1257,19 @@ You just start implementing the UI in React and make sure that does not disturb 
 
 Put with that pink theme, that coral theme. We can proceed with that if it's fine."
 - **Branch:** `r3/ui-kumkum`, from `dev`, in its own worktree (`.claude/worktrees/ui-kumkum`), because another session shares the main folder and switches branches. That is also how the three mock commits landed on `dev` instead of `r3/ui-explore`: they touch only the mock and this log.
+- **Asked and decided:** update the 4 tests that clicked Theme or "Use on another device" in the header so they open More first; the Flow file viewer waits for its own package.
+- **Changed** (UI only; every component, route and button name kept):
+  - **Colours:** `tokens.css` holds Kumkum (light and dark) under the old names, plus `--you-grad`, `--dot`, `--wash`, `--hl` and the logo's two stops. Missed is amber. The hard-coded marigold glows in `app.css` and `extras.css` now use tokens, and white text on Ennam's colour uses `--on-ennam`. First paint is in `index.html` and `theme.ts`.
+  - **`kumkum.css`** (new, loaded last): the kolam dots on the page and the stage, the card wash, the voice gradient, the header with the steps, Home's big mic and the floating docks.
+  - **Logo:** Unwind (`BrandMark`, favicon). It draws itself while the recorder records or the stage is live (`shell/listening.ts`).
+  - **Header:** the talk's name as the heading, the steps thread (portalled from `TalkHead`), More (the look, All talks, New talk, Use on another device, the marks). The header's sheets open on `document.body`, because its backdrop blur would trap a fixed sheet.
+  - **TalkHead:** a slim row with the details, Files, Duplicate or Rename, Export.
+  - **Home:** one big mic; the demo and the tour as chips. Tour copy: "Tap the big pink mic".
+  - **Docks:** Draft's dock, Prepare's "Draft my talk", and Flow's and the Report's footers float as pills.
+  - **Tests:** 4 existing tests open More first (approved); new `qa/look.spec.ts` covers the listening mark and the header.
+  - **Docs:** DESIGN.md §1–§3, §5 and the colour names throughout; CLAUDE.md and README.md say Kumkum; TODO.
+- **Checked:** web typecheck ✓ · web tests 189 ✓ · build ✓ · contrast: every token pair AA (lowest 4.90 light, 6.07 dark) · Playwright 63/63 ✓, including no-green (keyless server on 3420) · screenshots of every page at 390 and 1440 px, light and dark, plus a run to the report · Docker image from this branch, no `.env`, own port: health, the new first paint, both demos, a keyless draft gives `KEY_NOT_SET` ✓.
+- **Not merged:** `dev` is checked out in the main folder by another session with uncommitted work, so the merge into `dev` is left to the developer.
 
 <!-- Template for each step:
 ### R3 <id>: <summary>
