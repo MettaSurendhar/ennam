@@ -5,11 +5,13 @@ Run the app with `docker compose up --build` and open `http://localhost:3000`. U
 
 Each demo is in one of the ways people actually think out loud. Speak them into Prepare's recorder casually, a little out of order, and don't polish them:
 
-| Demo | You speak in | Recorder button | Ennam writes the talk in |
+| Demo | You speak in | Recorder language | Ennam writes the talk in |
 |---|---|---|---|
-| 1. Thattu | **Tanglish** (Tamil in English letters, mixed with English) | Tamil or Tanglish | English |
-| 2. Your resume | **Broken English** | English | English |
-| 3. Ennam's own pitch | **Tamil** (Tamil script) | Tamil or Tanglish | English |
+| 1. Thattu | **Tanglish** (Tamil in English letters, mixed with English) | Leave it: Ennam finds it (or Tamil or Tanglish) | English |
+| 2. Your resume | **Broken English** | Leave it: Ennam finds it (or English) | English |
+| 3. Ennam's own pitch | **Tamil** (Tamil script) | Leave it: Ennam finds it | English |
+
+Ennam finds the language from the recording: one language for the whole recording, mostly from how it starts. A Tanglish brief may come back in Tamil script, which the draft reads just as well. For English letters, open **Language** under the record button and pick **Tamil or Tanglish**.
 
 The fixes in Draft are in the same language as the brief, because that's how a user would ask. The talk itself always comes out in English, so you can present it. That's what Ennam is for. With a Tamil or Tanglish brief, the "Ennam says" line in the report is in Tanglish too.
 
@@ -24,7 +26,7 @@ The fixes in Draft are in the same language as the brief, because that's how a u
 2. **Talk type:** *Project review*. Style: *Technical*. Length: **2 minutes**.
 3. **Material:** add `thattu-pitch.pptx`. Ennam should say it read the deck.
 4. **Must-say terms:** `pre-order`, `ESP32`.
-5. **Record the brief** (about 1 minute), with the recorder on **Tamil or Tanglish**, as you'd tell a friend:
+5. **Record the brief** (about 1 minute), as you'd tell a friend:
 
 > Okay, so namma project per Thattu. Thattu-na Tamil-la plate. Problem enna-na, namma college canteen-la dhinamum 120 kg saapadu waste aagudhu, rendu vaaram bins-a weigh panni paathom. Cooks summa guess pannuvaanga, 600 perukku samaipaanga, aana 450 per dhaan saapduvaanga. Students-um full plate eduthuttu paadhi-ya vachiduvaanga, kitta thatta 38 percent plates paadhi saapadoda thirumbi varudhu.
 >
@@ -129,7 +131,7 @@ Two pieces: the **brief** you give Ennam to draft the pitch, and a **run of show
 - **Material:** `docs/PRODUCT.md` from this repo.
 - **Must-say terms:** `Tanglish`, `rehearsal`, `report`.
 
-**The brief to record**, with the recorder on **Tamil or Tanglish**. It's written the way Tamil is spoken, with the English words people really use (app, slides, report):
+**The brief to record**. It's written the way Tamil is spoken, with the English words people really use (app, slides, report):
 
 > சரி, இது Ennam-ஓட pitch, hackathon judges-க்கு. Ennam-னா தமிழ்ல "எண்ணம்", அதாவது நம்ம மனசுல இருக்கிற யோசனை.
 >
@@ -157,7 +159,7 @@ Two pieces: the **brief** you give Ennam to draft the pitch, and a **run of show
 | Time | On screen | What you say and do |
 |---|---|---|
 | 0:00 | Home | Your opening line from the drafted pitch. "Let me show you." |
-| 0:30 | Prepare | New talk. Recorder on **Tamil or Tanglish**; speak the first lines of demo 1's Tanglish brief. Add `thattu-pitch.pptx` as material. **Draft my talk**. "I spoke in Tanglish; it writes the English." |
+| 0:30 | Prepare | New talk. Leave the language alone (Ennam finds it); speak the first lines of demo 1's Tanglish brief. Add `thattu-pitch.pptx` as material. **Draft my talk**. "I spoke in Tanglish; it writes the English." |
 | 1:15 | Draft | Point at a flagged fact: "It never invents numbers." One voice fix, in Tanglish: "Opening-a oru question-a maathunga". Show only that part changed. |
 | 2:00 | Flow | Key words view, then the "i" sheet: bold is stress, wide is slow, the dot is a pause. |
 | 2:30 | Rehearse | Read part 1. Words turn gold. Skip a line on purpose. Stop. |

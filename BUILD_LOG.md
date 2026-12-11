@@ -1129,6 +1129,33 @@ I want you to give reasons for your selections, or I want you to give example do
 - **Made** (branch `r3/ui-explore`, not merged): `docs/design/ennam-v3-explore.html`, a standalone mock to compare. Its top bar switches the screen (Home, Prepare, Draft, Flow, Rehearse, Report), the colour theme (today's Marigold & Indigo, then Mayil, Olai, Kolam and the developer's Kumkum pink-to-red), light or dark, the logo (4), the layout (today's, or the proposed Voice dock) and the device (desktop, or a 390 px phone). "Why these?" gives the reasons and the references. Nothing in the app changed.
 - **Checked:** opened in Edge through Playwright (from the scratch folder, nothing added to the project): 15 screenshots at 1440 × 900 and in the 390 px frame, all five themes, light and dark, both layouts, a simulated run to the report, and no console errors. Fixed what they showed: the phone frame overflowing, the dock taking the stretch row, the clipped phone dock button and the step chips. The four new themes' contrast is picked for AA but not yet run through a checker; that happens on the one the developer picks.
 - **Next:** the developer tries it and picks a theme, logo and layout; then a plan to port the pick.
+
+### R3: the new look, round 2 (two themes, new marks)
+- **Said:** "take the voice dock layout, the UX perspective. The one I call is bottom center. New dock has gone from the header, and then theme moved to more steps. Stay visible on the phone. The dock sits below the thumb and holds space to the top. These things I really liked in the UX perspective. Make a note of it. 
+I didn't like any of the logos, to be frank. I was expecting something that gives a feeling of seeing an actual company logo, actual brand logo, or actual app logo instead of just the single letter. The letter is good, but just having the letter with the dot on top of it is not quite connecting to the user, if I'm not wrong. 
+
+When it comes to the color themes, the idea of having different color themes is good, but from the hackathon perspective, to have a default color theme, I would like to mix two things. I would like to mix the column, but the background with dots is good.
+
+Along with that, I want to use either. The background with the dots is good, but not the color. The color blue is too blue, and the components in the dark or white theme are plain instead of having a shade of blue.
+
+I think I will provide you with screenshots of how Marigold Indigo's dark theme is and how Miles' white theme is. I want a mix of these things with that column background.
+
+And to be frank, I also like the usage of the pink color, like the kumkum theme, which gives a new look, but I'm not sure which one to choose between the blue and the pink.
+I wanted to know whether the tuning of the pink shade is good. The doc, the main page, is good, but when it comes to the other prepare draft flow and rehearsal pages, it seems the usage is quite unsatisfied. Instead of using a single color, shades of pink could be used, or something could be different. I'm not sure.
+Let me give you those screenshots also. Let's start work on these two, where the column background and the dotted background are there for both. We'll be having two options:
+- Blue or the shade of blue
+- Pink or the shade of pink
+It's like a columns theme with kumkum or with mehndi, kind of. Let's focus on only these two.
+
+A problem in Kunku is that the dark theme is not quite good in Kunku." (with 8 screenshots of the mock)
+- **Decided:** the Voice dock layout (bottom-centre mic, no New talk or theme in the header, steps visible on the phone, dock in thumb reach, hold Space to talk). Noted for the port.
+- **Changed** (`docs/design/ennam-v3-explore.html`, same branch):
+  - Two themes only, both on the kolam dots (page and stage), each in shades of one colour: the bright shade is your voice, the deep shade is Ennam, and cards get a soft wash of it.
+    - **Neelam** (blue): Mayil's light, Marigold & Indigo's indigo night for dark, a softer azure than Kolam's.
+    - **Kumkum** (pink): blush light kept; dark rebuilt as a plum night with pink-tinted cards; Ennam in deep wine; missed words in vermilion so they never read as pink.
+  - Three new marks drawn as app icons (gradient tile, one white symbol): Thought to voice, Unwind, Speaking எ. Each moves while listening.
+  - A Brand screen shows each mark as an app icon, in the header (light and dark), on a phone home screen and at 16–32 px.
+- **Checked:** Edge through Playwright: 27 screenshots (both themes, light and dark, every page, the brand board, the phone, two simulated runs), no console errors. A name clash that blanked the page was caught there and fixed.
 - **Said (next):** "answer me directly whether including at least Hindi for now is a challenge or can be done easily. Also, let me know: switching between languages in the UI is not quite good, so it would be better if it automatically detects and switches between them. It works like the user doesn't have to switch between them. The user just speaks, and the NMO automatically finds the turn shifts. Then it would be better, right? Answer these two questions separately."
 
 ### R3 K2: Ennam understands
@@ -1157,6 +1184,20 @@ I want you to give reasons for your selections, or I want you to give example do
   - Drafting with one answer ("What data will the HOD dashboard display?") put it in the talk: "a dashboard for HODs showing attendance percentages and students below seventy five percent". The draft's own "100 percent" was flagged by the number check.
 - **Checked:** server typecheck ✓ · server tests 209 ✓ · web typecheck ✓ · web tests 183 ✓ · build ✓ · Playwright 59/59 ✓ (keyless server on 3318) · Docker with no `.env` (own port): health, main page, both demos, Understand gives `KEY_NOT_SET` ✓ · upgrade: the :3317 test database from the previous build gained `understanding_json` on start, every talk kept ✓.
 - **Waiting for the developer:** record a brief on :5317, check the chips, the title and the questions, and answer one by voice.
+
+### R3: the recorder finds the language (`r3/lang-auto`, from `dev`)
+- **Answered (the two questions above):** Hindi is doable, not hard: Whisper and the draft model already handle it; the work is the recorder, the prompts (with an eval run), the report's "Ennam says" line, the number checks and tests. Automatic detection is better, with two limits: Whisper finds one language per recording, mostly from how it starts, and a Tanglish brief may come back in Tamil script without the Tanglish style hint.
+- **Said:** "okay then, first, we work on the automatic detection now. Create a branch and do that, and then create another branch and do the Hindi version. Let's build these two together and merge that to dev because I wanted to test everything as a final at the end. First, we build this."
+- **Changed:**
+  - **Server:** `stt/groq.ts` takes `language: "auto"` and then sends Whisper no language and no prompt, so Whisper detects it. `ta`, `en` and `ta-Latn` work as before.
+  - **Web:**
+    - `prepare/briefLanguage.ts`: the language type, Groq's and the browser's language for each choice, and the note under the recorder.
+    - `prepare/LanguagePick.tsx`: "Language: Ennam finds it", closed by default; opening it offers "Find it for me", "Tamil or Tanglish" and "English" (the old buttons). It replaces the two buttons that were always shown.
+    - `store/useRecorder.ts` starts on `auto`. Without a key, the browser's speech service can't detect a language, so `auto` listens for Tamil (as before), and the note says to choose English for an English-only brief.
+  - **Tests:** server `routes/stt.auto.test.ts` (2: no language and no prompt reach Groq); web `prepare/briefLanguage.test.ts` (3); Playwright `language.spec.ts` (closed by default, "Find it for me" pressed, picking English).
+  - **Docs:** README, ARCHITECTURE (speech to text), `docs/test-demos/README.md` (leave the language alone), TODO.
+- **Checked:** server typecheck ✓ · server tests 211 ✓ · web typecheck ✓ · web tests 186 ✓ · build ✓ · Playwright 60/60 ✓ (keyless server on 3318).
+- **Waiting for the developer:** a real recording in each language with the picker left alone.
 
 <!-- Template for each step:
 ### R3 <id>: <summary>

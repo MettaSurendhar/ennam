@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { ApiClientError, api } from "../api/client";
+import { type BriefLanguage, browserLang, groqLang } from "../prepare/briefLanguage";
 
 type SpeechResultEventLike = Event & {
   resultIndex: number;
@@ -32,7 +33,7 @@ declare global {
 
 type RecorderState = {
   status: "idle" | "recording" | "paused" | "transcribing" | "stopped";
-  language: "ta-IN" | "en-IN";
+  language: BriefLanguage;
   transcript: string;
   lowConfidence: string[];
   elapsedMs: number;
@@ -41,7 +42,7 @@ type RecorderState = {
   supported: boolean;
   groqAvailable: boolean;
   recordingMode: "browser" | "groq";
-  setLanguage: (language: "ta-IN" | "en-IN") => void;
+  setLanguage: (language: BriefLanguage) => void;
   setGroqAvailable: (available: boolean) => void;
   setTranscript: (text: string) => void;
   start: () => Promise<void>;
@@ -86,7 +87,7 @@ function updateSupported(available: boolean): boolean {
 
 export const useRecorder = create<RecorderState>((set, get) => ({
   status: "idle",
-  language: "ta-IN",
+  language: "auto",
   transcript: "",
   lowConfidence: [],
   elapsedMs: 0,
@@ -175,7 +176,7 @@ export const useRecorder = create<RecorderState>((set, get) => ({
 
           set({ status: "transcribing", level: 0, error: null });
           // "Tamil or Tanglish" is written down in English letters (server/src/stt/groq.ts).
-          void api.transcribeAudio(blob, language === "ta-IN" ? "ta-Latn" : "en").then(({ text }) => {
+          void api.transcribeAudio(blob, groqLang(language)).then(({ text }) => {
             if (generation !== recordingGeneration) return;
             finalTranscript = [finalTranscript.trim(), text.trim()].filter(Boolean).join(" ");
             set({ transcript: finalTranscript, status: "stopped", error: null });
@@ -195,7 +196,7 @@ export const useRecorder = create<RecorderState>((set, get) => ({
         recognition = new Recognition();
         recognition.continuous = true;
         recognition.interimResults = true;
-        recognition.lang = language;
+        recognition.lang = browserLang(language);
         recognition.onresult = (event) => {
           if (generation !== recordingGeneration) return;
           let finalText = "";
