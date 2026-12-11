@@ -1403,6 +1403,45 @@ One way I am thinking is to print the icon and the name as a card, as paper, or 
 
 Likewise, I want ideas to brand it so that the judges might notice, "Okay, this is a unique thing because he put efforts into branding also," right? What do you think about it?"
 - **Outcome:** ideas for branding (in the conversation): a printed T-shirt, one look everywhere, a line people repeat, a table card with a QR code, leave-behind stickers.
+### R3 UI: Prepare, reworked (`r3/prepare-fixes`)
+- **Said** (with two screenshots of Prepare): "there is a problem here. In the Telugu Water Talk compound, the box has the toggle between speak and text, which is wrong, actually. It should not have the toggle. 
+In the below voice input bar, it's supposed to have a "Type in text" or "Kind of text" button or input on the left of the voice, and the draft has to be only present on the right of it. When "Type text" is clicked, that whole bar has to be transformed into a text input, and there should be an option to toggle back to this normal bar. 
+In the prepare page, on the top, it's showing 15, 1.5 minutes, and 8 parts. It's not supposed to, right? Remove it. 
+The material must not be the first component. Actually, Tellina WaterTalk should be the first component, and material should be accessible using a small button.
+
+In the Tell Ennam about the talk component, there should be an option to add files. When it is being clicked, the component should extend for file upload, and when it is uploaded, it should get saved in the files. It saves and lists the files. 
+
+Below the navbar, on the Prepare page, there are three buttons: File, Rename, and Export.
+- The File button is not needed there because it will be filled, as mentioned previously.
+- Rename has to be an icon present on the title. When the title is being hovered, it should show the edit icon. If the user wanted to rename it, they click, and it renames there itself.
+- For Export, it is not needed for now, so it can be removed totally.
+
+ Make note of it. 
+That enum lists four things, and it is listing four things, right? It should be presented there initially, and once the user started talking and/or once the user gave content, it should get minimized to an eye icon. The first thing has to be what the enum understood, right? 
+
+The title suggestion should not be asked to the user. It should be automatically updated. 
+And make sure that from what the user talks, those chips get filled. Chips such as 
+
+- How long
+- Style
+- Who will listen
+- What kind of talk
+- Must say terms
+These components should be automatically filled from the user's talk if the user mentions it in the content or the voice he gave.
+
+These are the fixes that need to be done on the prepare page, so take this seriously. Take a branch, fix these, fix all of these properly, and let me know. Then we'll discuss the further pages and fixes soon."
+- **Changed:**
+  - **"Tell Ennam about the talk" first, with no Speak/Type toggle.** The left column is "Your brief". **Add files** in the card opens your files (the Material block) inside it; it's open by default once there are files ("Files · 1").
+  - **The dock:** Type · the mic · Draft my talk. Type turns the whole dock into a text box ("Your brief", Save brief) with a mic button back. "Edit the text" opens it with the brief in it. "See the draft" stays only on a sample.
+  - **Prepare's row:** no talk details, no Files; only Duplicate on a sample. **Export removed everywhere** (button, sheet, the print-only cue card, the client's `exportTalk`; the server route is untouched).
+  - **Rename in place:** a pencil on the title in the header (on hover or focus, always on touch screens), with Save and Cancel; not on samples.
+  - **Ennam's four things** show until you speak or save a brief, then fold into an eye button. The heading becomes "What Ennam understood", which comes first.
+  - **The title is never offered:** migration `sessions.title_by_user` (set when a talk is created with a title or renamed; copied on Duplicate). `mayRename` takes it, so Ennam renames any title the speaker didn't set. "Use this title" is gone from the screen.
+  - **The chips fill themselves:** already wired (Understand returns the profile and terms, and Prepare sets them after every saved brief); checked, unchanged. They need a key.
+  - "from your voice / text" now comes from the brief itself (a typed brief is saved with a recording length of 0).
+  - **Tests:** server: a route test (a copy is renamed without asking; a renamed talk keeps its name) and a `mayRename` case; web: `qa/prepare.spec.ts` (3). Changed because the features changed: the Export test keeps only its "Report stays locked" half; the two material tests open "Add files" or "Files" first.
+  - **Docs:** DESIGN.md §5 and §10, AI.md (the title rule), ARCHITECTURE.md (the new column). The developer's Prepare rules are noted in Claude's memory too.
+- **Checked:** server typecheck ✓ · server tests 225 ✓ · web typecheck ✓ · web tests 190 ✓ · build ✓ · Playwright 71/71 ✓ (keyless server on 3424) · Docker, no `.env`: the migration runs, a rename sets the flag, the sample's reading is current ✓ · screenshots of a new talk, the typing dock (1440 and 390 px) and the sample.
 
 <!-- Template for each step:
 ### R3 <id>: <summary>

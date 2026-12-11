@@ -25,18 +25,21 @@ const listening = (label: string): React.ReactElement => (
   <span className="lbl" style={{ display: "flex", gap: 10, alignItems: "center" }}>{label} <span className="bars" aria-hidden="true"><i /><i /><i /><i /><i /></span></span>
 );
 
-// Prepare (from the mock): what you give Ennam on the left, what Ennam needs on the right.
-// Once the brief is saved, Ennam reads it (K2): it fills the profile chips, the must-say terms and the title,
-// and asks what's missing. The speaker can still change every chip by hand (K3).
+// Prepare: your brief on the left (speak it, or type it from the dock; add files under "Add files"), and what
+// Ennam understood on the right. Once the brief is saved, Ennam reads it (K2): it fills the profile chips, the
+// must-say terms and the title, and asks what's missing. The speaker can still change every chip by hand (K3).
 export function Prepare({ detail }: { detail: SessionDetail }): React.ReactElement {
   const navigate = useNavigate();
   const recorder = useRecorder();
   const talkId = detail.session.id;
   const readOnly = detail.session.is_demo === 1;
   const saved = detail.messages.find((m) => m.kind === "transcript")?.content ?? "";
-  const [mode, setMode] = useState<"speak" | "type">(recorder.supported ? "speak" : "type");
-  const [editing, setEditing] = useState(false);
+  /** The dock is a text box instead of the mic: "Type", or "Edit the text". */
+  const [typing, setTyping] = useState(() => !recorder.supported && !saved && !readOnly);
   const [text, setText] = useState(saved);
+  const fileCount = detail.materials?.length ?? 0;
+  const [showFiles, setShowFiles] = useState(fileCount > 0);
+  const [showNeeds, setShowNeeds] = useState(false);
   const [profile, setProfile] = useState<TalkProfile>(() => detail.profile ?? { ...DEFAULT_PROFILE, target_seconds: detail.session.target_seconds ?? 120 });
   const [terms, setTerms] = useState<string[]>(() => {
     const own = savedTerms(detail);
@@ -72,7 +75,7 @@ export function Prepare({ detail }: { detail: SessionDetail }): React.ReactEleme
       recorder.reset();
       return;
     }
-    if (said) void saveBrief(said);
+    if (said) void saveBrief(said, true);
   }, [recorder.status]);
 
   /** Ennam reads the saved brief (K2): the chips, terms and title take what it understood. */
@@ -105,25 +108,24 @@ export function Prepare({ detail }: { detail: SessionDetail }): React.ReactEleme
     }
   };
 
-  const saveBrief = async (value: string, thenRead = true): Promise<void> => {
+  const saveBrief = async (value: string, spoken: boolean): Promise<void> => {
     const content = value.trim();
     if (!content || readOnly) return;
-    await api.addMessage(talkId, { role: "user", kind: "transcript", content, meta: { language: talkLanguage(content), duration_ms: recorder.elapsedMs } });
+    await api.addMessage(talkId, { role: "user", kind: "transcript", content, meta: { language: talkLanguage(content), duration_ms: spoken ? recorder.elapsedMs : 0 } });
     await useSessions.getState().openSession(talkId);
-    setEditing(false);
+    setTyping(false);
     useSessions.setState({ status: "Brief saved" });
-    if (thenRead) void read();
+    void read();
   };
 
   const draft = async (): Promise<void> => {
-    const brief = (editing || mode === "type" ? text : saved).trim();
+    const brief = saved.trim();
     if (!brief || readOnly) return;
     setError(null);
     setRetry(false);
     setDrafting(0);
     const ticker = window.setInterval(() => setDrafting((n) => (n === null ? null : Math.min(DRAFT_STEPS.length - 1, n + 1))), 1400);
     try {
-      if (brief !== saved) await saveBrief(brief, false);
       await api.generateTalk(talkId, {
         transcript: brief,
         target_seconds: profile.target_seconds,
@@ -145,33 +147,65 @@ export function Prepare({ detail }: { detail: SessionDetail }): React.ReactEleme
     }
   };
 
-  const brief = saved || (mode === "type" ? text : "");
+  const brief = saved;
   const hasDraft = Boolean(detail.latest_flow);
+  const spoken = spokenBrief(detail);
+  // What Ennam listens for shows until you speak or give it a brief; then it folds into the eye button.
+  const needsFolded = Boolean(brief) || recording;
 
-  // The Voice dock: the brief's mic in the middle, with the draft beside it (only one of each button on the page).
+  // The Voice dock: Type on the left, the brief's mic in the middle, the draft on the right. Type turns the
+  // whole dock into a text box, with the mic button to come back.
   const mic = readOnly || !recorder.supported || answering !== null ? null
     : recording ? { label: "Stop recording", icon: "stop" as const, run: recorder.stop, on: true }
     : recorder.status === "transcribing" ? { label: "Turning your voice into text", icon: "mic" as const, run: null, on: false }
     : saved ? { label: "Say it again", icon: "mic" as const, run: () => void recorder.start(), on: false }
     : { label: "Start speaking", icon: "mic" as const, run: () => void recorder.start(), on: false };
   // Hold Space to talk: on while a brief can be recorded (it stays on while recording, so letting go stops it).
-  useHoldSpace(!readOnly && recorder.supported && answering === null,
+  useHoldSpace(!readOnly && !typing && recorder.supported && answering === null,
     () => { const r = useRecorder.getState(); if (r.status !== "recording" && r.status !== "paused" && r.status !== "transcribing") void r.start(); },
     () => { const r = useRecorder.getState(); if (r.status === "recording" || r.status === "paused") r.stop(); });
-  const dock = (hasDraft || mic || !readOnly) && (
-    <div className="prep-dock" role="toolbar" aria-label="Your brief and the draft">
-      {hasDraft && <button type="button" className={`btn${readOnly ? " primary lg" : ""}`} onClick={() => navigate(`/talk/${talkId}/draft`)}><Icon name="file" size="sm" /> See the draft</button>}
-      {mic && (
-        <button type="button" className={`dock-mic${mic.on ? " on" : ""}`} aria-label={mic.label} disabled={!mic.run} onClick={mic.run ?? undefined}>
-          <span className="dm-ic" aria-hidden="true"><Icon name={mic.icon} /></span><span className="dm-l">{mic.label}</span>
-        </button>
-      )}
-      {mic && <span className="hold-space" aria-hidden="true">or hold <kbd>Space</kbd></span>}
-      {!readOnly && (
+  const openTyping = () => { setText(saved); setTyping(true); };
+  const typedChanged = text.trim() !== "" && text.trim() !== saved.trim();
+
+  let dock: React.ReactElement | null = null;
+  if (readOnly) {
+    dock = hasDraft ? (
+      <div className="prep-dock" role="toolbar" aria-label="Your brief and the draft">
+        <button type="button" className="btn primary lg" onClick={() => navigate(`/talk/${talkId}/draft`)}><Icon name="file" size="sm" /> See the draft</button>
+      </div>
+    ) : null;
+  } else if (typing) {
+    dock = (
+      <form className="prep-dock typing" aria-label="Type your brief" onSubmit={(e) => { e.preventDefault(); if (typedChanged) void saveBrief(text, false); }}>
+        {recorder.supported && <button type="button" className="dock-back" aria-label="Back to the mic" title="Back to the mic" onClick={() => setTyping(false)}><Icon name="mic" /></button>}
+        <textarea aria-label="Your brief" autoFocus rows={Math.min(5, Math.max(1, Math.ceil(text.length / 70)))}
+          placeholder="Type your brief, in any language. You can also dictate here with Wispr Flow."
+          value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === "Escape" && recorder.supported) setTyping(false); }} />
+        <button type="submit" className="btn primary lg" disabled={!typedChanged}>Save brief</button>
+      </form>
+    );
+  } else {
+    dock = (
+      <div className="prep-dock" role="toolbar" aria-label="Your brief and the draft">
+        <button type="button" className="btn" disabled={recording} onClick={openTyping}><Icon name="type" size="sm" /> Type</button>
+        {mic && (
+          <button type="button" className={`dock-mic${mic.on ? " on" : ""}`} aria-label={mic.label} disabled={!mic.run} onClick={mic.run ?? undefined}>
+            <span className="dm-ic" aria-hidden="true"><Icon name={mic.icon} /></span><span className="dm-l">{mic.label}</span>
+          </button>
+        )}
+        {mic && <span className="hold-space" aria-hidden="true">or hold <kbd>Space</kbd></span>}
         <button type="button" className="btn primary lg" disabled={!brief.trim() || drafting !== null || recording || reading} onClick={() => void draft()}>
           {drafting !== null ? <><span className="spin" /> Drafting…</> : <><Icon name="wand" /> {hasDraft ? "Draft it again" : "Draft my talk"}</>}
         </button>
-      )}
+      </div>
+    );
+  }
+
+  const needs = (
+    <div className="needs">
+      <p style={{ fontSize: 17, color: "var(--ink)" }}>Ennam listens for four things. Say them in any order, in any language.</p>
+      <ul className="hints"><li>What the talk is for</li><li>Who will listen</li><li>How long it should be</li><li>Anything it must include</li></ul>
+      {!brief && <p className="example">“{EXAMPLE}”</p>}
     </div>
   );
 
@@ -179,37 +213,36 @@ export function Prepare({ detail }: { detail: SessionDetail }): React.ReactEleme
     <>
     <div className="prep">
       <section className="prep-col you">
-        <div className="sec-h"><span className="who you"><i />You</span><h2>Your material and your brief</h2></div>
-        <Materials talkId={talkId} materials={detail.materials ?? []} readOnly={readOnly} />
+        <div className="sec-h"><span className="who you"><i />You</span><h2>Your brief</h2></div>
         <div className="block">
           <div className="block-h">
             <h3>Tell Ennam about the talk</h3>
-            {!readOnly && (
-              <div className="seg" role="group" aria-label="Input">
-                <button type="button" className={mode === "speak" ? "on" : ""} aria-pressed={mode === "speak"} disabled={!recorder.supported || recording} onClick={() => setMode("speak")}><Icon name="mic" size="sm" /> Speak</button>
-                <button type="button" className={mode === "type" ? "on" : ""} aria-pressed={mode === "type"} disabled={recording} onClick={() => { setMode("type"); if (saved) setEditing(true); }}><Icon name="type" size="sm" /> Type</button>
-              </div>
-            )}
+            <button type="button" className="btn sm ghost" aria-expanded={showFiles} aria-controls="brief-files" onClick={() => setShowFiles((v) => !v)}>
+              <Icon name="upload" size="sm" /> {fileCount ? `Files · ${fileCount}` : readOnly ? "Files" : "Add files"}
+            </button>
           </div>
-          <BriefBody
-            readOnly={readOnly} mode={mode} answering={answering !== null} saved={saved} text={text} setText={setText}
-            editing={editing} setEditing={setEditing} onSave={() => void saveBrief(text)}
-          />
-          {!recorder.supported && !readOnly && <p className="note"><Icon name="info" size="sm" /><span>This browser can't record speech. Type your brief, or open Ennam in Chrome or Edge.</span></p>}
+          <BriefBody readOnly={readOnly} answering={answering !== null} saved={saved} onEdit={openTyping} />
+          {showFiles && <div id="brief-files" className="brief-files"><Materials talkId={talkId} materials={detail.materials ?? []} readOnly={readOnly} /></div>}
+          {!recorder.supported && !readOnly && <p className="note"><Icon name="info" size="sm" /><span>This browser can't record speech. Type your brief below, or open Ennam in Chrome or Edge.</span></p>}
         </div>
       </section>
 
       <section className="prep-col" id="understood">
-        <div className="sec-h"><span className="who ennam"><i />Ennam</span><h2>What Ennam needs</h2></div>
+        <div className="sec-h">
+          <span className="who ennam"><i />Ennam</span>
+          <div className="spread" style={{ flexWrap: "nowrap" }}>
+            <h2>{brief ? "What Ennam understood" : "What Ennam needs"}</h2>
+            {needsFolded && (
+              <button type="button" className="icon-btn" aria-expanded={showNeeds} aria-controls="ennam-needs" aria-label="What Ennam listens for"
+                title="What Ennam listens for" onClick={() => setShowNeeds((v) => !v)}><Icon name="eye" /></button>
+            )}
+          </div>
+        </div>
         <div className={`ecard${brief ? "" : " empty"}`}>
-          <p style={{ fontSize: 17, color: "var(--ink)" }}>Ennam listens for four things. Say them in any order, in any language.</p>
-          <ul className="hints"><li>What the talk is for</li><li>Who will listen</li><li>How long it should be</li><li>Anything it must include</li></ul>
-          {!brief && <p className="example">“{EXAMPLE}”</p>}
+          {(!needsFolded || showNeeds) && <div id="ennam-needs">{needs}</div>}
           {brief && (!readOnly || understanding) && (
             <Understood understanding={understanding} reading={reading} error={readError} title={detail.session.title}
-              source={mode === "type" ? "text" : "voice"}
-              files={detail.materials?.length ?? 0} onRead={() => void read()}
-              onUseTitle={(title) => void useSessions.getState().renameSession(talkId, title)} />
+              source={spoken ? "voice" : "text"} files={fileCount} onRead={() => void read()} />
           )}
           {brief && !readOnly && !reading && <ProfileChips profile={profile} onProfile={setProfile} terms={terms} onTerms={setTerms} />}
           {brief && !readOnly && !reading && understanding && (
@@ -243,6 +276,19 @@ export function Prepare({ detail }: { detail: SessionDetail }): React.ReactEleme
   );
 }
 
+/** Whether the saved brief was spoken. A typed brief is saved with a recording length of 0; a brief with no
+ * length at all (a sample's, or one saved before that) counts as spoken. */
+function spokenBrief(detail: SessionDetail): boolean {
+  const meta = detail.messages.find((m) => m.kind === "transcript")?.meta_json;
+  if (!meta) return true;
+  try {
+    const length = (JSON.parse(meta) as { duration_ms?: unknown }).duration_ms;
+    return length === undefined || Number(length) > 0;
+  } catch {
+    return true;
+  }
+}
+
 /** The must-say terms sent with the last draft, kept in the brief's meta (docs/ARCHITECTURE.md §4). */
 function savedTerms(detail: SessionDetail): string[] {
   const meta = detail.messages.find((m) => m.kind === "transcript")?.meta_json;
@@ -255,9 +301,8 @@ function savedTerms(detail: SessionDetail): string[] {
   }
 }
 
-function BriefBody({ readOnly, mode, answering, saved, text, setText, editing, setEditing, onSave }: {
-  readOnly: boolean; mode: "speak" | "type"; answering: boolean; saved: string; text: string; setText: (v: string) => void;
-  editing: boolean; setEditing: (v: boolean) => void; onSave: () => void;
+function BriefBody({ readOnly, answering, saved, onEdit }: {
+  readOnly: boolean; answering: boolean; saved: string; onEdit: () => void;
 }): React.ReactElement {
   const recorder = useRecorder();
   // A spoken answer to "Ennam asks" shows on its own card, not here.
@@ -289,23 +334,12 @@ function BriefBody({ readOnly, mode, answering, saved, text, setText, editing, s
   if (recorder.status === "transcribing" && !answering) {
     return <div className="row muted"><span className="spin" /> Turning your voice into text…</div>;
   }
-  if ((mode === "type" && !saved) || editing) {
-    return (
-      <>
-        <textarea aria-label="Your brief" placeholder="Type in any language. You can also dictate here with Wispr Flow." value={text} onChange={(e) => setText(e.target.value)} />
-        <div className="row" style={{ justifyContent: "flex-end" }}>
-          {editing && <button type="button" className="btn sm ghost" onClick={() => { setText(saved); setEditing(false); }}>Cancel</button>}
-          <button type="button" className="btn primary" disabled={!text.trim() || text.trim() === saved.trim()} onClick={onSave}>Save brief</button>
-        </div>
-      </>
-    );
-  }
   if (saved) {
     return (
       <>
         <div className="bubble you"><span className="lbl">You said · {langLabel(saved)}</span><p>{saved}</p></div>
         <div className="row">
-          <button type="button" className="btn sm ghost" onClick={() => setEditing(true)}><Icon name="pencil" size="sm" /> Edit the text</button>
+          <button type="button" className="btn sm ghost" onClick={onEdit}><Icon name="pencil" size="sm" /> Edit the text</button>
         </div>
         {recorder.error && <div className="alert" role="alert"><Icon name="info" size="sm" /><span>{recorder.error}</span></div>}
       </>
@@ -314,7 +348,7 @@ function BriefBody({ readOnly, mode, answering, saved, text, setText, editing, s
   return (
     <div className="rec">
       <p><strong>Tap the mic below and speak, in any language</strong></p>
-      <p className="hint">Say what the talk is for, who will listen, how long it is, and anything it must include.</p>
+      <p className="hint">Say what the talk is for, who will listen, how long it is, and anything it must include. Or choose Type.</p>
       <LanguagePick language={recorder.language} onChange={recorder.setLanguage} />
       <p className="faint" style={{ fontSize: 13 }}>{recorderNote(recorder.groqAvailable, recorder.language)}</p>
       {recorder.error && <div className="alert" role="alert"><Icon name="info" size="sm" /><span>{recorder.error}</span></div>}

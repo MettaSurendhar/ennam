@@ -216,16 +216,6 @@ export const api = {
     request<unknown[]>(`/api/sessions/${sessionId}/versions`),
   restoreVersion: (sessionId: string, version: number) =>
     request<unknown>(`/api/sessions/${sessionId}/versions/${version}/restore`, { method: "POST" }),
-  exportTalk: async (sessionId: string, format: "md" | "txt" | "json"): Promise<Blob> => {
-    const headers = new Headers();
-    headers.set("X-Client-Id", clientId());
-    const response = await fetch(`/api/sessions/${sessionId}/export?format=${format}`, { headers });
-    if (!response.ok) {
-      const body = await response.json();
-      throw new ApiClientError(body.error?.code ?? "INTERNAL", body.error?.message ?? "Export failed.");
-    }
-    return response.blob();
-  },
   assetUrl: (id: string) => {
     const idForRequest = localStorage.getItem("ennam-client-id") ?? clientId();
     return `/api/assets/${id}/file?client=${encodeURIComponent(idForRequest)}`;

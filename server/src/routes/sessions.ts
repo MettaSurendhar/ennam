@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { z } from "zod";
 import type { EnnamDatabase } from "../db/index.js";
-import { createSession, deleteSession, duplicateSession, getSession, listSessions, setSessionProfile, updateSession } from "../db/repo/sessions.js";
+import { createSession, deleteSession, duplicateSession, getSession, listSessions, markTitleByUser, setSessionProfile, updateSession } from "../db/repo/sessions.js";
 import { addMessage, listMessages } from "../db/repo/messages.js";
 import { addFlowVersion, getLatestFlow, listFlowVersions, restoreFlowVersion, undoTarget } from "../db/repo/flows.js";
 import { listAssets, listSegmentAssets } from "../db/repo/assets.js";
@@ -211,7 +211,9 @@ export function createSessionsRouter(db: EnnamDatabase, dataDir: string): expres
 
   router.post("/", (request, response) => {
     const input = validate(createSchema, request.body);
-    response.status(201).json(createSession(db, clientId(request), input));
+    const created = createSession(db, clientId(request), input);
+    if (input.title !== undefined) markTitleByUser(db, created.id);
+    response.status(201).json(getSession(db, created.id, clientId(request)) ?? created);
   });
 
   router.get("/:id", (request, response) => {
@@ -239,6 +241,7 @@ export function createSessionsRouter(db: EnnamDatabase, dataDir: string): expres
     if (!existing) throw new ApiError(404, "NOT_FOUND", "Session not found.");
     if (existing.is_demo === 1) throw new ApiError(403, "READ_ONLY_DEMO", "Demo sessions are read-only.");
     const input = validate(updateSchema, request.body);
+    if (input.title !== undefined) markTitleByUser(db, existing.id);
     response.json(updateSession(db, existing.id, browserId, input));
   });
 

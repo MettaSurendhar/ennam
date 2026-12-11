@@ -34,14 +34,10 @@ test("Flow switches to key words, opens the legend, and starts rehearsal", async
   await expect(page.getByRole("button", { name: "Start rehearsal" })).toBeVisible();
 });
 
-test("Report stays locked until a run, and Export offers the formats", async ({ page }) => {
+test("Report stays locked until a run", async ({ page }) => {
   await page.goto("/#/talk/demo-student-review/prepare");
   const steps = page.getByRole("navigation", { name: "Steps" });
   await expect(steps.getByRole("button", { name: "Report" })).toBeDisabled();
-  await page.getByRole("button", { name: "Export" }).click();
-  const sheet = page.getByRole("dialog", { name: "Export the talk" });
-  await expect(sheet.getByRole("button", { name: /Markdown/ })).toBeVisible();
-  await expect(sheet.getByRole("button", { name: /Print a cue card/ })).toBeVisible();
 });
 
 test("a sample can be duplicated, renamed, found on Home and deleted with Undo", async ({ page }) => {
@@ -120,6 +116,7 @@ test("Prepare's profile chips set the talk, and Draft my talk sends them (K3)", 
 test("material: a text file is read for the draft, and can be removed (K1)", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: /Tap and tell Ennam/ }).click();
+  await page.getByRole("button", { name: "Add files" }).click();
   await expect(page.getByRole("heading", { name: "Material", exact: true })).toBeVisible();
   await page.getByLabel("Add material").setInputFiles({
     name: "priya-resume.txt",
@@ -140,6 +137,7 @@ test("material: a text file is read for the draft, and can be removed (K1)", asy
 
 test("material: a sample talk is read only", async ({ page }) => {
   await page.goto("/#/talk/demo-student-review/prepare");
+  await page.getByRole("button", { name: "Files", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Material", exact: true })).toBeVisible();
   await expect(page.getByText("No files for this sample.")).toBeVisible();
   await expect(page.getByLabel("Add material")).toHaveCount(0);

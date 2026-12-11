@@ -45,15 +45,6 @@
 .tour h2 { font-size: 20px; }
 .tour p { color: var(--ink-2); }
 
-/* Print: only the cue card */
-.print-card { display: none; }
-@media print {
-  .hdr, .page, .toasts, .live-status, .overlay { display: none !important; }
-  .print-card { display: block; max-width: 8in; margin: 0 auto; color: #111; }
-  .print-card section { break-inside: avoid; border-top: 1px solid #777; padding: 10px 0; }
-  .print-card .st { background: none; text-decoration: underline; }
-}
-
 /* "You are here" is the line (REHEARSAL.md §7.1): it glows, with a marigold bar at its left; the
    next word is underlined, and gold confirms words quietly behind it. */
 .stage.live .ln { position: relative; opacity: .45; }

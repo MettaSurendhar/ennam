@@ -36,11 +36,11 @@ const latestBriefText = (db: EnnamDatabase, sessionId: string): string =>
   listMessages(db, sessionId).filter((m) => m.kind === "transcript").at(-1)?.content.trim() ?? "";
 
 /**
- * Ennam renames the talk only while it has no name of the speaker's: still "Untitled talk", or the title
- * Ennam gave it last time. A title the speaker typed is kept, and Ennam's is offered instead.
+ * Ennam names the talk itself, without asking: always, unless the speaker named it (created it with a
+ * title, or renamed it: `byUser`). Even then, "Untitled talk" or Ennam's own last title can be replaced.
  */
-export const mayRename = (current: string, previousByEnnam: string | null): boolean =>
-  current === UNTITLED || (previousByEnnam !== null && current === previousByEnnam);
+export const mayRename = (current: string, previousByEnnam: string | null, byUser = true): boolean =>
+  !byUser || current === UNTITLED || (previousByEnnam !== null && current === previousByEnnam);
 
 /** For the session detail: what was understood, its answers, and whether it's about the brief and files saved now. */
 export function understandingOut(db: EnnamDatabase, sessionId: string) {
@@ -74,7 +74,7 @@ export function createUnderstandRouter(db: EnnamDatabase): express.Router {
     runUnderstand(provider, { brief, materials })
       .then((result) => {
         const previous = getUnderstanding(db, session.id);
-        const titleApplied = result.title !== null && result.title !== session.title && mayRename(session.title, previous?.title ?? null);
+        const titleApplied = result.title !== null && result.title !== session.title && mayRename(session.title, previous?.title ?? null, session.title_by_user === 1);
         if (titleApplied && result.title) updateSession(db, session.id, clientId, { title: result.title });
         setSessionProfile(db, session.id, result.profile);
         setUnderstanding(db, session.id, {

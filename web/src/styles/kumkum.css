@@ -142,3 +142,23 @@ fieldset.read-only :is(button, input, select, textarea):disabled { cursor: defau
 .profile .chips .chip { max-width: 100%; white-space: normal; text-align: left; }
 .pf-row > * { min-width: 0; max-width: 100%; }
 .profile .seg { flex-wrap: wrap; max-width: 100%; }
+
+/* The talk's name renames in place: a pencil shows on hover or focus (always on touch screens) */
+.hdr-crumb .rename-btn { width: 32px; height: 32px; flex: none; opacity: 0; transition: opacity .15s; }
+.hdr-crumb:hover .rename-btn, .rename-btn:focus-visible { opacity: 1; }
+@media (hover: none) { .hdr-crumb .rename-btn { opacity: 1; } }
+.hdr-rename { display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1; }
+.hdr-rename .input { height: 36px; min-width: 0; flex: 1; font-size: 14px; }
+.thead.slim.empty { display: none; }
+
+/* Prepare: the dock turns into a text box for Type, with the mic button to come back */
+.prep-dock.typing { width: min(760px, calc(100% - 24px)); align-items: flex-end; border-radius: 28px; }
+.prep-dock.typing textarea, .prep-dock.typing textarea:focus, .prep-dock.typing textarea:focus-visible { flex: 1; min-width: 0; min-height: 44px; max-height: 140px; resize: none; border: 0; border-radius: 0; background: transparent; box-shadow: none; padding: 10px 6px; font: inherit; font-size: 16px; line-height: 1.5; color: var(--ink); outline: none; }
+.prep-dock.typing:focus-within { border-color: var(--ennam); box-shadow: var(--shadow-3), 0 0 0 4px var(--ennam-band); }
+.dock-back { width: 44px; height: 44px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--you-grad); color: var(--on-you); }
+.brief-files { margin-top: 4px; padding-top: 14px; border-top: 1px dashed var(--line-2); }
+.needs { display: grid; gap: 14px; }
+@media (max-width: 720px) {
+  .prep-dock.typing { width: calc(100% - 20px); }
+  .prep-dock.typing .btn.lg { flex: none; height: 44px; padding: 0 14px; font-size: 14px; }
+}

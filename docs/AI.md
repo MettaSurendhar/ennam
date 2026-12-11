@@ -437,7 +437,7 @@ Count the plain words of all parts.
 - Keep a key term only if its squashed form (normalised, spaces removed) is a substring of the squashed brief + material.
 - Questions: at most 3.
 - `target_seconds` is clamped to 60–300. Unknown enum values become the defaults.
-- **Title** (added 11 Dec at the developer's request): control characters and quotes stripped, at most 8 words. A number in it that isn't in the brief or material drops the title. Ennam renames the talk only while it's still "Untitled talk" or carries Ennam's own last title; a title the speaker typed is kept, and Ennam's is offered as "Use this title".
+- **Title** (added 11 Dec at the developer's request): control characters and quotes stripped, at most 8 words. A number in it that isn't in the brief or material drops the title. Ennam renames the talk without asking unless the speaker named it: `sessions.title_by_user` is set when a talk is created with a title or renamed (a copy keeps its source's flag). Even then, "Untitled talk" or Ennam's own last title can be replaced. Nothing is offered: a title the speaker set stays (changed 11 Dec at the developer's request; before, Ennam's title was offered as "Use this title").
 
 ### 7.7 What the routes return
 
