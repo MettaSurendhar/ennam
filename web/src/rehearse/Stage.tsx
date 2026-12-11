@@ -15,6 +15,7 @@ import { useEngine } from "./engine";
 import { paceShort, plainPace } from "./pace";
 import { checkOnDevice, installOnDevice, type OnDevice } from "./onDevice";
 import { useListen, type ListenResult, type Mode } from "./useListen";
+import { useListeningMark } from "../shell/listening";
 
 const lagLine = (ms: number | null): string => (ms === null ? "–" : `${(ms / 1000).toFixed(1)} s`);
 const clipLine = (c: ClipStats | null): string =>
@@ -93,6 +94,7 @@ export function Stage({ talkId, flow, brief, focusSegmentId }: Props): React.Rea
     },
   });
   const running = listen.phase === "live" || listen.phase === "paused" || listen.phase === "countdown";
+  useListeningMark(listen.phase === "live");
   // The whole stage, controls included, in view while you rehearse.
   const startRun = (): void => {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
