@@ -1590,3 +1590,16 @@ I want that icon animation which is being used in the header navbar icon as a GI
 - **Checked:** typecheck ✓ · tests ✓ · qa:ui ✓ · docker ✓ · by hand: <what you tried>
 - **Notes:** <surprises, follow-ups>
 -->
+
+### R3 UI: Home centred, a simpler mic loop, an icon for delivery (`r3/home-center`)
+- **Said:** "instead of having 'delivery' as text, would be better if have an icon
+
+  Change is quite good. I just want to change the placement. Like the previous version, I want that speaker, the mic icon, and the mic component to be placed in the center, and that speak shape rehearse animated component has to be placed below that. 
+
+  And the animation: Mike turns into Indum's mom. In between, it has that plain straight line animation, which is not quite understandable, so just remove that part alone."
+- **Changed:**
+  - **Home:** the mic sits centred under the headline, and the story card (Speak · Shape · Rehearse) sits below it, up to 560 px wide.
+  - **The mic loop:** the straight-thread step is gone. The mic drips into Ennam's mark, the mark holds, then unwinds and the mic draws back in (still 6 s).
+  - **Flow:** the "Delivery" text tag is now a round wine icon (a speaking head, tooltip "How to say it"); screen readers still hear "Delivery:".
+  - **Docs:** DESIGN.md §5 (Home, Flow).
+- **Checked:** web typecheck ✓ · web tests 196 ✓ · build ✓ · Playwright 76/76 ✓ (keyless server on 3429) · screenshots of Home (1440 px, 390 px), the Flow delivery note, and six frames across the mic loop.

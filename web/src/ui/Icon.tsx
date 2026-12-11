@@ -36,6 +36,7 @@ const ICONS = {
   image: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/>',
   download: '<path d="M12 4v12"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/>',
   link: '<path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1"/><path d="M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/>',
+  speak: '<path d="M8.5 3a6 6 0 0 0-3.9 10.6V20h7v-2.5h2a2 2 0 0 0 2-2V13l1.6-.6L15 9A6 6 0 0 0 8.5 3z"/><path d="M18.5 9.5a2.5 2.5 0 0 1 0 3"/><path d="M21 7.5a5.5 5.5 0 0 1 0 7"/>',
   copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M4 16V5a1 1 0 0 1 1-1h11"/>',
 } as const;
 

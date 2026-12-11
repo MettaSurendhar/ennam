@@ -49,7 +49,7 @@ export function Flow({ talkId, flow }: { talkId: string; flow: FlowData }): Reac
                       <button type="button" className="tbtn you" title="Rehearse this part" onClick={() => rehearse(segment.id)}><Icon name="mic" size="sm" /><span className="only-d">Rehearse</span></button>
                     </span>
                   </header>
-                  {segment.delivery.cue && <p className="direction cue-note"><span className="cue-tag">Delivery</span><span>{segment.delivery.cue}</span></p>}
+                  {segment.delivery.cue && <p className="direction cue-note"><span className="cue-tag" title="How to say it"><Icon name="speak" size="sm" /><span className="sr-only">Delivery: </span></span><span>{segment.delivery.cue}</span></p>}
                   <Lines text={segment.text} mode={mode} />
                 </article>
               );
