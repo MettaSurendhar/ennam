@@ -1381,6 +1381,15 @@ Last line இது: “Rehearse like it’s the real stage, and the real stage 
 - **Said:** "what is debate, and why hasn't it yet started?" ("debate": Wispr Flow's "step eight")
 - **Answered:** step 8 is fixing the draft eval, which is below the pass bar (4 of 7 talks; K3's first "Done when"). Not started because the last message asked for a go before spending the Groq free-tier quota in the main folder's `.env` on several eval runs.
 
+### R3 K3: the draft eval, run again (step 8)
+- **Said:** "okay, it's fine. Just run the eval and just let me know. I want to make a demo video soon."
+- **Ran:** `npm run eval:draft -- --model openai/gpt-oss-120b` (key read from the main folder's `.env` with `--env`; 11 Dec; report `server/eval/out/2026-12-11-openai_gpt-oss-120b-schema.md`).
+- **Result: 3/7 pass every automatic check.** Schema 7/7 · must-say 7/7 · no forbidden term 7/7 · **length 3/7** · numbers flagged 10 · names flagged 5 (every invented one flagged; none unflagged).
+  - Too short: kavya-review 155/195 words, meera-board 247/390, seminar-llm 218/260, thin-interview 68/130.
+  - Meera's board talk is valid now (it was invalid in the last run).
+  - Thin interview: 3 numbers and 4 names flagged, because the brief gives little, so the model invents and the guards catch it.
+- **Not changed:** no prompt or code. Length is the only failing check; fixing it means prompt changes and more eval runs, which can wait until after the demo video.
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"
