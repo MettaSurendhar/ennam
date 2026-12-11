@@ -1390,6 +1390,12 @@ Last line இது: “Rehearse like it’s the real stage, and the real stage 
   - Thin interview: 3 numbers and 4 names flagged, because the brief gives little, so the model invents and the guards catch it.
 - **Not changed:** no prompt or code. Length is the only failing check; fixing it means prompt changes and more eval runs, which can wait until after the demo video.
 
+### R3 UI: the kolam dots in the light theme
+- **Said:** "for the light theme , its missing the kolam bg which is there in dark theme properly."
+- **Found:** the first-paint style in `web/index.html` set `:root[data-theme="light"] body { background: … }`. That selector is more specific than `kumkum.css`'s `body` rule, and the `background` shorthand cleared the dot pattern, in light only (dark's first-paint rule is less specific, so the dots won there).
+- **Changed:** both first-paint rules set only `background-color`. The light dot is a touch stronger (`--dot` `#efc6d5` → `#e8b8ca`), still faint like dark's. The six light screenshots in `docs/design/screens/kumkum/` were retaken, now with the dots.
+- **Checked:** web build ✓ · Playwright no-green and responsive UI 21/21 ✓ · screenshots of Home and Draft in light (1440 and 390 px).
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"
