@@ -1314,6 +1314,30 @@ Put with that pink theme, that coral theme. We can proceed with that if it's fin
   - **Files don't make Ennam re-read:** confirmed. `current` compares only the brief's hash (`server/src/routes/understand.ts:50`).
 - **Planned** (waiting for the developer): merge `r3/ui-kumkum`; files in the reading's fingerprint; "Hear it" on a missed slip; Rehearse fits the screen; the dock's centre mic; hold Space to talk; docs and screenshots; then decisions on the sample's reading, the style rule and the eval.
 
+### Discussion: four real users, one video
+- **Said (pasted):** "let me tell you what I have in my mind. Of course, I need help for the pitch and the demo video. For now, what I'm thinking is that I wanted to create, as you mentioned, the real people view. I wanted you to give a script for 3 or 4 people who will be from different demographics.
+I want to select:
+- a person to be a student
+- a person to be a fresher
+- a person to be a senior engineer
+- again, a student
+- The first student is preparing for a seminar.
+- The second student is preparing for his interviews.
+- The fresher or the engineer is preparing for his presentation of his project.
+- The senior engineer is preparing for his pitch to the client.
+These are the 4 different and strong things where the thoughts work more than the talk. Here, the thought has to be converted into talk with the flow, right? Let's take these 4 things into consideration, and we'll work on this.
+I want to select 4 people, and I want them to have the script. The script is supposed to be like they introduce themselves, show the credibility, and mention the problem first: the thought being stuck and the talk not being properly delivered.
+For a student who is taking a seminar, he got embarrassed in the previous seminar because he was able to think it, but he is not able to present it in his own language. He thinks in Tamil, and he is not able to present it during the seminar.
+For the student who is in the final year and preparing for interviews, he knows what is in the resume, and he knows what it is. He knows he can make them in broken English, but he is not able to convert them into a proper flow.
+For the fresher who's going to present his project to the team, he or she knows it in Hindi here or Hinglish, like a combination of Hindi and English, and knows how the app or the project works, but is not able to deliver it properly.
+Finally, the senior engineer knows proper English, but since it is a pitch to the client, the story and the flow are important, and it needs a rehearsal.
+Likewise, these are the problems, different problems, and they will mention this, and then they will mention how EMN helped and resolved the problem. This is how I wanted to make a script out of it, and it has to be natural for sure.
+I'm also thinking of asking them to post a LinkedIn post so that I can show that as proof, along with their video proof. I'm thinking of creating a video, not four different videos. I wanted to merge them into a single video.
+The initial video will have the introduction, each person's introduction, and then the problem. We are mentioning problems in four different people, so mentioning four different problems. I will be showing those problems, and then when Ennum comes in, they will be mentioning how Ennum helped.
+All four people will be coming alternatively, so a single video combined with all four people's scripts has to be done between 1 and 2 minutes. If possible, it could be in 1 minute, but 1 to 2 minutes.
+This is what I'm thinking about. Will this work? If it needs to work, how should I plan? How should I approach those four people? What is supposed to be the script, and what is supposed to be the LinkedIn post?"
+- **Outcome:** a plan, a 90-second four-person script with blanks for each person's real result, the message to send them, and a LinkedIn post template (in the conversation).
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"
