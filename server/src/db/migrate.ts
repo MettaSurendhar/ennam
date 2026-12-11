@@ -12,6 +12,7 @@ const COLUMNS: readonly ColumnMigration[] = [
   { table: "flow_versions", column: "restored_from", definition: "INTEGER" }, // K6: the version a restore brought back, for Undo
   { table: "sessions", column: "understanding_json", definition: "TEXT" }, // K2: what Ennam understood from the brief, and the answers
   { table: "sessions", column: "title_by_user", definition: "INTEGER NOT NULL DEFAULT 0" }, // 1 once the speaker names the talk: Ennam never renames it then
+  { table: "sessions", column: "demo_play", definition: "INTEGER NOT NULL DEFAULT 0" }, // 1 for "Watch the demo"'s copy: replayed AI answers, hidden from the list
 ];
 
 function hasColumn(db: EnnamDatabase, table: string, column: string): boolean {
