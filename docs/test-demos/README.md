@@ -1,6 +1,7 @@
 # Three demos to test Ennam from start to end
 
 Each demo goes through every step: **Prepare → Draft → Flow → Rehearse → Report**, then **Use on another device**.
+For the start-to-end demo video, see [demo-video.md](./demo-video.md).
 Run the app with `docker compose up --build` and open `http://localhost:3000`. Use Chrome, and allow the microphone.
 
 Each demo is in one of the ways people actually think out loud. Speak them into Prepare's recorder casually, a little out of order, and don't polish them:
