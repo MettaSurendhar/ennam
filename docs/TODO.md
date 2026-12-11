@@ -5,7 +5,7 @@
 - **Claude:** read this file and the last `BUILD_LOG.md` entry at the start of every session. Tick an item only when its "Done when" in ROUND3.md passes. Lines starting **You:** need the developer, so ask them; don't tick those yourself.
 - **Legend:** `[ ]` not started · `[~]` in progress · `[x]` done · `[-]` cut, moved after the finale
 
-**Now:** Phase 2 so far is in `dev` (11 Dec): K3, K1, K6 (the dock and revise core, hold left Shift to talk, hand edits, the word diff, "Looks good", Undo that steps back with labelled versions, the Gemini voice on Draft and Flow), WP2's fallback chain, Files, and "Use on another device". B's work is in `dev` too: hybrid listening (on-device by default where Chrome has the language, Deepgram's careful pass for the report), the report with part rows and each line as a string beside Gemini's model voice, and K5's server part (runs saved through the API, the demo's sample runs, 52 then 74). Each run on your own talk now saves its full report (minus what was said), so it opens again after a reload or on another device; a start-to-end test covers a run in one browser and its report in another. Open: WP1, K2, WP2's live check with a Cerebras key, the eval's human rating, hold-to-talk with a real microphone, and the real-mic tests on a phone, with a blocked mic and in a noisy room.
+**Now:** Phase 2 so far is in `dev` (11 Dec): K3, K1, K6, WP1 (the dock and revise core, hold left Shift to talk, hand edits, the word diff, "Looks good", Undo that steps back with labelled versions, the Gemini voice on Draft and Flow), WP2's fallback chain, Files, and "Use on another device". B's work is in `dev` too: hybrid listening (on-device by default where Chrome has the language, Deepgram's careful pass for the report), the report with part rows and each line as a string beside Gemini's model voice, and K5's server part (runs saved through the API, the demo's sample runs, 52 then 74). Each run on your own talk now saves its full report (minus what was said), so it opens again after a reload or on another device; a start-to-end test covers a run in one browser and its report in another. WP1's security fixes are in too. Open: K2, WP2's live check with a Cerebras key, the eval's human rating, hold-to-talk with a real microphone, and the real-mic tests on a phone, with a blocked mic and in a noisy room.
 **Blocker:** the organisers haven't confirmed that work before the finale is allowed. Until they do, everything goes to `dev` (one `r3/<id>-<slug>` branch per package), and `main` stays as Round 2.
 
 ---
@@ -78,7 +78,7 @@
   - [x] Hold left Shift to talk in the dock
   - [ ] You: try hold-to-talk with a real microphone on :5317
   - [x] The byte-for-byte test for one-part fixes (`llm/fix.test.ts`)
-- [ ] **WP1. Quick fixes:** the garbled "A−", no SVG uploads, asset headers, security headers, with tests
+- [x] **WP1. Quick fixes:** the garbled "A−" (gone with the Round 2 teleprompter; a test now catches garbled text in any source file), no SVG uploads, asset headers, security headers, with tests
 - [~] **WP2. AI fallback:** `chain.ts`, `ProviderError`, `PROVIDER_BUSY`, `fallbackConfigured`, the shared rate limit, the new variables, with tests (built on `r3/k6-fix-dock`, with Cerebras as the planned fallback; left: the live check with a real fallback key)
 - [ ] **Freeze**
   - [ ] You: deploy, run the smoke test (ROUND3.md §6), record the backup video, freeze by 10:30 pm

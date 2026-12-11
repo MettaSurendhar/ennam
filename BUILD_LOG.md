@@ -1079,6 +1079,17 @@ Make sure the database is not conflicting with phase 1's work and is properly im
 - **Said:** "I wanted to test everything from the dev branch, so implement whatever is pending. First, brief me on whatever is pending now, then we'll start implementing them."
 - **Answered:** a brief of what's still open (WP1, K2, and the checks that need the developer), before any code. WP1 starts on `r3/wp1-quick-fixes`, from `dev`.
 
+### R3 WP1: quick fixes
+- **Said:** "okay, proceed. And if I'm not wrong, the whole lift shift to talk with the real microphone is already implemented, I guess."
+- **Answered:** yes, hold left Shift to talk is built and in `dev`; only the developer's check with a real microphone is left.
+- **Changed:**
+  - **P7, the garbled "A−":** it was the Round 2 teleprompter's text-size button, which the rebuild removed (Timer is a mode of the stage now). `web/src/noGarbledText.test.ts` scans every source file for UTF-8 read as Latin-1, so it can't come back unseen.
+  - **P8, uploads:** `.svg` refused whatever type it claims (`415 UNSUPPORTED_FILE`, the message no longer offers SVG). Uploaded files are served with a sandboxing CSP, their stored type and `Content-Disposition: inline` (`lib/securityHeaders.ts`, `setAssetHeaders`). Only `<img>` shows them, so nothing on screen changes.
+  - **P9, headers:** `securityHeaders` runs first on every response: `nosniff`, `Referrer-Policy: no-referrer`, `X-Frame-Options: DENY`, `Permissions-Policy: microphone=(self)`.
+  - **Tests:** `routes/security.test.ts` (3): SVG refused as `image/svg+xml` and as a fake `image/png`, nothing stored; the headers on an API answer, an error, a list and the page; an asset served sandboxed and inline.
+  - **Docs:** ARCHITECTURE §9; TODO.
+- **Checked:** server typecheck ✓ · server tests 191 ✓ · web typecheck ✓ · web tests 179 ✓ · build ✓ · Playwright 57/57 ✓ (keyless server on 3318, so the microphone policy doesn't break listening) · Docker with no `.env` (own port): health, main page with the headers, both demos, an SVG upload refused (415), a keyless fix gives `KEY_NOT_SET` ✓.
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"

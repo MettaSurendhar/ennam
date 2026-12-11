@@ -10,11 +10,13 @@ import { createSttRouter } from "./routes/stt.js";
 import { createTtsRouter } from "./routes/tts.js";
 import { ApiError, sendError } from "./lib/errors.js";
 import { deleteAsset } from "./db/repo/assets.js";
+import { securityHeaders, setAssetHeaders } from "./lib/securityHeaders.js";
 
 export function createApp(db: EnnamDatabase, dataDir: string): express.Express {
   const app = express();
 
   app.disable("x-powered-by");
+  app.use(securityHeaders);
   app.use(express.json({ limit: "1mb" }));
 
   app.get("/api/health", (_request, response) => {
@@ -64,8 +66,7 @@ export function createApp(db: EnnamDatabase, dataDir: string): express.Express {
       return;
     }
 
-    response.setHeader("X-Content-Type-Options", "nosniff");
-    response.setHeader("Content-Type", asset.mime);
+    setAssetHeaders(response, asset.mime);
     response.sendFile(filePath);
   });
 

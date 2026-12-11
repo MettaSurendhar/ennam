@@ -194,14 +194,13 @@ export function createSessionsRouter(db: EnnamDatabase, dataDir: string): expres
         "image/png",
         "image/jpeg",
         "image/webp",
-        "image/svg+xml",
         "application/pdf",
         "application/vnd.openxmlformats-officedocument.presentationml.presentation",
       ]);
       const ext = path.extname(file.originalname).toLowerCase();
-      const allowedExt = new Set([".png", ".jpg", ".jpeg", ".webp", ".svg", ".pdf", ".pptx"]);
+      const allowedExt = new Set([".png", ".jpg", ".jpeg", ".webp", ".pdf", ".pptx"]);
       if (allowedExt.has(ext) && (allowed.has(file.mimetype) || ext === ".pdf" || ext === ".pptx")) callback(null, true);
-      else callback(new ApiError(415, "UNSUPPORTED_FILE", "Upload a PNG, JPG, WebP, SVG, PDF, or PPTX."));
+      else callback(new ApiError(415, "UNSUPPORTED_FILE", "Upload a PNG, JPG, WebP, PDF, or PPTX."));
     },
   });
 
