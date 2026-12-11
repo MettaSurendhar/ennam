@@ -74,7 +74,7 @@ Green is gone. Don't use it, even for "success": a success is either said (pink)
 - **Header** (`shell/Header.tsx`): the logo (all talks), the talk's name as the page heading, the steps on the curved thread (TalkHead puts them in `#hdr-steps`; under the logo on screens under 900 px), a "Sample · read only" pill on samples, and **More**: the look (Light, Dark, System), All talks, New talk, Use on another device, What the marks mean. No New talk or theme icon in the header.
 - **Home** (`shell/Home.tsx`): the hero, one big pink mic, "Tap and tell Ennam about your next talk" (starts a talk), the demo talk and the tour as chips, and Your talks as cards with progress dots, the step reached and the last score.
 - **The Voice dock:** each page's action bar floats as a pill at the bottom, with the voice action as a round pink mic in the middle. Prepare: See the draft · the mic (Start speaking, Stop recording, Say it again; its buttons moved here from the brief card, not copied) · "or hold Space" · Draft my talk. Draft: the change dock. Flow (phone): Hear it all · Start rehearsal. Report: Back to Draft · Rehearse again.
-- **Keys:** hold Space on Prepare to talk (let go to stop; never inside a text field or on a button); Space on Home starts a talk; hold left Shift on Draft; Space starts and pauses the stage.
+- **Keys:** hold Space on Prepare to talk (let go to stop; never inside a text field or on a button); Space on Home starts a talk; hold Space on Draft too (changed from left Shift on 11 Dec); Space starts and pauses the stage.
 - **Rehearse:** the talk's row under the header steps aside, so the stage and its controls fit the screen.
 - **Rename in place:** a pencil on the talk's name in the header (on hover or focus; always on touch screens) turns it into a text box with Save. Not on samples. Export is gone (removed 11 Dec at the developer's request).
 - **Talk row** (`shell/TalkHead.tsx`): a slim row under the header with the details and Files, plus Duplicate on a sample. On Prepare it shows only Duplicate (on a sample): no details, no Files. Its steps sit in the header:
@@ -200,12 +200,11 @@ Shown in the Rehearse tab's **Flow** state (K8), and, more lightly, in Draft.
 
 ## 9. Draft: fixing by voice and by hand
 
-**The fix dock** (K6) is a sticky, frosted tray at the bottom of the Draft tab:
-- a pink mic button: it uses the existing recorder; Wispr Flow dictation also works straight into the input
-- **hold left Shift to talk** (keyboards): held alone for 0.4 s it starts the same recorder, and letting go writes what was said into the input. Left only, because holding the right Shift for 8 s turns on Windows Filter Keys; Shift with another key is typing, so nothing records. A hint under the input says so; it's hidden on touch screens.
-- an input with the placeholder "Say or type a change. Any language works."
-- an "Apply" button, and above it a row of **Try saying** chips: "Make the opening a question", "Shorter, by 20 seconds", "Simpler words"
-- a **part picker** chip: "Whole talk" or one part. Tapping a part's "Fix" tool sets it.
+**The fix dock** (K6) is a sticky, frosted tray at the bottom of the Draft tab, shaped like Prepare's (changed 11 Dec at the developer's request):
+- **Closed:** Type · the round mic ("Say a change"; its accessible name is "Say the change") · Hear (the whole talk, in the model voice). A hint under it: "Hold Space and talk; let go to write it down." (keyboards only).
+- **Hold Space to talk** (keyboards): held alone for 0.4 s it starts the same recorder, and letting go writes what was said into the bar. Space inside a text box types a space and on a button presses it, as everywhere else.
+- **It opens into the bar** on Type, on a part's Fix, when what you said is written down, or when Ennam asks back. The bar: the mic · the change ("Change the talk", in any language) · Apply · ×. What you said shows read only (in italics) with a pencil, "Edit the change", to edit it there; Type and Fix open it ready to type. Above it, **Try saying** chips while it's empty, and the **part chips** when parts are picked.
+- The bar closes after a change is applied (the change notice shows), or with ×. Wispr Flow dictation works straight into it.
 
 ```css
 .dock-in { display: grid; gap: 8px; max-width: 840px; margin: 0 auto; padding: 10px; border-radius: 28px;
@@ -235,8 +234,8 @@ Shown in the Rehearse tab's **Flow** state (K8), and, more lightly, in Draft.
 ## 10. Prepare: profile and questions
 
 *Reworked on 11 Dec at the developer's request:*
-- **Left, "Your brief":** the "Tell Ennam about the talk" card first, with no Speak/Type toggle. Before a brief: "Tap the mic below and speak", the language picker and the recorder note. While recording: the time, Pause or Resume, and what's heard. After: "You said" and "Edit the text". **Add files** (top right of the card) opens your files in the same card, the Material block: upload, list, remove. It's open by default once there are files ("Files · 2").
-- **Right, Ennam:** "What Ennam needs" lists the four things it listens for until you speak or save a brief; then the heading becomes "What Ennam understood", and the list folds into an eye button ("What Ennam listens for"). What Ennam understood comes first, then the chips, then "Ennam asks".
+- **Left, "Your brief":** the "Tell Ennam about the talk" card first, with no Speak/Type toggle. Before a brief, only "Tap the mic below and speak, in any language." The language picker ("Language: Ennam finds it") and the note on where the audio goes are in **More**, under "Speaking language". While recording: the time, Pause or Resume, and what's heard. After: "You said" and "Edit the text". **Add files** (top right of the card) opens your files in the same card, the Material block: upload, list, remove. It's open by default once there are files ("Files · 2").
+- **Right, Ennam:** "What Ennam needs": "Ennam listens for four things, in any order:" with the four on one line, and the sample brief labelled **Example**. They show until you speak or save a brief; then the heading becomes "What Ennam understood", and the list folds into an eye button ("What Ennam listens for"). What Ennam understood comes first, then the chips, then "Ennam asks".
 - **The dock:** Type · the mic (Start speaking, Stop recording, Say it again; or hold Space) · Draft my talk. **Type** turns the whole dock into a text box ("Your brief") with Save brief and a mic button to go back; "Edit the text" opens it with the brief in it.
 - **The chips fill themselves:** after a brief is saved, Ennam reads it (K2) and sets what kind of talk, who will listen, the style, how long and the must-say terms from what you said or typed. You can still change any of them.
 

@@ -1,7 +1,7 @@
-// Hold left Shift to talk (the developer's request, 11 Dec), like Wispr Flow's hold-a-key dictation.
-// Only the left Shift: holding the right one for 8 s turns on Windows Filter Keys. Recording starts only when
-// Shift is held alone for HOLD_MS, so Shift for capitals still types; any other key first cancels it.
-// Prepare uses the same helper with Space (`code: "Space"`); its caller keeps Space out of text fields.
+// Hold a key to talk (the developer's request, 11 Dec), like Wispr Flow's hold-a-key dictation. Draft first used
+// the left Shift (the default here, kept for the tests); since 11 Dec Prepare and Draft both pass Space, and their
+// caller keeps Space out of text fields. Recording starts only when the key is held alone for HOLD_MS, so a quick
+// press still types; any other key first cancels it.
 
 export const HOLD_MS = 400;
 

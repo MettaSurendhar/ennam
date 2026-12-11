@@ -5,7 +5,7 @@ import { expect, test, type Page } from "@playwright/test";
 async function ownTalk(page: Page): Promise<void> {
   await page.goto("/#/talk/demo-student-review/draft");
   await page.getByRole("region", { name: "Change the talk" }).getByRole("button", { name: "Duplicate to edit" }).click();
-  await expect(page.getByRole("region", { name: "Change the talk" }).getByRole("textbox", { name: "Change the talk" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Change the talk" }).getByRole("button", { name: "Type", exact: true })).toBeVisible();
 }
 
 test("fixes for two parts keep their own words, and one Apply sends both", async ({ page }) => {
@@ -54,6 +54,7 @@ test("the change notice goes by itself, but stays while the pointer is on it", a
   await page.route("**/api/sessions/*/revise", (route) => route.fulfill({ status: 201, json: { version: {}, flow: {}, message: {} } }));
   await ownTalk(page);
   const dock = page.getByRole("region", { name: "Change the talk" });
+  await dock.getByRole("button", { name: "Type", exact: true }).click();
   await dock.getByRole("textbox", { name: "Change the talk" }).fill("Simpler words");
   await dock.getByRole("button", { name: "Apply" }).click();
   const notice = dock.getByRole("status");
@@ -132,6 +133,7 @@ test("when the AI is busy, the dock says so and Try again sends the fix again", 
   });
   await ownTalk(page);
   const dock = page.getByRole("region", { name: "Change the talk" });
+  await dock.getByRole("button", { name: "Type", exact: true }).click();
   await dock.getByRole("textbox", { name: "Change the talk" }).fill("Simpler words");
   await dock.getByRole("button", { name: "Apply" }).click();
   const alert = dock.getByRole("alert");
@@ -142,7 +144,7 @@ test("when the AI is busy, the dock says so and Try again sends the fix again", 
   expect(calls).toBe(2);
 });
 
-test("holding left Shift records the change, and letting go writes it in the box", async ({ page }) => {
+test("holding Space records the change, and letting go writes it in the bar, to edit with the pencil", async ({ page }) => {
   // A silent microphone, and speech recognition that hears one line, with resultIndex as browsers send it.
   await page.addInitScript(() => {
     navigator.mediaDevices.getUserMedia = async () => new AudioContext().createMediaStreamDestination().stream;
@@ -159,18 +161,22 @@ test("holding left Shift records the change, and letting go writes it in the box
   });
   await ownTalk(page);
   const dock = page.getByRole("region", { name: "Change the talk" });
+  await expect(dock.getByText("Hold Space and talk")).toBeVisible();
+  await dock.getByRole("button", { name: "Type", exact: true }).click();
   const box = dock.getByRole("textbox", { name: "Change the talk" });
-  await expect(dock.getByText("Hold left Shift and talk")).toBeVisible();
 
+  // Space in the box types a space; it doesn't record.
   await box.focus();
-  await page.keyboard.type("A");
-  await expect(box).toHaveValue("A");
+  await page.keyboard.type("A B");
+  await expect(box).toHaveValue("A B");
   await box.fill("");
+  await box.blur();
 
-  await page.keyboard.down("ShiftLeft");
+  await page.keyboard.down("Space");
   await expect(dock.getByRole("button", { name: /^Stop/ })).toBeVisible();
   await page.waitForTimeout(600);
-  await page.keyboard.up("ShiftLeft");
+  await page.keyboard.up("Space");
   await expect(box).toHaveValue("make the opening a question");
+  await expect(dock.getByRole("button", { name: "Edit the change" })).toBeVisible();
   await expect(dock.getByRole("button", { name: "Say the change" })).toBeVisible();
 });

@@ -3,8 +3,6 @@ import { useNavigate } from "react-router-dom";
 import { api, ApiClientError } from "../api/client";
 import type { SessionDetail, Understanding } from "../api/types";
 import { talkLanguage } from "../rehearse/score";
-import { recorderNote } from "./briefLanguage";
-import { LanguagePick } from "./LanguagePick";
 import { useRecorder } from "../store/useRecorder";
 import { useSessions } from "../store/useSessions";
 import { DEFAULT_PROFILE, type TalkProfile } from "../lib/profile";
@@ -203,9 +201,9 @@ export function Prepare({ detail }: { detail: SessionDetail }): React.ReactEleme
 
   const needs = (
     <div className="needs">
-      <p style={{ fontSize: 17, color: "var(--ink)" }}>Ennam listens for four things. Say them in any order, in any language.</p>
-      <ul className="hints"><li>What the talk is for</li><li>Who will listen</li><li>How long it should be</li><li>Anything it must include</li></ul>
-      {!brief && <p className="example">“{EXAMPLE}”</p>}
+      <p style={{ fontSize: 16, color: "var(--ink)" }}>Ennam listens for four things, in any order:</p>
+      <ul className="hints inline"><li>What the talk is for</li><li>Who will listen</li><li>How long</li><li>What it must include</li></ul>
+      {!brief && <p className="example"><span className="lbl">Example</span>“{EXAMPLE}”</p>}
     </div>
   );
 
@@ -347,10 +345,7 @@ function BriefBody({ readOnly, answering, saved, onEdit }: {
   }
   return (
     <div className="rec">
-      <p><strong>Tap the mic below and speak, in any language</strong></p>
-      <p className="hint">Say what the talk is for, who will listen, how long it is, and anything it must include. Or choose Type.</p>
-      <LanguagePick language={recorder.language} onChange={recorder.setLanguage} />
-      <p className="faint" style={{ fontSize: 13 }}>{recorderNote(recorder.groqAvailable, recorder.language)}</p>
+      <p><strong>Tap the mic below and speak, in any language.</strong></p>
       {recorder.error && <div className="alert" role="alert"><Icon name="info" size="sm" /><span>{recorder.error}</span></div>}
     </div>
   );

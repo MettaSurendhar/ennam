@@ -17,7 +17,7 @@ test("a run on your own talk is saved, and its report opens on another device", 
   await installFakeSpeech(laptop, [opening]);
   await laptop.goto("/#/talk/demo-student-review/draft");
   await laptop.getByRole("region", { name: "Change the talk" }).getByRole("button", { name: "Duplicate to edit" }).click();
-  await expect(laptop.getByRole("region", { name: "Change the talk" }).getByRole("textbox", { name: "Change the talk" })).toBeVisible();
+  await expect(laptop.getByRole("region", { name: "Change the talk" }).getByRole("button", { name: "Type", exact: true })).toBeVisible();
   const talkUrl = laptop.url().replace(/\/draft.*$/, "");
 
   await laptop.goto(`${talkUrl}/rehearse`);
