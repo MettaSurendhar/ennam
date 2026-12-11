@@ -1600,6 +1600,17 @@ Of course, I wanted to show the client video, and along with that, I wanted to s
 The branding is something that is a plus, I guess, if I am not wrong, but I don't know how to use the rest of the things. With the given images and logos, should I be able to do something else? I'm not sure. I want you to help with these thoughts of mine."
 - **Changed:** `docs/FINALE.md`: the plan as said, what's still open (with a deadline and a fallback each), printing, where each sticker goes, the table (cards, the phone's GIF), the demo (live, with the seeded talk and a silent demo video as fallbacks), the pitch as blocks for a 3- or 5-minute slot, and the logos in the slides.
 
+### Planning: the QR code and a link page
+- **Said:** "okay, now it comes to the QR code part. For the QR code, what has to be the QR code? I haven't yet deployed the version, but what I am planning is: let's create a link tree with the theme pink, if possible, and mention:
+- the deploy link
+- the client videos
+- the demo video
+- the GitHub repo
+- my profile
+- whatever is necessary, like the stickers or something else
+I don't know, so mention whatever is necessary. I'll mention them in the link tree, and I'll create a QR code for that link tree. That won't be changed, right? We can add and remove. Is this a good approach, or are there any other better approaches?"
+- **Changed:** `docs/FINALE.md`: a "Links and the QR code" section (what goes on the link page, in order; the QR's rules; where it goes).
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"
@@ -1621,3 +1632,7 @@ The branding is something that is a plus, I guess, if I am not wrong, but I don'
   - **Flow:** the "Delivery" text tag is now a round wine icon (a speaking head, tooltip "How to say it"); screen readers still hear "Delivery:".
   - **Docs:** DESIGN.md §5 (Home, Flow).
 - **Checked:** web typecheck ✓ · web tests 196 ✓ · build ✓ · Playwright 76/76 ✓ (keyless server on 3429) · screenshots of Home (1440 px, 390 px), the Flow delivery note, and six frames across the mic loop.
+
+### R3 question: a free host better than Render? (`r3/log-hosting`)
+- **Said:** "for deploying, I know Render is what we used, and it is good. Is there any other option better than Render and free? If not, it is fine because during the hackathon pitch, I can show it directly. It will be live, so it is fine for now, I guess, if there are no other options."
+- **Changed:** nothing in the app. Answered in chat: stay on Render; wake it before the pitch, keep local Docker as the fallback.
