@@ -1476,6 +1476,12 @@ I will use these for both stickers and a table card."
 - **Said (interrupting):** "first, plan this, and then let me know."
 - **Outcome:** a plan for the files, the tools and the questions to settle (in the conversation); nothing built yet.
 
+### Print-ready logo files
+- **Said:** "okay, proceed."
+- **Decided (my suggestion, as the developer didn't pick):** the name spelled "Ennam"; both layouts (beside and under); both T-shirt marks (on the tile, and the line alone).
+- **Changed:** `docs/brand/`: 11 designs, each an SVG and a 300 DPI PNG (30 cm on the long edge, transparent): the mark (paper, black, the line alone), and the mark with "Ennam" and with "எண்ணம்", beside and under, for paper and for black. The name is Anek Tamil bold, shaped with HarfBuzz and turned into outlines, so print shops don't need the font. A README for the print shop, and `preview.png`.
+- **Checked:** looked at a contact sheet on black and on white: the Tamil shapes correctly (the dots on ண் and ம்), and the "under" layouts were rebalanced after the first look (the name now twice the tile's width). Every PNG carries 300 DPI. The font tools (fonttools, uharfbuzz) were installed only in a scratch folder, not in the repo.
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"
