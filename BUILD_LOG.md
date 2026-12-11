@@ -1396,6 +1396,14 @@ Last line இது: “Rehearse like it’s the real stage, and the real stage 
 - **Changed:** both first-paint rules set only `background-color`. The light dot is a touch stronger (`--dot` `#efc6d5` → `#e8b8ca`), still faint like dark's. The six light screenshots in `docs/design/screens/kumkum/` were retaken, now with the dots.
 - **Checked:** web build ✓ · Playwright no-green and responsive UI 21/21 ✓ · screenshots of Home and Draft in light (1440 and 390 px).
 
+### Discussion: branding for the finale
+- **Said (pasted):** "okay, I have another question. As I mentioned, I wanted to make sure this gets registered in the judges' minds. I am thinking of how to brand the app, the project. What are the ways to brand?
+
+One way I am thinking is to print the icon and the name as a card, as paper, or as a sticker, and stick it to my T-shirt while pitching. As a brand name, as a brand T-shirt, it might look good because I will be wearing a black T-shirt, and this logo is pink, so it would be better.
+
+Likewise, I want ideas to brand it so that the judges might notice, "Okay, this is a unique thing because he put efforts into branding also," right? What do you think about it?"
+- **Outcome:** ideas for branding (in the conversation): a printed T-shirt, one look everywhere, a line people repeat, a table card with a QR code, leave-behind stickers.
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"
