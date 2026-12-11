@@ -1103,6 +1103,10 @@ And if so, I wanted to test from start to end, so I would want you to provide id
   - **Tests:** `routes/security.test.ts` (3): SVG refused as `image/svg+xml` and as a fake `image/png`, nothing stored; the headers on an API answer, an error, a list and the page; an asset served sandboxed and inline.
   - **Docs:** ARCHITECTURE §9; TODO.
 - **Checked:** server typecheck ✓ · server tests 191 ✓ · web typecheck ✓ · web tests 179 ✓ · build ✓ · Playwright 57/57 ✓ (keyless server on 3318, so the microphone policy doesn't break listening) · Docker with no `.env` (own port): health, main page with the headers, both demos, an SVG upload refused (415), a keyless fix gives `KEY_NOT_SET` ✓.
+- **Said (next):** "talk in the demos is in English, but since it is the enormous regional language support app, I want it to be in tanglish or Tamil. Also, I wanted to know whether Inam supports other regional languages like Telugu, Hindi, Kannada, and Malayalam. If so, let me know, but I want these demos in Tanglish, broken English, and Tamil."
+- **Answered:** a brief can be spoken in Tamil, Tanglish or English (broken English included). The recorder offers "Tamil or Tanglish" and "English", and the talk always comes out in English. Telugu, Hindi, Kannada and Malayalam aren't supported: PRODUCT.md lists "Hindi and other languages" as not in the MVP. A typed brief in them may be understood by the draft model, but that's untested.
+- **Changed:** `docs/test-demos/README.md`: demo 1's brief and fixes in Tanglish, demo 2's in broken English, demo 3's in Tamil script, with a table of which recorder button to use, and the run of show's Prepare and Draft steps in Tanglish.
+- **Note:** my first copy of these edits, uncommitted on `dev` in the main folder, was lost while the other session merged WP1 in that same folder. I redid them from my own record and committed straight away.
 
 <!-- Template for each step:
 ### R3 <id>: <summary>

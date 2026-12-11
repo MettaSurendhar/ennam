@@ -3,7 +3,15 @@
 Each demo goes through every step: **Prepare → Draft → Flow → Rehearse → Report**, then **Use on another device**.
 Run the app with `docker compose up --build` and open `http://localhost:3000`. Use Chrome, and allow the microphone.
 
-The briefs below are written to be **spoken** into Prepare's recorder, the way a real user would: casual, part Tanglish, a little out of order. That's what Ennam is for. Read them naturally; don't polish them.
+Each demo is in one of the ways people actually think out loud. Speak them into Prepare's recorder casually, a little out of order, and don't polish them:
+
+| Demo | You speak in | Recorder button | Ennam writes the talk in |
+|---|---|---|---|
+| 1. Thattu | **Tanglish** (Tamil in English letters, mixed with English) | Tamil or Tanglish | English |
+| 2. Your resume | **Broken English** | English | English |
+| 3. Ennam's own pitch | **Tamil** (Tamil script) | Tamil or Tanglish | English |
+
+The fixes in Draft are in the same language as the brief, because that's how a user would ask. The talk itself always comes out in English, so you can present it. That's what Ennam is for. With a Tamil or Tanglish brief, the "Ennam says" line in the report is in Tanglish too.
 
 ---
 
@@ -16,13 +24,13 @@ The briefs below are written to be **spoken** into Prepare's recorder, the way a
 2. **Talk type:** *Project review*. Style: *Technical*. Length: **2 minutes**.
 3. **Material:** add `thattu-pitch.pptx`. Ennam should say it read the deck.
 4. **Must-say terms:** `pre-order`, `ESP32`.
-5. **Record the brief** (about 1 minute), in Tanglish, as you'd tell a friend:
+5. **Record the brief** (about 1 minute), with the recorder on **Tamil or Tanglish**, as you'd tell a friend:
 
-> Okay so, our project name is Thattu, thattu means plate. Problem enna na, our college canteen-la daily 120 kg food waste aagudhu, we weighed the bins for two weeks. Cooks just guess, they cook for 600 people but only 450 eat. Students also take full plate and leave half, around 38 percent plates come back half full.
+> Okay, so namma project per Thattu. Thattu-na Tamil-la plate. Problem enna-na, namma college canteen-la dhinamum 120 kg saapadu waste aagudhu, rendu vaaram bins-a weigh panni paathom. Cooks summa guess pannuvaanga, 600 perukku samaipaanga, aana 450 per dhaan saapduvaanga. Students-um full plate eduthuttu paadhi-ya vachiduvaanga, kitta thatta 38 percent plates paadhi saapadoda thirumbi varudhu.
 >
-> So we built an app. Students pre-order lunch by 10 am, default is half plate. Kitchen gets the count at 10:15 and cooks for that plus 5 percent. Then one weighing scale near the bin, ESP32 with load cell, sends the waste to a dashboard.
+> Adhanaala naanga oru app build pannom. Students kaalaila 10 mani-kulla lunch pre-order pannanum, default-a half plate. Kitchen-ku 10:15-ku count poyidum, adhukku mela 5 percent mattum samaipaanga. Apram bin pakkathula oru weighing scale, ESP32 with load cell, daily waste-a dashboard-ku anuppum.
 >
-> We did a pilot for four weeks with 300 students, waste came down from 120 to 62 kg per day, almost half. Scale cost only 1,800 rupees. Next we want to do three hostels by March, and a button to give leftover food to a food bank. We are asking 25,000 rupees for four more scales and one mentor from admin office. And my teammate Kavya built the scale part, mention her.
+> Naalu vaaram pilot pannom, 300 students use pannaanga. Waste 120-la irundhu 62 kg-ku kuranjiduchu, kitta thatta paadhi. Scale cost verum 1,800 rupees dhaan. Next, March-kulla moonu hostels-la panna porom, appram meedhi saapada food bank-ku kudukka oru button. Naanga 25,000 rupees kekkurom, innum naalu scales-um, admin office-la irundhu oru mentor-um. Scale part-a en teammate Kavya dhaan pannaa, avala mention pannunga.
 
 6. **Draft my talk.**
 
@@ -37,11 +45,11 @@ The briefs below are written to be **spoken** into Prepare's recorder, the way a
 
 | # | Say this | What should happen |
 |---|---|---|
-| 1 | "Start with a question to the judges, like how much food do you think our canteen throws away every day" | Only the opening changes, to a question |
-| 2 | "Results part-la, say the percentage also, 48 percent less" | The results part gains "48%" (120 to 62 kg is 48%) |
-| 3 | "Make the ask part stronger and shorter, end with the 25,000 rupees" | Only the last part changes |
-| 4 | "Add that thattu means plate in Tamil, in the opening" | A one-line add to the opening |
-| 5 | "Part 3 is too long, cut it to two lines" | Part 3 shrinks; the others don't move |
+| 1 | "Opening-a judges-kitta oru question-a maathunga, ungalukku theriyumaa namma canteen-la dhinamum evlo saapadu waste aagudhu-nu" | Only the opening changes, to a question |
+| 2 | "Results part-la percentage-um sollunga, 48 percent kuranjiduchu-nu" | The results part gains "48%" (120 to 62 kg is 48%) |
+| 3 | "Ask part-a konjam strong-a, short-a pannunga, 25,000 rupees-la mudiyanum" | Only the last part changes |
+| 4 | "Opening-la thattu-na Tamil-la plate-nu oru line add pannunga" | A one-line add to the opening |
+| 5 | "Part 3 romba neelama irukku, rendu line-a kuraichidunga" | Part 3 shrinks; the others don't move |
 
 **Then by hand:**
 - Edit one word in a part (for example, "dashboard" to "live dashboard"). The part should say "Edited by you".
@@ -83,11 +91,11 @@ Read the talk, but **on purpose**:
 2. **Talk type:** *Interview: about me*. Style: *Plain*. Length: **1 minute**.
 3. **Material:** add your resume.
 4. **Must-say terms:** your main project's name, and your strongest skill (for example `React`).
-5. **Record the brief.** Fill in the blanks from your own life, and keep it loose:
+5. **Record the brief**, with the recorder on **English**, in broken English, the way you'd actually say it in a hurry. Fill in the blanks from your own life:
 
-> Hi, so this is for a placement interview, the "tell me about yourself" question. Naan final year ____ student at ____. Resume-la ellam irukku, but I want the answer to focus on two things: my internship at ____, where I worked on ____, and my project ____, which ____.
+> Hello, this is for placement interview, the tell me about yourself question. I am final year ____ student in ____ college. All the details is there in my resume, but I want the answer focus on two thing only: my internship in ____, there I was doing ____, and my project ____, it is ____.
 >
-> I don't want to read out my resume. I want it to sound like a story: why I got into ____, one thing I built that I'm proud of, and why I want this role. Keep it under one minute. Don't make it too formal, I get nervous when it sounds memorised. Mention that I like ____ outside work, only one line.
+> I don't want reading my resume like a list. I want like a small story: why I am coming to ____ field, one thing I built and I am proud of it, and why I want this role. Keep under one minute please. Not too much formal, when it is formal I am getting nervous, it is sounding like memorised. One line only about hobby, I like ____.
 
 6. **Draft my talk.**
 
@@ -100,11 +108,11 @@ Read the talk, but **on purpose**:
 
 | # | Say this | What should happen |
 |---|---|---|
-| 1 | "Add the impact of my internship, use the number from my resume" | A number from the resume appears in that part |
-| 2 | "The ending should connect to why I want a ____ role" | Only the closing changes |
-| 3 | "This sounds too formal, make it like I'm talking to a senior" | The tone loosens; the facts stay the same |
-| 4 | "Remove the hobby line" | One line goes |
-| 5 | "Make my project name stressed" | The project name becomes **bold** (a stress mark) |
+| 1 | "Internship part, add the impact number also, it is there in my resume" | A number from the resume appears in that part |
+| 2 | "Ending must connect to why I am wanting ____ role" | Only the closing changes |
+| 3 | "It is too much formal, make like I am talking to senior in office" | The tone loosens; the facts stay the same |
+| 4 | "Remove the hobby line, not needed" | One line goes |
+| 5 | "My project name, make it stressed when I say" | The project name becomes **bold** (a stress mark) |
 
 ### 3–6. Flow, Rehearse, Report, another device
 As in demo 1. Interview answers are short, so do **three runs**: the trend in the report should climb. Then **Practise this part** on the weakest part.
@@ -121,23 +129,36 @@ Two pieces: the **brief** you give Ennam to draft the pitch, and a **run of show
 - **Material:** `docs/PRODUCT.md` from this repo.
 - **Must-say terms:** `Tanglish`, `rehearsal`, `report`.
 
-**The brief to record:**
+**The brief to record**, with the recorder on **Tamil or Tanglish**. It's written the way Tamil is spoken, with the English words people really use (app, slides, report):
 
-> Okay, this is the pitch for Ennam, for the hackathon judges. Ennam means thought in Tamil. The problem: lots of students and young professionals in India know their stuff, but when they have to present in English they freeze. Their thinking is in Tamil or Tanglish, and the English talk comes out stiff, or they read from slides.
+> சரி, இது Ennam-ஓட pitch, hackathon judges-க்கு. Ennam-னா தமிழ்ல "எண்ணம்", அதாவது நம்ம மனசுல இருக்கிற யோசனை.
 >
-> Ennam fixes that end to end. You just talk, in Tamil, Tanglish, broken English, anything. You can add your slides or resume. Ennam drafts an English talk that fits your audience, and it never invents facts: anything it can't trace back to you is flagged. You can fix it by voice, like "make the opening a question".
+> பிரச்சனை இதுதான்: நம்ம ஊர்ல நிறைய மாணவர்களுக்கும், புதுசா வேலைக்குச் சேர்ந்தவங்களுக்கும் விஷயம் நல்லாத் தெரியும். ஆனா ஆங்கிலத்துல பேசணும்னு வந்தா தடுமாறுவாங்க. யோசிக்கிறது தமிழ்ல, பேச வேண்டியது ஆங்கிலத்துல. அதனால பேச்சு செயற்கையா இருக்கும், இல்லன்னா slides-ஐப் பார்த்துப் படிச்சிடுவாங்க.
 >
-> Then the main part: rehearsal. Ennam listens while you practise. Words turn gold as you say them, and the report shows what you skipped, where you rushed a pause, which words you didn't stress, with your voice beside a model voice to compare. You can practise just one part and see it fixed.
+> Ennam இதை ஆரம்பத்துல இருந்து கடைசி வரைக்கும் சரி பண்ணுது. நீங்க தமிழ்லயோ, Tanglish-லயோ, உடைஞ்ச ஆங்கிலத்துலயோ பேசினா போதும். உங்க slides இல்லன்னா resume-ஐயும் சேர்க்கலாம். Ennam அதை வச்சு, கேட்கிறவங்களுக்கு ஏத்த மாதிரி ஒரு ஆங்கிலப் பேச்சை எழுதித் தரும். நீங்க சொல்லாத எதையும் அது தானாச் சேர்க்காது; சரிபார்க்க முடியாத எண்ணோ பெயரோ இருந்தா, அதைக் குறிச்சுக் காட்டும். மாத்தணும்னா குரல்லயே சொல்லலாம், "தொடக்கத்தை ஒரு கேள்வியா மாத்து"ன்னு.
 >
-> And privacy: we never store your voice or what you said, only scores. It's built with voice, using Wispr Flow, the whole build log is in the repo. End with: practise like it's the real thing, so the real thing feels like practice.
+> அதுக்கு அப்புறம்தான் முக்கியமான பகுதி: ஒத்திகை. நீங்க பேசும்போது Ennam கேட்டுக்கிட்டே இருக்கும். சொன்ன வார்த்தை தங்க நிறமா மாறும். முடிச்சதும் ஒரு report வரும்: எந்த வரியை விட்டீங்க, எங்க நிறுத்தாம ஓடினீங்க, எந்த வார்த்தையை அழுத்திச் சொல்லல, எல்லாமே. உங்க குரலையும், சரியாச் சொல்ற ஒரு model குரலையும் பக்கத்துல பக்கத்துல கேட்கலாம். ஒரு பகுதியை மட்டும் திரும்பப் பயிற்சி பண்ணி, அது சரியானதைப் பார்க்கலாம்.
+>
+> தனியுரிமை: உங்க குரலையோ, நீங்க பேசினதையோ நாங்க சேமிக்கிறதில்லை, மதிப்பெண்கள் மட்டும்தான். இந்த app-ஐயே குரல் வழியாக் கட்டினோம், Wispr Flow பயன்படுத்தி. கடைசி வரி இதுவா இருக்கட்டும்: "ஒத்திகையை உண்மையான மேடை மாதிரி பண்ணுங்க, அப்போ உண்மையான மேடை ஒத்திகை மாதிரி இருக்கும்."
+
+**Fixes to try**, in Tamil:
+
+| # | Say this | What should happen |
+|---|---|---|
+| 1 | "தொடக்கத்தை judges-கிட்ட ஒரு கேள்வியா மாத்து" | Only the opening changes, to a question |
+| 2 | "தனியுரிமை பகுதியை ஒரே வரியில சுருக்கமாச் சொல்லு" | That part shrinks to one line |
+| 3 | "ஒத்திகை பகுதியில ஒரு உதாரணம் சேர்: ஒரு மாணவர் project review-க்குப் பயிற்சி பண்றது" | An example is added to that part only |
+| 4 | "கடைசி வரியை அழுத்திச் சொல்லணும்" | The closing line gets a stress mark |
+
+**Check:** the drafted talk is in English, every claim traces to the brief or `PRODUCT.md`, and the report's "Ennam says" line comes out in Tanglish.
 
 ### B. Run of show for the live demo (about 5 minutes)
 
 | Time | On screen | What you say and do |
 |---|---|---|
 | 0:00 | Home | Your opening line from the drafted pitch. "Let me show you." |
-| 0:30 | Prepare | New talk. Tap record and speak 15 seconds of Tanglish about any topic. Add `thattu-pitch.pptx` as material. **Draft my talk**. |
-| 1:15 | Draft | Point at a flagged fact: "It never invents numbers." One voice fix: "make the opening a question". Show only that part changed. |
+| 0:30 | Prepare | New talk. Recorder on **Tamil or Tanglish**; speak the first lines of demo 1's Tanglish brief. Add `thattu-pitch.pptx` as material. **Draft my talk**. "I spoke in Tanglish; it writes the English." |
+| 1:15 | Draft | Point at a flagged fact: "It never invents numbers." One voice fix, in Tanglish: "Opening-a oru question-a maathunga". Show only that part changed. |
 | 2:00 | Flow | Key words view, then the "i" sheet: bold is stress, wide is slow, the dot is a pause. |
 | 2:30 | Rehearse | Read part 1. Words turn gold. Skip a line on purpose. Stop. |
 | 3:15 | Report | The score; a missed line with "heard instead"; Play yours, then Play a model. **Practise this part**: say it fully, "Fixed in practice". |
