@@ -1,4 +1,4 @@
-// The golden-brief eval (docs/AI.md §9): npm run eval:draft -- --model <id> [--case <id>] [--env <path to .env>] [--pause <seconds>]
+// The golden-brief eval (docs/AI.md §9): npm run eval:draft -- --model <id> [--case <id>] [--golden <file in eval/>] [--env <path to .env>] [--pause <seconds>]
 // --pause (default 20) waits between cases, and a case that hits the rate limit is run again once after 60 s,
 // so the eval fits Groq's free tier (8,000 tokens a minute; a draft uses about 2,300 per attempt).
 // Runs each case through the same code as POST /generate and writes server/eval/out/<date>-<model>.md.
@@ -109,7 +109,7 @@ async function main(): Promise<void> {
   const model = option("model") ?? process.env.LLM_MODEL?.trim();
   if (!model) throw new Error("Give a model: npm run eval:draft -- --model <id>");
 
-  const golden = goldenFileSchema.parse(JSON.parse(fs.readFileSync(path.join(serverDir, "eval", "golden-briefs.json"), "utf8")));
+  const golden = goldenFileSchema.parse(JSON.parse(fs.readFileSync(path.join(serverDir, "eval", path.basename(option("golden") ?? "golden-briefs.json")), "utf8")));
   const only = option("case");
   const cases = golden.cases.filter((c) => !only || c.id === only);
 
@@ -141,7 +141,8 @@ async function main(): Promise<void> {
   fs.mkdirSync(outDir, { recursive: true });
   const jsonMode = jsonModeFor(model, process.env.LLM_JSON_MODE);
   const effort = reasoningEffortFor(model, process.env.LLM_REASONING_EFFORT) ?? "not sent";
-  const outFile = path.join(outDir, `${date}-${model.replace(/[^a-z0-9.-]+/gi, "_")}-${jsonMode}.md`);
+  const set = option("golden") ? `-${path.basename(option("golden")!, ".json")}` : "";
+  const outFile = path.join(outDir, `${date}-${model.replace(/[^a-z0-9.-]+/gi, "_")}-${jsonMode}${set}.md`);
   const report = [`# Draft eval: ${model}, ${date}`, "", `JSON mode ${jsonMode} · reasoning effort ${effort}`, "", ...summary, "", "```text", ...runs.map(summaryLine), "```", "", ...runs.map(caseReport)].join("\n");
   fs.writeFileSync(outFile, report);
   console.log(`\nReport: ${path.relative(serverDir, outFile)}`);

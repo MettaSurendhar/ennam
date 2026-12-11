@@ -29,7 +29,7 @@ export function missingTerms(flow: Flow, terms: readonly string[]): string[] {
 }
 
 // §7.4: Tanglish, Tamil, Hinglish and Hindi number words in the sources, spelling variants included.
-// Hinglish words that are also English words ("do", "teen", "saath" for "with") are left out.
+// "do" and "saath" are left out: in Hinglish they mostly mean "do" (or "give") and "with", not 2 and 60.
 const SOURCE_NUMBERS: Record<string, number> = {
   oru: 1, onnu: 1, ondru: 1, rendu: 2, irandu: 2, moonu: 3, moondru: 3, naalu: 4, naangu: 4,
   anju: 5, aindhu: 5, ainthu: 5, aaru: 6, ezhu: 7, yezhu: 7, ettu: 8, ombodhu: 9, onbadhu: 9, pathu: 10,
@@ -40,7 +40,7 @@ const SOURCE_NUMBERS: Record<string, number> = {
   "ஐந்து": 5, "அஞ்சு": 5, "ஆறு": 6, "ஏழு": 7, "எட்டு": 8, "ஒன்பது": 9, "பத்து": 10, "இருபது": 20,
   "முப்பது": 30, "நாற்பது": 40, "ஐம்பது": 50, "அறுபது": 60, "எழுபது": 70, "எண்பது": 80,
   "தொண்ணூறு": 90, "நூறு": 100, "ஆயிரம்": 1000,
-  ek: 1, char: 4, chaar: 4, paanch: 5, panch: 5, chhe: 6, chheh: 6, saat: 7, aath: 8, nau: 9, das: 10, dus: 10,
+  ek: 1, teen: 3, char: 4, chaar: 4, paanch: 5, panch: 5, chhe: 6, chheh: 6, saat: 7, aath: 8, nau: 9, das: 10, dus: 10,
   bees: 20, tees: 30, chalis: 40, chaalis: 40, pachas: 50, pachaas: 50, sattar: 70, assi: 80, nabbe: 90,
   sau: 100, hazaar: 1000, hazar: 1000,
   "एक": 1, "दो": 2, "तीन": 3, "चार": 4, "पांच": 5, "पाँच": 5, "छह": 6, "छः": 6, "सात": 7, "आठ": 8, "नौ": 9,

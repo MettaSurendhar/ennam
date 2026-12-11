@@ -39,8 +39,9 @@ describe("Hindi and Hinglish briefs", () => {
     expect(unsupportedNumbers("We tested it with 80 students.", ["Humne pachaas students ke saath test kiya."])).toEqual(["80"]);
   });
 
-  it("leaves Hinglish words that are also English out of the numbers", () => {
-    expect(numbersIn("do the demo for teen users", { sourceWords: true })).toEqual([]);
+  it("leaves out Hinglish words that mostly mean something else", () => {
+    expect(numbersIn("demo do, team ke saath", { sourceWords: true })).toEqual([]);
+    expect(numbersIn("teen baar retry", { sourceWords: true }).map((n) => n.value)).toEqual(["3"]);
   });
 
   it("finds the part a Hinglish or Hindi fix names", () => {
