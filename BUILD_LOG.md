@@ -1221,6 +1221,9 @@ A problem in Kunku is that the dark theme is not quite good in Kunku." (with 8 s
 - **Checked:** server typecheck ✓ · server tests 217 ✓ · web typecheck ✓ · web tests 189 ✓ · build ✓ · Playwright 61/61 ✓ (keyless server on 3318) · Docker not re-run (no Dockerfile or dependency change).
 - **Waiting for the developer:** rate the two Hindi talks in `server/eval/out/`, and record a Hindi or Hinglish brief.
 
+- **Said (next):** "good for now. I'll check, but what I'm currently working on is new UI and UX changes. Once those changes are fixed, done, and merged to the dev branch, we'll check and test on a full end-to-end manual test."
+- **Next:** wait for the UI and UX changes to reach `dev`, then a full manual test from start to end (the language checks and the Hindi rating with it).
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"
