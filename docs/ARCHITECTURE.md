@@ -249,9 +249,9 @@ Add every new variable to `.env.example` (empty), to `docker-compose.yml` (`${VA
   - Never render material as HTML.
 - **Uploads:**
   - PNG, JPG, WebP, PDF, PPTX and, from K1, DOCX.
-  - **No SVG** (WP1): today the server accepts it and serves it from the app's own origin, so a script inside one could run there.
+  - **No SVG** (WP1): a script inside one could run as the app. The server refuses `.svg` whatever type it claims (`415 UNSUPPORTED_FILE`).
   - Random file names; size and count limits.
-- **Headers (WP1):** `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, `X-Frame-Options: DENY`, and `Permissions-Policy: microphone=(self)`. Asset responses also get a sandboxing CSP.
+- **Headers (WP1, `lib/securityHeaders.ts`):** every response gets `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, `X-Frame-Options: DENY`, and `Permissions-Policy: microphone=(self)`. Uploaded files (`/api/assets/:id/file`) also get a sandboxing CSP (`sandbox; default-src 'none'`), their stored type and `Content-Disposition: inline`.
 - **Known limit:** the browser ID works like a password for that browser's sessions. That's acceptable for a no-login MVP.
 
 ## 10. Deployment
