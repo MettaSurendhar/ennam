@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { DemoPlayer, startDemo } from "./demo/DemoPlayer";
 import { HashRouter, Navigate, Route, Routes, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import type { Session, SessionDetail } from "./api/types";
 import { Draft } from "./draft/Draft";
@@ -103,7 +104,7 @@ function Shell(): React.ReactElement {
         <Routes>
           <Route path="/" element={
             <Home sessions={sessions.filter((s) => !hidden.includes(s.id))} loading={loading} error={error}
-              onNewTalk={() => void newTalk()} onTypeTalk={() => void typeTalk()} onOpen={(s) => open(s)}
+              onNewTalk={() => void newTalk()} onTypeTalk={() => void typeTalk()} onWatchDemo={() => void startDemo(navigate)} onOpen={(s) => open(s)}
               onRename={rename} onDuplicate={(s) => void duplicate(s)} onDelete={remove} />
           } />
           <Route path="/talk/:id/:step" element={<TalkPage onDuplicate={(s) => void duplicate(s)} />} />
@@ -112,6 +113,7 @@ function Shell(): React.ReactElement {
         </Routes>
       </main>
       <Toasts status={status} clearStatus={clearStatus} />
+      <DemoPlayer />
       {tourStep !== null && (
         <Tour step={tourStep} onBack={() => moveTour(Math.max(0, tourStep - 1))} onSkip={() => setTourStep(null)}
           onNext={() => (tourStep === TOUR_STEPS.length - 1 ? setTourStep(null) : moveTour(tourStep + 1))} />

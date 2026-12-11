@@ -17,6 +17,8 @@ type HomeProps = {
   onNewTalk: () => void;
   /** A new talk that opens ready to type the brief. */
   onTypeTalk: () => void;
+  /** "Watch the demo": the journey plays by itself on a demo talk. */
+  onWatchDemo: () => void;
   onOpen: (session: Session) => void;
   onRename: (session: Session, title: string) => Promise<void>;
   onDuplicate: (session: Session) => void;
@@ -28,7 +30,6 @@ type HomeProps = {
 export function Home(props: HomeProps): React.ReactElement {
   const demos = orderDemos(props.sessions);
   const owned = props.sessions.filter((s) => s.is_demo === 0);
-  const featured = demos[0];
   // Space does what the big mic does: start a new talk (then hold Space on Prepare to talk).
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -56,7 +57,7 @@ export function Home(props: HomeProps): React.ReactElement {
           <StoryLoop />
         </div>
         <div className="orb-alt">
-          <button type="button" className="chip strong" disabled={!featured} onClick={() => featured && props.onOpen(featured)}><Icon name="play" size="sm" /> Open the demo talk</button>
+          <button type="button" className="chip strong" onClick={props.onWatchDemo}><Icon name="play" size="sm" /> Watch the demo</button>
           <button type="button" className="chip" onClick={props.onTypeTalk}><Icon name="type" size="sm" /> Type instead</button>
         </div>
       </section>
