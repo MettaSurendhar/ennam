@@ -1525,6 +1525,14 @@ Instead of having the "practice the flow" button separately, let's have it in th
 - **Not changed:** Draft's Length card still compares the talk with the length asked for in Prepare ("1:20 of 1:30"), because that's how you see the talk is short or long. Only runs use the talk's own length.
 - **Checked:** server typecheck ✓ · server tests 226 ✓ · web typecheck ✓ · web tests 196 ✓ · build ✓ · Playwright 73/73 ✓ (keyless server on 3427) · screenshots of Prepare (popover, file name, pencil), Draft, Flow and Rehearse.
 
+### R3: a first-time visitor's review of Home and its tagline
+- **Said** (with a screenshot of Home): "before this discussion, I want you to check the homepage, the tagline, and the content present on the homepage. I want you to review it as a newbie WordPress developer and let me know what all things need to be fixed on the homepage and whether the tagline is correct.
+
+It is saying, "Think in Tamil and say it in English," but it's supposed to be like the draft mentioned: you think that the flow will be created in English, you rehearse, and the system will listen, right? These things are not clear in that tagline. 
+
+over the image of the home page"
+- **Answered:** a review only, no code changed: the tagline covers the language switch but not the two things Ennam does (writes the talk, listens while you rehearse); proposed taglines, and a list of fixes for Home.
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"
