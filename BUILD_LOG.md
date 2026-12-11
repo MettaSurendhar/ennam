@@ -1338,6 +1338,11 @@ All four people will be coming alternatively, so a single video combined with al
 This is what I'm thinking about. Will this work? If it needs to work, how should I plan? How should I approach those four people? What is supposed to be the script, and what is supposed to be the LinkedIn post?"
 - **Outcome:** a plan, a 90-second four-person script with blanks for each person's real result, the message to send them, and a LinkedIn post template (in the conversation).
 
+### The demo video script
+- **Said:** "I want to demo the app from start to end, so I wanted myself a script which could be the innum presentation script. If it is already in the draft, no problem. Otherwise, I wanted to speak it. I wanted to show, from start to end, how it works, and create a demo video out of it. Then I will be sharing the demo video with others initially to get them to understand . in this demo, make sure that I'm able to do all the features from the Prepare to the Rehearse to Report."
+- **Changed:** `docs/test-demos/demo-video.md`: nine scenes (Home, the Tanglish brief for Ennam's own pitch, what Ennam understood, the draft, fixes by voice and by hand, Flow, Rehearse, Report, another device), each with what to do and a voice-over, and a checklist of every feature shown. Linked from `docs/test-demos/README.md`.
+- **Checked:** every button and label named in the script was found in `web/src`.
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"
