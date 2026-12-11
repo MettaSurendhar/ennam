@@ -1075,6 +1075,10 @@ Make sure the database is not conflicting with phase 1's work and is properly im
   - **Docs:** REHEARSAL §9.1; TODO.
 - **Checked:** server typecheck ✓ · server tests 188 ✓ · web typecheck ✓ · web tests 177 ✓ · build ✓ · Playwright 57/57 ✓ (keyless server on 3100).
 
+### R3: what's pending (11 Dec)
+- **Said:** "I wanted to test everything from the dev branch, so implement whatever is pending. First, brief me on whatever is pending now, then we'll start implementing them."
+- **Answered:** a brief of what's still open (WP1, K2, and the checks that need the developer), before any code. WP1 starts on `r3/wp1-quick-fixes`, from `dev`.
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"
