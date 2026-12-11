@@ -1467,6 +1467,15 @@ Even when the user clicks the type button, it should open the same bar with the 
   - **Docs:** DESIGN.md §5, §9 and §10.
 - **Checked:** web typecheck ✓ · web tests 190 ✓ · build ✓ · Playwright 71/71 ✓ (keyless server on 3426) · screenshots of Prepare and both states of Draft's dock.
 
+### Planning: print-ready logo files
+- **Said:** "okay do okay then, export the unwind marker print-ready file: an SVG and a 300 DPI PNG, with version, for black T-shirt and for white paper.
+
+I want a separate logo as an SVG and PNG, with the name Yenam, which should be in pink color, of course, with the Yenam word together. Then I want the same logo with Yenam in Tamil instead of English script. 
+
+I will use these for both stickers and a table card."
+- **Said (interrupting):** "first, plan this, and then let me know."
+- **Outcome:** a plan for the files, the tools and the questions to settle (in the conversation); nothing built yet.
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"
