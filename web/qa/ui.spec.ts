@@ -53,12 +53,14 @@ test("keyboard opens the demo talk", async ({ page }) => {
   await expect(page.getByText("This sample is read only. Duplicate it to change the brief.")).toBeVisible();
 });
 
-test("the logo goes back to all talks, and the theme button switches theme", async ({ page }) => {
+test("the logo goes back to all talks, and the look in More switches theme", async ({ page }) => {
   await page.setViewportSize({ width: 1024, height: 900 });
   await page.goto("/#/talk/demo-student-review/draft");
   await expect(page.locator(".hdr-crumb")).toContainText("QR attendance app");
-  await page.getByRole("button", { name: /^Theme: .*\. Change theme$/ }).click();
-  await expect(page.locator("html")).toHaveAttribute("data-theme", /light|dark/);
+  await page.getByRole("button", { name: "More" }).click();
+  await page.getByRole("button", { name: "Dark" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await page.keyboard.press("Escape");
   await page.getByRole("link", { name: "Ennam, all talks" }).click();
   await expect(page.getByRole("heading", { name: "Your talks" })).toBeVisible();
 });

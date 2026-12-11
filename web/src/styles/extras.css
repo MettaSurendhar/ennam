@@ -57,7 +57,7 @@
 /* "You are here" is the line (REHEARSAL.md §7.1): it glows, with a marigold bar at its left; the
    next word is underlined, and gold confirms words quietly behind it. */
 .stage.live .ln { position: relative; opacity: .45; }
-.stage.live .ln.now { opacity: 1; background: rgb(255 178 36 / 9%); box-shadow: -14px 0 0 rgb(255 178 36 / 9%), 14px 0 0 rgb(255 178 36 / 9%); }
+.stage.live .ln.now { opacity: 1; background: color-mix(in srgb, var(--stage-said) 10%, transparent); box-shadow: -14px 0 0 color-mix(in srgb, var(--stage-said) 10%, transparent), 14px 0 0 color-mix(in srgb, var(--stage-said) 10%, transparent); }
 .stage.live .ln.now::before { content: ""; position: absolute; left: -22px; top: 10%; bottom: 10%; width: 4px; border-radius: 2px; background: var(--you); }
 .stage.live .w.cur { background: none; color: var(--stage-ink); box-shadow: inset 0 -4px 0 var(--you); border-radius: 0; }
 

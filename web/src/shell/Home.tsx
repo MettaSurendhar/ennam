@@ -19,32 +19,25 @@ type HomeProps = {
   onDelete: (session: Session) => void;
 };
 
-// Home, from the mock: the hero, "Tap and tell Ennam", two tiles, and Your talks as cards.
+// Home: the hero with one big mic ("Tap and tell Ennam"), the demo and the tour, and Your talks as cards.
 export function Home(props: HomeProps): React.ReactElement {
   const demos = orderDemos(props.sessions);
   const owned = props.sessions.filter((s) => s.is_demo === 0);
   const featured = demos[0];
   return (
     <>
-      <section className="hero">
+      <section className="hero orb-hero">
         <p className="eyebrow"><span lang="ta">எண்ணம்</span> · ennam means “thought”</p>
         <h1 className="display">Think it in Tamil.<br /><span className="hl">Say it in English.</span></h1>
         <p className="lede">Tell Ennam what you need in Tamil, Tanglish, Hindi or English. Get a talk that fits your audience, then rehearse while Ennam listens, word by word.</p>
-      </section>
-      <section className="start-grid">
-        <button type="button" className="start-voice" data-tour-target="record-talk" onClick={props.onNewTalk}>
-          <span className="mic" aria-hidden="true"><Icon name="mic" size="lg" /></span>
-          <span><strong>Tap and tell Ennam about your next talk</strong><small>Tamil, Tanglish, Hindi or English. You can type it too.</small></span>
+        <button type="button" className="orb" data-tour-target="record-talk" aria-label="Tap and tell Ennam about your next talk" onClick={props.onNewTalk}>
+          <Icon name="mic" size="lg" />
         </button>
-        <div className="start-alt">
-          <button type="button" className="tile" disabled={!featured} onClick={() => featured && props.onOpen(featured)}>
-            <span className="ti"><Icon name="play" /></span>
-            <span><strong>Open the demo talk</strong><small>Kavya’s project review, ready to rehearse.</small></span>
-          </button>
-          <button type="button" className="tile" onClick={props.onTour}>
-            <span className="ti"><Icon name="book" /></span>
-            <span><strong>Take a quick tour</strong><small>Five steps. No microphone or key needed.</small></span>
-          </button>
+        <p className="orb-cap" aria-hidden="true">Tap and tell Ennam about your talk</p>
+        <p className="orb-sub">Tamil, Tanglish, Hindi or English. You can type it too.</p>
+        <div className="orb-alt">
+          <button type="button" className="chip" disabled={!featured} onClick={() => featured && props.onOpen(featured)}><Icon name="play" size="sm" /> Open the demo talk</button>
+          <button type="button" className="chip" onClick={props.onTour}><Icon name="book" size="sm" /> Take a quick tour</button>
         </div>
       </section>
       <section>

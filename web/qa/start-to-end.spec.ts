@@ -29,6 +29,7 @@ test("a run on your own talk is saved, and its report opens on another device", 
   const eyebrow = await laptop.locator(".rp-hero .eyebrow").first().innerText();
   expect(eyebrow).toMatch(/run 3/i); // after the copied sample runs, 52 and 74
 
+  await laptop.getByRole("button", { name: "More" }).click();
   await laptop.getByRole("button", { name: "Use on another device" }).click();
   const link = await laptop.getByRole("textbox", { name: "Link to your talks" }).inputValue();
 

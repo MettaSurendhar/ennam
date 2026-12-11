@@ -9,6 +9,7 @@ test("a talk made in one browser opens in another through the link, and the firs
   await expect(laptop.getByRole("region", { name: "Change the talk" }).getByRole("textbox", { name: "Change the talk" })).toBeVisible();
   const talkUrl = laptop.url();
 
+  await laptop.getByRole("button", { name: "More" }).click();
   await laptop.getByRole("button", { name: "Use on another device" }).click();
   const link = await laptop.getByRole("textbox", { name: "Link to your talks" }).inputValue();
   expect(link).toMatch(/#\/link\/[A-Za-z0-9-]{8,64}$/);
@@ -23,6 +24,7 @@ test("a talk made in one browser opens in another through the link, and the firs
   await phone.goto(talkUrl);
   await expect(phone.getByRole("region", { name: "Change the talk" }).getByRole("textbox", { name: "Change the talk" })).toBeVisible();
 
+  await phone.getByRole("button", { name: "More" }).click();
   await phone.getByRole("button", { name: "Use on another device" }).click();
   await phone.getByRole("button", { name: "Back to this browser's own talks" }).click();
   await expect(phone).toHaveURL(/#\/$/);

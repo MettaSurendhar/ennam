@@ -31,6 +31,13 @@
   - [x] Prepare (Speak or Type with the real recorder; Draft my talk), Draft (thread, panel, dock with typed changes), Slides
   - [x] Tour and Playwright tests rewritten for the new screens
   - [ ] You: visual check against the mock at 390 px and 1440 px, light and dark
+- [~] **UI. The new look: Kumkum** (added 11 Dec at the developer's request; DESIGN.md §1–§3, §5; branch `r3/ui-kumkum`)
+  - [x] Kumkum tokens (light, dark), amber for missed, the kolam dots, the card wash; every token name kept
+  - [x] The Unwind logo, which draws itself while Ennam listens
+  - [x] The header holds the talk's name and the steps thread; More holds the look, New talk, devices and the marks
+  - [x] Home: one big mic; each page's action bar floats as a pill
+  - [-] Flow with your slides or PDF beside the talk: a new feature, its own package after this merges (developer's call)
+  - [ ] You: a visual check at 390 px and 1440 px, light and dark, and the merge into `dev`
 - [x] **K9. The student demo**
   - [x] The seeder seeds a list (`demo-wispr-flow`, `demo-student-review`) and deletes only demos not on it
   - [x] Language in the transcript's meta; the student demo first on Home

@@ -1274,6 +1274,45 @@ I wanted to check the internet and check the previous workshops that made Wispr 
 
 Final question: the name of this app is Yenam (ENNEM), but my question is: Yenam is derived from a Tamil word Yenam, which means "thought" in English. My question is whether the English transcription of that word, the Tamil word Yenam, is correct. Is that ENNAM, YENNAM, or YENNUM? What could be the correct word? If the ENNAM could be mispronounced by people, then it seems I should rename it, right?"
 - **Outcome:** looked up the hackathon and past Wispr Flow events on the web; answered on winning, a rating, and the name (in the conversation).
+### R3 UI: the new look in the app (Kumkum, Unwind, the Voice dock)
+- **Said:** "yes, I like this theme. The mock is good. We can proceed with creating a new branch for this and implementing these UI and UX changes, and make sure that doesn't disturb their current existing work.
+
+This has to be UI and UX changes, not the already existing one, because the mock you did is kind of an old UI. There have been changes being made, which are not reflected, but still, it's fine.
+
+You just start implementing the UI in React and make sure that does not disturb any of the components, the code, or the functionality. It just changes or it upgrades.
+
+Put with that pink theme, that coral theme. We can proceed with that if it's fine."
+- **Branch:** `r3/ui-kumkum`, from `dev`, in its own worktree (`.claude/worktrees/ui-kumkum`), because another session shares the main folder and switches branches. That is also how the three mock commits landed on `dev` instead of `r3/ui-explore`: they touch only the mock and this log.
+- **Asked and decided:** update the 4 tests that clicked Theme or "Use on another device" in the header so they open More first; the Flow file viewer waits for its own package.
+- **Changed** (UI only; every component, route and button name kept):
+  - **Colours:** `tokens.css` holds Kumkum (light and dark) under the old names, plus `--you-grad`, `--dot`, `--wash`, `--hl` and the logo's two stops. Missed is amber. The hard-coded marigold glows in `app.css` and `extras.css` now use tokens, and white text on Ennam's colour uses `--on-ennam`. First paint is in `index.html` and `theme.ts`.
+  - **`kumkum.css`** (new, loaded last): the kolam dots on the page and the stage, the card wash, the voice gradient, the header with the steps, Home's big mic and the floating docks.
+  - **Logo:** Unwind (`BrandMark`, favicon). It draws itself while the recorder records or the stage is live (`shell/listening.ts`).
+  - **Header:** the talk's name as the heading, the steps thread (portalled from `TalkHead`), More (the look, All talks, New talk, Use on another device, the marks). The header's sheets open on `document.body`, because its backdrop blur would trap a fixed sheet.
+  - **TalkHead:** a slim row with the details, Files, Duplicate or Rename, Export.
+  - **Home:** one big mic; the demo and the tour as chips. Tour copy: "Tap the big pink mic".
+  - **Docks:** Draft's dock, Prepare's "Draft my talk", and Flow's and the Report's footers float as pills.
+  - **Tests:** 4 existing tests open More first (approved); new `qa/look.spec.ts` covers the listening mark and the header.
+  - **Docs:** DESIGN.md §1–§3, §5 and the colour names throughout; CLAUDE.md and README.md say Kumkum; TODO.
+- **Checked:** web typecheck ✓ · web tests 189 ✓ · build ✓ · contrast: every token pair AA (lowest 4.90 light, 6.07 dark) · Playwright 63/63 ✓, including no-green (keyless server on 3420) · screenshots of every page at 390 and 1440 px, light and dark, plus a run to the report · Docker image from this branch, no `.env`, own port: health, the new first paint, both demos, a keyless draft gives `KEY_NOT_SET` ✓.
+- **Not merged:** `dev` is checked out in the main folder by another session with uncommitted work, so the merge into `dev` is left to the developer.
+
+### R3: what's missing (UI, Phase 1, Phase 2)
+- **Said:** "a bunch of things that are missing. Can you find out those things, both in UI and as a part of phase 1 and phase 2 construction? I feel like a few things are missing. Can you find them? List them for me if you find them. Otherwise, I list them."
+- **Checked:** ROUND3.md §5–§7 against TODO, the code on `r3/ui-kumkum` and `dev`, and the unmerged branches (only `r3/ui-explore` and `r3/ui-kumkum`). Read the other session's Phase 1 check (no Phase 1 code removed by the new look).
+- **K5's database check, done by hand:** the scratch database from the Playwright runs (219 rehearsal rows, 7 with a saved report) has no heard text or audio: `said` is a count or true/false, and slip text is the talk's own script.
+- **Found:**
+  - **UI, agreed but not built:** the dock's centre mic (each page's own action bar floats instead); hold Space to talk; the Flow file viewer (deferred by the developer); Rehearse's controls sit below the fold until you scroll; the old mock and `docs/design/screens/` still show Marigold.
+  - **Phase 1:** code complete; open are the developer's checks (real mic, Android, blocked mic, noisy room, the visual check), CI on `dev`, and WP0.
+  - **Phase 2:** the eval's human rating, Technical vs Business, hold-to-talk with a real mic, WP2's live fallback check, K2 and K1 by hand (K1's résumé "Done when"), the language checks; the report has no "Hear it" on a missed slip (K5 lists it); deploy, smoke test, backup video, testers.
+  - **Docs drift:** ROUND3 §3 still puts Hindi after the finale; CLAUDE.md's intro omits Hindi; TODO's K6 line still says hold-to-talk and hand edits wait on their branches, though both are merged.
+
+### R3: plan for what's missing (with the Phase 1 and Phase 2 implementers' lists)
+- **Said:** "along with what you mentioned, add these two. These are the things mentioned by the Phase 1 and Phase 2 implementer agents." Then two pasted lists: Phase 1 pieces the v3 mock leaves out (the recorder's language and Hindi, the model voice note, the careful second listen, the saved-report note, the `?debug=1` line); and Phase 2's (the new look not in `dev`; files don't make Ennam re-read; the draft eval below the pass bar; the Understand prompt's style rule waiting for a decision; samples can't show K2; and the Phase 2 pieces the mock leaves out). "Check these and what you mentioned, and come up with a plan and let me know."
+- **Checked:**
+  - Every piece both lists name is on `r3/ui-kumkum`: the language picker with Hindi, the voice note (`voices.ts`, with Gemini's limit), the careful pass, "Opened from your saved runs", `?debug=1`, "Ennam asks" (Answer by voice, Type answer, Skip, Noted, Skipped), "Here's what I understood", "Ennam named the talk" and "Use this title", "Read it again", "Edited by you", "Try saying", the left Shift hint, Try again, Rename, Duplicate and Export. The new look restyled these components without rebuilding any, and the 63 Playwright tests cover most of them.
+  - **Files don't make Ennam re-read:** confirmed. `current` compares only the brief's hash (`server/src/routes/understand.ts:50`).
+- **Planned** (waiting for the developer): merge `r3/ui-kumkum`; files in the reading's fingerprint; "Hear it" on a missed slip; Rehearse fits the screen; the dock's centre mic; hold Space to talk; docs and screenshots; then decisions on the sample's reading, the style rule and the eval.
 
 <!-- Template for each step:
 ### R3 <id>: <summary>

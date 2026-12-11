@@ -11,7 +11,7 @@ Ennam turns what a speaker says, in Tamil, Tanglish, broken English or English, 
 4. `docs/ARCHITECTURE.md`: the system, code map, data, API and request flows.
 5. `docs/REHEARSAL.md` and `docs/reference/listen-engine.js`: the listening rehearsal and report (K4, K5). The reference runs (`node docs/reference/listen-engine.js`). Where the doc and the reference disagree, the reference's behaviour wins.
 6. `docs/AI.md`: the talk profile, the prompts (exact text), flow schema v2, the context builder, the code checks and the eval (K3, K6, K2, K1).
-7. `docs/DESIGN.md`: the Marigold & Indigo design system and screens.
+7. `docs/DESIGN.md`: the Kumkum design system and screens (the new look, chosen 11 Dec).
    - The mock is `docs/design/ennam-mock.html`. It's mostly embedded fonts: search it for a class, don't read it whole.
    - Screenshots are in `docs/design/screens/`.
 8. `docs/SAY.md`: the prompts the developer dictates. You don't need to read it.

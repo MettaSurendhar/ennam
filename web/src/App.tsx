@@ -11,11 +11,13 @@ import { hasSavedReport, loadTalkRuns, useRuns } from "./rehearse/runs";
 import { Stage } from "./rehearse/Stage";
 import { Header } from "./shell/Header";
 import { Home } from "./shell/Home";
+import { useListeningMark } from "./shell/listening";
 import { rememberStep, visitStep } from "./shell/progress";
 import { TalkHead } from "./shell/TalkHead";
 import { Tour, TOUR_STEPS } from "./shell/Tour";
 import { Files } from "./slides/Files";
 import { DeviceLinkPage } from "./shell/DeviceLink";
+import { useRecorder } from "./store/useRecorder";
 import { useSessions } from "./store/useSessions";
 import type { Step } from "./talk/model";
 import { applyTheme, getStoredTheme, type ThemeChoice } from "./theme";
@@ -41,6 +43,7 @@ function Shell(): React.ReactElement {
   const deleting = useRef<Map<string, number>>(new Map());
   const { sessions, active, loading, error, status, loadSessions, createSession, renameSession, deleteSession, duplicateSession, clearStatus } = useSessions();
   const inTalk = location.pathname.startsWith("/talk/");
+  useListeningMark(useRecorder((s) => s.status === "recording"));
 
   useEffect(() => { void loadSessions(); }, [loadSessions]);
   useEffect(() => {
