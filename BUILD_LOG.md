@@ -1621,3 +1621,7 @@ The branding is something that is a plus, I guess, if I am not wrong, but I don'
   - **Flow:** the "Delivery" text tag is now a round wine icon (a speaking head, tooltip "How to say it"); screen readers still hear "Delivery:".
   - **Docs:** DESIGN.md §5 (Home, Flow).
 - **Checked:** web typecheck ✓ · web tests 196 ✓ · build ✓ · Playwright 76/76 ✓ (keyless server on 3429) · screenshots of Home (1440 px, 390 px), the Flow delivery note, and six frames across the mic loop.
+
+### R3 question: a free host better than Render? (`r3/log-hosting`)
+- **Said:** "for deploying, I know Render is what we used, and it is good. Is there any other option better than Render and free? If not, it is fine because during the hackathon pitch, I can show it directly. It will be live, so it is fine for now, I guess, if there are no other options."
+- **Changed:** nothing in the app. Answered in chat: stay on Render; wake it before the pitch, keep local Docker as the fallback.
