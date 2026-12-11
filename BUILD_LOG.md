@@ -1358,6 +1358,25 @@ This is what I'm thinking about. Will this work? If it needs to work, how should
 - **Checked:** web typecheck ✓ · web tests 190 ✓ · server typecheck ✓ · server tests 223 ✓ · build ✓ · Playwright 68/68 ✓ (keyless server on 3422) · no overflow at 320 px on Home, Prepare, Draft, Flow, Rehearse · screenshots of each change.
 - **Step 8 (the draft eval)** is next, as its own package: it needs the keys in the main folder's `.env`.
 
+### The demo video script, in my own words
+- **Said:** "These two have to be updated in the demovideo.md, if I'm not wrong, for step one and step two. Of course, the Tamil script doesn't need to be in Tamil. It has to be in English script, English. If it is already there properly, then no need to make changes in anything. Just make sure it is there as I said."
+- **Said (pasted, as dictated):** "this is Enam, which means “thought” in Tamil. Many of us think clearly in Tamil, Tenglish, or broken English, but we struggle when we have to present in English. Enam takes what you think and turns it into a presentation talk for your audience. Then it listens to you while you’re rehearsing.
+
+Let’s make Enam’s own pitch from scratch.
+
+இது என்னன் ஓட pitch. Hackathon judgesக்கு என்னன்னா, தமிழ்ல thought நம்ம மனசுல இருக்கிற யோசனை. Problem என்னன்னா, நம்ம ஒரு studentக்கும் புதுசா வேலைக்குச் சேர்ந்தவங்களுக்கும் subject நல்லா தெரியும். ஆனா Englishல present பண்ணணும்னு தடுமாறுவாங்க. யோசிக்கிறது தமிழ்ல, பேச வேண்டியது Englishல. அதனால slides பாத்து படிச்சிடுவாங்க.
+
+எண்ணம் இதை startல இருந்து end வரைக்கும் solve பண்ணும். தமிழ்லயோ, டங்லிஷ்லயோ, broken Englishலயோ பேசுனா போதும். Slides இல்ல, resume add பண்ணலாம். எண்ணம் audienceக்கு ஏத்த மாதிரி ஒரு English talk எழுதித் தரும். நீங்கச் சொல்லாத எதையும் அது சேர்க்காது. Check பண்ண முடியாத number இருந்தா flag பண்ணும். மாத்தணும்னா voiceலயே சொல்லலாம்.
+
+அப்புறம் main part: rehearsal. நீங்கப் பேசும்போது எண்ணம் கேட்டுகிட்டே இருக்கும். சொன்ன word highlight ஆகும்; விட்டது highlight ஆகாது. முடிஞ்சதும் ஒரு report: எந்த lineஐ விட்டீங்க? எங்க நிறுத்தாம ஓடினீங்க? எந்த wordஐ stress பண்ணல? அந்த partஐ மட்டும் திரும்ப practice பண்ணலாம்.
+
+Privacy: உங்க voiceஐ, நீங்க பேசுனதையோ, நாங்க save பண்றது இல்ல. Scores மட்டும்தான்.
+
+இந்த appஐ நானே voiceல build பண்ணேன், Wispr Flow use பண்ணி.
+
+Last line இது: “Rehearse like it’s the real stage, and the real stage will feel like a rehearsal.”"
+- **Changed:** `docs/test-demos/demo-video.md`: scene 1's voice-over and scene 2's brief now follow the developer's own words, with the brief in English letters (Tanglish), not Tamil script.
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"

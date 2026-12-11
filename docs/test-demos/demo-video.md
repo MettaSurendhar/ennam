@@ -15,7 +15,7 @@ Each scene has **Do** (what to click or say to Ennam) and **Say** (your voice-ov
 
 ## Scene 1. Home (0:00–0:20)
 **Do:** open `http://localhost:3000`.
-**Say:** "This is Ennam, எண்ணம், Tamil for *thought*. Many of us think clearly in Tamil, but have to present in English. Ennam takes what you say, in your own language, and turns it into an English talk for your audience. Then it listens while you rehearse. Let me make one from scratch: Ennam's own pitch."
+**Say:** "This is Ennam, which means *thought* in Tamil. Many of us think clearly in Tamil, Tanglish or broken English, but we struggle when we have to present in English. Ennam takes what you think and turns it into a talk for your audience. Then it listens to you while you rehearse. Let's make Ennam's own pitch from scratch."
 
 ## Scene 2. Prepare: the brief (0:20–1:40)
 **Do:**
@@ -26,15 +26,19 @@ Each scene has **Do** (what to click or say to Ennam) and **Say** (your voice-ov
 **Say (before recording):** "I'll just speak, in Tanglish, the way I'd explain it to a friend. I don't pick a language: Ennam finds it."
 
 **The brief to speak:**
-> Okay, idhu Ennam-oda pitch, hackathon judges-ku. Ennam-na Tamil-la "thought", namma manasula irukkura yosanai.
+> Idhu Ennam-oda pitch, hackathon judges-ku. Ennam-na Tamil-la "thought", namma manasula irukkura yosanai.
 >
 > Problem enna-na, namma ooru students-ukkum, pudhusa velaiku serndhavangalukkum subject nalla theriyum. Aana English-la present pannanum-na thadumaaruvaanga. Yosikkiradhu Tamil-la, pesa vendiyadhu English-la. Adhanaala slides-a paathu padichiduvaanga.
 >
-> Ennam idha start-la irundhu end varaikkum solve pannudhu. Tamil-laiyo, Tanglish-laiyo, broken English-laiyo pesunaa podhum; slides illa resume-um add pannalaam. Ennam audience-ku yetha maadhiri oru English talk ezhudhi tharum. Neenga sollaadha edhaiyum adhu serkkaadhu; check panna mudiyaadha number irundhaa flag pannum. Maathanum-na voice-laye sollalaam.
+> Ennam idha start-la irundhu end varaikkum solve pannum. Tamil-laiyo, Tanglish-laiyo, broken English-laiyo pesunaa podhum. Slides illa resume add pannalaam. Ennam audience-ku yetha maadhiri oru English talk ezhudhi tharum. Neenga sollaadha edhaiyum adhu serkkaadhu. Check panna mudiyaadha number irundhaa flag pannum. Maathanum-na voice-laye sollalaam.
 >
-> Apram main part: rehearsal. Neenga pesumbodhu Ennam kettukitte irukkum. Sonna word gold-a maarum, vittadhu highlight aagum. Mudinjadhum oru report: endha line-a vitteenga, enga nirutthaama odineenga, endha word-a stress pannala. Andha part-a mattum thirumba practise pannalaam.
+> Apram main part: rehearsal. Neenga pesumbodhu Ennam kettukitte irukkum. Sonna word highlight aagum; vittadhu highlight aagaadhu. Mudinjadhum oru report: endha line-a vitteenga? Enga nirutthaama odineenga? Endha word-a stress pannala? Andha part-a mattum thirumba practise pannalaam.
 >
-> Privacy: unga voice-o, neenga pesunadho naanga save panradhilla, scores mattum dhaan. Indha app-a naane voice-la build pannen, Wispr Flow use panni. Last line idhu: "Rehearse like it's the real stage, and the real stage will feel like a rehearsal."
+> Privacy: unga voice-a, neenga pesunadha-o naanga save panradhilla. Scores mattum dhaan.
+>
+> Indha app-a naane voice-la build pannen, Wispr Flow use panni.
+>
+> Last line idhu: "Rehearse like it's the real stage, and the real stage will feel like a rehearsal."
 
 ## Scene 3. Prepare: what Ennam understood (1:40–2:30)
 **Do:**
