@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import type { EnnamDatabase } from "../db/index.js";
+import { readingSha, storedUnderstandingSchema } from "../db/repo/understanding.js";
 import { createId } from "../lib/ids.js";
 
 type DemoEntry = { id: string; file: string };
@@ -26,6 +27,8 @@ type DemoData = {
   language?: "ta" | "en";
   transcript: string;
   profile?: unknown;
+  /** What Ennam understood from this brief (K2), so a sample shows that step with no key. Written from the brief only. */
+  understanding?: unknown;
   flow: unknown;
   slides: DemoSlide[];
   /** Runs scored by the reference engine, so the trend tells a story before anyone rehearses (REHEARSAL.md §9). */
@@ -67,6 +70,10 @@ function seedDemo(db: EnnamDatabase, id: string, demo: DemoData, index: number, 
     `).run(demo.session_title, demo.mode, demo.target_seconds, profileJson, updatedAt, id);
   }
 
+  // The sample's reading belongs to its brief and no files; updated_at stays, so the demos keep their order.
+  const understanding = demo.understanding === undefined ? null
+    : storedUnderstandingSchema.parse({ ...(demo.understanding as object), brief_sha: readingSha(demo.transcript, []) });
+  db.prepare("UPDATE sessions SET understanding_json = ? WHERE id = ?").run(understanding ? JSON.stringify(understanding) : null, id);
   db.prepare("DELETE FROM segment_assets WHERE session_id = ?").run(id);
   db.prepare("DELETE FROM assets WHERE session_id = ?").run(id);
   db.prepare("DELETE FROM rehearsals WHERE session_id = ?").run(id);

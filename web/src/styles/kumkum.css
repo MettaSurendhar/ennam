@@ -90,7 +90,7 @@ body {
 
 /* The Voice dock: each page's action bar floats as a pill at the bottom, so the page shows around it */
 .sticky-foot,
-.prep .cta-row {
+.prep-dock {
   position: sticky; bottom: 16px; z-index: 20;
   width: fit-content; max-width: calc(100% - 24px); margin: 20px auto 0;
   display: flex; justify-content: center; gap: 8px; padding: 8px;
@@ -99,15 +99,46 @@ body {
   -webkit-backdrop-filter: saturate(1.4) blur(18px); backdrop-filter: saturate(1.4) blur(18px);
   box-shadow: var(--shadow-3);
 }
-.prep .cta-row { margin: 4px 0 0 auto; }
 .sticky-foot .btn,
-.prep .cta-row .btn { border-radius: 999px; }
+.prep-dock .btn { border-radius: 999px; }
+.prep-dock { align-items: center; }
 .dock { bottom: 0; padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
 .dock-in { max-width: 760px; border-radius: 30px; background: color-mix(in srgb, var(--surface-1) 84%, transparent); }
 
 @media (max-width: 720px) {
   .sticky-foot { width: calc(100% - 20px); max-width: none; bottom: 10px; flex-wrap: nowrap; }
   .sticky-foot .btn.lg { flex: 1; }
-  .prep .cta-row { width: 100%; margin-left: 0; }
-  .prep .cta-row .btn { flex: 1; }
+  .prep-dock { width: calc(100% - 20px); bottom: 10px; }
+  .prep-dock .btn { flex: 1; }
+  .dock-mic .dm-l { display: none; }
 }
+
+/* Rehearse: the stage and its controls fit the screen; the talk's row waits on the other steps */
+.thead.slim.compact { display: none; }
+
+/* The dock's centre mic: a round pink mic with its label beside it */
+.dock-mic { display: inline-flex; align-items: center; gap: 10px; padding: 0 14px 0 0; border-radius: 999px; font-weight: 700; font-size: 15px; color: var(--ink); }
+.dock-mic .dm-ic { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: var(--you-grad); color: var(--on-you); box-shadow: 0 0 0 5px var(--you-band); transition: transform .15s; }
+.dock-mic:hover .dm-ic { transform: scale(1.04); }
+.dock-mic.on .dm-ic { animation: micpulse 1.4s ease-out infinite; }
+.dock-mic:disabled { opacity: .6; cursor: progress; }
+.sticky-foot .btn.voice { height: 56px; padding: 0 20px 0 6px; font-size: 16px; }
+.sticky-foot .btn.voice .ic { width: 44px; height: 44px; padding: 11px; border-radius: 50%; background: rgb(255 255 255 / 22%); }
+@media (prefers-reduced-motion: reduce) { .dock-mic.on .dm-ic { animation: none; } .dock-mic .dm-ic { transition: none; } }
+
+/* Hold Space to talk: a hint for keyboards only */
+.hold-space { font-size: 13px; color: var(--ink-3); white-space: nowrap; }
+.hold-space kbd, .space-hint kbd { font: inherit; font-size: 12px; font-weight: 700; padding: 1px 7px; border-radius: 6px; border: 1px solid var(--line-2); border-bottom-width: 2px; background: var(--surface-1); color: var(--ink-2); }
+@media (hover: none), (max-width: 720px) { .hold-space, .space-hint { display: none; } }
+
+/* A sample's reading (K2): shown as it was, with its controls switched off */
+fieldset.read-only { border: 0; margin: 0; padding: 0; min-width: 0; min-inline-size: 0; }
+.read-only-in { display: grid; gap: 20px; min-width: 0; }
+.read-only-in > * { min-width: 0; }
+fieldset.read-only :is(button, input, select, textarea):disabled { cursor: default; }
+
+/* Prepare's chips fit a 320 px phone: rows may shrink, and a long chip wraps */
+.profile > * { min-width: 0; }
+.profile .chips .chip { max-width: 100%; white-space: normal; text-align: left; }
+.pf-row > * { min-width: 0; max-width: 100%; }
+.profile .seg { flex-wrap: wrap; max-width: 100%; }

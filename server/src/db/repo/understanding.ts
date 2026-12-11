@@ -3,7 +3,8 @@ import { z } from "zod";
 import type { EnnamDatabase } from "../index.js";
 
 // What Ennam understood from a brief (K2), kept with the talk so it survives a reload and opens on another
-// device. It belongs to one brief: `brief_sha` says which, so a changed brief shows it as out of date.
+// device. It belongs to one brief and one set of files: `brief_sha` holds both hashes ("brief:files"),
+// so a changed brief, or a file added, removed or changed, shows it as out of date.
 
 const questionSchema = z.object({ id: z.string(), text: z.string(), why: z.string() });
 
@@ -19,7 +20,25 @@ export const storedUnderstandingSchema = z.object({
 
 export type StoredUnderstanding = z.infer<typeof storedUnderstandingSchema>;
 
-export const briefSha = (brief: string): string => crypto.createHash("sha256").update(brief.trim()).digest("hex");
+const sha = (text: string): string => crypto.createHash("sha256").update(text).digest("hex");
+
+export const briefSha = (brief: string): string => sha(brief.trim());
+
+/** The files Ennam read, as one hash: adding, removing or changing a file gives a new one. */
+export const filesSha = (materials: readonly { name: string; text: string }[]): string =>
+  sha(materials.map((m) => `${m.name}\u0000${m.text}`).join("\u0001"));
+
+/** What a reading is about: the brief and the files, as "brief:files". */
+export const readingSha = (brief: string, materials: readonly { name: string; text: string }[]): string =>
+  `${briefSha(brief)}:${filesSha(materials)}`;
+
+/** What changed since Ennam read, if anything. An older reading kept only the brief's hash, so its files count as unchanged. */
+export function changedSince(stored: string, brief: string, materials: readonly { name: string; text: string }[]): "brief" | "files" | null {
+  const [briefPart, filesPart] = stored.split(":");
+  if (briefPart !== briefSha(brief)) return "brief";
+  if (filesPart !== undefined && filesPart !== filesSha(materials)) return "files";
+  return null;
+}
 
 export function getUnderstanding(db: EnnamDatabase, sessionId: string): StoredUnderstanding | null {
   const row = db.prepare("SELECT understanding_json FROM sessions WHERE id = ?").get(sessionId) as { understanding_json: string | null } | undefined;

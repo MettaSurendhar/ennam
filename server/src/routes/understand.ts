@@ -4,7 +4,7 @@ import type { EnnamDatabase } from "../db/index.js";
 import { listMaterialTexts } from "../db/repo/materials.js";
 import { listMessages } from "../db/repo/messages.js";
 import { getSession, setSessionProfile, updateSession, type SessionRow } from "../db/repo/sessions.js";
-import { briefSha, getUnderstanding, setUnderstanding, type StoredUnderstanding } from "../db/repo/understanding.js";
+import { changedSince, getUnderstanding, readingSha, setUnderstanding, type StoredUnderstanding } from "../db/repo/understanding.js";
 import { ApiError, sendError } from "../lib/errors.js";
 import { createProvider } from "../llm/provider.js";
 import { runUnderstand } from "../llm/understand.js";
@@ -42,12 +42,13 @@ const latestBriefText = (db: EnnamDatabase, sessionId: string): string =>
 export const mayRename = (current: string, previousByEnnam: string | null): boolean =>
   current === UNTITLED || (previousByEnnam !== null && current === previousByEnnam);
 
-/** For the session detail: what was understood, its answers, and whether it's about the brief saved now. */
+/** For the session detail: what was understood, its answers, and whether it's about the brief and files saved now. */
 export function understandingOut(db: EnnamDatabase, sessionId: string) {
   const stored = getUnderstanding(db, sessionId);
   if (!stored) return null;
   const { brief_sha: sha, ...rest } = stored;
-  return { ...rest, current: sha === briefSha(latestBriefText(db, sessionId)) };
+  const changed = changedSince(sha, latestBriefText(db, sessionId), listMaterialTexts(db, sessionId));
+  return { ...rest, current: changed === null, changed };
 }
 
 export function createUnderstandRouter(db: EnnamDatabase): express.Router {
@@ -69,7 +70,8 @@ export function createUnderstandRouter(db: EnnamDatabase): express.Router {
     const provider = createProvider();
     if (rateLimited(clientId)) throw new ApiError(429, "RATE_LIMITED", "Ennam has read a lot in the last minute. Try again in a minute.");
 
-    runUnderstand(provider, { brief, materials: listMaterialTexts(db, session.id) })
+    const materials = listMaterialTexts(db, session.id);
+    runUnderstand(provider, { brief, materials })
       .then((result) => {
         const previous = getUnderstanding(db, session.id);
         const titleApplied = result.title !== null && result.title !== session.title && mayRename(session.title, previous?.title ?? null);
@@ -77,7 +79,7 @@ export function createUnderstandRouter(db: EnnamDatabase): express.Router {
         setSessionProfile(db, session.id, result.profile);
         setUnderstanding(db, session.id, {
           summary: result.summary, title: result.title, key_terms: result.key_terms, questions: result.questions,
-          answers: {}, skipped: [], brief_sha: briefSha(brief),
+          answers: {}, skipped: [], brief_sha: readingSha(brief, materials),
         });
         response.json({ ...result, title_applied: titleApplied });
       })

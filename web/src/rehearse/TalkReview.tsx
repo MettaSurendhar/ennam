@@ -3,6 +3,7 @@
 // bold words), its notes (pace, missed words and what was heard instead), a card for each line not
 // said as marked (§8.2), and "Practise this part". A clean part is folded.
 import { useEffect } from "react";
+import { HearButton } from "../ui/HearButton";
 import { Icon } from "../ui/Icon";
 import { PAUSE_MIN_MS, SLOW_RATIO } from "./delivery";
 import { LineCoach, lineIssues, type Issue } from "./LineCoach";
@@ -91,6 +92,7 @@ export function TalkReview({ run, onPractise }: { run: FinishedRun; onPractise: 
         const offPace = pace !== null && paceWord(pace) !== "Good pace";
         const count = notes.length + lines.length;
         const fixed = run.fixed.includes(g.segmentId);
+        const missed = run.report.slips.filter((s) => s.segmentId === g.segmentId).map((s) => s.text).join(" … ");
         const number = isFocus ? run.focusLabel.replace(/^part (\d+).*$/, "$1") : String(si + 1);
         const header = (
           <>
@@ -135,7 +137,10 @@ export function TalkReview({ run, onPractise }: { run: FinishedRun; onPractise: 
             {text}
             {notes.length > 0 && <ul className="rv-notes">{notes.map((n, k) => <li key={k}>{n}</li>)}</ul>}
             {lines.map((c) => <LineCoach key={c.words[0]} run={run} words={c.words} issues={c.issues} flagged={marks.stress} />)}
-            <div className="row"><button type="button" className="btn sm voice" onClick={() => onPractise(g.segmentId)}><Icon name="mic" size="sm" /> Practise this part</button></div>
+            <div className="row">
+              {missed && <HearButton id={`missed-${g.segmentId}`} text={missed} label="Hear the missed words" className="btn sm" what={`in part ${number}`} />}
+              <button type="button" className="btn sm voice" onClick={() => onPractise(g.segmentId)}><Icon name="mic" size="sm" /> Practise this part</button>
+            </div>
           </div>
         );
       })}

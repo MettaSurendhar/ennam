@@ -14,6 +14,27 @@
     "target_seconds": 90,
     "hook_style": "auto"
   },
+  "understanding": {
+    "summary": "You want a 90-second project review for your professors: roll call wastes five minutes in every class and proxy attendance gets through; your QR code app checks each student's college ID, on Node.js and MongoDB; in a test with 60 students, everyone was marked in under one minute with zero proxies. Next: geo-fencing and a dashboard for the HOD.",
+    "title": "QR attendance app · final review",
+    "key_terms": [
+      "QR code",
+      "college ID",
+      "Node.js",
+      "MongoDB",
+      "60 students",
+      "under one minute"
+    ],
+    "questions": [
+      {
+        "id": "q1",
+        "text": "Who built the app with you?",
+        "why": "Professors often ask about the team."
+      }
+    ],
+    "answers": {},
+    "skipped": []
+  },
   "flow": {
     "title": "QR attendance app · final review",
     "language": "en",

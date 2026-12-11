@@ -1,6 +1,6 @@
 # Design: Kumkum
 
-How Ennam looks and why. This is the build spec for **K0** (re-skin), plus the screens built in K4–K6 and K8. The visual target is the clickable mock: [`docs/design/ennam-mock.html`](./design/ennam-mock.html) (open it in Chrome or Edge), with screenshots in [`docs/design/screens/`](./design/screens/). The mock is 570 KB, mostly embedded fonts. **Don't read it whole:** search it for the class you need, or look at the screenshots.
+How Ennam looks and why. This is the build spec for **K0** (re-skin), plus the screens built in K4–K6 and K8. The visual target is the new-look mock, [`docs/design/ennam-v3-explore.html`](./design/ennam-v3-explore.html), and the app's own screenshots in [`docs/design/screens/kumkum/`](./design/screens/kumkum/) (light at 1440 px, dark at 390 px). The older Marigold mock, [`docs/design/ennam-mock.html`](./design/ennam-mock.html), and [`docs/design/screens/`](./design/screens/) show the layout before the new look. The mock is 570 KB, mostly embedded fonts. **Don't read it whole:** search it for the class you need, or look at the screenshots.
 
 ## Contents
 1. [The idea](#1-the-idea)
@@ -73,7 +73,9 @@ Green is gone. Don't use it, even for "success": a success is either said (pink)
 - **Addresses** like the mock's: `#/` (Home) and `#/talk/<id>/<step>`, with `?part=s3` for "Practise this part". A reload keeps your place.
 - **Header** (`shell/Header.tsx`): the logo (all talks), the talk's name as the page heading, the steps on the curved thread (TalkHead puts them in `#hdr-steps`; under the logo on screens under 900 px), a "Sample · read only" pill on samples, and **More**: the look (Light, Dark, System), All talks, New talk, Use on another device, What the marks mean. No New talk or theme icon in the header.
 - **Home** (`shell/Home.tsx`): the hero, one big pink mic, "Tap and tell Ennam about your next talk" (starts a talk), the demo talk and the tour as chips, and Your talks as cards with progress dots, the step reached and the last score.
-- **The Voice dock:** each page's action bar floats as a pill at the bottom: Draft's change dock, Prepare's "Draft my talk", Flow's "Hear it all · Start rehearsal", the Report's "Back to Draft · Rehearse again".
+- **The Voice dock:** each page's action bar floats as a pill at the bottom, with the voice action as a round pink mic in the middle. Prepare: See the draft · the mic (Start speaking, Stop recording, Say it again; its buttons moved here from the brief card, not copied) · "or hold Space" · Draft my talk. Draft: the change dock. Flow (phone): Hear it all · Start rehearsal. Report: Back to Draft · Rehearse again.
+- **Keys:** hold Space on Prepare to talk (let go to stop; never inside a text field or on a button); Space on Home starts a talk; hold left Shift on Draft; Space starts and pauses the stage.
+- **Rehearse:** the talk's row under the header steps aside, so the stage and its controls fit the screen.
 - **Talk row** (`shell/TalkHead.tsx`): a slim row under the header with the details, then Files, Duplicate or Rename, Export. Its steps sit in the header:
 
 | Step | From the mock | Open when |
@@ -149,7 +151,7 @@ Green is gone. Don't use it, even for "success": a success is either said (pink)
 
 **Your talk, marked** (changed 10 Dec; it replaces "Where you slipped"): one row per part.
 - **Header:** the part's name, then tags: "Fixed in practice" (wine), pace, and "n to work on" (amber) or "Clean". A clean part is folded, with ▸ before its name.
-- **The text:** missed words in `--miss-ink`, wavy underlined. Then the notes, the line cards (the line as said, with words lifted or lowered by pitch; at most 2 things to fix; "Play yours", "Play a model"), and "Practise this part" (pink).
+- **The text:** missed words in `--miss-ink`, wavy underlined. Then the notes, the line cards (the line as said, with words lifted or lowered by pitch; at most 2 things to fix; "Play yours", "Play a model"), then, on a part with missed words, "Hear the missed words" (the model voice reads them) beside "Practise this part" (pink).
 
 **Reports from this session:** chips above the hero. The one on screen is filled with `--btn`.
 
@@ -241,7 +243,8 @@ Shown in the Rehearse tab's **Flow** state (K8), and, more lightly, in Draft.
 **K2: Ennam proposes them** (built 11 Dec).
 - After the brief is saved, Ennam reads it ("Reading your brief…", with skeleton lines), then fills the same chips. It shows its summary in an Ennam bubble: "Here's what I understood · from your voice", then "You want a 90-second project review for professors…".
 - **The title:** Ennam names the talk ("Ennam named the talk “…”.") while it's still "Untitled talk" or has Ennam's last title. If the speaker named it, Ennam's title is offered with **Use this title**.
-- If the brief changes afterwards: "Your brief changed after Ennam read it." with **Read it again**. With no key, a quiet note says Ennam can't read it, and the chips work by hand.
+- **On a sample** (read only): the student sample carries a reading of its own brief, so this step shows with no key: the summary, "Ennam named the talk", the chips and "Ennam asks", with their controls switched off and the note "A sample: this is what Ennam understood from its brief. Duplicate it to change the choices or answer." A duplicate can answer.
+- If the brief changes afterwards: "Your brief changed after Ennam read it." with **Read it again**. If a file is added, removed or changed: "Your files changed after Ennam read them.", with the same button. With no key, a quiet note says Ennam can't read it, and the chips work by hand.
 - It asks up to 3 questions as wine **"Ennam asks"** cards, each with **Answer by voice**, **Type answer** and **Skip** ("1 of 2 answered · all optional"). An answer shows as "Noted", with Change; a skip as "Skipped. Ennam won't guess this.", with Answer it. A spoken answer shows on its own card, not in the brief.
 - The mock goes further and shows this as a fill-in-the-blank sentence. That's optional.
 
@@ -282,7 +285,9 @@ The pitch script points at these labels. Use them exactly.
 
 ## 14. Mock screens
 
-Open the mock and add these to the address bar. Light is the default; add `?theme=dark` for dark.
+The new look: open [`ennam-v3-explore.html`](./design/ennam-v3-explore.html); its top bar picks the screen, theme, mode and device. The app's own screenshots are in [`screens/kumkum/`](./design/screens/kumkum/).
+
+The older Marigold mock (layout reference only): open it and add these to the address bar. Light is the default; add `?theme=dark` for dark.
 
 | Screen | Link |
 |---|---|

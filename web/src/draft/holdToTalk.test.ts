@@ -50,3 +50,20 @@ describe("hold left Shift to talk", () => {
     expect(calls).toEqual(["start", "stop"]);
   });
 });
+
+describe("createHoldToTalk with another key", () => {
+  it("holds Space to talk when asked, and ignores left Shift then", () => {
+    vi.useFakeTimers();
+    const calls: string[] = [];
+    const hold = createHoldToTalk({ start: () => calls.push("start"), stop: () => calls.push("stop"), code: "Space" });
+    const down = (code: string) => hold.keyDown({ code, repeat: false, ctrlKey: false, altKey: false, metaKey: false });
+    down("ShiftLeft");
+    vi.advanceTimersByTime(HOLD_MS + 10);
+    expect(calls).toEqual([]);
+    down("Space");
+    vi.advanceTimersByTime(HOLD_MS + 10);
+    hold.keyUp({ code: "Space" });
+    expect(calls).toEqual(["start", "stop"]);
+    vi.useRealTimers();
+  });
+});

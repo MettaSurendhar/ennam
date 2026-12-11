@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { Session } from "../api/types";
 import { orderDemos } from "../lib/demos";
 import { fullRuns } from "../rehearse/runs";
 import { formatMinutes, STEPS } from "../talk/model";
 import { Icon } from "../ui/Icon";
+import { ownsKeys } from "../prepare/useHoldSpace";
 import { updatedLabel } from "./format";
 import { reachedStep } from "./progress";
 
@@ -24,6 +25,16 @@ export function Home(props: HomeProps): React.ReactElement {
   const demos = orderDemos(props.sessions);
   const owned = props.sessions.filter((s) => s.is_demo === 0);
   const featured = demos[0];
+  // Space does what the big mic does: start a new talk (then hold Space on Prepare to talk).
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.code !== "Space" || event.repeat || ownsKeys(event.target) || document.querySelector(".tour, .overlay")) return;
+      event.preventDefault();
+      props.onNewTalk();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [props.onNewTalk]);
   return (
     <>
       <section className="hero orb-hero">
@@ -34,7 +45,7 @@ export function Home(props: HomeProps): React.ReactElement {
           <Icon name="mic" size="lg" />
         </button>
         <p className="orb-cap" aria-hidden="true">Tap and tell Ennam about your talk</p>
-        <p className="orb-sub">Tamil, Tanglish, Hindi or English. You can type it too.</p>
+        <p className="orb-sub">Tamil, Tanglish, Hindi or English. You can type it too.<span className="space-hint"> Or press <kbd>Space</kbd>.</span></p>
         <div className="orb-alt">
           <button type="button" className="chip" disabled={!featured} onClick={() => featured && props.onOpen(featured)}><Icon name="play" size="sm" /> Open the demo talk</button>
           <button type="button" className="chip" onClick={props.onTour}><Icon name="book" size="sm" /> Take a quick tour</button>

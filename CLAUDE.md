@@ -2,7 +2,7 @@
 
 Read this first, then the docs it points to.
 
-Ennam turns what a speaker says, in Tamil, Tanglish, broken English or English, plus their material, into an English talk that fits their audience. Then it **listens while they rehearse**: each word turns gold when said and red when skipped, and a scored report shows what to practise. Sessions are saved in SQLite.
+Ennam turns what a speaker says, in Tamil, Tanglish, Hindi, Hinglish, broken English or English, plus their material, into an English talk that fits their audience. Then it **listens while they rehearse**: each word turns gold when said and red when skipped, and a scored report shows what to practise. Sessions are saved in SQLite.
 
 ## Round 3: read before coding
 1. `docs/TODO.md` and the last `BUILD_LOG.md` entry: **where we are.** Start every session here.
