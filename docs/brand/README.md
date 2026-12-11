@@ -30,3 +30,15 @@ The black versions are brighter, so the pink doesn't look dull on fabric.
 - **T-shirt (DTF or vinyl):** give the `-black` SVG, or the PNG if they ask for one. About 9–10 cm wide on the left chest, or 20–25 cm across the centre.
 - **Stickers:** the `-paper` SVG, die-cut with a thin white border. Keep the mark at least 2 cm wide so the line stays crisp.
 - **Table card:** the side-by-side `-paper` version, about 12 cm wide.
+
+## Ready to print (A4)
+| File | What it is |
+|---|---|
+| `table-card-ennam.pdf` | Table card: A4 landscape, fold along the dashed line; the mark and **Ennam** on the lower half |
+| `table-card-ennam-tamil.pdf` | The same card with **எண்ணம்**; the mark is the same size on both cards |
+| `stickers-a4.pdf` | One A4 sticker sheet: the mark (paper and black), the line alone, **Ennam** and **எண்ணம்**, each with a 3 mm white border (cut on the grey line) and without one (cut on the edge) |
+
+Print each at **100% ("Actual size")**, not "Fit to page", or the sizes change. The table cards on thick paper (200–300 gsm) stand best; the stickers on A4 sticker paper. Each has a `.preview.png` to look at first.
+
+## The animated logo
+`ennam-logo-animated.gif` (on white) and `ennam-logo-animated-dark.gif` (on the dark theme's plum night): the header icon's animation, the line drawing itself, 512 px, 1.8 s, looping.
