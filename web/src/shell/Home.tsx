@@ -6,6 +6,8 @@ import { formatMinutes, STEPS } from "../talk/model";
 import { Icon } from "../ui/Icon";
 import { ownsKeys } from "../prepare/useHoldSpace";
 import { updatedLabel } from "./format";
+import { MicMorph } from "./MicMorph";
+import { StoryLoop } from "./StoryLoop";
 import { reachedStep } from "./progress";
 
 type HomeProps = {
@@ -13,14 +15,16 @@ type HomeProps = {
   loading: boolean;
   error: string | null;
   onNewTalk: () => void;
+  /** A new talk that opens ready to type the brief. */
+  onTypeTalk: () => void;
   onOpen: (session: Session) => void;
-  onTour: () => void;
   onRename: (session: Session, title: string) => Promise<void>;
   onDuplicate: (session: Session) => void;
   onDelete: (session: Session) => void;
 };
 
-// Home: the hero with one big mic ("Tap and tell Ennam"), the demo and the tour, and Your talks as cards.
+// Home: a line to remember (Speak. Shape. Rehearse.), the big mic that turns into Ennam's mark and back, a
+// three-scene picture of what Ennam does, the demo and Type, then Your talks as cards. The tour is in More.
 export function Home(props: HomeProps): React.ReactElement {
   const demos = orderDemos(props.sessions);
   const owned = props.sessions.filter((s) => s.is_demo === 0);
@@ -38,18 +42,22 @@ export function Home(props: HomeProps): React.ReactElement {
   }, [props.onNewTalk]);
   return (
     <>
-      <section className="hero orb-hero">
-        <p className="eyebrow"><span lang="ta">எண்ணம்</span> · ennam means “thought”</p>
-        <h1 className="display">Think it in Tamil.<br /><span className="hl">Say it in English.</span></h1>
-        <p className="lede">Tell Ennam what you need in Tamil, Tanglish, Hindi or English. Get a talk that fits your audience, then rehearse while Ennam listens, word by word.</p>
-        <button type="button" className="orb" data-tour-target="record-talk" aria-label="Tap and tell Ennam about your next talk" onClick={props.onNewTalk}>
-          <Icon name="mic" size="lg" />
-        </button>
-        <p className="orb-cap" aria-hidden="true">Tap and tell Ennam about your talk</p>
-        <p className="orb-sub">Tamil, Tanglish, Hindi or English. You can type it too.<span className="space-hint"> Or press <kbd>Space</kbd>.</span></p>
+      <section className="hero home-hero">
+        <p className="eyebrow"><span lang="ta">எண்ணம்</span> · Think it in Tamil. Present it in English.</p>
+        <h1 className="display home-h">Speak. <span className="hl">Shape.</span> Rehearse.</h1>
+        <div className="home-row">
+          <div className="home-mic">
+            <button type="button" className="orb" data-tour-target="record-talk" aria-label="Tap and tell Ennam about your next talk" onClick={props.onNewTalk}>
+              <MicMorph />
+            </button>
+            <p className="orb-cap" aria-hidden="true">Tap and tell Ennam about your talk</p>
+            <p className="orb-sub">Your voice isn’t kept. Works best in Chrome or Edge.</p>
+          </div>
+          <StoryLoop />
+        </div>
         <div className="orb-alt">
-          <button type="button" className="chip" disabled={!featured} onClick={() => featured && props.onOpen(featured)}><Icon name="play" size="sm" /> Open the demo talk</button>
-          <button type="button" className="chip" onClick={props.onTour}><Icon name="book" size="sm" /> Take a quick tour</button>
+          <button type="button" className="chip strong" disabled={!featured} onClick={() => featured && props.onOpen(featured)}><Icon name="play" size="sm" /> Open the demo talk</button>
+          <button type="button" className="chip" onClick={props.onTypeTalk}><Icon name="type" size="sm" /> Type instead</button>
         </div>
       </section>
       <section>
@@ -63,7 +71,6 @@ export function Home(props: HomeProps): React.ReactElement {
           {[...demos, ...owned].map((s) => <TalkCard key={s.id} session={s} {...props} />)}
         </div>
       </section>
-      <p className="note" style={{ marginTop: 28 }}><Icon name="info" size="sm" /><span>Rehearsal listens through your browser’s speech service, in Chrome or Edge. Ennam saves your scores, never your voice or your words.</span></p>
     </>
   );
 }

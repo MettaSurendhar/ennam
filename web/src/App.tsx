@@ -54,6 +54,8 @@ function Shell(): React.ReactElement {
   const setTheme = (choice: ThemeChoice) => { setThemeChoice(choice); applyTheme(choice); };
   const open = (session: Session, step: Step = "prepare") => navigate(`/talk/${session.id}/${step}`);
   const newTalk = async () => { const s = await createSession(); open(s); };
+  /** "Type instead" on Home: a new talk whose Prepare opens ready to type. */
+  const typeTalk = async () => { const s = await createSession(); navigate(`/talk/${s.id}/prepare?type=1`); };
   const duplicate = async (session: Session) => { const copy = await duplicateSession(session.id); open(copy, "draft"); };
   const rename = async (session: Session, title: string) => { await renameSession(session.id, title); };
   const remove = (session: Session) => {
@@ -95,13 +97,13 @@ function Shell(): React.ReactElement {
   const talk = inTalk ? active : null;
   return (
     <div onClickCapture={onTourClick}>
-      <Header talkTitle={talk?.session.title ?? null} isSample={talk?.session.is_demo === 1} themeChoice={themeChoice} setTheme={setTheme} onNewTalk={() => void newTalk()}
+      <Header talkTitle={talk?.session.title ?? null} isSample={talk?.session.is_demo === 1} themeChoice={themeChoice} setTheme={setTheme} onNewTalk={() => void newTalk()} onTour={() => moveTour(0)}
         onRename={talk && talk.session.is_demo !== 1 ? (title) => renameSession(talk.session.id, title) : undefined} />
       <main className="page" id="main">
         <Routes>
           <Route path="/" element={
             <Home sessions={sessions.filter((s) => !hidden.includes(s.id))} loading={loading} error={error}
-              onNewTalk={() => void newTalk()} onOpen={(s) => open(s)} onTour={() => moveTour(0)}
+              onNewTalk={() => void newTalk()} onTypeTalk={() => void typeTalk()} onOpen={(s) => open(s)}
               onRename={rename} onDuplicate={(s) => void duplicate(s)} onDelete={remove} />
           } />
           <Route path="/talk/:id/:step" element={<TalkPage onDuplicate={(s) => void duplicate(s)} />} />

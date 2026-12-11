@@ -206,3 +206,61 @@ fieldset.read-only :is(button, input, select, textarea):disabled { cursor: defau
 /* Flow: each part's delivery note reads as a note, not an aside: a small "Delivery" tag, then the instruction */
 .direction.cue-note { display: inline-flex; align-items: baseline; gap: 10px; padding: 8px 12px; border-radius: 12px; background: var(--ennam-tint); color: var(--ennam-ink); font-style: normal; font-weight: 550; font-size: 15px; line-height: 1.4; }
 .cue-tag { flex: none; font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; background: var(--ennam); color: var(--on-ennam); }
+
+/* ---------- Home: Speak. Shape. Rehearse. ---------- */
+.home-hero { justify-items: center; text-align: center; padding-bottom: 30px; }
+.home-h { margin: 6px 0 22px !important; }
+.home-row { display: grid; grid-template-columns: auto minmax(0, 520px); align-items: center; gap: 44px; width: 100%; max-width: 920px; text-align: left; }
+.home-mic { display: grid; justify-items: center; text-align: center; gap: 6px; }
+.home-mic .orb { margin: 18px 0 22px; }
+.chip.strong { background: var(--primary); color: var(--on-primary); border-color: var(--primary); }
+
+/* The mic drips into Ennam's mark, the mark unwinds into a thread, the thread folds back into the mic (6 s). */
+.morph { width: 62px; height: 62px; overflow: visible; }
+.morph .m-mic > *, .morph .m-mark, .morph .m-thread { stroke-dasharray: 100; stroke-dashoffset: 0; }
+.morph .m-mark, .morph .m-thread, .morph .m-drop { opacity: 0; }
+.morph .m-mic > * { animation: m-mic 6s ease-in-out infinite; }
+.morph .m-drop { animation: m-drop 6s ease-in infinite; transform-box: fill-box; transform-origin: center; }
+.morph .m-mark { animation: m-mark 6s ease-in-out infinite; }
+.morph .m-thread { animation: m-thread 6s ease-in-out infinite; }
+@keyframes m-mic { 0%, 22% { stroke-dashoffset: 0; opacity: 1; } 32% { stroke-dashoffset: 90; opacity: 1; } 34%, 84% { stroke-dashoffset: 100; opacity: 0; } 87% { stroke-dashoffset: 85; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 1; } }
+@keyframes m-drop { 0%, 24% { opacity: 0; transform: translateY(-8px) scale(.6); } 27% { opacity: 1; transform: translateY(-6px) scale(1); } 37% { opacity: 1; transform: translateY(10px) scale(.8); } 40%, 100% { opacity: 0; transform: translateY(12px) scale(.4); } }
+@keyframes m-mark { 0%, 36% { opacity: 0; stroke-dashoffset: 100; } 39% { opacity: 1; stroke-dashoffset: 85; } 50%, 60% { opacity: 1; stroke-dashoffset: 0; } 68% { opacity: 1; stroke-dashoffset: -88; } 70%, 100% { opacity: 0; stroke-dashoffset: -100; } }
+@keyframes m-thread { 0%, 62% { opacity: 0; stroke-dashoffset: 100; } 65% { opacity: 1; stroke-dashoffset: 80; } 72%, 76% { opacity: 1; stroke-dashoffset: 0; } 84% { opacity: 1; stroke-dashoffset: -88; } 86%, 100% { opacity: 0; stroke-dashoffset: -100; } }
+/* Hover or focus: the plain mic, so the button reads as a button. */
+.orb:hover .morph *, .orb:focus-visible .morph * { animation: none; }
+.orb:hover .morph .m-mic > *, .orb:focus-visible .morph .m-mic > * { stroke-dashoffset: 0; opacity: 1; }
+
+/* The story card: three scenes, one word each */
+.story { padding: 18px; border-radius: 24px; border: 1px solid var(--line); background: linear-gradient(180deg, var(--wash), var(--surface-1) 140px); box-shadow: var(--shadow-2); display: grid; gap: 14px; }
+.story-steps { display: flex; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.story-steps button { display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 12px 0 6px; border-radius: 999px; font-weight: 700; font-size: 14px; color: var(--ink-3); }
+.story-steps .n { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; background: var(--surface-3); color: var(--ink-2); }
+.story-steps button.on { background: var(--you-tint); color: var(--you-ink); }
+.story-steps button.on .n { background: var(--you-grad); color: var(--on-you); }
+.story-stage { min-height: 112px; display: grid; align-items: center; }
+.story-stage .lbl { display: block; font-size: 11.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; margin-bottom: 6px; color: var(--ink-3); }
+.story-brief, .story-line { margin: 0; font-size: 19px; line-height: 1.5; animation: story-in .45s ease both; }
+.story-brief { padding: 12px 14px; border-radius: 16px; background: var(--you-tint); color: var(--ink); font-style: italic; }
+.story-line { font-weight: 600; color: var(--ink); }
+.story-line.said { padding: 12px 14px; border-radius: 16px; background: var(--stage); color: var(--stage-dim); }
+.story-line.said .lbl { color: var(--stage-dim); }
+.story-line .sw { display: inline-block; margin-right: .28em; animation: story-said .3s ease both; }
+.story-line .sw.miss { animation-name: story-miss; text-decoration: underline wavy var(--stage-miss) 2px; text-underline-offset: 6px; }
+.story-score { display: inline-grid; place-items: center; margin-left: 8px; width: 40px; height: 40px; border-radius: 50%; background: var(--you-grad); color: var(--on-you); font-weight: 800; font-size: 15px; vertical-align: middle; animation: story-in .4s ease 1.8s both; }
+@keyframes story-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes story-said { from { color: var(--stage-dim); } to { color: var(--stage-said); } }
+@keyframes story-miss { from { color: var(--stage-dim); } to { color: var(--stage-miss); } }
+
+@media (max-width: 860px) {
+  .home-row { grid-template-columns: 1fr; gap: 18px; justify-items: center; }
+  .story { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .morph *, .story-brief, .story-line, .story-line .sw, .story-score { animation: none !important; }
+  .morph .m-mic > * { stroke-dashoffset: 0; opacity: 1; }
+  .story-line .sw { color: var(--stage-said); } .story-line .sw.miss { color: var(--stage-miss); }
+}
+.home-row > * { min-width: 0; max-width: 100%; }
+.story-steps { flex-wrap: wrap; }
+@media (max-width: 400px) { .story { padding: 14px; } .story-steps button { padding: 0 10px 0 5px; font-size: 13px; } .story-brief, .story-line { font-size: 17px; } }

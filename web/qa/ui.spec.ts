@@ -23,7 +23,7 @@ test.describe("responsive UI", () => {
         await page.goto("/");
         await page.waitForLoadState("networkidle");
         await expect(page.locator(".hdr .logo")).toBeVisible();
-        await expect(page.getByRole("heading", { name: /Think it in Tamil/ })).toBeVisible();
+        await expect(page.getByRole("heading", { name: /Speak\. Shape\. Rehearse\./ })).toBeVisible();
         await noOverflow(page);
 
         const screenDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../qa/screens");
@@ -70,6 +70,7 @@ test("guided demo tour spotlights controls and advances when they are clicked", 
   await page.setViewportSize({ width: 390, height: 800 });
   await page.goto("/");
   await page.waitForLoadState("networkidle");
+  await page.getByRole("button", { name: "More" }).click();
   await page.getByRole("button", { name: /Take a quick tour/ }).click();
 
   const tour = page.getByRole("region", { name: "Guided demo tour" });
@@ -102,6 +103,7 @@ test("guided demo tour supports Next, Back and Skip", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 800 });
   await page.goto("/");
   await page.waitForLoadState("networkidle");
+  await page.getByRole("button", { name: "More" }).click();
   await page.getByRole("button", { name: /Take a quick tour/ }).click();
   const tour = page.getByRole("region", { name: "Guided demo tour" });
   await tour.getByRole("button", { name: "Next" }).click();

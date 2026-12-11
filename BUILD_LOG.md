@@ -1537,6 +1537,18 @@ over the image of the home page"
 - **Said:** "for me, it seems the homepage has too much text and does not have proper text which the user has to remember. And I think the voice icon is good, but it would be better if there is an animation: the voice icon changes into என்னம் icon (the unwind icon), and it again changes into a voice icon, not as a shift. Instead, as an animation, the voice icon drips down into என்னம் icon, and then the icon again turns to thread and turns into a voice icon. Suggest to me how to reduce the text and how to show the user or the first-timer what this app is about in a different way."
 - **Answered:** a proposal only (no code): a short line to remember, a looping three-scene picture in place of the paragraphs, and how the mic-to-logo animation would work without a new dependency.
 
+### R3 UI: Home tells the story in three words (`r3/home-story`)
+- **Said:** "okay, you can proceed with creating a new branch and start doing this."
+- **Changed:**
+  - **Text, from about 70 words to about 20:** a small line "எண்ணம் · Think it in Tamil. Present it in English.", the headline **"Speak. Shape. Rehearse."**, "Tap and tell Ennam about your talk", "Your voice isn't kept. Works best in Chrome or Edge.", and two chips. Gone: the paragraph, the language list twice, "You can type it too", "Or press Space", and the bottom note. The loading screen (`index.html`) says the same.
+  - **The mic that turns into Ennam's mark** (`shell/MicMorph.tsx`): an SVG drawn with `stroke-dashoffset`, on a 6 s loop: the mic undraws and a drop falls, the Unwind mark draws itself, unwinds into a thread, and the thread folds back into the mic. The plain mic on hover, focus or reduced motion; no library. Fixed on the way: round line ends left stray dots at the start and end of each draw, so each line now fades in and out with its stroke.
+  - **The story card** (`shell/StoryLoop.tsx`): Speak (a Tanglish brief) · Shape (the English line) · Rehearse (the line lights up word by word, one word missed, a score), 2.6 s each, clickable, paused on hover, still under reduced motion.
+  - **Chips:** "Open the demo talk" (now the strong one) and **"Type instead"** (a new talk whose Prepare opens ready to type: `?type=1`). **"Take a quick tour"** moved to More.
+  - **Tests:** new `qa/home.spec.ts` (3); the responsive test checks the new headline; the two tour tests open More first. A 320 px overflow from the story card's step row was caught by the responsive test and fixed.
+  - **Docs:** DESIGN.md §5 (Home).
+- **Not done:** a screen recording. Playwright's video needs its ffmpeg download, which isn't installed and wasn't approved; frames of the loop were checked instead.
+- **Checked:** web typecheck ✓ · web tests 196 ✓ · build ✓ · Playwright 76/76 ✓ (keyless server on 3428) · screenshots of Home (1440 px light, 390 px dark) and 10 frames across the mic's loop.
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"
