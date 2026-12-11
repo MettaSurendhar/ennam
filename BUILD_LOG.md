@@ -1257,6 +1257,8 @@ That's it. The mobile-responsive UI is fine for now since it is a mock but it st
 
 ### Check: is anything from Phase 2 missing in `dev`?
 - **Said:** "I have updated the dev branch. I have updated the UI divets of the enum in the dev branch. I wanted to check whether there is something missing from whatever we built in phase two. Whatever we have done with phase two, is there something missing, both from the UI and as code, whether something is missing which has to be fixed? List me all those things."
+- **Checked:** `dev`'s code: server typecheck ✓, tests 217 ✓; web typecheck ✓, tests 189 ✓; Playwright 61/61 ✓ (keyless). `r3/ui-kumkum`: Playwright 63/63 ✓; its diff removes no Phase 2 code. Every DESIGN.md §9–10 piece is in the code.
+- **Found:** the new look is still only on `r3/ui-kumkum` (`dev` has the mock alone); adding or removing a file after Ennam read the brief doesn't offer "Read it again"; the eval's main set was last 4/7, below the §9 bar; rule 6's wording waits for the developer; demos hide K2's view; the v3 mock leaves out several Phase 2 pieces. The rest needs the developer (ratings, real mic, résumé, Cerebras).
 
 ### Discussion: how to win, and the name
 - **Said:** "I'm not sure about what the in-house build means, but the enum core certainly is something. We just want to grab a core thing from the enum core, not everything."
