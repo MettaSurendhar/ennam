@@ -111,3 +111,6 @@ body {
   .prep .cta-row { width: 100%; margin-left: 0; }
   .prep .cta-row .btn { flex: 1; }
 }
+
+/* Rehearse: the stage and its controls fit the screen; the talk's row waits on the other steps */
+.thead.slim.compact { display: none; }
