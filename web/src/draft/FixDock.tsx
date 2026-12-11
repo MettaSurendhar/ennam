@@ -3,6 +3,7 @@ import type { Flow } from "../api/types";
 import { Icon } from "../ui/Icon";
 import { useRecorder } from "../store/useRecorder";
 import { removeFix, ready, setText, type Fix, type Fixes } from "./fixes";
+import { HearButton } from "../ui/HearButton";
 import { VoiceInput } from "./VoiceInput";
 
 export type Receipt = { title: string; said: string[]; summaries: string[]; undoTo: number | null };
@@ -54,7 +55,10 @@ function ReceiptCard({ receipt, onUndo, onDismiss }: { receipt: Receipt; onUndo:
   );
 }
 
-// The fix dock (K6, DESIGN.md §9): each part's Fix adds a chip with its own words; one Apply runs them all.
+// The fix dock (K6, DESIGN.md §9), shaped like Prepare's: closed, it's Type · the mic (or hold Space) · Hear the
+// whole talk. It opens into a bar for the change: on Type, on a part's Fix, when what you said is written down,
+// or when Ennam asks back. What you said shows read only, with a pencil to edit it; Type opens it ready to type.
+// Each part's Fix adds a chip with its own words; one Apply runs them all.
 export const FixDock = forwardRef<HTMLInputElement, {
   flow: Flow;
   fixes: Fixes;
@@ -72,7 +76,20 @@ export const FixDock = forwardRef<HTMLInputElement, {
   const parts = fixes.list.filter((f) => f.part !== null);
   const count = ready(fixes).length;
   const label = (part: number) => `Part ${part + 1} · ${flow.segments[part]?.title ?? ""}`;
-  const say = (text: string) => onFixes(setText(fixes, [active?.text.trim(), text].filter(Boolean).join(" ")));
+  const [typing, setTyping] = useState(false);
+  /** The words in the bar came from your voice: shown read only until you press the pencil. */
+  const [spoken, setSpoken] = useState(false);
+  const box = (): HTMLInputElement | null => (inputRef && "current" in inputRef ? inputRef.current : null);
+  const say = (text: string) => { onFixes(setText(fixes, [active?.text.trim(), text].filter(Boolean).join(" "))); setSpoken(true); };
+  const open = typing || spoken || parts.length > 0 || count > 0 || asked !== null || Boolean(active?.text.trim());
+  const editable = !spoken;
+  const edit = () => { setSpoken(false); window.setTimeout(() => { box()?.focus(); const v = box()?.value.length ?? 0; box()?.setSelectionRange(v, v); }, 0); };
+  const close = () => { setTyping(false); setSpoken(false); };
+  // A part's Fix opens the bar ready to type into that part.
+  useEffect(() => { if (parts.length > 0) { setSpoken(false); window.setTimeout(() => box()?.focus(), 0); } }, [fixes.active, parts.length]);
+  // Applied (the change notice arrives): the bar closes. Clearing the box yourself keeps it open.
+  useEffect(() => { if (receipt) { setTyping(false); setSpoken(false); } }, [receipt]);
+  const allText = flow.segments.map((segment) => segment.text).join(" ");
 
   return (
     <>
@@ -82,38 +99,45 @@ export const FixDock = forwardRef<HTMLInputElement, {
           {count > 0 && <button type="button" className="btn sm" style={{ marginLeft: "auto", flex: "none" }} onClick={onApply}><Icon name="undo" size="sm" /> Try again</button>}
         </div>
       )}
-      {!working && !error && asked && (
-        <AskCard asked={asked} onDone={onAskDone} onType={() => {
-          const box = inputRef && "current" in inputRef ? inputRef.current : null;
-          box?.focus();
-          box?.setSelectionRange(box.value.length, box.value.length);
-        }} />
-      )}
+      {!working && !error && asked && <AskCard asked={asked} onDone={onAskDone} onType={() => { setTyping(true); edit(); }} />}
       {!working && !error && receipt && <ReceiptCard receipt={receipt} onUndo={() => receipt.undoTo !== null && onUndo(receipt.undoTo)} onDismiss={onDismiss} />}
-      {!working && !receipt && !asked && (
-        <div className="tries"><span className="faint" style={{ fontSize: 13, flex: "none" }}>Try saying</span>
-          {TRIES.map((t) => <button type="button" className="chip" key={t} onClick={() => onFixes(setText(fixes, t))}>{t}</button>)}
+      {open ? (
+        <>
+          {!working && !receipt && !asked && !active?.text.trim() && (
+            <div className="tries"><span className="faint" style={{ fontSize: 13, flex: "none" }}>Try saying</span>
+              {TRIES.map((t) => <button type="button" className="chip" key={t} onClick={() => { onFixes(setText(fixes, t)); setSpoken(false); }}>{t}</button>)}
+            </div>
+          )}
+          {parts.length > 0 && (
+            <div className="fix-chips" role="group" aria-label="Parts to change">
+              {fixes.list.map((f, i) => f.part === null ? null : (
+                <span key={f.part} className={`tchip${i === fixes.active ? " on" : ""}`}>
+                  <button type="button" className="tchip-pick" aria-pressed={i === fixes.active} onClick={() => onFixes({ ...fixes, active: i })}>
+                    {label(f.part)}{f.text.trim() ? <Icon name="check" size="sm" /> : null}
+                  </button>
+                  <button type="button" aria-label={`Don't change part ${f.part + 1}`} onClick={() => onFixes(removeFix(fixes, i))}><Icon name="x" size="sm" /></button>
+                </span>
+              ))}
+            </div>
+          )}
+          <form className={`composer${editable ? "" : " said"}`} onSubmit={(e) => { e.preventDefault(); onApply(); }}>
+            <VoiceInput onText={say} disabled={working !== null} />
+            <input ref={inputRef} type="text" aria-label="Change the talk" value={active?.text ?? ""} readOnly={!editable}
+              onChange={(e) => onFixes(setText(fixes, e.target.value))}
+              placeholder={active?.part != null ? `What should change in part ${active.part + 1}?` : "Change the talk: say or type it, in any language"} />
+            {!editable && <button type="button" className="icon-btn" aria-label="Edit the change" title="Edit what you said" onClick={edit}><Icon name="pencil" size="sm" /></button>}
+            <button type="submit" className="btn primary" disabled={!count || working !== null}>{count > 1 ? `Apply ${count}` : "Apply"}</button>
+            {parts.length === 0 && !asked && <button type="button" className="icon-btn" aria-label="Close the change" title="Close" onClick={() => { close(); onFixes(setText(fixes, "")); }}><Icon name="x" size="sm" /></button>}
+          </form>
+        </>
+      ) : (
+        <div className="fix-bar">
+          <button type="button" className="btn" disabled={working !== null} onClick={() => { setTyping(true); edit(); }}><Icon name="type" size="sm" /> Type</button>
+          <VoiceInput onText={say} disabled={working !== null} big />
+          <HearButton id="draft-all" text={allText} label="Hear" className="btn" what="the whole talk" stop={false} />
         </div>
       )}
-      {parts.length > 0 && (
-        <div className="fix-chips" role="group" aria-label="Parts to change">
-          {fixes.list.map((f, i) => f.part === null ? null : (
-            <span key={f.part} className={`tchip${i === fixes.active ? " on" : ""}`}>
-              <button type="button" className="tchip-pick" aria-pressed={i === fixes.active} onClick={() => onFixes({ ...fixes, active: i })}>
-                {label(f.part)}{f.text.trim() ? <Icon name="check" size="sm" /> : null}
-              </button>
-              <button type="button" aria-label={`Don't change part ${f.part + 1}`} onClick={() => onFixes(removeFix(fixes, i))}><Icon name="x" size="sm" /></button>
-            </span>
-          ))}
-        </div>
-      )}
-      <form className="composer" onSubmit={(e) => { e.preventDefault(); onApply(); }}>
-        <VoiceInput onText={say} disabled={working !== null} />
-        <input ref={inputRef} type="text" aria-label="Change the talk" value={active?.text ?? ""} onChange={(e) => onFixes(setText(fixes, e.target.value))}
-          placeholder={active?.part != null ? `What should change in part ${active.part + 1}?` : "Change the talk: say or type it, in any language"} />
-        <button type="submit" className="btn primary" disabled={!count || working !== null}>{count > 1 ? `Apply ${count}` : "Apply"}</button>
-      </form>
-      <p className="hold-hint">Hold left <kbd>Shift</kbd> and talk; let go to write it down.</p>
+      <p className="hold-hint">Hold <kbd>Space</kbd> and talk; let go to write it down.</p>
     </>
   );
 });

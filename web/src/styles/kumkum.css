@@ -162,3 +162,14 @@ fieldset.read-only :is(button, input, select, textarea):disabled { cursor: defau
   .prep-dock.typing { width: calc(100% - 20px); }
   .prep-dock.typing .btn.lg { flex: none; height: 44px; padding: 0 14px; font-size: 14px; }
 }
+
+/* Draft's dock, closed: Type · the mic · Hear the whole talk, like Prepare's */
+.fix-bar { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; padding: 2px; }
+.fix-bar .btn { border-radius: 999px; }
+/* What you said shows read only in the bar until you press the pencil */
+.composer.said input { color: var(--ink); font-style: italic; }
+@media (max-width: 720px) { .fix-bar .dock-mic .dm-l { display: none; } }
+
+/* Prepare: what Ennam listens for, on one line; the example is labelled */
+.hints.inline { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.example .lbl { display: block; font-size: 11.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; margin-bottom: 4px; font-style: normal; }

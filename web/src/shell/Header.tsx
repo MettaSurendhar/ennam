@@ -2,6 +2,9 @@ import { useState } from "react";
 import { createPortal } from "react-dom";
 import { Link, useNavigate } from "react-router-dom";
 import { BrandMark } from "../components/BrandMark";
+import { recorderNote } from "../prepare/briefLanguage";
+import { LanguagePick } from "../prepare/LanguagePick";
+import { useRecorder } from "../store/useRecorder";
 import { LegendSheet } from "../flow/Legend";
 import type { ThemeChoice } from "../theme";
 import { Icon } from "../ui/Icon";
@@ -29,6 +32,9 @@ export function Header({ talkTitle, isSample, themeChoice, setTheme, onNewTalk, 
   const [menu, setMenu] = useState(false);
   const [legend, setLegend] = useState(false);
   const [devices, setDevices] = useState(false);
+  const language = useRecorder((r) => r.language);
+  const setLanguage = useRecorder((r) => r.setLanguage);
+  const groq = useRecorder((r) => r.groqAvailable);
   const [renaming, setRenaming] = useState(false);
   const [draftTitle, setDraftTitle] = useState("");
   const then = (open: () => void) => () => { setMenu(false); open(); };
@@ -76,6 +82,11 @@ export function Header({ talkTitle, isSample, themeChoice, setTheme, onNewTalk, 
                 </button>
               ))}
             </div>
+          </div>
+          <div className="look">
+            <span className="eyebrow">Speaking language</span>
+            <LanguagePick language={language} onChange={setLanguage} />
+            <p className="faint" style={{ fontSize: 13 }}>{recorderNote(groq, language)}</p>
           </div>
           <div className="menu-list">
             <button type="button" onClick={then(() => navigate("/"))}><Icon name="home" /> All talks</button>

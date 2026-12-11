@@ -6,7 +6,7 @@ test("a talk made in one browser opens in another through the link, and the firs
   const laptop = await browser.newPage();
   await laptop.goto("/#/talk/demo-student-review/draft");
   await laptop.getByRole("region", { name: "Change the talk" }).getByRole("button", { name: "Duplicate to edit" }).click();
-  await expect(laptop.getByRole("region", { name: "Change the talk" }).getByRole("textbox", { name: "Change the talk" })).toBeVisible();
+  await expect(laptop.getByRole("region", { name: "Change the talk" }).getByRole("button", { name: "Type", exact: true })).toBeVisible();
   const talkUrl = laptop.url();
 
   await laptop.getByRole("button", { name: "More" }).click();
@@ -22,7 +22,7 @@ test("a talk made in one browser opens in another through the link, and the firs
   await phone.getByRole("button", { name: "Yes, use them here" }).click();
   await expect(phone).toHaveURL(/#\/$/);
   await phone.goto(talkUrl);
-  await expect(phone.getByRole("region", { name: "Change the talk" }).getByRole("textbox", { name: "Change the talk" })).toBeVisible();
+  await expect(phone.getByRole("region", { name: "Change the talk" }).getByRole("button", { name: "Type", exact: true })).toBeVisible();
 
   await phone.getByRole("button", { name: "More" }).click();
   await phone.getByRole("button", { name: "Use on another device" }).click();

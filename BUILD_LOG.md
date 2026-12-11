@@ -1443,6 +1443,30 @@ These are the fixes that need to be done on the prepare page, so take this serio
   - **Docs:** DESIGN.md §5 and §10, AI.md (the title rule), ARCHITECTURE.md (the new column). The developer's Prepare rules are noted in Claude's memory too.
 - **Checked:** server typecheck ✓ · server tests 225 ✓ · web typecheck ✓ · web tests 190 ✓ · build ✓ · Playwright 71/71 ✓ (keyless server on 3424) · Docker, no `.env`: the migration runs, a rename sets the flag, the sample's reading is current ✓ · screenshots of a new talk, the typing dock (1440 and 390 px) and the sample.
 
+### R3 UI: Prepare's cards trimmed, and Draft's dock like Prepare's (`r3/draft-dock`)
+- **Said** (with screenshots of Prepare and Draft): "no need to mention this many lines in the tail end about the talk component. Just mention "Tap the mic below and speak in any language."
+
+The line below that, "Say what the talk is for, who will listen, how long it is, and anything it must include or choose type," is repeating the same thing mentioned in the right-side component. Remove that and remove "language enum find set" also. Remove "after you stop, the audio goes to Grok to be written down" also.
+
+The right-side component: the line you mentioned in the pink color code is an example, right? Mention that as an example. Enough reasons for four things: say them in any order and that part of the content in the right-side component could be shorter in a single line.
+
+In the draft page 
+
+instead of using Shift for voice recording on the draft page, it would be better if we follow the same space-holding space button for voice recording. That should not disturb the text typing for us.
+
+It would be better if we have a similar bar to the one we had for the preparation page or prepare page. Give the option to type, voice record, or play. When it is voice talking, open an input bar and just type it down. If the user wants, they can edit within that bar. Have an edit icon to edit within the bar.
+
+Even when the user clicks the type button, it should open the same bar with the edit icon on. It should also have these other components, whatever is present in this craft bar, that are needed only."
+- **Changed:**
+  - **Prepare, left:** before a brief the card says only "Tap the mic below and speak, in any language." The hint, the language picker and the recorder note left the card. The picker and the note moved to **More** under "Speaking language", so you can still choose English or Hindi (needed with no Groq key).
+  - **Prepare, right:** "Ennam listens for four things, in any order:" with the four on one line, and the sample brief labelled **Example**.
+  - **Draft's dock, like Prepare's:** closed, it's Type · the round mic · Hear (the whole talk). It opens into the bar on Type, a part's Fix, a finished recording or Ennam asking back. What you said shows read only with a pencil ("Edit the change"); Type opens it ready to type; "Try saying" and the part chips stay; × closes it, and it closes after a change is applied. I read "play" as hearing the whole talk.
+  - **Hold Space on Draft** instead of left Shift (`VoiceInput` uses `useHoldSpace`); Space in a text box still types.
+  - Caught by a test: the bar first closed whenever its box became empty; now only after Apply.
+  - **Tests changed** (the dock now starts closed): 6 "change box visible after Duplicate" checks became "Type is visible"; 2 tests click Type before typing; the left Shift test became hold Space (with the pencil). The two language tests open More first.
+  - **Docs:** DESIGN.md §5, §9 and §10.
+- **Checked:** web typecheck ✓ · web tests 190 ✓ · build ✓ · Playwright 71/71 ✓ (keyless server on 3426) · screenshots of Prepare and both states of Draft's dock.
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"

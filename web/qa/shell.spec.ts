@@ -44,7 +44,7 @@ test("a sample can be duplicated, renamed, found on Home and deleted with Undo",
   await page.goto("/#/talk/demo-student-review/prepare");
   await page.getByRole("button", { name: "Duplicate to edit" }).click();
   await expect(page.locator(".proto")).toHaveCount(0);
-  await expect(page.getByRole("region", { name: "Change the talk" }).getByRole("textbox", { name: "Change the talk" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Change the talk" }).getByRole("button", { name: "Type", exact: true })).toBeVisible();
 
   await page.getByRole("button", { name: "Rename" }).click();
   await page.getByRole("textbox", { name: "Talk title" }).fill("My final review");
