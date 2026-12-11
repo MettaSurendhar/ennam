@@ -1582,6 +1582,24 @@ I want that icon animation which is being used in the header navbar icon as a GI
 - **Changed:** `docs/brand/stickers-a4.pdf`: a cutting grid of 3 columns × 8 rows (6.5 × 3.3 cm cells) with thin grey lines; the marks span two rows, Ennam and எண்ணம் two columns. Top half with a white border and its grey trim outline, bottom half without. Sizes as before (the line 5.6 cm, to fit its cell with the border). The tagline sticker now says **"Speak. Shape. Rehearse."**, Home's headline from `r3/home-story`.
 - **Checked:** looked at the preview: every sticker inside its cell, the grid ending about 1.5 cm above the page's edge.
 
+### Planning: the print, the stickers, the demo and the pitch
+- **Said (pasted):** "help me with the planning of this print.
+I am planning to print:
+- one table card in English script
+- one table card in Tamil script
+- one single print of the stickers, but I'm not sure how to use that
+I wanted to use one sticker to attach to my T-shirt on the front left side. I will be attaching it at the time of the pitch. I will be wearing a black T-shirt. This is what I'm planning for now.
+Of course, I have to attach it to the laptop, right? The GIF I will be using: I will place my phone in any corner, and I will play the GIF on my phone so that the GIF continuously plays. This is what I am planning now, a basic marketing thing.
+Other than this, I have asked for videos from a few of them, but I haven't received them yet. I wanted to take a demo, but I am not yet done with that. The question is: note down whatever I mentioned till now and help me with how to use those stickers and the cards.
+Regarding the demo and the pitch, I have doubts:
+- Do I have a plain demo video, just having them without voice and showing?
+- Should I do a live demo?
+Live demos are riskier. That's my point: that should be the live demo.
+For the pitch, of course, I have to use a PPT. I'm not sure how it will be, so I am not planning it now itself. After getting the section on day, I might be planning on the pitch.
+Of course, I wanted to show the client video, and along with that, I wanted to show the user video, not the client video. That is the user telling their problems and how they use Trainem. I have to use that video, and I also wanted to show the demo, and I also wanted to pitch. I don't know whether I am able to do all these things.
+The branding is something that is a plus, I guess, if I am not wrong, but I don't know how to use the rest of the things. With the given images and logos, should I be able to do something else? I'm not sure. I want you to help with these thoughts of mine."
+- **Changed:** `docs/FINALE.md`: the plan as said, what's still open (with a deadline and a fallback each), printing, where each sticker goes, the table (cards, the phone's GIF), the demo (live, with the seeded talk and a silent demo video as fallbacks), the pitch as blocks for a 3- or 5-minute slot, and the logos in the slides.
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"
