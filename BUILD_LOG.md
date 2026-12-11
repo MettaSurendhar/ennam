@@ -1248,6 +1248,10 @@ That's it. The mobile-responsive UI is fine for now since it is a mock but it st
 - **Said (next):** "good for now. I'll check, but what I'm currently working on is new UI and UX changes. Once those changes are fixed, done, and merged to the dev branch, we'll check and test on a full end-to-end manual test."
 - **Next:** wait for the UI and UX changes to reach `dev`, then a full manual test from start to end (the language checks and the Hindi rating with it).
 
+### Briefing: read the docs before a discussion
+- **Said:** "read the documents and get an idea of what this project is, what the in-house project is, and then let me know when you are ready. We have to discuss it."
+- **Outcome:** read CLAUDE.md, TODO, the latest log entries, ROUND3, PRODUCT, ARCHITECTURE and `docs/test-demos/README.md`; summarised where the build stands, ready to discuss.
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"
