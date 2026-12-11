@@ -130,3 +130,15 @@ body {
 .hold-space { font-size: 13px; color: var(--ink-3); white-space: nowrap; }
 .hold-space kbd, .space-hint kbd { font: inherit; font-size: 12px; font-weight: 700; padding: 1px 7px; border-radius: 6px; border: 1px solid var(--line-2); border-bottom-width: 2px; background: var(--surface-1); color: var(--ink-2); }
 @media (hover: none), (max-width: 720px) { .hold-space, .space-hint { display: none; } }
+
+/* A sample's reading (K2): shown as it was, with its controls switched off */
+fieldset.read-only { border: 0; margin: 0; padding: 0; min-width: 0; min-inline-size: 0; }
+.read-only-in { display: grid; gap: 20px; min-width: 0; }
+.read-only-in > * { min-width: 0; }
+fieldset.read-only :is(button, input, select, textarea):disabled { cursor: default; }
+
+/* Prepare's chips fit a 320 px phone: rows may shrink, and a long chip wraps */
+.profile > * { min-width: 0; }
+.profile .chips .chip { max-width: 100%; white-space: normal; text-align: left; }
+.pf-row > * { min-width: 0; max-width: 100%; }
+.profile .seg { flex-wrap: wrap; max-width: 100%; }

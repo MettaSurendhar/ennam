@@ -53,3 +53,17 @@ test("on Rehearse the stage's controls fit a laptop screen without scrolling", a
   const box = await start.boundingBox();
   expect(box && box.y + box.height).toBeLessThanOrEqual(900);
 });
+
+test("the student sample shows what Ennam understood (K2), read only, and a copy can answer", async ({ page }) => {
+  await page.goto("/#/talk/demo-student-review/prepare");
+  await expect(page.getByText("Here's what I understood")).toBeVisible();
+  await expect(page.getByText("Ennam named the talk")).toBeVisible();
+  const asks = page.getByRole("list", { name: "Ennam asks" });
+  await expect(asks.getByRole("listitem")).toHaveCount(1);
+  await expect(asks.getByRole("button", { name: "Type answer" })).toBeDisabled();
+  await expect(page.getByRole("group", { name: "What kind of talk" }).getByRole("button").first()).toBeDisabled();
+
+  await page.getByRole("button", { name: "Duplicate to edit" }).click();
+  await page.getByRole("button", { name: "Prepare" }).click();
+  await expect(page.getByRole("list", { name: "Ennam asks" }).getByRole("button", { name: "Type answer" })).toBeEnabled();
+});

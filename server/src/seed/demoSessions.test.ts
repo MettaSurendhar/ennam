@@ -6,6 +6,7 @@ import { openDatabase, type EnnamDatabase } from "../db/index.js";
 import { addMessage, listMessages } from "../db/repo/messages.js";
 import { getLatestFlow, listFlowVersions } from "../db/repo/flows.js";
 import { createSession, listSessions } from "../db/repo/sessions.js";
+import { understandingOut } from "../routes/understand.js";
 import { DEMO_SESSIONS, seedDemoSessions } from "./demoSessions.js";
 
 const directories: string[] = [];
@@ -90,5 +91,15 @@ describe("demo seeding", () => {
 
     const listed = listSessions(db, "any-browser").filter((session) => session.is_demo === 1).map((session) => session.id);
     expect(listed).toEqual(DEMO_SESSIONS.map((demo) => demo.id));
+  });
+  it("gives the student sample a reading of its own brief (K2), current, with one open question", () => {
+    const { db, dataDir } = freshDatabase();
+    seedDemoSessions(db, dataDir);
+    seedDemoSessions(db, dataDir);
+    const reading = understandingOut(db, "demo-student-review");
+    expect(reading).toMatchObject({ current: true, changed: null, title: "QR attendance app · final review", answers: {}, skipped: [] });
+    expect(reading?.questions.map((q) => q.id)).toEqual(["q1"]);
+    expect(reading?.key_terms).toContain("college ID");
+    expect(understandingOut(db, "demo-wispr-flow")).toBeNull();
   });
 });

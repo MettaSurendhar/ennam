@@ -205,7 +205,7 @@ export function Prepare({ detail }: { detail: SessionDetail }): React.ReactEleme
           <p style={{ fontSize: 17, color: "var(--ink)" }}>Ennam listens for four things. Say them in any order, in any language.</p>
           <ul className="hints"><li>What the talk is for</li><li>Who will listen</li><li>How long it should be</li><li>Anything it must include</li></ul>
           {!brief && <p className="example">“{EXAMPLE}”</p>}
-          {brief && !readOnly && (
+          {brief && (!readOnly || understanding) && (
             <Understood understanding={understanding} reading={reading} error={readError} title={detail.session.title}
               source={mode === "type" ? "text" : "voice"}
               files={detail.materials?.length ?? 0} onRead={() => void read()}
@@ -215,6 +215,14 @@ export function Prepare({ detail }: { detail: SessionDetail }): React.ReactEleme
           {brief && !readOnly && !reading && understanding && (
             <AskList understanding={understanding} answering={answering}
               onVoice={(id) => { setAnswering(id); void recorder.start(); }} onSave={(answers, skipped) => void saveAnswers(answers, skipped)} />
+          )}
+          {/* A sample shows what Ennam understood (K2) as it was, read only: duplicate it to change or answer. */}
+          {readOnly && understanding && (
+            <fieldset className="read-only" disabled aria-describedby="sample-reading"><div className="read-only-in">
+              <p className="note" id="sample-reading"><Icon name="info" size="sm" /><span>A sample: this is what Ennam understood from its brief. Duplicate it to change the choices or answer.</span></p>
+              <ProfileChips profile={profile} onProfile={setProfile} terms={terms} onTerms={setTerms} />
+              <AskList understanding={understanding} answering={null} onVoice={() => undefined} onSave={() => undefined} />
+            </div></fieldset>
           )}
           {drafting !== null && (
             <div className="drafting thread">

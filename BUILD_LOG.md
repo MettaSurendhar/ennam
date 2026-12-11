@@ -1317,6 +1317,18 @@ Put with that pink theme, that coral theme. We can proceed with that if it's fin
 ### R3 gaps: the plan's steps 0–9 (`r3/ui-gaps`)
 - **Said:** "for all the conclusions, I can go with your recommendations. For the decisions, it's okay."
 - **Step 0, done:** merged `r3/ui-kumkum` into `dev` (`--no-ff`; the `BUILD_LOG.md` conflict kept both sides). Before the merge commit: web typecheck ✓ and tests 189 ✓, server typecheck ✓ and tests 217 ✓. Steps 1–6 go on `r3/ui-gaps`, from that `dev`, in its own worktree.
+- **Changed:**
+  - **1. Files make Ennam re-read:** the reading stores "brief hash : files hash" in `brief_sha` (no schema change; an older reading counts as brief only). The detail returns `changed` (`brief`, `files` or null), and Prepare says "Your files changed after Ennam read them." with Read it again. Tests: `db/repo/understanding.test.ts` (4) and a new route test.
+  - **2. "Hear the missed words"** on a report part with missed words, in the model voice (`TalkReview.tsx`).
+  - **3. Rehearse fits the screen:** the talk's row steps aside on Rehearse.
+  - **4. The dock's centre mic:** on Prepare, "Draft my talk" and the brief's mic (Start speaking, Stop recording, Say it again) moved out of the cards into one floating pill, not copied. The Flow and Report pills' voice button becomes a round mic. Draft's dock keeps its own mic in the input.
+  - **5. Hold Space to talk** on Prepare (`useHoldSpace`, through `createHoldToTalk`, which now takes a key; left Shift stays Draft's default; a new unit test). Space on Home starts a talk. Never inside a text field or on a button. Caught by its own test: the hook was switched off as soon as recording began, and that stopped the recording at once. It now stays on while a brief can be recorded.
+  - **6. Docs:** DESIGN.md (docks, keys, §14, the new mock as the target), new-look screenshots in `docs/design/screens/kumkum/` (12), Hindi in CLAUDE.md, ARCHITECTURE, PRODUCT and ROUND3, TODO.
+  - **7. The sample shows K2:** `student-talk.json` has an `understanding` written only from its brief (the summary, its title, its six must-say terms, and the question its Draft already shows). The seeder stores it as current. Prepare shows it read only: the summary, "Ennam named the talk", the chips and "Ennam asks", with controls off and a note. Fixed on the way: Prepare's chip rows overflowed a 320 px phone (rows can shrink now, and long chips wrap). Tests: a seeder test, and a Playwright test (read only on the sample, answerable on a duplicate).
+  - **9. Style rule:** kept as is. It's already in the prompt and in AI.md §6.3 with its measured effect (Kavya: Technical in 3 of 4 runs).
+  - **New tests:** `qa/gaps.spec.ts` (5): Space on Home and hold Space on Prepare (with a fake microphone), the sample's dock, "Hear the missed words", Rehearse fitting a 1440 × 900 screen, and the sample's reading.
+- **Checked:** web typecheck ✓ · web tests 190 ✓ · server typecheck ✓ · server tests 223 ✓ · build ✓ · Playwright 68/68 ✓ (keyless server on 3422) · no overflow at 320 px on Home, Prepare, Draft, Flow, Rehearse · screenshots of each change.
+- **Step 8 (the draft eval)** is next, as its own package: it needs the keys in the main folder's `.env`.
 
 <!-- Template for each step:
 ### R3 <id>: <summary>

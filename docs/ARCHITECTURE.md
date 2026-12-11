@@ -155,6 +155,7 @@ CREATE INDEX IF NOT EXISTS idx_materials_session ON materials(session_id, create
 **Demo sessions** are seeded on every boot from the list `DEMO_SESSIONS` in `server/src/seed/demoSessions.ts`: `demo-wispr-flow` (`demo-talk.json`) and `demo-student-review` (`student-talk.json`).
 - Demo sessions not in the list are deleted; browsers' own talks are never touched.
 - The transcript message's `meta_json` holds the brief's `language` (`ta`, `hi` or `en`).
+- A demo's optional `understanding` (the student demo has one, written only from its brief) is stored in `understanding_json`, with the hash of its brief and no files, so the sample shows K2 with no key. `updated_at` isn't touched, so the order stays.
 - The API lists demos in the list's order. Home shows the student demo first (`web/src/lib/demos.ts`). The guided tour uses the Wispr demo, because it has slides.
 - Demos are read-only for every browser.
 
