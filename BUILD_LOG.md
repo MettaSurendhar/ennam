@@ -1252,6 +1252,9 @@ That's it. The mobile-responsive UI is fine for now since it is a mock but it st
 - **Said:** "read the documents and get an idea of what this project is, what the in-house project is, and then let me know when you are ready. We have to discuss it."
 - **Outcome:** read CLAUDE.md, TODO, the latest log entries, ROUND3, PRODUCT, ARCHITECTURE and `docs/test-demos/README.md`; summarised where the build stands, ready to discuss.
 
+- **Said (next):** "okay, now the invoice is being updated, but I feel like changes of phase one are not currently there, whatever we have gone through till now. I want you to check and list for me what things are missing currently."
+- **Checked:** `r3/ui-kumkum` (the new look, its own worktree) holds all of `dev` except two log commits, and its diff removes no Phase 1 code: in the rehearsal it only adds the listening logo to `Stage.tsx` and recolours the stage's "now" line. All Phase 1 code (stage sync, the report with part rows and string lines, the Gemini model voice with key rotation, the note icons, on-device listening, the careful pass, saved reports, the device link, auto-detected language and Hindi) is in both. What's open is the developer's own checks (TODO). The mock `ennam-v3-explore.html` leaves out a few Phase 1 pieces (listed in the answer); they matter only if screens are rebuilt from it.
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"
