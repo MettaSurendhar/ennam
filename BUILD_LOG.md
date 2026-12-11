@@ -1555,6 +1555,11 @@ I want that icon animation which is being used in the header navbar icon as a GI
 1. The table card Tamil, that is, the English script card, right? It is good, and I want the size of that to be a little bit larger. The table card Tamil is good, and there are no changes needed in that.
 2. The stickers: it seems the stickers have more spaces around them. It is good that it is being separated into two columns, but still, that is too much space. You could replace that space and add any other thing as a sticker. Try to look at what can be done. You can still
 3. For Yennum, the Yennum logo animated GIF and the doll GIF: those two are good. Similarly, I want another GIF without that pink background. The logo unwind part alone, without that pink background, the unwind logo has to be in pink color."
+- **Changed** (`docs/brand/`):
+  - `table-card-ennam.pdf`: the English name larger (about 24 cm wide, was 17); the Tamil card unchanged.
+  - `stickers-a4.pdf`: packed in rows, still in two columns, and filled: three sizes of the mark, the names side by side and stacked, the line alone, and a tagline sticker. The borderless column has two extra rows, since it takes less height.
+  - `ennam-line-animated.gif` and `-dark.gif`: the line alone in pink, drawing itself, no tile.
+- **Checked:** looked at each preview and a strip of the new GIFs' frames; measured the sticker columns (the last rows end at 291 and 283 mm of 297) after the first pass ran off the page.
 
 <!-- Template for each step:
 ### R3 <id>: <summary>
