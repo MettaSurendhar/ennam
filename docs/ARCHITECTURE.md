@@ -172,6 +172,7 @@ Errors always look like `{ "error": { "code", "message" } }`. Every input is val
 | `PUT /api/sessions/:id/segments/:segmentId` | `{ text }`, 1–150 words, valid marks | `{ version, flow }` (`created_by: "user"`, `edited_by_user: true`) | **New** (K6) |
 | `POST /api/sessions/:id/undo` | n/a | The new version (a restore of the one before the version on screen); 409 when there's nothing earlier | **New** (K6) |
 | `GET /api/sessions/:id/versions` | n/a | Adds `label` and `restored_from` | **Changed** (K6) |
+| `GET /api/sessions/:id/versions/:version` | n/a | One version with its `flow`, to look at before choosing it (Draft's Changes) | **New** (12 Dec) |
 | `POST /api/sessions/:id/flags/dismiss` | `{ segment_id, note }` | `{ version, flow }` without that flag (`created_by: "user"`) | **New** (K6, "Looks good") |
 | `POST /api/sessions/:id/rehearsals` | `{ version_id, wpm 0–400, duration_ms, target_ms, per_segment (may be []), metrics? }` | The row, with `metrics` | **Changed** (K5) |
 | `GET /api/sessions/:id` | n/a | Adds `last_rehearsals[].metrics`, `profile`, `materials[]` (`id`, `name`, `kind`, `words`), and `understanding` (with `current`: false once the brief or the files have changed, and `changed`: `brief`, `files` or null) | **Changed** (K5, K3, K1, K2) |

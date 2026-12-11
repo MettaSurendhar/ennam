@@ -1,29 +1,89 @@
 import { useEffect } from "react";
-import { createHoldToTalk } from "../draft/holdToTalk";
 
-/** A key press inside a field or on a button belongs to it: Space types a space or presses the button. */
+/** Two taps closer than this make a double tap. */
+export const DOUBLE_MS = 350;
+/** After the second tap, Space held this long starts the recorder. */
+export const SECOND_HOLD_MS = 200;
+
+/** A text field owns Space: it types a space there. */
 export const ownsKeys = (target: EventTarget | null): boolean =>
-  target instanceof Element && target.closest("input, textarea, select, button, [contenteditable='true']") !== null;
+  target instanceof Element && target.closest("input, textarea, select, [contenteditable='true']") !== null;
 
-/** Hold Space to talk (the Voice dock): held alone for a moment it starts the recorder, letting go stops it. */
+export type DoubleTapHold = { keyDown: () => void; keyUp: () => void; cancel: () => void };
+
+/**
+ * Double-tap and hold Space to talk (the developer's request, 12 Dec): tap, then press again and hold; letting go
+ * stops. A single tap, once no second tap follows, runs `onSingleTap` (so Space can still press a focused button).
+ */
+export function createDoubleTapHold({ start, stop, onSingleTap, gapMs = DOUBLE_MS, holdMs = SECOND_HOLD_MS }: {
+  start: () => void; stop: () => void; onSingleTap?: () => void; gapMs?: number; holdMs?: number;
+}): DoubleTapHold {
+  let tapTimer: ReturnType<typeof setTimeout> | null = null;
+  let holdTimer: ReturnType<typeof setTimeout> | null = null;
+  let second = false;
+  let talking = false;
+  const clear = () => {
+    if (tapTimer !== null) clearTimeout(tapTimer);
+    if (holdTimer !== null) clearTimeout(holdTimer);
+    tapTimer = null;
+    holdTimer = null;
+  };
+  return {
+    keyDown() {
+      if (talking) return;
+      if (tapTimer !== null) {
+        clearTimeout(tapTimer);
+        tapTimer = null;
+        second = true;
+        holdTimer = setTimeout(() => { holdTimer = null; talking = true; start(); }, holdMs);
+      } else {
+        second = false;
+      }
+    },
+    keyUp() {
+      if (talking) { talking = false; second = false; stop(); return; }
+      if (holdTimer !== null) { clearTimeout(holdTimer); holdTimer = null; second = false; return; }
+      if (!second) tapTimer = setTimeout(() => { tapTimer = null; onSingleTap?.(); }, gapMs);
+    },
+    cancel() {
+      clear();
+      if (talking) stop();
+      talking = false;
+      second = false;
+    },
+  };
+}
+
+/**
+ * Double-tap and hold Space to talk (Prepare and Draft). Space in a text field still types; anywhere else the
+ * gesture owns it, and a single tap on a focused button still presses that button.
+ */
 export function useHoldSpace(enabled: boolean, start: () => void, stop: () => void): void {
   useEffect(() => {
     if (!enabled) return;
-    const hold = createHoldToTalk({ start, stop, code: "Space" });
+    let tapped: HTMLElement | null = null;
+    const gesture = createDoubleTapHold({ start, stop, onSingleTap: () => { tapped?.click(); } });
     const onDown = (event: KeyboardEvent) => {
-      if (ownsKeys(event.target)) return;
-      if (event.code === "Space") event.preventDefault(); // not a page scroll
-      hold.keyDown(event);
+      if (event.code !== "Space" || ownsKeys(event.target)) return;
+      event.preventDefault(); // no page scroll, no button press yet
+      if (event.repeat) return;
+      const target = event.target instanceof HTMLElement ? event.target.closest<HTMLElement>("button, [role='button'], summary, a[href]") : null;
+      tapped = target;
+      gesture.keyDown();
     };
-    const onUp = (event: KeyboardEvent) => { if (!ownsKeys(event.target)) hold.keyUp(event); };
-    window.addEventListener("keydown", onDown);
-    window.addEventListener("keyup", onUp);
-    window.addEventListener("blur", hold.cancel);
+    const onUp = (event: KeyboardEvent) => {
+      if (event.code !== "Space" || ownsKeys(event.target)) return;
+      event.preventDefault();
+      gesture.keyUp();
+    };
+    window.addEventListener("keydown", onDown, true);
+    window.addEventListener("keyup", onUp, true);
+    window.addEventListener("blur", gesture.cancel);
     return () => {
-      hold.cancel();
-      window.removeEventListener("keydown", onDown);
-      window.removeEventListener("keyup", onUp);
-      window.removeEventListener("blur", hold.cancel);
+      gesture.cancel();
+      window.removeEventListener("keydown", onDown, true);
+      window.removeEventListener("keyup", onUp, true);
+      window.removeEventListener("blur", gesture.cancel);
     };
   }, [enabled]);
 }

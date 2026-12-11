@@ -14,7 +14,7 @@ test("Draft shows the talk on the thread, with its checks and flags", async ({ p
   await expect(page.getByRole("dialog", { name: "Check before presenting" })).toContainText("Check this claim");
   await page.getByRole("button", { name: "Got it" }).click();
   await expect(page.getByRole("region", { name: "Change the talk" })).toContainText("This sample is read only.");
-  await panel.getByRole("button", { name: /Looks good/ }).click();
+  await page.getByRole("region", { name: "Change the talk" }).getByRole("button", { name: "Practise the flow" }).click();
   await expect(page).toHaveURL(/\/flow$/);
 });
 

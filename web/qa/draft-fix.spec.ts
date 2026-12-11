@@ -144,7 +144,7 @@ test("when the AI is busy, the dock says so and Try again sends the fix again", 
   expect(calls).toBe(2);
 });
 
-test("holding Space records the change, and letting go writes it in the bar, to edit with the pencil", async ({ page }) => {
+test("double-tap and hold Space records the change, and letting go writes it in the bar, to edit with the pencil", async ({ page }) => {
   // A silent microphone, and speech recognition that hears one line, with resultIndex as browsers send it.
   await page.addInitScript(() => {
     navigator.mediaDevices.getUserMedia = async () => new AudioContext().createMediaStreamDestination().stream;
@@ -161,7 +161,7 @@ test("holding Space records the change, and letting go writes it in the bar, to 
   });
   await ownTalk(page);
   const dock = page.getByRole("region", { name: "Change the talk" });
-  await expect(dock.getByText("Hold Space and talk")).toBeVisible();
+  await expect(dock.getByText("Double-tap and hold Space to talk")).toBeVisible();
   await dock.getByRole("button", { name: "Type", exact: true }).click();
   const box = dock.getByRole("textbox", { name: "Change the talk" });
 
@@ -172,6 +172,7 @@ test("holding Space records the change, and letting go writes it in the bar, to 
   await box.fill("");
   await box.blur();
 
+  await page.keyboard.press("Space");
   await page.keyboard.down("Space");
   await expect(dock.getByRole("button", { name: /^Stop/ })).toBeVisible();
   await page.waitForTimeout(600);

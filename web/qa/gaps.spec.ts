@@ -21,6 +21,7 @@ test("Space on Home starts a talk, and holding Space on Prepare records through 
   const dock = page.getByRole("toolbar", { name: "Your brief and the draft" });
   await expect(dock.getByRole("button", { name: "Start speaking" })).toBeVisible();
   await expect(dock.getByRole("button", { name: /Draft my talk/ })).toBeVisible();
+  await page.keyboard.press("Space");
   await page.keyboard.down("Space");
   await expect(dock.getByRole("button", { name: "Stop recording" })).toBeVisible({ timeout: 5000 });
   await page.keyboard.up("Space");

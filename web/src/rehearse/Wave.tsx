@@ -29,8 +29,9 @@ export function StringRow({ who, tone, playing, onPlay, bars, boxes, labels, pro
   const id = useId().replace(/:/g, "");
   return (
     <div className={`vl ${tone}`}>
-      <button type="button" className={`btn sm${tone === "model" ? " voice" : ""}`} aria-pressed={playing} onClick={onPlay}>
-        <Icon name={playing ? "pause" : tone === "model" ? "volume" : "play"} size="sm" /> {playing ? "Stop" : who === "Yours" ? "Play yours" : "Play a model"}
+      <button type="button" className={`btn sm${tone === "model" ? " voice" : ""}`} aria-pressed={playing} onClick={onPlay}
+        aria-label={playing ? "Stop" : undefined} title={playing ? "Stop" : undefined}>
+        <Icon name={playing ? "pause" : tone === "model" ? "volume" : "play"} size="sm" />{playing ? null : who === "Yours" ? " Play yours" : " Play a model"}
       </button>
       {bars ? (
         <div className="vl-body">

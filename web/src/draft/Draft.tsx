@@ -59,9 +59,12 @@ function Prose({ text, terms, inserted, onEdit }: { text: string; terms: string[
 
 export function Draft({ detail, onDuplicate }: { detail: SessionDetail & { latest_flow: NonNullable<SessionDetail["latest_flow"]> }; onDuplicate: () => void }): React.ReactElement {
   const navigate = useNavigate();
-  const flow = detail.latest_flow.flow;
+  /** A version picked in Changes, shown read only until it's chosen or left. */
+  const [viewing, setViewing] = useState<{ version: number; label: string; flow: Flow } | null>(null);
+  const flow = viewing?.flow ?? detail.latest_flow.flow;
   const talkId = detail.session.id;
   const readOnly = detail.session.is_demo === 1;
+  const locked = readOnly || viewing !== null;
   const terms = keyTermsOf(flow);
   const [check, setCheck] = useState<Check | null>(null);
   const [fixes, setFixes] = useState<Fixes>(NO_FIXES);
@@ -90,6 +93,26 @@ export function Draft({ detail, onDuplicate }: { detail: SessionDetail & { lates
     void api.listVersions(talkId).then((rows) => { if (live) setVersions(rows as Version[]); }).catch(() => setVersions([]));
     return () => { live = false; };
   }, [talkId, readOnly, detail.latest_flow.id]);
+  useEffect(() => { setViewing(null); }, [detail.latest_flow.id]);
+
+  /** Changes: open a version to look at it; the latest closes the view. */
+  const view = async (v: Version): Promise<void> => {
+    if (v.version === detail.latest_flow.version) { setViewing(null); return; }
+    try {
+      const got = await api.getVersion(talkId, v.version);
+      setViewing({ version: v.version, label: v.label ?? CREATED_BY[v.created_by] ?? v.created_by, flow: got.flow });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } catch (e) {
+      useSessions.setState({ status: e instanceof Error ? e.message : "Ennam couldn't open that version." });
+    }
+  };
+  /** "Use this version": it becomes the talk (a new latest version), so Flow and Rehearse go on from it. */
+  const useVersion = async (version: number): Promise<void> => {
+    await api.restoreVersion(talkId, version);
+    await useSessions.getState().openSession(talkId);
+    setViewing(null);
+    useSessions.setState({ status: `Version ${version} is your talk now.` });
+  };
 
   /**
    * Runs the fixes one by one (each a revise call), then one notice; Undo goes back to before the first.
@@ -193,7 +216,18 @@ export function Draft({ detail, onDuplicate }: { detail: SessionDetail & { lates
           {toConfirm > 0 && <button type="button" className="chipx ennam" onClick={() => setCheck(firstCheck(flow))}><Icon name="flag" size="sm" /> {toConfirm} to confirm</button>}
         </div>
         <section className="paper">
-          <div className="doc-h"><div><h2>Draft</h2><p className="muted">{readOnly ? "Your talk, part by part. Duplicate this sample to change it." : "Your talk, part by part. Tell Ennam what to change below."}</p></div></div>
+          <div className="doc-h"><div><h2>Draft</h2><p className="muted">{readOnly ? "Your talk, part by part. Duplicate this sample to change it." : "Your talk, part by part. Tell Ennam what to change below."}</p></div>
+            <HearButton id="draft-all" text={flow.segments.map((s) => s.text).join(" ")} label="Hear the whole talk" className="btn sm" what="" />
+          </div>
+          {viewing && (
+            <div className="version-view" role="status">
+              <span><strong>Version {viewing.version}</strong> · {viewing.label}. You're looking at an earlier version.</span>
+              <div className="row">
+                <button type="button" className="btn sm" onClick={() => setViewing(null)}>Back to the latest</button>
+                <button type="button" className="btn sm primary" onClick={() => void useVersion(viewing.version)}>Use this version</button>
+              </div>
+            </div>
+          )}
           <div className="thread">
             {flow.segments.map((segment, i) => (
               <PartRow
@@ -203,7 +237,7 @@ export function Draft({ detail, onDuplicate }: { detail: SessionDetail & { lates
                 flagged={flow.flags.some((f) => f.segment_id === segment.id)}
                 targeted={fixes.list.some((f) => f.part === i)}
                 terms={terms}
-                readOnly={readOnly}
+                readOnly={locked}
                 onFix={() => fixPart(i)}
                 onCheck={(note, quote) => setCheck({ kind: "flag", index: i, note, quote })}
                 onLooksGood={(note) => void looksGood({ segment_id: segment.id, note })}
@@ -216,14 +250,15 @@ export function Draft({ detail, onDuplicate }: { detail: SessionDetail & { lates
             ))}
           </div>
         </section>
-        <div className="doc-end dup"><button type="button" className="btn primary lg" onClick={confirm}><Icon name="check" /> Looks good. Practise the flow</button></div>
         <div className="dock" role="region" aria-label="Change the talk">
           <div className="dock-in">
-            {readOnly ? (
-              <div className="ask"><p className="q"><span className="who ennam" style={{ marginRight: 8 }}><i />Sample</span>This sample is read only.</p><div className="row"><button type="button" className="btn sm primary" onClick={onDuplicate}><Icon name="copy" size="sm" /> Duplicate to edit</button></div></div>
+            {viewing ? (
+              <div className="ask"><p className="q">Choose this version to change it, or go back to the latest.</p></div>
+            ) : readOnly ? (
+              <div className="ask"><p className="q"><span className="who ennam" style={{ marginRight: 8 }}><i />Sample</span>This sample is read only.</p><div className="row"><button type="button" className="btn sm primary" onClick={onDuplicate}><Icon name="copy" size="sm" /> Duplicate to edit</button><button type="button" className="btn sm" onClick={confirm}><Icon name="check" size="sm" /> Practise the flow</button></div></div>
             ) : (
               <>
-                <FixDock ref={inputRef} flow={flow} fixes={fixes} onFixes={setFixes} working={working} error={error} receipt={receipt}
+                <FixDock ref={inputRef} flow={flow} fixes={fixes} onFixes={setFixes} working={working} error={error} receipt={receipt} onConfirm={confirm}
                   asked={asked} onAskDone={() => setAsked(null)}
                   onApply={() => void apply(ready(fixes))} onUndo={(v) => void undoTo(v)} onDismiss={() => setReceipt(null)} />
               </>
@@ -252,14 +287,18 @@ export function Draft({ detail, onDuplicate }: { detail: SessionDetail & { lates
           <div className="pcard">
             <div className="pc-h"><span className="eyebrow">Changes</span>
               {history.canUndo && <button type="button" className="btn sm ghost" onClick={() => void undo()}><Icon name="undo" size="sm" /> Undo</button>}</div>
-            <ol className="log" aria-label="Versions, newest first">{[...versions].reverse().slice(0, 5).map((v) => (
-              <li key={v.id} aria-current={v.version === versions[versions.length - 1]?.version ? "true" : undefined}>
-                Version {v.version} · {v.label ?? CREATED_BY[v.created_by] ?? v.created_by}
-              </li>
-            ))}</ol>
+            <ol className="log" aria-label="Versions, newest first">{[...versions].reverse().slice(0, 5).map((v) => {
+              const shown = viewing ? viewing.version === v.version : v.version === versions[versions.length - 1]?.version;
+              return (
+                <li key={v.id} aria-current={shown ? "true" : undefined}>
+                  <button type="button" className="vlink" aria-pressed={shown} title="Open this version" onClick={() => void view(v)}>
+                    Version {v.version} · {v.label ?? CREATED_BY[v.created_by] ?? v.created_by}
+                  </button>
+                </li>
+              );
+            })}</ol>
           </div>
         )}
-        <button type="button" className="btn primary lg w100" onClick={confirm}><Icon name="check" /> Looks good. Practise the flow</button>
       </aside>
       {check && <CheckSheet check={check} flow={flow} readOnly={readOnly} onClose={() => setCheck(null)} onFix={fixPart}
         onLooksGood={(index, note) => { const id = flow.segments[index]?.id; if (id) void looksGood({ segment_id: id, note }); }} onAnswer={(instruction) => { setCheck(null); void apply([{ part: null, text: instruction }]); }} />}

@@ -2,7 +2,7 @@
 // idle → countdown 3·2·1 (recognition already starting) → live ⇄ paused → done.
 // Listen follows the voice: during the run the stage only shows words said (gold) and where you
 // are. Nothing turns red until the report, which judges the whole run after Stop (§8.1).
-// Timer (the fallback) moves the highlight by the clock and never scores.
+// Auto-scroll (the fallback, "timer" in code) moves the highlight by the clock and never scores.
 import { useEffect, useRef, useState } from "react";
 import { api, ApiClientError } from "../api/client";
 import { encodePcmWav } from "./clip";
@@ -54,7 +54,6 @@ type Options = {
   localLang: string | null;
   painter: () => StagePainter | null;
   onListened: (result: ListenResult) => void;
-  onTimed: (secs: number) => void;
   onFallback: (reason: string) => void;
 };
 
@@ -191,7 +190,6 @@ export function useListen(options: Options) {
     if (opts.current.mode === "timer") {
       clearTimers();
       go("done");
-      opts.current.onTimed(secs);
       return;
     }
     setStatus("Scoring…");
@@ -304,7 +302,7 @@ export function useListen(options: Options) {
       setCount(null);
       run.current.liveSince = performance.now();
       go("live");
-      setStatus(mode === "listen" ? "Listening" : "Timer");
+      setStatus(mode === "listen" ? "Listening" : "Auto-scroll");
       if (run.current.match) show(run.current.match);
       else paint(empty(), 0, true);
       run.current.hudTimer = setInterval(tick, HUD_MS);
@@ -332,7 +330,7 @@ export function useListen(options: Options) {
     r.lastTextAt = performance.now();
     r.listener?.resume();
     go("live");
-    setStatus(opts.current.mode === "listen" ? "Listening" : "Timer");
+    setStatus(opts.current.mode === "listen" ? "Listening" : "Auto-scroll");
   };
 
   const reset = (): void => {

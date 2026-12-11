@@ -406,7 +406,7 @@ done ──► score (finals + any last interim) ──► report
 - **Right:** "Stop and score".
 - There's no mid-run part navigation in the MVP. "Practise this part" (§8) covers that.
 
-**Timer fallback:** the mode toggle on the stage is **Listen | Timer**. Listen is the default when supported. Any listening error switches to Timer and keeps the reason on screen. A Timer run shows its time against the target and no score.
+**Auto-scroll fallback** ("Timer" in the code; renamed on screen 12 Dec): the mode toggle on the stage is **Listen | Auto-scroll**, with a tooltip: "The words scroll at a calm pace. Ennam doesn't listen, so there's no score." Listen is the default when supported. Any listening error switches to Auto-scroll and keeps the reason on screen. An Auto-scroll run ends with no score and no extra line.
 
 **Privacy line** (in the "i" sheet and under the toggle): "Ennam listens through your browser's speech service. It saves your scores, never your voice or your words."
 
@@ -424,7 +424,7 @@ done ──► score (finals + any last interim) ──► report
 | Fluency | 15 | 1 filler a minute or fewer. The rate uses at least half a minute, so one "um" in a 15-second practice doesn't sink it. | 6 a minute |
 | Timing | 15 | Within 15% of the target | 50% off |
 
-Targets: a full run uses the talk's `target_seconds`; a talk with no target (older talks have `null`) uses its own length at 130 words a minute. A practice run uses `focusTarget` (its words at 130 words a minute).
+Targets (changed 12 Dec at the developer's request): a full run is timed against the talk itself, its length at 130 words a minute (`talkSecs`), the same length Draft, Flow and the stage show; the length asked for in Prepare (`target_seconds`) is only Draft's length check, and the fallback for a talk with no parts. A practice run uses `focusTarget` (its words at 130 words a minute).
 
 **Pace in plain words** (`pace.ts`, changed 10 Dec at the developer's request: "words a minute" means little to most speakers). The report, the part chips and the stage say pace as "Too fast", "Good pace" or "Too slow", and compare times: "you took 3:07 for what takes about 1:24 at a calm pace" (130 words a minute). `scoreRun` keeps the reference's wording, which `parity.test.ts` checks word for word; `plainPace` rewrites only the pace explanation and the pace remark after it. The stage's middle number is now one word: Fast, Good or Slow.
 
