@@ -1,5 +1,6 @@
-import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
+import { useNavigate } from "react-router-dom";
 import type { SessionDetail } from "../api/types";
 import { backStep } from "./progress";
 import { formatMinutes, STEPS, type Step } from "../talk/model";
@@ -8,7 +9,8 @@ import { Sheet } from "../ui/Sheet";
 
 type ExportFormat = "md" | "txt" | "json";
 
-// The mock's talk header: crumb, title, details, actions, and the steps on a curved thread.
+// The talk's row under the header: details, Rename, Files, Duplicate and Export. Its title is the
+// header's heading, and its steps (the curved thread) sit in the header's #hdr-steps slot.
 export function TalkHead({ detail, step, hasRun, onRename, onDuplicate, onExport }: {
   detail: SessionDetail;
   step: Step;
@@ -33,20 +35,38 @@ export function TalkHead({ detail, step, hasRun, onRename, onDuplicate, onExport
   const current = STEPS.findIndex((s) => s.id === shown);
   const files = detail.assets.length + (detail.materials?.length ?? 0);
   const toggleFiles = () => navigate(`/talk/${session.id}/${step === "slides" ? shown : "slides"}`);
+  const [slot, setSlot] = useState<HTMLElement | null>(null);
+  useEffect(() => { setSlot(document.getElementById("hdr-steps")); }, []);
+
+  const steps = (
+    <nav className="steps" aria-label="Steps">
+      {STEPS.map((s, i) => {
+        const ok = canGo(s.id);
+        const on = shown === s.id;
+        const done = ok && !on && (current < 0 || i < current);
+        return (
+          <button type="button" key={s.id} className={`step${on ? " on" : ""}${done ? " done" : ""}`} disabled={!ok}
+            aria-current={on ? "step" : undefined} data-tour-target={s.id === "draft" ? "draft-step" : s.id === "rehearse" ? "rehearse-tab" : undefined}
+            onClick={() => navigate(`/talk/${session.id}/${s.id}`)}>
+            <span className="sd" />{s.label}
+          </button>
+        );
+      })}
+    </nav>
+  );
 
   return (
-    <header className={`thead${step === "rehearse" ? " compact" : ""}`}>
+    <header className={`thead slim${step === "rehearse" ? " compact" : ""}`}>
       <div className="th-top">
         <div>
-          <p className="crumb"><Link to="/">Talks</Link><span>/</span><span>{sample ? "Sample talk" : "Your talk"}</span></p>
-          {editing ? (
+          {editing && (
             <form className="talk-rename" style={{ margin: "6px 0 4px" }} onSubmit={(e) => { e.preventDefault(); if (title.trim()) void onRename(title.trim()).then(() => setEditing(false)); }}>
               <input className="input" autoFocus value={title} onChange={(e) => setTitle(e.target.value)} aria-label="Talk title" />
               <button type="submit" className="btn primary">Save</button>
               <button type="button" className="btn ghost" onClick={() => { setTitle(session.title); setEditing(false); }}>Cancel</button>
             </form>
-          ) : <h1>{session.title}</h1>}
-          <p className="th-meta">{meta}</p>
+          )}
+          {!editing && <p className="th-meta">{meta}</p>}
         </div>
         <div className="th-actions">
           <button type="button" className={`qa-pill${step === "slides" ? " on" : ""}`} data-tour-target="slides-tab" aria-pressed={step === "slides"} onClick={toggleFiles}><Icon name="file" size="sm" /> Files{files > 0 && <span className="count" aria-label={`${files} files`}>{files}</span>}</button>
@@ -56,20 +76,7 @@ export function TalkHead({ detail, step, hasRun, onRename, onDuplicate, onExport
           {latest_flow && <button type="button" className="qa-pill" onClick={() => setExporting(true)}><Icon name="download" size="sm" /> Export</button>}
         </div>
       </div>
-      <nav className="steps" aria-label="Steps">
-        {STEPS.map((s, i) => {
-          const ok = canGo(s.id);
-          const on = shown === s.id;
-          const done = ok && !on && (current < 0 || i < current);
-          return (
-            <button type="button" key={s.id} className={`step${on ? " on" : ""}${done ? " done" : ""}`} disabled={!ok}
-              aria-current={on ? "step" : undefined} data-tour-target={s.id === "draft" ? "draft-step" : s.id === "rehearse" ? "rehearse-tab" : undefined}
-              onClick={() => navigate(`/talk/${session.id}/${s.id}`)}>
-              <span className="sd" />{s.label}
-            </button>
-          );
-        })}
-      </nav>
+      {slot && createPortal(steps, slot)}
       {exporting && (
         <Sheet title="Export the talk" onClose={() => setExporting(false)}>
           <div className="opts">
