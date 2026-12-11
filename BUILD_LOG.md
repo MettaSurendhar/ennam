@@ -1533,6 +1533,10 @@ It is saying, "Think in Tamil and say it in English," but it's supposed to be li
 over the image of the home page"
 - **Answered:** a review only, no code changed: the tagline covers the language switch but not the two things Ennam does (writes the talk, listens while you rehearse); proposed taglines, and a list of fixes for Home.
 
+### R3: Home with less text, and the mic that turns into the logo
+- **Said:** "for me, it seems the homepage has too much text and does not have proper text which the user has to remember. And I think the voice icon is good, but it would be better if there is an animation: the voice icon changes into என்னம் icon (the unwind icon), and it again changes into a voice icon, not as a shift. Instead, as an animation, the voice icon drips down into என்னம் icon, and then the icon again turns to thread and turns into a voice icon. Suggest to me how to reduce the text and how to show the user or the first-timer what this app is about in a different way."
+- **Answered:** a proposal only (no code): a short line to remember, a looping three-scene picture in place of the paragraphs, and how the mic-to-logo animation would work without a new dependency.
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"
