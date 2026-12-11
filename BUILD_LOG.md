@@ -1537,6 +1537,13 @@ over the image of the home page"
 - **Said:** "for me, it seems the homepage has too much text and does not have proper text which the user has to remember. And I think the voice icon is good, but it would be better if there is an animation: the voice icon changes into என்னம் icon (the unwind icon), and it again changes into a voice icon, not as a shift. Instead, as an animation, the voice icon drips down into என்னம் icon, and then the icon again turns to thread and turns into a voice icon. Suggest to me how to reduce the text and how to show the user or the first-timer what this app is about in a different way."
 - **Answered:** a proposal only (no code): a short line to remember, a looping three-scene picture in place of the paragraphs, and how the mic-to-logo animation would work without a new dependency.
 
+## Sat 12 Dec
+
+### Table cards, a sticker sheet and the logo GIF
+- **Said (pasted):** "okay, now I'm not going to print on a T-shirt. I'm going to create stickers and table cards. For the table card, it would be better if you create the table card. Use ennum paper and ennum tamil paper for the cards because the background will be white. Both the cards must be in A4 size, and the table card will have the name printed on one half of the A4 sheet in one size. Make sure of them. For the sticker, you create the sticker at the same A4 sheet size. Place the icons எண்ணம் எண்ணம் தமிழ். Mark black, mark paper. mark line, black. These icons with the white border and without the white border: place them at the proper size on an A4 sheet. I will print a single A4 sheet, cut those stickers, and I use them. 
+
+I want that icon animation which is being used in the header navbar icon as a GIF."
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"
