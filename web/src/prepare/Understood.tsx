@@ -7,7 +7,7 @@ import { questionState, titleNote } from "./understanding";
 export type ReadError = { message: string; retry: boolean };
 
 /** What Ennam understood from the brief (K2, DESIGN.md §10): its summary, the title, or reading it now. */
-export function Understood({ understanding, reading, error, title, source, files, onRead, onUseTitle }: {
+export function Understood({ understanding, reading, error, title, source, files, onRead }: {
   understanding: Understanding | null;
   reading: boolean;
   error: ReadError | null;
@@ -15,7 +15,6 @@ export function Understood({ understanding, reading, error, title, source, files
   source: "voice" | "text";
   files: number;
   onRead: () => void;
-  onUseTitle: (title: string) => void;
 }): React.ReactElement | null {
   const from = `your ${source}${files ? ` and ${files === 1 ? "1 file" : `${files} files`}` : ""}`;
   if (reading) {
@@ -51,12 +50,6 @@ export function Understood({ understanding, reading, error, title, source, files
         <p className="lead">{understanding.summary}</p>
       </div>
       {note?.kind === "named" && <p className="faint" style={{ fontSize: 14 }}><Icon name="check" size="sm" /> Ennam named the talk <q>{note.title}</q>.</p>}
-      {note?.kind === "suggested" && (
-        <div className="row" style={{ gap: 8 }}>
-          <span className="muted" style={{ fontSize: 14 }}>Ennam suggests the title <q>{note.title}</q>.</span>
-          <button type="button" className="btn sm ghost" onClick={() => onUseTitle(note.title)}>Use this title</button>
-        </div>
-      )}
       {!understanding.current && (
         <p className="note"><Icon name="info" size="sm" /><span>{understanding.changed === "files" ? "Your files changed after Ennam read them." : "Your brief changed after Ennam read it."}</span>
           <button type="button" className="btn sm" style={{ marginLeft: "auto", flex: "none" }} onClick={onRead}><Icon name="wand" size="sm" /> Read it again</button>

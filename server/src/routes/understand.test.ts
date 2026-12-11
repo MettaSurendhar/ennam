@@ -118,6 +118,27 @@ describe("POST /understand (K2)", () => {
     expect(await changed()).toMatchObject({ current: false, changed: "files" });
   });
 
+  it("names a talk the speaker didn't name, a copy included, without asking; keeps a title the speaker set", async () => {
+    // Its own browser, so its reads don't count against the other tests' rate limit.
+    const mine = { ...headers, "X-Client-Id": "understand-titles" };
+    const title = async (talk: string) => ((await (await fetch(`${base}/${talk}`, { headers: mine })).json()) as Detail).session.title;
+    const read = async (talk: string) => ((await (await fetch(`${base}/${talk}/understand`, { method: "POST", headers: mine })).json()) as { title_applied: boolean }).title_applied;
+    const { id } = await (await fetch(base, { method: "POST", headers: mine, body: "{}" })).json() as { id: string };
+    await fetch(`${base}/${id}/messages`, { method: "POST", headers: mine, body: JSON.stringify({ role: "user", kind: "transcript", content: BRIEF }) });
+    await read(id);
+    expect(await title(id)).toBe("QR attendance app: final review");
+
+    const copy = await (await fetch(`${base}/${id}/duplicate`, { method: "POST", headers: mine })).json() as { id: string };
+    modelAnswer = { ...ANSWER, title: "QR attendance in one minute" };
+    expect(await read(copy.id)).toBe(true);
+    expect(await title(copy.id)).toBe("QR attendance in one minute");
+
+    await fetch(`${base}/${copy.id}`, { method: "PATCH", headers: mine, body: JSON.stringify({ title: "My own name" }) });
+    modelAnswer = { ...ANSWER, title: "Something else" };
+    expect(await read(copy.id)).toBe(false);
+    expect(await title(copy.id)).toBe("My own name");
+  });
+
   it("saves answers and skips for the questions asked, and nothing else", async () => {
     const id = await talkWithBrief();
     await understand(id);
@@ -160,5 +181,9 @@ describe("mayRename", () => {
     expect(mayRename("QR app", "QR app")).toBe(true);
     expect(mayRename("My review", "QR app")).toBe(false);
     expect(mayRename("My review", null)).toBe(false);
+  });
+  it("renames any title the speaker didn't set", () => {
+    expect(mayRename("QR app (copy)", "QR app", false)).toBe(true);
+    expect(mayRename("My review", null, false)).toBe(true);
   });
 });

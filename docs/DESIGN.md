@@ -76,11 +76,12 @@ Green is gone. Don't use it, even for "success": a success is either said (pink)
 - **The Voice dock:** each page's action bar floats as a pill at the bottom, with the voice action as a round pink mic in the middle. Prepare: See the draft · the mic (Start speaking, Stop recording, Say it again; its buttons moved here from the brief card, not copied) · "or hold Space" · Draft my talk. Draft: the change dock. Flow (phone): Hear it all · Start rehearsal. Report: Back to Draft · Rehearse again.
 - **Keys:** hold Space on Prepare to talk (let go to stop; never inside a text field or on a button); Space on Home starts a talk; hold left Shift on Draft; Space starts and pauses the stage.
 - **Rehearse:** the talk's row under the header steps aside, so the stage and its controls fit the screen.
-- **Talk row** (`shell/TalkHead.tsx`): a slim row under the header with the details, then Files, Duplicate or Rename, Export. Its steps sit in the header:
+- **Rename in place:** a pencil on the talk's name in the header (on hover or focus; always on touch screens) turns it into a text box with Save. Not on samples. Export is gone (removed 11 Dec at the developer's request).
+- **Talk row** (`shell/TalkHead.tsx`): a slim row under the header with the details and Files, plus Duplicate on a sample. On Prepare it shows only Duplicate (on a sample): no details, no Files. Its steps sit in the header:
 
 | Step | From the mock | Open when |
 |---|---|---|
-| **Prepare** | `Prepare`: You (Speak or Type, with the real recorder) and Ennam (what to include, the length, Draft my talk) | Always |
+| **Prepare** | `Prepare`: "Tell Ennam about the talk" first (the brief; "Add files" opens your files in the same card) and Ennam (what it understood, the chips, "Ennam asks"); the dock: Type · the mic · Draft my talk | Always |
 | **Draft** | `Draft`: the parts as knots on a thread, role tags, must-say terms underlined, flags; the panel (length, must-say ticks, to confirm, changes); the dock (typed changes, one part or the whole talk) | The talk is drafted |
 | **Flow** | `Flow`: the talk as a score, Full script or Key words, the "i" legend, Hear, Start rehearsal | The talk is drafted |
 
@@ -233,6 +234,13 @@ Shown in the Rehearse tab's **Flow** state (K8), and, more lightly, in Draft.
 
 ## 10. Prepare: profile and questions
 
+*Reworked on 11 Dec at the developer's request:*
+- **Left, "Your brief":** the "Tell Ennam about the talk" card first, with no Speak/Type toggle. Before a brief: "Tap the mic below and speak", the language picker and the recorder note. While recording: the time, Pause or Resume, and what's heard. After: "You said" and "Edit the text". **Add files** (top right of the card) opens your files in the same card, the Material block: upload, list, remove. It's open by default once there are files ("Files · 2").
+- **Right, Ennam:** "What Ennam needs" lists the four things it listens for until you speak or save a brief; then the heading becomes "What Ennam understood", and the list folds into an eye button ("What Ennam listens for"). What Ennam understood comes first, then the chips, then "Ennam asks".
+- **The dock:** Type · the mic (Start speaking, Stop recording, Say it again; or hold Space) · Draft my talk. **Type** turns the whole dock into a text box ("Your brief") with Save brief and a mic button to go back; "Edit the text" opens it with the brief in it.
+- **The chips fill themselves:** after a brief is saved, Ennam reads it (K2) and sets what kind of talk, who will listen, the style, how long and the must-say terms from what you said or typed. You can still change any of them.
+
+
 **K3 (Friday): profile chips chosen by hand**, above "Draft my talk":
 - **Talk type:** the 5 presets from [AI.md §3](./AI.md#3-the-talk-profile), as chips.
 - **Audience:** a short text input, pre-filled by the preset.
@@ -242,7 +250,7 @@ Shown in the Rehearse tab's **Flow** state (K8), and, more lightly, in Draft.
 
 **K2: Ennam proposes them** (built 11 Dec).
 - After the brief is saved, Ennam reads it ("Reading your brief…", with skeleton lines), then fills the same chips. It shows its summary in an Ennam bubble: "Here's what I understood · from your voice", then "You want a 90-second project review for professors…".
-- **The title:** Ennam names the talk ("Ennam named the talk “…”.") while it's still "Untitled talk" or has Ennam's last title. If the speaker named it, Ennam's title is offered with **Use this title**.
+- **The title:** Ennam names the talk itself, without asking ("Ennam named the talk “…”."), unless the speaker named it (created it with a title, or renamed it). Nothing is offered then: the speaker's title stays.
 - **On a sample** (read only): the student sample carries a reading of its own brief, so this step shows with no key: the summary, "Ennam named the talk", the chips and "Ennam asks", with their controls switched off and the note "A sample: this is what Ennam understood from its brief. Duplicate it to change the choices or answer." A duplicate can answer.
 - If the brief changes afterwards: "Your brief changed after Ennam read it." with **Read it again**. If a file is added, removed or changed: "Your files changed after Ennam read them.", with the same button. With no key, a quiet note says Ennam can't read it, and the chips work by hand.
 - It asks up to 3 questions as wine **"Ennam asks"** cards, each with **Answer by voice**, **Type answer** and **Skip** ("1 of 2 answered · all optional"). An answer shows as "Noted", with Change; a skip as "Skipped. Ennam won't guess this.", with Answer it. A spoken answer shows on its own card, not in the brief.

@@ -12,6 +12,8 @@ export type SessionRow = {
   is_demo: number;
   profile_json: string | null;
   understanding_json?: string | null;
+  /** 1 once the speaker named the talk (created with a title, or renamed): Ennam keeps that title. */
+  title_by_user?: number;
   created_at: string;
   updated_at: string;
 };
@@ -85,9 +87,9 @@ export function duplicateSession(db: EnnamDatabase, id: string, clientId: string
   const duplicate = db.transaction(() => {
     const newId = createId();
     db.prepare(`
-      INSERT INTO sessions (id, client_id, title, mode, target_seconds, profile_json, understanding_json)
-      VALUES (?, ?, ?, ?, ?, ?, ?)
-    `).run(newId, clientId, `${source.title} (copy)`, source.mode, source.target_seconds, source.profile_json, source.understanding_json ?? null);
+      INSERT INTO sessions (id, client_id, title, mode, target_seconds, profile_json, understanding_json, title_by_user)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    `).run(newId, clientId, `${source.title} (copy)`, source.mode, source.target_seconds, source.profile_json, source.understanding_json ?? null, source.title_by_user ?? 0);
 
     const latest = db.prepare(`
       SELECT * FROM flow_versions
@@ -169,4 +171,9 @@ export function setSessionProfile(db: EnnamDatabase, id: string, profile: { targ
 
 export function touchSession(db: EnnamDatabase, sessionId: string): void {
   db.prepare("UPDATE sessions SET updated_at = datetime('now') WHERE id = ?").run(sessionId);
+}
+
+/** The speaker named the talk: from now on Ennam keeps this title (docs/AI.md §6.3). */
+export function markTitleByUser(db: EnnamDatabase, id: string): void {
+  db.prepare("UPDATE sessions SET title_by_user = 1 WHERE id = ?").run(id);
 }

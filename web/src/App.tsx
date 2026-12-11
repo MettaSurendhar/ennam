@@ -1,10 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { HashRouter, Navigate, Route, Routes, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { api } from "./api/client";
 import type { Session, SessionDetail } from "./api/types";
 import { Draft } from "./draft/Draft";
 import { Flow } from "./flow/Flow";
-import { Lines } from "./flow/Lines";
 import { Prepare } from "./prepare/Prepare";
 import { Report } from "./rehearse/Report";
 import { hasSavedReport, loadTalkRuns, useRuns } from "./rehearse/runs";
@@ -97,7 +95,8 @@ function Shell(): React.ReactElement {
   const talk = inTalk ? active : null;
   return (
     <div onClickCapture={onTourClick}>
-      <Header talkTitle={talk?.session.title ?? null} isSample={talk?.session.is_demo === 1} themeChoice={themeChoice} setTheme={setTheme} onNewTalk={() => void newTalk()} />
+      <Header talkTitle={talk?.session.title ?? null} isSample={talk?.session.is_demo === 1} themeChoice={themeChoice} setTheme={setTheme} onNewTalk={() => void newTalk()}
+        onRename={talk && talk.session.is_demo !== 1 ? (title) => renameSession(talk.session.id, title) : undefined} />
       <main className="page" id="main">
         <Routes>
           <Route path="/" element={
@@ -110,14 +109,6 @@ function Shell(): React.ReactElement {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
-      {talk?.latest_flow && (
-        <article className="print-card" aria-hidden="true">
-          <h1>{talk.latest_flow.flow.title}</h1>
-          {talk.latest_flow.flow.segments.map((s, i) => (
-            <section key={s.id}><h2>{i + 1}. {s.title}</h2><Lines text={s.text} /><p><strong>Cue:</strong> {s.delivery.cue}</p></section>
-          ))}
-        </article>
-      )}
       <Toasts status={status} clearStatus={clearStatus} />
       {tourStep !== null && (
         <Tour step={tourStep} onBack={() => moveTour(Math.max(0, tourStep - 1))} onSkip={() => setTourStep(null)}
@@ -130,7 +121,7 @@ function Shell(): React.ReactElement {
 function TalkPage({ onDuplicate }: { onDuplicate: (session: Session) => void }): React.ReactElement {
   const { id = "", step: rawStep = "prepare" } = useParams();
   const [search] = useSearchParams();
-  const { active, error, openSession, renameSession } = useSessions();
+  const { active, error, openSession } = useSessions();
   // A run in memory, or a report saved on the server (opened again here, or on another device).
   const hasRun = useRuns((s) => Boolean(s.last[id])) || (active?.session.id === id && hasSavedReport(active));
   const step = (STEP_IDS as string[]).includes(rawStep) ? (rawStep as Step) : null;
@@ -150,9 +141,7 @@ function TalkPage({ onDuplicate }: { onDuplicate: (session: Session) => void }):
 
   return (
     <>
-      <TalkHead detail={active} step={step} hasRun={hasRun}
-        onRename={(title) => renameSession(id, title)} onDuplicate={() => onDuplicate(active.session)}
-        onExport={(format) => (format === "print" ? window.print() : void download(active, format))} />
+      <TalkHead detail={active} step={step} hasRun={hasRun} onDuplicate={() => onDuplicate(active.session)} />
       <StepView detail={active} step={step} part={search.get("part")} onDuplicate={() => onDuplicate(active.session)} />
     </>
   );
@@ -170,16 +159,4 @@ function StepView({ detail, step, part, onDuplicate }: { detail: SessionDetail; 
   if (step === "flow") return <Flow talkId={detail.session.id} flow={flow.flow} />;
   if (step === "rehearse") return <Stage key={`${detail.session.id}-${part ?? "all"}`} talkId={detail.session.id} flow={flow.flow} brief={brief} focusSegmentId={part} />;
   return <Report talkId={detail.session.id} title={detail.session.title} flow={flow.flow} />;
-}
-
-async function download(detail: SessionDetail, format: "md" | "txt" | "json"): Promise<void> {
-  const blob = await api.exportTalk(detail.session.id, format);
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = `${detail.session.title.replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "").toLowerCase() || "talk"}.${format}`;
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  URL.revokeObjectURL(url);
 }

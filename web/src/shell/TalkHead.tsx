@@ -5,26 +5,19 @@ import type { SessionDetail } from "../api/types";
 import { backStep } from "./progress";
 import { formatMinutes, STEPS, type Step } from "../talk/model";
 import { Icon } from "../ui/Icon";
-import { Sheet } from "../ui/Sheet";
 
-type ExportFormat = "md" | "txt" | "json";
-
-// The talk's row under the header: details, Rename, Files, Duplicate and Export. Its title is the
-// header's heading, and its steps (the curved thread) sit in the header's #hdr-steps slot.
-export function TalkHead({ detail, step, hasRun, onRename, onDuplicate, onExport }: {
+// The talk's row under the header: its details, Files and, on a sample, Duplicate. Its title is the
+// header's heading (renamed there), and its steps (the curved thread) sit in the header's #hdr-steps slot.
+// On Prepare the row keeps only Duplicate: files are added in "Tell Ennam about the talk".
+export function TalkHead({ detail, step, hasRun, onDuplicate }: {
   detail: SessionDetail;
   step: Step;
   hasRun: boolean;
-  onRename: (title: string) => Promise<void>;
   onDuplicate: () => void;
-  onExport: (format: ExportFormat | "print") => void;
 }): React.ReactElement {
   const navigate = useNavigate();
   const { session, latest_flow } = detail;
   const sample = session.is_demo === 1;
-  const [editing, setEditing] = useState(false);
-  const [title, setTitle] = useState(session.title);
-  const [exporting, setExporting] = useState(false);
   const parts = latest_flow?.flow.segments.length ?? 0;
   const meta = latest_flow
     ? [formatMinutes(latest_flow.flow.target_seconds ?? session.target_seconds) && `${formatMinutes(latest_flow.flow.target_seconds ?? session.target_seconds)} talk`, `${parts} parts`, sample ? "Sample, read only" : ""].filter(Boolean).join(" · ")
@@ -55,37 +48,20 @@ export function TalkHead({ detail, step, hasRun, onRename, onDuplicate, onExport
     </nav>
   );
 
+  const prepare = step === "prepare";
+  const row = !prepare || sample;
   return (
-    <header className={`thead slim${step === "rehearse" ? " compact" : ""}`}>
-      <div className="th-top">
-        <div>
-          {editing && (
-            <form className="talk-rename" style={{ margin: "6px 0 4px" }} onSubmit={(e) => { e.preventDefault(); if (title.trim()) void onRename(title.trim()).then(() => setEditing(false)); }}>
-              <input className="input" autoFocus value={title} onChange={(e) => setTitle(e.target.value)} aria-label="Talk title" />
-              <button type="submit" className="btn primary">Save</button>
-              <button type="button" className="btn ghost" onClick={() => { setTitle(session.title); setEditing(false); }}>Cancel</button>
-            </form>
-          )}
-          {!editing && <p className="th-meta">{meta}</p>}
-        </div>
-        <div className="th-actions">
-          <button type="button" className={`qa-pill${step === "slides" ? " on" : ""}`} data-tour-target="slides-tab" aria-pressed={step === "slides"} onClick={toggleFiles}><Icon name="file" size="sm" /> Files{files > 0 && <span className="count" aria-label={`${files} files`}>{files}</span>}</button>
-          {sample
-            ? <button type="button" className="qa-pill" onClick={onDuplicate}><Icon name="copy" size="sm" /> Duplicate to edit</button>
-            : !editing && <button type="button" className="qa-pill" onClick={() => setEditing(true)}><Icon name="pencil" size="sm" /> Rename</button>}
-          {latest_flow && <button type="button" className="qa-pill" onClick={() => setExporting(true)}><Icon name="download" size="sm" /> Export</button>}
-        </div>
-      </div>
-      {slot && createPortal(steps, slot)}
-      {exporting && (
-        <Sheet title="Export the talk" onClose={() => setExporting(false)}>
-          <div className="opts">
-            {([["md", "Markdown"], ["txt", "Text"], ["json", "JSON"], ["print", "Print a cue card"]] as const).map(([format, label]) => (
-              <button type="button" className="opt" key={format} onClick={() => { setExporting(false); onExport(format); }}><Icon name={format === "print" ? "file" : "download"} size="sm" /> {label}</button>
-            ))}
+    <header className={`thead slim${step === "rehearse" ? " compact" : ""}${row ? "" : " empty"}`}>
+      {row && (
+        <div className="th-top">
+          <div>{!prepare && <p className="th-meta">{meta}</p>}</div>
+          <div className="th-actions">
+            {!prepare && <button type="button" className={`qa-pill${step === "slides" ? " on" : ""}`} data-tour-target="slides-tab" aria-pressed={step === "slides"} onClick={toggleFiles}><Icon name="file" size="sm" /> Files{files > 0 && <span className="count" aria-label={`${files} files`}>{files}</span>}</button>}
+            {sample && <button type="button" className="qa-pill" onClick={onDuplicate}><Icon name="copy" size="sm" /> Duplicate to edit</button>}
           </div>
-        </Sheet>
+        </div>
       )}
+      {slot && createPortal(steps, slot)}
     </header>
   );
 }

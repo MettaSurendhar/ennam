@@ -133,6 +133,7 @@ server/eval/golden-briefs.json · server/scripts/eval-draft.ts                  
 | `sessions.profile_json TEXT` | K3 | `TalkProfile` ([AI.md §3](./AI.md#3-the-talk-profile)) |
 | `materials` table | K1 | Below |
 | `sessions.understanding_json TEXT` | K2 | What Ennam understood from the brief: `summary`, `title`, `key_terms`, `questions`, the speaker's `answers` and `skipped`, and `brief_sha`, what it was about: the brief's hash and the files' hash, as `brief:files` (an older reading has the brief's only). Copied on Duplicate |
+| `sessions.title_by_user INTEGER NOT NULL DEFAULT 0` | K2 | 1 once the speaker named the talk (created with a title, or renamed); then Ennam keeps the title. Copied on Duplicate |
 | `flow_versions.label TEXT`, `flow_versions.restored_from INTEGER` | K6 | What each version changed ("Drafted by Ennam", a fix's summary, "You edited part 2", "Back to version 3"), and the version a restore brought back, so Undo steps back from the version on screen |
 | Flow JSON v2 | K3 | Optional `role`, `key_terms`, `edited_by_user`, `flags[].quote`, `key_terms` on the talk ([AI.md §4](./AI.md#4-the-talk-format-flow-schema-v2)); no column change |
 | Transcript message `meta_json` | K3 | Adds `language` (`ta`, `hi` or `en`), `key_terms` and `answers` |

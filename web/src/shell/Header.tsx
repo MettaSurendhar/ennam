@@ -16,9 +16,11 @@ const LOOKS: { choice: ThemeChoice; label: string; icon: "sun" | "moon" | "monit
 
 // The header: the logo (all talks), the talk's name, the steps thread (TalkHead puts it in
 // #hdr-steps), a "Sample" pill on samples, and More: the look, New talk, devices and the marks.
-export function Header({ talkTitle, isSample, themeChoice, setTheme, onNewTalk }: {
+export function Header({ talkTitle, isSample, themeChoice, setTheme, onNewTalk, onRename }: {
   talkTitle: string | null;
   isSample: boolean;
+  /** Renames the talk in place, from the pencil on its title; none on samples. */
+  onRename?: (title: string) => Promise<void>;
   themeChoice: ThemeChoice;
   setTheme: (choice: ThemeChoice) => void;
   onNewTalk: () => void;
@@ -27,11 +29,36 @@ export function Header({ talkTitle, isSample, themeChoice, setTheme, onNewTalk }
   const [menu, setMenu] = useState(false);
   const [legend, setLegend] = useState(false);
   const [devices, setDevices] = useState(false);
+  const [renaming, setRenaming] = useState(false);
+  const [draftTitle, setDraftTitle] = useState("");
   const then = (open: () => void) => () => { setMenu(false); open(); };
+  const startRename = () => { setDraftTitle(talkTitle ?? ""); setRenaming(true); };
+  const saveTitle = (event: React.FormEvent) => {
+    event.preventDefault();
+    const next = draftTitle.trim();
+    if (next && onRename) void onRename(next).then(() => setRenaming(false));
+  };
   return (
     <header className={`hdr${talkTitle ? " in-talk" : ""}`}>
       <Link className="brand" to="/" aria-label="Ennam, all talks"><span className="brand-logo-name" role="img" aria-label="Ennam (எண்ணம்)" style={{ display: "contents" }}><BrandMark /><span className="wordmark">ennam</span></span></Link>
-      {talkTitle && <div className="hdr-crumb"><span aria-hidden="true">/</span><h1>{talkTitle}</h1></div>}
+      {talkTitle && (
+        <div className="hdr-crumb">
+          <span aria-hidden="true">/</span>
+          {renaming && onRename ? (
+            <form className="hdr-rename" onSubmit={saveTitle}>
+              <input className="input" autoFocus maxLength={120} value={draftTitle} aria-label="Talk title"
+                onChange={(e) => setDraftTitle(e.target.value)} onKeyDown={(e) => { if (e.key === "Escape") setRenaming(false); }} />
+              <button type="submit" className="btn sm primary" disabled={!draftTitle.trim()}>Save</button>
+              <button type="button" className="icon-btn" aria-label="Cancel renaming" onClick={() => setRenaming(false)}><Icon name="x" /></button>
+            </form>
+          ) : (
+            <>
+              <h1>{talkTitle}</h1>
+              {onRename && <button type="button" className="icon-btn rename-btn" aria-label="Rename" title="Rename the talk" onClick={startRename}><Icon name="pencil" size="sm" /></button>}
+            </>
+          )}
+        </div>
+      )}
       <span className="hdr-sp" />
       <div className="hdr-steps" id="hdr-steps" />
       <span className="hdr-sp" />
