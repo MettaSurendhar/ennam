@@ -1255,6 +1255,9 @@ That's it. The mobile-responsive UI is fine for now since it is a mock but it st
 - **Said (next):** "okay, now the invoice is being updated, but I feel like changes of phase one are not currently there, whatever we have gone through till now. I want you to check and list for me what things are missing currently."
 - **Checked:** `r3/ui-kumkum` (the new look, its own worktree) holds all of `dev` except two log commits, and its diff removes no Phase 1 code: in the rehearsal it only adds the listening logo to `Stage.tsx` and recolours the stage's "now" line. All Phase 1 code (stage sync, the report with part rows and string lines, the Gemini model voice with key rotation, the note icons, on-device listening, the careful pass, saved reports, the device link, auto-detected language and Hindi) is in both. What's open is the developer's own checks (TODO). The mock `ennam-v3-explore.html` leaves out a few Phase 1 pieces (listed in the answer); they matter only if screens are rebuilt from it.
 
+### Check: is anything from Phase 2 missing in `dev`?
+- **Said:** "I have updated the dev branch. I have updated the UI divets of the enum in the dev branch. I wanted to check whether there is something missing from whatever we built in phase two. Whatever we have done with phase two, is there something missing, both from the UI and as code, whether something is missing which has to be fixed? List me all those things."
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"
