@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { api, ApiClientError } from "../api/client";
 import type { SessionDetail, Understanding } from "../api/types";
 import { talkLanguage } from "../rehearse/score";
@@ -33,7 +33,8 @@ export function Prepare({ detail }: { detail: SessionDetail }): React.ReactEleme
   const readOnly = detail.session.is_demo === 1;
   const saved = detail.messages.find((m) => m.kind === "transcript")?.content ?? "";
   /** The dock is a text box instead of the mic: "Type", or "Edit the text". */
-  const [typing, setTyping] = useState(() => !recorder.supported && !saved && !readOnly);
+  const [search] = useSearchParams();
+  const [typing, setTyping] = useState(() => !readOnly && !saved && (!recorder.supported || search.get("type") === "1"));
   const [text, setText] = useState(saved);
   const fileCount = detail.materials?.length ?? 0;
   const [showFiles, setShowFiles] = useState(false);

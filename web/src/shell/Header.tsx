@@ -19,7 +19,7 @@ const LOOKS: { choice: ThemeChoice; label: string; icon: "sun" | "moon" | "monit
 
 // The header: the logo (all talks), the talk's name, the steps thread (TalkHead puts it in
 // #hdr-steps), a "Sample" pill on samples, and More: the look, New talk, devices and the marks.
-export function Header({ talkTitle, isSample, themeChoice, setTheme, onNewTalk, onRename }: {
+export function Header({ talkTitle, isSample, themeChoice, setTheme, onNewTalk, onTour, onRename }: {
   talkTitle: string | null;
   isSample: boolean;
   /** Renames the talk in place, from the pencil on its title; none on samples. */
@@ -27,6 +27,8 @@ export function Header({ talkTitle, isSample, themeChoice, setTheme, onNewTalk, 
   themeChoice: ThemeChoice;
   setTheme: (choice: ThemeChoice) => void;
   onNewTalk: () => void;
+  /** The guided demo tour (it moved here from Home). */
+  onTour: () => void;
 }): React.ReactElement {
   const navigate = useNavigate();
   const [menu, setMenu] = useState(false);
@@ -91,6 +93,7 @@ export function Header({ talkTitle, isSample, themeChoice, setTheme, onNewTalk, 
           <div className="menu-list">
             <button type="button" onClick={then(() => navigate("/"))}><Icon name="home" /> All talks</button>
             <button type="button" onClick={then(onNewTalk)}><Icon name="plus" /> New talk</button>
+            <button type="button" onClick={then(onTour)}><Icon name="book" /> Take a quick tour</button>
             <button type="button" onClick={then(() => setDevices(true))}><Icon name="link" /> Use on another device</button>
             <button type="button" onClick={then(() => setLegend(true))}><Icon name="info" /> What the marks mean</button>
           </div>
