@@ -36,7 +36,9 @@
   - [x] The Unwind logo, which draws itself while Ennam listens
   - [x] The header holds the talk's name and the steps thread; More holds the look, New talk, devices and the marks
   - [x] Home: one big mic; each page's action bar floats as a pill
-  - [-] Flow with your slides or PDF beside the talk: a new feature, its own package after this merges (developer's call)
+  - [x] Merged into `dev` (11 Dec)
+  - [x] Gaps (`r3/ui-gaps`): files make Ennam re-read; "Hear the missed words" in the report; Rehearse fits the screen; the dock's centre mic on Prepare; hold Space to talk (Prepare) and Space on Home; new-look screenshots
+  - [-] Flow with your slides or PDF beside the talk: a new feature, its own package (developer's call)
   - [ ] You: a visual check at 390 px and 1440 px, light and dark, and the merge into `dev`
 - [x] **K9. The student demo**
   - [x] The seeder seeds a list (`demo-wispr-flow`, `demo-student-review`) and deletes only demos not on it
@@ -63,7 +65,7 @@
   - [x] `Report.tsx`: the ring, verdict and one next step; your runs and "Copy summary"; the breakdown; remarks and "Ennam says"; where you slipped
   - [x] Practice runs and "Fixed in practice"; `runs.ts` saves your own talks' runs through the API and demos' in localStorage
   - [x] The two seeded sample runs (52, then 74)
-  - [ ] You: a saved database row contains no heard words
+  - [ ] You: a saved database row contains no heard words (Claude checked 219 rows and 7 saved reports on 11 Dec: none; tick it if you agree)
 
 ## Fri 11
 - [x] **K8. The Flow view:** the marked talk, Full script | Key words, the "i" sheet, Start rehearsal (pulled forward into the UI rebuild)
@@ -78,7 +80,7 @@
   - [x] The eval on gpt-oss-20b and gpt-oss-120b, then the prompt's part targets, code-tidied marks and strict JSON: 120b meets the automatic pass bar (schema 6/6, length 5/6, must-say 6/6, twice)
   - [ ] You: rate the talks in `server/eval/out/` (Faithful and Fits ≥ 4.0), and set `LLM_MODEL=openai/gpt-oss-120b` in your `.env`
   - [ ] You: switch Style between Technical and Business on a real draft, and see the jargon change
-- [x] **K6. Fixes by voice and by hand** (dock and revise core in `dev`; hold-to-talk on `r3/k6-hold-to-talk`, hand edits on `r3/k6-hand-edits`, waiting for the developer's check with a real microphone)
+- [x] **K6. Fixes by voice and by hand** (all in `dev`: the dock and revise core, hold-to-talk and hand edits; hold-to-talk waits for the developer's check with a real microphone)
   - [x] `prompts/revise.ts`, envelope parsing, `resolveTargets`, the scope guard, `{ ask }`
   - [x] `FixDock`, `wordDiff`, the change notice with Undo, the ask-back card
   - [x] Hand edits through `PUT /segments/:segmentId`, "Edited by you", "Looks good" on flags (`POST /flags/dismiss`)

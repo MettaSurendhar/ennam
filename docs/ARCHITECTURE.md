@@ -1,6 +1,6 @@
 # Architecture
 
-Ennam turns what a speaker says (in Tamil, Tanglish, broken English or English), plus their material, into an English talk that fits their audience. Then it **listens while they rehearse**: each word turns gold when said and red when skipped, and a scored report shows what to practise.
+Ennam turns what a speaker says (in Tamil, Tanglish, Hindi, Hinglish, broken English or English), plus their material, into an English talk that fits their audience. Then it **listens while they rehearse**: each word turns gold when said and red when skipped, and a scored report shows what to practise.
 
 This doc describes the system as it is (verified against commit `bc967bc`, 30 Nov) and what Round 3 adds. The work order is in [ROUND3.md](./ROUND3.md).
 

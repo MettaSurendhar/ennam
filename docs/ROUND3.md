@@ -67,7 +67,7 @@ The finale (Sun 13 Dec) continues Round 2: "from a promising start to a finished
 |---|---|---|
 | WP0 hosting and keys · WP1 quick fixes · WP2 AI fallback | Anything that slipped, first | K7 own draft (words kept exactly) |
 | **K0** the new look | **K2** Ennam understands: profile, key terms, up to 3 questions | K10 the edit engine (patch and ask), memory |
-| **K4** listening rehearsal · **K5** report · **K9** student demo · **K8** Flow view and "i" | **K1** material: PDF, Markdown and text; then PPTX and DOCX | Hindi and other languages; the Wispr API |
+| **K4** listening rehearsal · **K5** report · **K9** student demo · **K8** Flow view and "i" | **K1** material: PDF, Markdown and text; then PPTX and DOCX | Other languages (Hindi and Hinglish were built on 11 Dec); the Wispr API |
 | **K3** the draft engine: profile, prompts, checks, eval · **K6** fixes by voice and by hand | One mentor suggestion | AI-written remarks; "Hear yourself"; talks longer than 5 minutes |
 
 Sunday's live slice is a real feature with a clear story: **"Today I taught Ennam to read your material and understand your audience before it writes."** If it breaks, the brief-to-talk path from Friday still works.

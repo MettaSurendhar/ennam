@@ -1,6 +1,6 @@
 # Product: Ennam in one page
 
-**Say it in your language. Present it in English.** Ennam turns what you say (in Tamil, Tanglish, broken English or English), plus your material, into an English talk that fits your audience. Then it **listens while you rehearse**.
+**Say it in your language. Present it in English.** Ennam turns what you say (in Tamil, Tanglish, Hindi, Hinglish, broken English or English), plus your material, into an English talk that fits your audience. Then it **listens while you rehearse**.
 
 When a spec is silent, decide with this page.
 
