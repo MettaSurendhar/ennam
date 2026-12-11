@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import type { Flow } from "../api/types";
 import { DEEPGRAM_PRIVACY_LINE, GROQ_PRIVACY_LINE, HYBRID_PRIVACY_LINE, LegendSheet, PRIVACY_LINE } from "../flow/Legend";
-import { fmt, keyTermsOf, pad2, segmentsOf } from "../talk/model";
+import { fmt, keyTermsOf, pad2, segmentsOf, talkSecs } from "../talk/model";
 import { Icon } from "../ui/Icon";
 import { toast } from "../ui/toasts";
 import { StagePainter } from "./paint";
@@ -34,10 +34,10 @@ export function Stage({ talkId, flow, brief, focusSegmentId }: Props): React.Rea
     const all = segmentsOf(flow);
     return buildScript(focus ? all.filter((s) => s.id === focus.id) : all, keyTerms);
   }, [flow, focus?.id]);
-  const targetSec = focus ? focusTarget(script) : flow.target_seconds ?? focusTarget(script);
+  // A run is timed against the talk itself (its length at a calm pace), not the length asked for in Prepare.
+  const targetSec = focus ? focusTarget(script) : talkSecs(flow);
   const [mode, setMode] = useState<Mode>(() => (isListenSupported() ? "listen" : "timer"));
   const [reason, setReason] = useState<string | null>(() => (isListenSupported() ? null : LISTEN_MESSAGES.unsupported));
-  const [timerResult, setTimerResult] = useState<number | null>(null);
   const [legend, setLegend] = useState(false);
   const stageRef = useRef<HTMLElement>(null);
   const prompterRef = useRef<HTMLDivElement>(null);
@@ -83,7 +83,6 @@ export function Stage({ talkId, flow, brief, focusSegmentId }: Props): React.Rea
     localLang: onDevice?.lang ?? null,
     painter: () => painterRef.current,
     onListened,
-    onTimed: (secs) => setTimerResult(secs),
     onFallback: (message) => {
       setReason(message);
       // The browser's recogniser failing in hybrid falls back to Deepgram's live streaming; Deepgram or
@@ -116,15 +115,14 @@ export function Stage({ talkId, flow, brief, focusSegmentId }: Props): React.Rea
     return () => window.removeEventListener("keydown", onKey);
   }, [listen.phase]);
 
-  const restart = (): void => { setTimerResult(null); listen.reset(); };
+  const restart = (): void => { listen.reset(); };
   const chooseMode = (next: Mode): void => {
     if (running || next === mode) return;
     if (next === "listen" && !isListenSupported()) { setReason(LISTEN_MESSAGES.unsupported); return; }
     setReason(null);
-    setTimerResult(null);
     setMode(next);
   };
-  const statusText = mode === "timer" && listen.phase === "idle" ? "Timer" : listen.status;
+  const statusText = mode === "timer" && listen.phase === "idle" ? "Auto-scroll" : listen.status;
   const stats = listen.hud;
   const wpmWarn = stats.wpm !== null && paceShort(stats.wpm) !== "Good";
   const m = debug ? listen.peek() : null;
@@ -136,7 +134,7 @@ export function Stage({ talkId, flow, brief, focusSegmentId }: Props): React.Rea
           <span className={`status${listen.phase === "live" ? " live" : ""}`} role="status" aria-live="polite"><span className="dot" /><span>{statusText}</span></span>
           <div className="seg" role="group" aria-label="Rehearse with">
             <button type="button" className={mode === "listen" ? "on" : ""} aria-pressed={mode === "listen"} disabled={running} onClick={() => chooseMode("listen")}><Icon name="mic" size="sm" /> Listen</button>
-            <button type="button" className={mode === "timer" ? "on" : ""} aria-pressed={mode === "timer"} disabled={running} onClick={() => chooseMode("timer")}><Icon name="clock" size="sm" /> Timer</button>
+            <button type="button" className={mode === "timer" ? "on" : ""} aria-pressed={mode === "timer"} disabled={running} onClick={() => chooseMode("timer")} title="The words scroll at a calm pace. Ennam doesn't listen, so there's no score."><Icon name="clock" size="sm" /> Auto-scroll</button>
           </div>
           <div className="stats">
             <div className="stat"><b>{fmt(stats.secs)}</b><span>of {fmt(targetSec)}</span></div>
@@ -149,9 +147,6 @@ export function Stage({ talkId, flow, brief, focusSegmentId }: Props): React.Rea
           <div className="sbanner"><Icon name="target" size="sm" /><span>Rehearsing <strong>part {focusIndex + 1}, {focus.title}</strong> only.</span><button type="button" className="btn sm on-stage" onClick={() => navigate(`/talk/${talkId}/rehearse`)}>Whole talk</button></div>
         )}
         {reason && <p className="stage-note" role="note">{reason}</p>}
-        {timerResult !== null && (
-          <p className="stage-note" role="status">Timer run: {fmt(timerResult)} against {fmt(targetSec)}. Ennam didn't listen, so there's no score. Rehearse with Listen in Chrome or Edge to get one.</p>
-        )}
         <div className="prompter" id="tele" ref={prompterRef}>
           {script.segs.map((g) => {
             const segment = flow.segments.find((s) => s.id === g.segmentId);
@@ -187,8 +182,8 @@ export function Stage({ talkId, flow, brief, focusSegmentId }: Props): React.Rea
           <div className="c">
             {listen.phase === "idle" && <><button type="button" className="round" data-tour-target="rehearse-play" aria-label="Start rehearsal" onClick={startRun}><Icon name="mic" size="lg" /></button><small>Start</small></>}
             {listen.phase === "countdown" && <><button type="button" className="round" aria-label="Starting" disabled><Icon name="mic" size="lg" /></button><small>Get ready</small></>}
-            {listen.phase === "live" && <><button type="button" className="round" aria-label="Pause" onClick={listen.pause}><Icon name="pause" size="lg" /></button><small>Pause</small></>}
-            {listen.phase === "paused" && <><button type="button" className="round" aria-label="Resume" onClick={listen.resume}><Icon name="play" size="lg" /></button><small>Resume</small></>}
+            {listen.phase === "live" && <><button type="button" className="round" aria-label="Pause" title="Pause" onClick={listen.pause}><Icon name="pause" size="lg" /></button></>}
+            {listen.phase === "paused" && <><button type="button" className="round" aria-label="Resume" title="Resume" onClick={listen.resume}><Icon name="play" size="lg" /></button></>}
             {listen.phase === "done" && <><button type="button" className="round" aria-label="Rehearse again" onClick={restart}><Icon name="rotate" size="lg" /></button><small>Again</small></>}
           </div>
           <div className="r">

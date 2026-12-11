@@ -3,7 +3,6 @@ import type { Flow } from "../api/types";
 import { Icon } from "../ui/Icon";
 import { useRecorder } from "../store/useRecorder";
 import { removeFix, ready, setText, type Fix, type Fixes } from "./fixes";
-import { HearButton } from "../ui/HearButton";
 import { VoiceInput } from "./VoiceInput";
 
 export type Receipt = { title: string; said: string[]; summaries: string[]; undoTo: number | null };
@@ -55,8 +54,8 @@ function ReceiptCard({ receipt, onUndo, onDismiss }: { receipt: Receipt; onUndo:
   );
 }
 
-// The fix dock (K6, DESIGN.md §9), shaped like Prepare's: closed, it's Type · the mic (or hold Space) · Hear the
-// whole talk. It opens into a bar for the change: on Type, on a part's Fix, when what you said is written down,
+// The fix dock (K6, DESIGN.md §9), shaped like Prepare's: closed, it's Type · the mic (or double-tap and hold
+// Space) · Practise the flow. It opens into a bar for the change: on Type, on a part's Fix, when what you said is written down,
 // or when Ennam asks back. What you said shows read only, with a pencil to edit it; Type opens it ready to type.
 // Each part's Fix adds a chip with its own words; one Apply runs them all.
 export const FixDock = forwardRef<HTMLInputElement, {
@@ -71,7 +70,9 @@ export const FixDock = forwardRef<HTMLInputElement, {
   onApply: () => void;
   onUndo: (version: number) => void;
   onDismiss: () => void;
-}>(function FixDock({ flow, fixes, onFixes, working, error, receipt, asked, onAskDone, onApply, onUndo, onDismiss }, inputRef) {
+  /** "Practise the flow": the talk looks good, on to Flow. */
+  onConfirm: () => void;
+}>(function FixDock({ flow, fixes, onFixes, working, error, receipt, asked, onAskDone, onApply, onUndo, onDismiss, onConfirm }, inputRef) {
   const active = fixes.list[fixes.active];
   const parts = fixes.list.filter((f) => f.part !== null);
   const count = ready(fixes).length;
@@ -89,7 +90,6 @@ export const FixDock = forwardRef<HTMLInputElement, {
   useEffect(() => { if (parts.length > 0) { setSpoken(false); window.setTimeout(() => box()?.focus(), 0); } }, [fixes.active, parts.length]);
   // Applied (the change notice arrives): the bar closes. Clearing the box yourself keeps it open.
   useEffect(() => { if (receipt) { setTyping(false); setSpoken(false); } }, [receipt]);
-  const allText = flow.segments.map((segment) => segment.text).join(" ");
 
   return (
     <>
@@ -134,10 +134,10 @@ export const FixDock = forwardRef<HTMLInputElement, {
         <div className="fix-bar">
           <button type="button" className="btn" disabled={working !== null} onClick={() => { setTyping(true); edit(); }}><Icon name="type" size="sm" /> Type</button>
           <VoiceInput onText={say} disabled={working !== null} big />
-          <HearButton id="draft-all" text={allText} label="Hear" className="btn" what="the whole talk" stop={false} />
+          <button type="button" className="btn primary" onClick={onConfirm}><Icon name="check" size="sm" /> Practise the flow</button>
         </div>
       )}
-      <p className="hold-hint">Hold <kbd>Space</kbd> and talk; let go to write it down.</p>
+      <p className="hold-hint">Double-tap and hold <kbd>Space</kbd> to talk; let go to write it down.</p>
     </>
   );
 });

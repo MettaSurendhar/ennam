@@ -76,7 +76,7 @@ test("with no speech recognition, the stage falls back to the timer and says why
   await removeSpeech(page);
   await page.goto("/#/talk/demo-student-review/rehearse");
   await expect(stage(page)).toContainText("This browser can't listen. Use Chrome or Edge, or rehearse with the timer.");
-  await expect(stage(page).getByRole("button", { name: /Timer/ })).toHaveAttribute("aria-pressed", "true");
+  await expect(stage(page).getByRole("button", { name: /Auto-scroll/ })).toHaveAttribute("aria-pressed", "true");
   await expect(stage(page).getByRole("button", { name: /Listen/ })).toHaveAttribute("aria-pressed", "false");
 });
 

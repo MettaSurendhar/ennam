@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
 import type { SessionDetail } from "../api/types";
 import { backStep } from "./progress";
-import { formatMinutes, STEPS, type Step } from "../talk/model";
+import { fmt, STEPS, talkSecs, type Step } from "../talk/model";
 import { Icon } from "../ui/Icon";
 
 // The talk's row under the header: its details, Files and, on a sample, Duplicate. Its title is the
@@ -20,7 +20,7 @@ export function TalkHead({ detail, step, hasRun, onDuplicate }: {
   const sample = session.is_demo === 1;
   const parts = latest_flow?.flow.segments.length ?? 0;
   const meta = latest_flow
-    ? [formatMinutes(latest_flow.flow.target_seconds ?? session.target_seconds) && `${formatMinutes(latest_flow.flow.target_seconds ?? session.target_seconds)} talk`, `${parts} parts`, sample ? "Sample, read only" : ""].filter(Boolean).join(" · ")
+    ? [`${fmt(talkSecs(latest_flow.flow))} talk`, `${parts} parts`, sample ? "Sample, read only" : ""].filter(Boolean).join(" · ")
     : "New talk · tell Ennam about it below";
   const canGo = (id: Step): boolean => id === "prepare" || ((id === "draft" || id === "flow" || id === "rehearse") && Boolean(latest_flow)) || (id === "report" && hasRun);
   // Files isn't a step: while it's open, the thread shows the step it was opened from, and pressing it again goes back.

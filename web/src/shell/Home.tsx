@@ -28,7 +28,8 @@ export function Home(props: HomeProps): React.ReactElement {
   // Space does what the big mic does: start a new talk (then hold Space on Prepare to talk).
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (event.code !== "Space" || event.repeat || ownsKeys(event.target) || document.querySelector(".tour, .overlay")) return;
+      const onControl = event.target instanceof Element && event.target.closest("button, a, summary") !== null;
+      if (event.code !== "Space" || event.repeat || ownsKeys(event.target) || onControl || document.querySelector(".tour, .overlay")) return;
       event.preventDefault();
       props.onNewTalk();
     };

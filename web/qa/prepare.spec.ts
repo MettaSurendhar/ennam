@@ -39,8 +39,8 @@ test("Add files opens the files in the brief's card, and they stay listed", asyn
   await page.getByLabel("Add material").setInputFiles({ name: "notes.txt", mimeType: "text/plain", buffer: Buffer.from("We tested the dryer with 12 farmers in Thanjavur.") });
   await expect(page.locator(".file", { hasText: "notes.txt" })).toBeVisible();
   await page.reload();
-  await expect(page.getByRole("button", { name: "Files · 1" })).toHaveAttribute("aria-expanded", "true");
-  await expect(page.locator(".file", { hasText: "notes.txt" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Files · 1" })).toHaveAttribute("aria-expanded", "false");
+  await expect(page.getByRole("list", { name: "Your files" })).toContainText("notes.txt");
 });
 
 test("the talk is renamed in place from the pencil on its title", async ({ page }) => {

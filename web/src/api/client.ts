@@ -1,7 +1,7 @@
 import type { TalkProfile } from "../lib/profile";
 import type { SavedReport } from "../rehearse/savedReport";
 import type { RehearsalMetricsV2 } from "../rehearse/types";
-import type { DraftChecks, Material, Session, SessionDetail, UnderstandResult } from "./types";
+import type { DraftChecks, Flow, Material, Session, SessionDetail, UnderstandResult } from "./types";
 
 export class ApiClientError extends Error {
   constructor(public readonly code: string, message: string) {
@@ -214,6 +214,9 @@ export const api = {
   undo: (sessionId: string) => request<unknown>(`/api/sessions/${sessionId}/undo`, { method: "POST" }),
   listVersions: (sessionId: string) =>
     request<unknown[]>(`/api/sessions/${sessionId}/versions`),
+  /** One version's talk, to look at before choosing it. */
+  getVersion: (sessionId: string, version: number) =>
+    request<{ version: number; label?: string | null; flow: Flow }>(`/api/sessions/${sessionId}/versions/${version}`),
   restoreVersion: (sessionId: string, version: number) =>
     request<unknown>(`/api/sessions/${sessionId}/versions/${version}/restore`, { method: "POST" }),
   assetUrl: (id: string) => {

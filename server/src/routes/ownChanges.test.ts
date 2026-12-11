@@ -92,4 +92,18 @@ describe("Undo and the Changes list (K6)", () => {
     expect(versions.map((v) => v.label)).toEqual([null, "You edited part 2", "You edited part 2", "Back to version 2", "Back to version 1"]);
     expect(versions.at(-1)!.restored_from).toBe(1);
   });
+
+  it("shows any version's talk, and choosing an older one makes it the talk the next steps use", async () => {
+    const { url, headers, copyId } = await start();
+    await fetch(`${url}/${copyId}/segments/s2`, { method: "PUT", headers, body: JSON.stringify({ text: "First change." }) });
+    await fetch(`${url}/${copyId}/segments/s2`, { method: "PUT", headers, body: JSON.stringify({ text: "Second change." }) });
+
+    const v2 = await (await fetch(`${url}/${copyId}/versions/2`, { headers })).json() as { version: number; flow: FlowBody["flow"] };
+    expect(v2.version).toBe(2);
+    expect(v2.flow.segments[1]!.text).toBe("First change.");
+    expect((await fetch(`${url}/${copyId}/versions/99`, { headers })).status).toBe(404);
+
+    expect((await fetch(`${url}/${copyId}/versions/2/restore`, { method: "POST", headers })).status).toBe(201);
+    expect(await textOf(url, copyId, headers)).toBe("First change.");
+  });
 });

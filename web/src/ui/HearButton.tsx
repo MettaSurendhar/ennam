@@ -1,7 +1,11 @@
 import { canSpeak, stopSpeaking, toggleSpeak, useSpeech } from "./speak";
 import { Icon } from "./Icon";
 
-/** "Hear" that becomes "Pause" while it plays and "Resume" when paused; Stop appears while it's on. */
+/**
+ * "Hear" that becomes Pause while it plays and Resume when paused, as icons only (their names stay for screen
+ * readers). While the voice is being fetched it shows a breathing sound wave and "Clearing its throat…".
+ * Stop appears while it's on.
+ */
 export function HearButton({ id, text, label = "Hear", className = "tbtn", what, stop = true }: {
   id: string; text: string; label?: string; className?: string; what: string; stop?: boolean;
 }): React.ReactElement | null {
@@ -10,16 +14,28 @@ export function HearButton({ id, text, label = "Hear", className = "tbtn", what,
   const loading = useSpeech((s) => s.loading);
   if (!canSpeak()) return null;
   const state = !playing ? "idle" : paused ? "paused" : "playing";
-  const name = state === "playing" ? (loading ? "Loading" : "Pause") : state === "paused" ? "Resume" : label;
+  const warming = state === "playing" && loading;
+  const name = state === "playing" ? (loading ? "Getting the voice ready" : "Pause") : state === "paused" ? "Resume" : label;
+  const spoken = warming ? `${name}${what ? ` for ${what}` : ""}` : `${name} ${what}`.trim();
+  const size = className.includes("lg") ? undefined : "sm";
   return (
     <>
-      <button type="button" className={className} aria-label={`${name} ${what}`} aria-pressed={state === "playing"} aria-busy={playing && loading}
-        onClick={() => toggleSpeak(id, text)}>
-        <Icon name={state === "playing" ? "pause" : state === "paused" ? "play" : "volume"} size={className.includes("lg") ? undefined : "sm"} />
-        <span className={className.includes("tbtn") ? "only-d" : undefined}>{name}</span>
+      <button type="button" className={`${className} hear${state === "idle" ? "" : " on"}`} aria-label={spoken} aria-pressed={state === "playing"} aria-busy={warming}
+        title={state === "idle" ? undefined : name} onClick={() => toggleSpeak(id, text)}>
+        {warming ? (
+          <>
+            <span className="warm-wave" aria-hidden="true"><i /><i /><i /><i /></span>
+            <span className="warm-l">Clearing its throat…</span>
+          </>
+        ) : (
+          <>
+            <Icon name={state === "playing" ? "pause" : state === "paused" ? "play" : "volume"} size={size} />
+            {state === "idle" && <span className={className.includes("tbtn") ? "only-d" : undefined}>{label}</span>}
+          </>
+        )}
       </button>
       {playing && stop && (
-        <button type="button" className={className} aria-label={`Stop ${what}`} onClick={stopSpeaking}><Icon name="stop" size="sm" /></button>
+        <button type="button" className={className} aria-label={`Stop ${what}`.trim()} title="Stop" onClick={stopSpeaking}><Icon name="stop" size="sm" /></button>
       )}
     </>
   );

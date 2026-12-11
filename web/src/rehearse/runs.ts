@@ -11,6 +11,7 @@ import { fromSavedReport, toSavedReport } from "./savedReport";
 import type { DeliveryResult } from "./delivery";
 import type { RunReview } from "./review";
 import type { RehearsalMetricsV2, RunReport, Script } from "./types";
+import { talkSecs } from "../talk/model";
 
 export type FinishedRun = {
   talkId: string;
@@ -44,7 +45,10 @@ export function loadTalkRuns(detail: SessionDetail): void {
   talks.set(detail.session.id, {
     demo: detail.session.is_demo === 1,
     versionId: detail.latest_flow?.id ?? null,
-    targetMs: detail.latest_flow?.flow.target_seconds != null ? detail.latest_flow.flow.target_seconds * 1000 : null,
+    // Runs are timed against the talk itself, at a calm pace (as the stage shows it); a talk with no parts
+    // yet falls back to the length asked for.
+    targetMs: detail.latest_flow?.flow.segments?.length ? talkSecs(detail.latest_flow.flow) * 1000
+      : detail.latest_flow?.flow.target_seconds != null ? detail.latest_flow.flow.target_seconds * 1000 : null,
     rows,
     server: rows.map((r) => r.metrics),
   });

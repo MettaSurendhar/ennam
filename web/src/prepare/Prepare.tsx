@@ -36,7 +36,7 @@ export function Prepare({ detail }: { detail: SessionDetail }): React.ReactEleme
   const [typing, setTyping] = useState(() => !recorder.supported && !saved && !readOnly);
   const [text, setText] = useState(saved);
   const fileCount = detail.materials?.length ?? 0;
-  const [showFiles, setShowFiles] = useState(fileCount > 0);
+  const [showFiles, setShowFiles] = useState(false);
   const [showNeeds, setShowNeeds] = useState(false);
   const [profile, setProfile] = useState<TalkProfile>(() => detail.profile ?? { ...DEFAULT_PROFILE, target_seconds: detail.session.target_seconds ?? 120 });
   const [terms, setTerms] = useState<string[]>(() => {
@@ -150,6 +150,13 @@ export function Prepare({ detail }: { detail: SessionDetail }): React.ReactEleme
   const spoken = spokenBrief(detail);
   // What Ennam listens for shows until you speak or give it a brief; then it folds into the eye button.
   const needsFolded = Boolean(brief) || recording;
+  // The "i" popover closes on a click outside it.
+  useEffect(() => {
+    if (!showNeeds) return;
+    const away = (event: MouseEvent) => { if (!(event.target instanceof Element && event.target.closest(".pop-wrap"))) setShowNeeds(false); };
+    document.addEventListener("click", away);
+    return () => document.removeEventListener("click", away);
+  }, [showNeeds]);
 
   // The Voice dock: Type on the left, the brief's mic in the middle, the draft on the right. Type turns the
   // whole dock into a text box, with the mic button to come back.
@@ -191,7 +198,7 @@ export function Prepare({ detail }: { detail: SessionDetail }): React.ReactEleme
             <span className="dm-ic" aria-hidden="true"><Icon name={mic.icon} /></span><span className="dm-l">{mic.label}</span>
           </button>
         )}
-        {mic && <span className="hold-space" aria-hidden="true">or hold <kbd>Space</kbd></span>}
+        {mic && <span className="hold-space" aria-hidden="true">or double-tap and hold <kbd>Space</kbd></span>}
         <button type="button" className="btn primary lg" disabled={!brief.trim() || drafting !== null || recording || reading} onClick={() => void draft()}>
           {drafting !== null ? <><span className="spin" /> Drafting…</> : <><Icon name="wand" /> {hasDraft ? "Draft it again" : "Draft my talk"}</>}
         </button>
@@ -221,6 +228,11 @@ export function Prepare({ detail }: { detail: SessionDetail }): React.ReactEleme
           </div>
           <BriefBody readOnly={readOnly} answering={answering !== null} saved={saved} onEdit={openTyping} />
           {showFiles && <div id="brief-files" className="brief-files"><Materials talkId={talkId} materials={detail.materials ?? []} readOnly={readOnly} /></div>}
+          {!showFiles && fileCount > 0 && (
+            <ul className="brief-file-names" aria-label="Your files">
+              {(detail.materials ?? []).map((m) => <li key={m.id}><Icon name="file" size="sm" />{m.name}</li>)}
+            </ul>
+          )}
           {!recorder.supported && !readOnly && <p className="note"><Icon name="info" size="sm" /><span>This browser can't record speech. Type your brief below, or open Ennam in Chrome or Edge.</span></p>}
         </div>
       </section>
@@ -231,13 +243,16 @@ export function Prepare({ detail }: { detail: SessionDetail }): React.ReactEleme
           <div className="spread" style={{ flexWrap: "nowrap" }}>
             <h2>{brief ? "What Ennam understood" : "What Ennam needs"}</h2>
             {needsFolded && (
-              <button type="button" className="icon-btn" aria-expanded={showNeeds} aria-controls="ennam-needs" aria-label="What Ennam listens for"
-                title="What Ennam listens for" onClick={() => setShowNeeds((v) => !v)}><Icon name="eye" /></button>
+              <span className="pop-wrap">
+                <button type="button" className="icon-btn" aria-expanded={showNeeds} aria-controls="ennam-needs" aria-label="What Ennam listens for"
+                  title="What Ennam listens for" onClick={() => setShowNeeds((v) => !v)}><Icon name="info" /></button>
+                {showNeeds && <div className="needs-pop" id="ennam-needs" role="dialog" aria-label="What Ennam listens for" onKeyDown={(e) => { if (e.key === "Escape") setShowNeeds(false); }}>{needs}</div>}
+              </span>
             )}
           </div>
         </div>
         <div className={`ecard${brief ? "" : " empty"}`}>
-          {(!needsFolded || showNeeds) && <div id="ennam-needs">{needs}</div>}
+          {!needsFolded && needs}
           {brief && (!readOnly || understanding) && (
             <Understood understanding={understanding} reading={reading} error={readError} title={detail.session.title}
               source={spoken ? "voice" : "text"} files={fileCount} onRead={() => void read()} />
@@ -335,9 +350,10 @@ function BriefBody({ readOnly, answering, saved, onEdit }: {
   if (saved) {
     return (
       <>
-        <div className="bubble you"><span className="lbl">You said · {langLabel(saved)}</span><p>{saved}</p></div>
-        <div className="row">
-          <button type="button" className="btn sm ghost" onClick={onEdit}><Icon name="pencil" size="sm" /> Edit the text</button>
+        {/* Click the brief to type in it; the pencil in its corner does the same from the keyboard. */}
+        <div className="bubble you editable" onClick={onEdit} title="Click to edit">
+          <span className="lbl">You said · {langLabel(saved)}</span><p>{saved}</p>
+          <button type="button" className="icon-btn bubble-edit" aria-label="Edit the text" title="Edit the text" onClick={(e) => { e.stopPropagation(); onEdit(); }}><Icon name="pencil" size="sm" /></button>
         </div>
         {recorder.error && <div className="alert" role="alert"><Icon name="info" size="sm" /><span>{recorder.error}</span></div>}
       </>

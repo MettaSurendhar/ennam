@@ -74,7 +74,11 @@ Green is gone. Don't use it, even for "success": a success is either said (pink)
 - **Header** (`shell/Header.tsx`): the logo (all talks), the talk's name as the page heading, the steps on the curved thread (TalkHead puts them in `#hdr-steps`; under the logo on screens under 900 px), a "Sample · read only" pill on samples, and **More**: the look (Light, Dark, System), All talks, New talk, Use on another device, What the marks mean. No New talk or theme icon in the header.
 - **Home** (`shell/Home.tsx`): the hero, one big pink mic, "Tap and tell Ennam about your next talk" (starts a talk), the demo talk and the tour as chips, and Your talks as cards with progress dots, the step reached and the last score.
 - **The Voice dock:** each page's action bar floats as a pill at the bottom, with the voice action as a round pink mic in the middle. Prepare: See the draft · the mic (Start speaking, Stop recording, Say it again; its buttons moved here from the brief card, not copied) · "or hold Space" · Draft my talk. Draft: the change dock. Flow (phone): Hear it all · Start rehearsal. Report: Back to Draft · Rehearse again.
-- **Keys:** hold Space on Prepare to talk (let go to stop; never inside a text field or on a button); Space on Home starts a talk; hold Space on Draft too (changed from left Shift on 11 Dec); Space starts and pauses the stage.
+- **Keys:** **double-tap and hold Space** to talk on Prepare and Draft (12 Dec: tap, then press again and hold; let go to stop). Space in a text field types; a single tap on a focused button still presses it. Space on Home starts a talk; Space starts and pauses the stage.
+- **Hear** everywhere: while the model voice is fetched it shows a breathing sound wave and "Clearing its throat…"; Pause and Resume are icons only (their names stay for screen readers), as are the stage's round Pause and Resume.
+- **Prepare (12 Dec):** the brief edits from a pencil in its corner, or a click anywhere on it; files added show by name under the brief while the upload block is closed; after a brief, what Ennam listens for opens from an "i" next to "What Ennam understood" as a small popover.
+- **Draft (12 Dec):** the dock is Type · the mic · **Practise the flow** (the separate "Looks good" buttons are gone; a sample's dock has it too). **Hear the whole talk** sits at the Draft card's top right. Each entry in **Changes** opens that version, read only, with "Use this version" (it becomes the latest, a new version, so Flow and Rehearse go on from it) or "Back to the latest".
+- **Flow (12 Dec):** each part's delivery note shows as a "Delivery" tag with the instruction, in place of the eye icon and italics.
 - **Rehearse:** the talk's row under the header steps aside, so the stage and its controls fit the screen.
 - **Rename in place:** a pencil on the talk's name in the header (on hover or focus; always on touch screens) turns it into a text box with Save. Not on samples. Export is gone (removed 11 Dec at the developer's request).
 - **Talk row** (`shell/TalkHead.tsx`): a slim row under the header with the details and Files, plus Duplicate on a sample. On Prepare it shows only Duplicate (on a sample): no details, no Files. Its steps sit in the header:
@@ -99,7 +103,7 @@ Green is gone. Don't use it, even for "success": a success is either said (pink)
 **Layout, top to bottom**
 1. **HUD:**
    - the status chip (`aria-live`)
-   - the **Listen | Timer** toggle
+   - the **Listen | Auto-scroll** toggle (Auto-scroll is the clock-driven fallback, renamed from Timer on 12 Dec)
    - on the right: time `0:28 of 1:30`, words a minute (pink outside 100–165), fillers
 2. **Part track:** one dot per part, joined by a line. Done: pink. Missed: amber. Now: ringed in pink.
 3. **Teleprompter:** one line per phrase; a full pause adds space above the line. The current line is centred, and the other lines dim while live. A filler chip pops at the top.

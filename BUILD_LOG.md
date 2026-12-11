@@ -1482,6 +1482,49 @@ I will use these for both stickers and a table card."
 - **Changed:** `docs/brand/`: 11 designs, each an SVG and a 300 DPI PNG (30 cm on the long edge, transparent): the mark (paper, black, the line alone), and the mark with "Ennam" and with "எண்ணம்", beside and under, for paper and for black. The name is Anek Tamil bold, shaped with HarfBuzz and turned into outlines, so print shops don't need the font. A README for the print shop, and `preview.png`.
 - **Checked:** looked at a contact sheet on black and on white: the Tamil shapes correctly (the dots on ண் and ம்), and the "under" layouts were rebalanced after the first look (the name now twice the tile's width). Every PNG carries 300 DPI. The font tools (fonttools, uharfbuzz) were installed only in a scratch folder, not in the repo.
 
+### R3 UI: Prepare, Draft, Flow and Rehearse, round 2 (`r3/pages-round2`)
+- **Said** (with nine screenshots): "in prepare page , for the "Tell Ennam about the talk," the edit icon does not need any text, so just have the edit icon. The two are on any corner of the text box, so the user can easily click the corner and type. Or, if the user clicks on the input, the content box, or the input box, it should convert into typing. 
+
+After adding files, even without showing that material block (that file uploading block), even with the file uploading minimized, the file name should be shown below the content box. 
+
+For the "what Yennam understood" block, that eye icon is not what I mentioned. Instead, add the information 'I' icon in the same place, and when it is clicked, a small tooltip should show what is now showing in that block. Instead of showing it in the block, just show it as a small tool. That's enough. 
+
+ Having issues with holding the spacebar and talking. Sometimes it recognizes, and sometimes, when I'm using some other component and then clicking the spacebar, it's not working.
+
+Let's have a pattern here: instead of clicking and holding, the user double-clicks and holds, and then starts talking. It should start recognizing the voice and proceed with that. Instead of a single space tap and hold, first it does a double tap and hold, then the user speaks. 
+
+As I mentioned earlier, here, the version in the draft page has to be noted, and when a version is clicked, it has to go to that version. The version has to be saved in the DB. The user should be able to click a version and check. If the user finds a version (not the final version, maybe with in-between versions), the user should be able to proceed with that for the flow page to create the flow. 
+
+In draft, in prepare, and even on other pages, when the hear out button is clicked, it is showing loading with some other icon. What it's supposed to do is have a loading animation with some other text related to voice, related to sound, or related to an adjective that resembles that a person is preparing to talk (instead of loading as text).
+
+Even for pausing and resuming, the icon itself is enough for the user to find it and use it, not the text anywhere. 
+
+The flow page for each part of the talk: it is good to mention the action, but the icon that is used and the way that action is mentioned in the speech are not quite UI-friendly. Try to fix that. 
+
+Rehearsal page: there is a problem with the time. The flow page in the talk is only for a certain number of minutes, but the user said the time could be 2 minutes. On the rehearsal page, when the timer is on, it is showing 2 minutes, but it is able to complete it in 42 seconds, which would not be better to do.
+
+Even for timer rehearse, it is required to mention the time that the flow page shows. Here, it would be 42 seconds, not 2 minutes. Likewise, it has to be corrected in all the pages. 
+
+The time run line is not necessary, that one line of text. And the user might not understand the purpose of the timer, so name it properly. 
+
+In the draft page, in the below bar, instead of having "here" on the right as a right icon, let's have "here" on the draft component itself, in the top-right corner. It can have "here full" or something in the top-right corner.
+In the bottom bar, it should look similar to the prepare bar:
+- The left will be the time.
+- This center will be the voice icon and "say change".
+- The right will have the "practice the flow" button.
+Instead of having the "practice the flow" button separately, let's have it in the below bar."
+- **Changed:**
+  - **Double-tap and hold Space** to talk on Prepare and Draft (`createDoubleTapHold` in `prepare/useHoldSpace.ts`, with unit tests). Why the single hold was unreliable: Space on a focused button belonged to the button, so after clicking anything the hold did nothing. Now the gesture owns Space everywhere but text fields, and a single tap still presses a focused button (after the double-tap window). Home keeps its own Space press, never on a button.
+  - **Hear:** fetching the voice shows a breathing sound wave and "Clearing its throat…", in place of "Loading". Pause and Resume are icons only (names kept for screen readers), and so are the report's voice-string Stop and the stage's round Pause and Resume.
+  - **Prepare:** a pencil in the brief's corner, and a click anywhere on it, opens typing. File names are listed under the brief while the upload block is closed (closed by default now). The eye became an "i" that opens a small popover with what Ennam listens for.
+  - **Draft:** the dock is Type · the mic · **Practise the flow**; the panel's and the phone's "Looks good. Practise the flow" are gone (a sample's dock has it too). **Hear the whole talk** sits at the Draft card's top right. **Versions:** each entry in Changes is a button; an earlier one shows read only with "Use this version" (a restore: the new latest, so Flow and Rehearse use it) or "Back to the latest". New `GET /api/sessions/:id/versions/:version` (versions were already in the database), with a server test.
+  - **Flow:** delivery notes as a "Delivery" tag with the instruction.
+  - **Rehearse:** runs are timed against the talk itself (`talkSecs`, as Draft and Flow show it), not the length asked for: the stage's "of 1:20", the Timing score, the length saved with a run, and the talk row's "1:20 talk". Timer is **Auto-scroll** on screen, with a tooltip, and the "Timer run: … no score" line is gone (and the `onTimed` callback behind it).
+  - **Tests:** new `qa/round2.spec.ts` (2) and the gesture's unit tests (6); changed: the fallback test expects Auto-scroll, the Prepare files test expects the names list, the two Space tests double-tap, and the Draft test's "Looks good" click is now the dock's "Practise the flow".
+  - **Docs:** DESIGN.md §5 and §6, REHEARSAL.md (targets, Auto-scroll), ARCHITECTURE.md (the new route).
+- **Not changed:** Draft's Length card still compares the talk with the length asked for in Prepare ("1:20 of 1:30"), because that's how you see the talk is short or long. Only runs use the talk's own length.
+- **Checked:** server typecheck ✓ · server tests 226 ✓ · web typecheck ✓ · web tests 196 ✓ · build ✓ · Playwright 73/73 ✓ (keyless server on 3427) · screenshots of Prepare (popover, file name, pencil), Draft, Flow and Rehearse.
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"

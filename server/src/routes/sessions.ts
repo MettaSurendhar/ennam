@@ -396,6 +396,17 @@ export function createSessionsRouter(db: EnnamDatabase, dataDir: string): expres
     }));
   });
 
+  /** One version's talk, to look at before choosing it (Draft's Changes list). Samples too: it only reads. */
+  router.get("/:id/versions/:version", (request, response) => {
+    const session = getSession(db, request.params.id, clientId(request));
+    if (!session) throw new ApiError(404, "NOT_FOUND", "Session not found.");
+    const number = Number.parseInt(request.params.version, 10);
+    const found = listFlowVersions(db, session.id).find((v) => v.version === number);
+    if (!found) throw new ApiError(404, "NOT_FOUND", "Flow version not found.");
+    const { flow_json, ...version } = found;
+    response.json({ ...version, flow: JSON.parse(flow_json) });
+  });
+
   router.post("/:id/versions/:version/restore", (request, response) => {
     const browserId = clientId(request);
     const session = getSession(db, request.params.id, browserId);
