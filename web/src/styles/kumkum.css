@@ -87,3 +87,27 @@ body {
 .orb-alt .chip { min-height: 40px; font-weight: 650; }
 @media (max-width: 720px) { .orb { width: 124px; height: 124px; } }
 @media (prefers-reduced-motion: reduce) { .orb { transition: none; } }
+
+/* The Voice dock: each page's action bar floats as a pill at the bottom, so the page shows around it */
+.sticky-foot,
+.prep .cta-row {
+  position: sticky; bottom: 16px; z-index: 20;
+  width: fit-content; max-width: calc(100% - 24px); margin: 20px auto 0;
+  display: flex; justify-content: center; gap: 8px; padding: 8px;
+  border-radius: 999px; border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--surface-1) 84%, transparent);
+  -webkit-backdrop-filter: saturate(1.4) blur(18px); backdrop-filter: saturate(1.4) blur(18px);
+  box-shadow: var(--shadow-3);
+}
+.prep .cta-row { margin: 4px 0 0 auto; }
+.sticky-foot .btn,
+.prep .cta-row .btn { border-radius: 999px; }
+.dock { bottom: 0; padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
+.dock-in { max-width: 760px; border-radius: 30px; background: color-mix(in srgb, var(--surface-1) 84%, transparent); }
+
+@media (max-width: 720px) {
+  .sticky-foot { width: calc(100% - 20px); max-width: none; bottom: 10px; flex-wrap: nowrap; }
+  .sticky-foot .btn.lg { flex: 1; }
+  .prep .cta-row { width: 100%; margin-left: 0; }
+  .prep .cta-row .btn { flex: 1; }
+}
