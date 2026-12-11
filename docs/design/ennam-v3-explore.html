@@ -44,7 +44,7 @@ button { cursor: pointer; }
 .app h1, .app h2, .app h3, .app p { margin: 0; }
 .main { overflow-y: auto; overflow-x: hidden; min-height: 0; scroll-behavior: smooth; }
 .wrap { max-width: 1120px; margin: 0 auto; padding: 28px clamp(16px, 4vw, 40px) 40px; }
-.app[data-palette="kolam"] .main { background-image: radial-gradient(var(--line-2) 1.1px, transparent 1.3px); background-size: 22px 22px; }
+.app .main { background-image: radial-gradient(var(--dot) 1.25px, transparent 1.5px); background-size: 22px 22px; }
 
 /* Each part keeps its row, even when the phone step bar is hidden */
 .app > .hdr { grid-row: 1; } .app > .ministeps { grid-row: 2; } .app > .main { grid-row: 3; } .app > .vdock { grid-row: 4; }
@@ -101,7 +101,7 @@ button { cursor: pointer; }
 .tag.you { background: var(--you-tint); color: var(--you-ink); }
 .tag.ennam { background: var(--ennam-tint); color: var(--ennam-ink); }
 .tag.miss { background: var(--miss-tint); color: var(--miss-ink); }
-.card { background: var(--surface-1); border: 1px solid var(--line); border-radius: 24px; box-shadow: var(--shadow-2); padding: 22px; }
+.card { background: linear-gradient(180deg, var(--wash), var(--surface-1) 160px); border: 1px solid var(--line); border-radius: 24px; box-shadow: var(--shadow-2); padding: 22px; }
 .label { font-size: 12px; font-weight: 750; letter-spacing: .1em; text-transform: uppercase; color: var(--text-3); }
 .row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .spread { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
@@ -201,6 +201,8 @@ mark.ins { background: var(--ennam-band); color: inherit; border-bottom: 2px sol
 .legend { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 14px; color: var(--text-2); margin: 4px 0 22px; }
 
 /* Rehearse stage */
+.stage::before { content: ""; position: absolute; inset: 0; pointer-events: none; background-image: radial-gradient(rgb(255 255 255 / 7%) 1.2px, transparent 1.4px); background-size: 26px 26px; }
+.stage > :not(.countdown) { position: relative; }
 .stage-wrap { height: 100%; display: flex; flex-direction: column; padding: 16px clamp(12px, 3vw, 32px) 16px; }
 .stage { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; border-radius: 28px; overflow: hidden; color: var(--stage-ink);
   background: radial-gradient(120% 90% at 50% -10%, var(--stage-2), var(--stage) 62%); box-shadow: var(--shadow-3); }
@@ -283,6 +285,34 @@ mark.ins { background: var(--ennam-band); color: inherit; border-bottom: 2px sol
 .listening .logo .bar:nth-of-type(2) { animation-delay: -.25s; } .listening .logo .bar:nth-of-type(3) { animation-delay: -.5s; }
 @keyframes pd { 50% { transform: scale(1.45); } }
 @keyframes bar { 50% { transform: scaleY(.45); } }
+
+/* Brand board (mock only) */
+.brand-board { display: grid; gap: 18px; }
+.mark-card { display: grid; grid-template-columns: 200px 1fr; gap: 26px; align-items: center; }
+.mark-big .logo { width: 168px; height: 168px; filter: drop-shadow(0 18px 30px color-mix(in srgb, var(--logoB) 35%, transparent)); }
+.mark-card h3 { font-size: 22px; margin-bottom: 4px; font-family: var(--font-display, var(--font-sans)); }
+.mark-card .story { color: var(--text-2); margin: 6px 0 14px; max-width: 560px; }
+.lockups { display: flex; flex-wrap: wrap; gap: 12px; align-items: stretch; }
+.lock { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-radius: 16px; border: 1px solid var(--line); }
+.lock.light { background: #ffffff; color: #111; } .lock.dark { background: #0d0e1a; color: #f2f2f7; border-color: #23253a; }
+.lock .wordmark { color: inherit; }
+.lock .logo { width: 36px; height: 36px; }
+.homescreen { display: flex; gap: 14px; padding: 14px 16px; border-radius: 16px; background: linear-gradient(160deg, #3a3f63, #1a1c2e); color: #fff; font-size: 11px; }
+.homescreen span { display: grid; justify-items: center; gap: 5px; width: 58px; }
+.homescreen .logo { width: 54px; height: 54px; }
+.homescreen i { width: 54px; height: 54px; border-radius: 14px; background: rgb(255 255 255 / 16%); display: block; }
+.sizes { display: flex; align-items: flex-end; gap: 12px; padding: 12px 16px; border-radius: 16px; border: 1px solid var(--line); background: var(--surface-1); }
+.sizes .logo:nth-child(1) { width: 16px; height: 16px; } .sizes .logo:nth-child(2) { width: 24px; height: 24px; } .sizes .logo:nth-child(3) { width: 32px; height: 32px; }
+.mark-card .pickme { margin-top: 12px; }
+@container app (max-width: 760px) { .mark-card { grid-template-columns: 1fr; justify-items: start; } .mark-big .logo { width: 120px; height: 120px; } }
+
+/* Logo motion while listening */
+.logo .draw { stroke-dasharray: 100; }
+.listening .logo .draw { animation: draw 1.8s ease-in-out infinite; }
+@keyframes draw { 0% { stroke-dashoffset: 100; } 55%, 100% { stroke-dashoffset: 0; } }
+.listening .logo .arc { animation: arc 1.2s ease-in-out infinite; }
+.listening .logo .arc + .arc { animation-delay: -.4s; }
+@keyframes arc { 50% { opacity: .2; } }
 
 /* Sheets */
 .scrim { position: absolute; inset: 0; background: rgb(0 0 0 / 40%); z-index: 10; display: grid; place-items: center; }
@@ -372,65 +402,35 @@ mark.ins { background: var(--ennam-band); color: inherit; border-bottom: 2px sol
 "use strict";
 /* ============ Themes: the same token names as web/src/styles/tokens.css, so a pick ports straight in ============ */
 const PALETTES = {
-  marigold: { name: "Marigold & Indigo", note: "today's", sw: ["#ffb224", "#4b3bea", "#17152e"],
-    light: { bg:"#f4f3f8", s1:"#ffffff", s2:"#f8f7fc", s3:"#eeedf5", line:"#e5e3ef", line2:"#d4d1e4", text:"#17152e", text2:"#4f4d6a", text3:"#66647f",
-      primary:"#17152e", onPrimary:"#ffffff", primaryTint:"#eeedf5", you:"#ffb224", onYou:"#231500", youTint:"#fff3d9", youInk:"#8a4b00", youBand:"rgb(255 178 36 / 45%)",
-      ennam:"#4b3bea", onEnnam:"#ffffff", ennamTint:"#efedff", ennamInk:"#3324b5", ennamBand:"rgb(75 59 234 / 15%)", miss:"#e5484d", missTint:"#fdecec", missInk:"#b4232c",
-      stage:"#0f0d22", stage2:"#1a1740", stageLine:"#2c2958", stageInk:"#f4f2ff", stageDim:"#9e9ac6", stageSaid:"#ffc65c", stageMiss:"#ff7a80",
-      youGrad:"#ffb224", hl:"linear-gradient(90deg,#8a4b00,#8a4b00)" },
-    dark: { bg:"#0d0c1a", s1:"#16152b", s2:"#1b1a33", s3:"#24233f", line:"#2a2847", line2:"#3b385f", text:"#f2f1fa", text2:"#bbb9d5", text3:"#9a98b8",
-      primary:"#f2f1fa", onPrimary:"#0d0c1a", primaryTint:"#24233f", you:"#ffb224", onYou:"#231500", youTint:"rgb(255 178 36 / 13%)", youInk:"#ffc65c", youBand:"rgb(255 178 36 / 32%)",
-      ennam:"#8f85ff", onEnnam:"#0d0c1a", ennamTint:"rgb(143 133 255 / 14%)", ennamInk:"#c7c1ff", ennamBand:"rgb(143 133 255 / 24%)", miss:"#ff6b70", missTint:"rgb(255 107 112 / 14%)", missInk:"#ff9ea2",
-      stage:"#0a0917", stage2:"#15133a", stageLine:"#29265a", stageInk:"#f4f2ff", stageDim:"#9e9ac6", stageSaid:"#ffc65c", stageMiss:"#ff7a80",
-      youGrad:"#ffb224", hl:"linear-gradient(90deg,#ffc65c,#ffc65c)" } },
+  /* Neelam: Mayil's light, Marigold & Indigo's dark, Kolam's dots. Azure is your voice, indigo is Ennam: shades of one blue. */
+  neelam: { name: "Neelam", note: "kolam dots, shades of blue", sw: ["#2f6feb", "#4338ca", "#0f1733"],
+    light: { bg:"#edf1f8", s1:"#ffffff", s2:"#f6f8fc", s3:"#e4e9f4", line:"#dbe1ee", line2:"#c5cee2", text:"#0f1733", text2:"#3e4866", text3:"#57617f",
+      primary:"#0f1733", onPrimary:"#ffffff", primaryTint:"#e4e9f4", you:"#2f6feb", onYou:"#ffffff", youTint:"#e3ecff", youInk:"#1f4fbf", youBand:"rgb(47 111 235 / 20%)",
+      ennam:"#4338ca", onEnnam:"#ffffff", ennamTint:"#ebe9fb", ennamInk:"#3a2fb0", ennamBand:"rgb(67 56 202 / 15%)", miss:"#e5484d", missTint:"#fdecec", missInk:"#b4232c",
+      stage:"#0b0d1f", stage2:"#1b2050", stageLine:"#2a3062", stageInk:"#f2f4ff", stageDim:"#9ca3cc", stageSaid:"#8fb4ff", stageMiss:"#ff7a80",
+      youGrad:"linear-gradient(135deg,#4f8cff,#3b4fd8)", hl:"linear-gradient(90deg,#1f4fbf,#4338ca)",
+      dot:"#c3cbe0", wash:"#f5f8ff", logoA:"#5b95ff", logoB:"#3a3fc9" },
+    dark: { bg:"#0c0e1d", s1:"#151833", s2:"#1a1e3b", s3:"#232848", line:"#2a2f52", line2:"#3b4170", text:"#f0f2fc", text2:"#bac0dc", text3:"#969dbe",
+      primary:"#f0f2fc", onPrimary:"#0c0e1d", primaryTint:"#232848", you:"#6fa8ff", onYou:"#071331", youTint:"rgb(111 168 255 / 14%)", youInk:"#a9caff", youBand:"rgb(111 168 255 / 26%)",
+      ennam:"#a99cff", onEnnam:"#0c0e1d", ennamTint:"rgb(169 156 255 / 14%)", ennamInk:"#cec6ff", ennamBand:"rgb(169 156 255 / 24%)", miss:"#ff6b70", missTint:"rgb(255 107 112 / 14%)", missInk:"#ff9ea2",
+      stage:"#080a19", stage2:"#191d4a", stageLine:"#2a3062", stageInk:"#f2f4ff", stageDim:"#9ca3cc", stageSaid:"#8fb4ff", stageMiss:"#ff7a80",
+      youGrad:"linear-gradient(135deg,#8cbcff,#6b7dff)", hl:"linear-gradient(90deg,#9cc2ff,#b3a8ff)",
+      dot:"#2b3158", wash:"#191d3a", logoA:"#6fa8ff", logoB:"#5a4fe0" } },
 
-  mayil: { name: "Mayil", note: "peacock", sw: ["#0ba5be", "#a8561b", "#0a2540"],
-    light: { bg:"#eef3f7", s1:"#ffffff", s2:"#f6f9fb", s3:"#e3ebf2", line:"#dce5ee", line2:"#c5d3e0", text:"#0a2540", text2:"#3d5470", text3:"#56697f",
-      primary:"#0a2540", onPrimary:"#ffffff", primaryTint:"#e3ebf2", you:"#0ba5be", onYou:"#00262d", youTint:"#ddf5f8", youInk:"#05687a", youBand:"rgb(11 165 190 / 28%)",
-      ennam:"#a8561b", onEnnam:"#ffffff", ennamTint:"#fbeee3", ennamInk:"#8a4512", ennamBand:"rgb(168 86 27 / 16%)", miss:"#e5484d", missTint:"#fdecec", missInk:"#b4232c",
-      stage:"#04131f", stage2:"#0a2a40", stageLine:"#16405c", stageInk:"#eaf6fb", stageDim:"#8fb0c4", stageSaid:"#5ee3f2", stageMiss:"#ff7a80",
-      youGrad:"linear-gradient(135deg,#2fd0e0,#0b8fbe)", hl:"linear-gradient(90deg,#05687a,#0a3f8f)" },
-    dark: { bg:"#06131f", s1:"#0c1d2c", s2:"#102436", s3:"#173048", line:"#1c3550", line2:"#2a4866", text:"#eaf2f8", text2:"#b3c6d6", text3:"#8da3b7",
-      primary:"#eaf2f8", onPrimary:"#06131f", primaryTint:"#173048", you:"#22c3da", onYou:"#00262d", youTint:"rgb(34 195 218 / 14%)", youInk:"#7fe3f0", youBand:"rgb(34 195 218 / 28%)",
-      ennam:"#e39a5b", onEnnam:"#1b0d02", ennamTint:"rgb(227 154 91 / 14%)", ennamInk:"#f2c29a", ennamBand:"rgb(227 154 91 / 24%)", miss:"#ff6b70", missTint:"rgb(255 107 112 / 14%)", missInk:"#ff9ea2",
-      stage:"#020b13", stage2:"#082238", stageLine:"#16405c", stageInk:"#eaf6fb", stageDim:"#8fb0c4", stageSaid:"#5ee3f2", stageMiss:"#ff7a80",
-      youGrad:"linear-gradient(135deg,#5ee3f2,#22a6da)", hl:"linear-gradient(90deg,#7fe3f0,#8fb8ff)" } },
-
-  olai: { name: "Olai", note: "palm-leaf", sw: ["#c98a1b", "#1e3a8a", "#2b1e12"],
-    light: { bg:"#f3ebdd", s1:"#fbf6ec", s2:"#f7f0e3", s3:"#ebe0cc", line:"#e3d6be", line2:"#d2c1a2", text:"#2b1e12", text2:"#5a4632", text3:"#6b5640",
-      primary:"#2b1e12", onPrimary:"#fbf6ec", primaryTint:"#ebe0cc", you:"#c98a1b", onYou:"#231500", youTint:"#f6e6c6", youInk:"#7a4d00", youBand:"rgb(201 138 27 / 32%)",
-      ennam:"#1e3a8a", onEnnam:"#ffffff", ennamTint:"#e4e9f6", ennamInk:"#1e3a8a", ennamBand:"rgb(30 58 138 / 15%)", miss:"#c0262d", missTint:"#f8e0dc", missInk:"#a1161d",
-      stage:"#17100a", stage2:"#2c1f12", stageLine:"#3f2e1b", stageInk:"#f7ebd6", stageDim:"#b39c7e", stageSaid:"#f4b94a", stageMiss:"#ff7a6b",
-      youGrad:"linear-gradient(135deg,#e0a83a,#c27a12)", hl:"linear-gradient(90deg,#7a4d00,#8f3a05)", display:'Georgia, "Noto Serif Tamil", "Nirmala UI", serif' },
-    dark: { bg:"#14100b", s1:"#1d1711", s2:"#231c14", s3:"#2e251b", line:"#3a2f22", line2:"#4c3e2e", text:"#f3e9d8", text2:"#cdbda3", text3:"#a8957a",
-      primary:"#f3e9d8", onPrimary:"#14100b", primaryTint:"#2e251b", you:"#e0a23a", onYou:"#231500", youTint:"rgb(224 162 58 / 14%)", youInk:"#f4c77a", youBand:"rgb(224 162 58 / 30%)",
-      ennam:"#8fa8f0", onEnnam:"#0b1430", ennamTint:"rgb(143 168 240 / 14%)", ennamInk:"#bfcdf7", ennamBand:"rgb(143 168 240 / 24%)", miss:"#ff6b5e", missTint:"rgb(255 107 94 / 14%)", missInk:"#ffa196",
-      stage:"#0e0905", stage2:"#2c1f12", stageLine:"#3f2e1b", stageInk:"#f7ebd6", stageDim:"#b39c7e", stageSaid:"#f4b94a", stageMiss:"#ff7a6b",
-      youGrad:"linear-gradient(135deg,#f4c060,#d98f1f)", hl:"linear-gradient(90deg,#f4c77a,#f0a860)", display:'Georgia, "Noto Serif Tamil", "Nirmala UI", serif' } },
-
-  kolam: { name: "Kolam", note: "chalk & one blue", sw: ["#2340ff", "#f7f7f4", "#0b0b0b"],
-    light: { bg:"#f7f7f4", s1:"#ffffff", s2:"#fafaf8", s3:"#ededE8", line:"#e4e4de", line2:"#cfcfc7", text:"#0b0b0b", text2:"#444441", text3:"#5e5e59",
-      primary:"#0b0b0b", onPrimary:"#ffffff", primaryTint:"#ededE8", you:"#2340ff", onYou:"#ffffff", youTint:"#e6eaff", youInk:"#1a30c4", youBand:"rgb(35 64 255 / 20%)",
-      ennam:"#2a2a27", onEnnam:"#ffffff", ennamTint:"#efefea", ennamInk:"#2a2a27", ennamBand:"rgb(0 0 0 / 10%)", miss:"#e5484d", missTint:"#fdecec", missInk:"#b4232c",
-      stage:"#000000", stage2:"#141414", stageLine:"#262626", stageInk:"#fafafa", stageDim:"#8a8a85", stageSaid:"#8b9bff", stageMiss:"#ff6b6b",
-      youGrad:"#2340ff", hl:"linear-gradient(90deg,#2340ff,#2340ff)" },
-    dark: { bg:"#0a0a0a", s1:"#141414", s2:"#191919", s3:"#222222", line:"#2a2a2a", line2:"#3a3a3a", text:"#f4f4f0", text2:"#bdbdb7", text3:"#9a9a94",
-      primary:"#f4f4f0", onPrimary:"#0a0a0a", primaryTint:"#222222", you:"#6b80ff", onYou:"#000000", youTint:"rgb(107 128 255 / 16%)", youInk:"#a9b6ff", youBand:"rgb(107 128 255 / 26%)",
-      ennam:"#d9d9d4", onEnnam:"#0a0a0a", ennamTint:"rgb(255 255 255 / 7%)", ennamInk:"#e8e8e3", ennamBand:"rgb(255 255 255 / 14%)", miss:"#ff6b6b", missTint:"rgb(255 107 107 / 14%)", missInk:"#ffa0a0",
-      stage:"#000000", stage2:"#121212", stageLine:"#262626", stageInk:"#fafafa", stageDim:"#8a8a85", stageSaid:"#8b9bff", stageMiss:"#ff6b6b",
-      youGrad:"#6b80ff", hl:"linear-gradient(90deg,#a9b6ff,#a9b6ff)" } },
-
-  kumkum: { name: "Kumkum", note: "your pink to red", sw: ["#d61a6c", "#7c2d92", "#2a0a16"],
-    light: { bg:"#fff5f7", s1:"#ffffff", s2:"#fff9fa", s3:"#fce7ec", line:"#f8dde4", line2:"#efc3cf", text:"#2a0a16", text2:"#5e2e40", text3:"#77485a",
-      primary:"#2a0a16", onPrimary:"#ffffff", primaryTint:"#fce7ec", you:"#d61a6c", onYou:"#ffffff", youTint:"#fde4ef", youInk:"#9c0f4d", youBand:"rgb(214 26 108 / 20%)",
-      ennam:"#7c2d92", onEnnam:"#ffffff", ennamTint:"#f5e8f8", ennamInk:"#64207a", ennamBand:"rgb(124 45 146 / 15%)", miss:"#dc2626", missTint:"#fde8e8", missInk:"#a61b1b",
-      stage:"#16060d", stage2:"#3a0d22", stageLine:"#4a1730", stageInk:"#fff0f5", stageDim:"#c79aae", stageSaid:"#ff8dc0", stageMiss:"#ff7a3d",
-      youGrad:"linear-gradient(135deg,#ec4899,#d61a4a)", hl:"linear-gradient(90deg,#c2185b,#b91c1c)" },
-    dark: { bg:"#12060b", s1:"#1c0b13", s2:"#220e18", s3:"#2e1421", line:"#3a1a2a", line2:"#52263b", text:"#fceef3", text2:"#e0bfcc", text3:"#b98fa1",
-      primary:"#fceef3", onPrimary:"#12060b", primaryTint:"#2e1421", you:"#ff5fa2", onYou:"#2a0014", youTint:"rgb(255 95 162 / 14%)", youInk:"#ff9cc6", youBand:"rgb(255 95 162 / 26%)",
-      ennam:"#d6a6f0", onEnnam:"#1c0526", ennamTint:"rgb(214 166 240 / 14%)", ennamInk:"#e7c8f7", ennamBand:"rgb(214 166 240 / 24%)", miss:"#ff7a3d", missTint:"rgb(255 122 61 / 15%)", missInk:"#ffab85",
-      stage:"#0d0307", stage2:"#3a0d22", stageLine:"#4a1730", stageInk:"#fff0f5", stageDim:"#c79aae", stageSaid:"#ff8dc0", stageMiss:"#ff7a3d",
-      youGrad:"linear-gradient(135deg,#ff7ab8,#ff4d6d)", hl:"linear-gradient(90deg,#ff9cc6,#ff6b6b)" } },
+  /* Kumkum: blush and plum-night on the kolam dots. Bright pink is your voice, deep wine is Ennam: shades of one pink. Missed is vermilion, not pink. */
+  kumkum: { name: "Kumkum", note: "kolam dots, shades of pink", sw: ["#d81b6a", "#8a1c4a", "#2a0b18"],
+    light: { bg:"#fff3f7", s1:"#ffffff", s2:"#fff8fa", s3:"#fce6ee", line:"#f6dbe5", line2:"#ecc2d2", text:"#2a0b18", text2:"#5c2d40", text3:"#77475a",
+      primary:"#2a0b18", onPrimary:"#ffffff", primaryTint:"#fce6ee", you:"#d81b6a", onYou:"#ffffff", youTint:"#ffe2ee", youInk:"#a3124f", youBand:"rgb(216 27 106 / 18%)",
+      ennam:"#8a1c4a", onEnnam:"#ffffff", ennamTint:"#f6e7ee", ennamInk:"#7a1541", ennamBand:"rgb(138 28 74 / 14%)", miss:"#e2531d", missTint:"#fdebe2", missInk:"#b03a0c",
+      stage:"#170a17", stage2:"#3d1239", stageLine:"#4c1d47", stageInk:"#fff0f6", stageDim:"#c9a0b8", stageSaid:"#ff9cc9", stageMiss:"#ff8a4c",
+      youGrad:"linear-gradient(135deg,#f472b6,#e0245e)", hl:"linear-gradient(90deg,#c2185b,#8a1c4a)",
+      dot:"#efc6d5", wash:"#fff4f8", logoA:"#ff7ab6", logoB:"#c8174f" },
+    dark: { bg:"#150b16", s1:"#1f1222", s2:"#25162a", s3:"#301d36", line:"#3a2440", line2:"#4f3257", text:"#fceef5", text2:"#e2c3d3", text3:"#bc98ac",
+      primary:"#fceef5", onPrimary:"#150b16", primaryTint:"#301d36", you:"#ff6fae", onYou:"#2a0016", youTint:"rgb(255 111 174 / 15%)", youInk:"#ffa3cb", youBand:"rgb(255 111 174 / 26%)",
+      ennam:"#e9a3c0", onEnnam:"#2a0016", ennamTint:"rgb(233 163 192 / 12%)", ennamInk:"#f5c9db", ennamBand:"rgb(233 163 192 / 22%)", miss:"#ff8a4c", missTint:"rgb(255 138 76 / 15%)", missInk:"#ffb38a",
+      stage:"#10060f", stage2:"#3d1239", stageLine:"#4c1d47", stageInk:"#fff0f6", stageDim:"#c9a0b8", stageSaid:"#ff9cc9", stageMiss:"#ff8a4c",
+      youGrad:"linear-gradient(135deg,#ff8cc2,#ff4f8b)", hl:"linear-gradient(90deg,#ffa3cb,#ff7ab0)",
+      dot:"#3d2442", wash:"#25162a", logoA:"#ff8cc2", logoB:"#d6246a" } },
 };
 const VAR = { s1:"surface-1", s2:"surface-2", s3:"surface-3", line2:"line-2", text2:"text-2", text3:"text-3", onPrimary:"on-primary", primaryTint:"primary-tint",
   onYou:"on-you", youTint:"you-tint", youInk:"you-ink", youBand:"you-band", onEnnam:"on-ennam", ennamTint:"ennam-tint", ennamInk:"ennam-ink", ennamBand:"ennam-band",
@@ -457,25 +457,26 @@ const P = {
 const FILLED = new Set(["play", "pause", "stop"]);
 const ic = (n, cls = "") => `<svg class="ic ${FILLED.has(n) ? "fill" : ""} ${cls}" viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;
 
-/* ============ Logos ============ */
+/* ============ Logos: each is an app icon (gradient tile) that also works small and in one colour ============ */
 const TA = 'style="font-family:var(--font-sans)"';
+let gid = 0;
+const tile = (id) => `<defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--logoA)"/><stop offset="1" style="stop-color:var(--logoB)"/></linearGradient></defs>`;
 const LOGOS = {
-  pulli: { name: "Pulli: எ with a listening dot",
-    svg: () => `<svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="12" fill="var(--primary)"/>
-      <text x="18.5" y="28.6" text-anchor="middle" font-size="23" font-weight="700" fill="var(--on-primary)" ${TA}>எ</text>
-      <circle class="pd" cx="31" cy="10.5" r="4.6" fill="var(--you)" stroke="var(--primary)" stroke-width="1.6"/></svg>` },
-  wave: { name: "எ-wave: thought becomes voice",
-    svg: () => `<svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="12" fill="var(--you)"/>
-      <text x="14.5" y="28" text-anchor="middle" font-size="21" font-weight="700" fill="var(--on-you)" ${TA}>எ</text>
-      <rect class="bar" x="25" y="16" width="3" height="8" rx="1.5" fill="var(--on-you)"/><rect class="bar" x="29.5" y="12" width="3" height="16" rx="1.5" fill="var(--on-you)"/><rect class="bar" x="34" y="15" width="3" height="10" rx="1.5" fill="var(--on-you)" opacity=".7"/></svg>` },
-  thought: { name: "Thought bubble that speaks",
-    svg: () => `<svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><g fill="var(--primary)"><circle cx="13" cy="19" r="9"/><circle cx="21" cy="13" r="10"/><circle cx="29" cy="19" r="9"/><circle cx="21" cy="23" r="10"/></g>
-      <circle cx="7" cy="34" r="3" fill="var(--primary)"/><circle cx="2.8" cy="38.3" r="1.7" fill="var(--primary)"/>
-      <rect class="bar" x="14.5" y="15" width="3.2" height="9" rx="1.6" fill="var(--you)"/><rect class="bar" x="19.5" y="11" width="3.2" height="17" rx="1.6" fill="var(--you)"/><rect class="bar" x="24.5" y="14" width="3.2" height="11" rx="1.6" fill="var(--you)"/></svg>` },
-  kolam: { name: "Kolam loop (today's)",
-    svg: () => `<svg class="logo" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="10" fill="var(--primary)"/>
-      <path d="M17 17c-2.8-5.6-9.6-5.6-9.6 0s6.8 5.6 9.6 0 9.6-5.6 9.6 0-6.8 5.6-9.6 0z" fill="none" stroke="var(--you)" stroke-width="2.3" stroke-linecap="round"/>
-      <circle class="pd" cx="11.7" cy="17" r="1.7" fill="var(--on-primary)"/><circle class="pd" cx="22.3" cy="17" r="1.7" fill="var(--on-primary)"/></svg>` },
+  voice: { name: "Thought to voice", short: "Dots become a voice",
+    story: "A speech bubble. Inside, two dots (a thought, like the “…” you see when someone is thinking) rise into sound bars (your voice). The whole product in one glyph: you think it, Ennam helps you say it. While Ennam listens, the bars move.",
+    svg: () => { const id = "lg" + ++gid; return `<svg class="logo" viewBox="0 0 48 48" aria-hidden="true">${tile(id)}<rect width="48" height="48" rx="13" fill="url(#${id})"/>
+      <rect x="8" y="10" width="32" height="23" rx="11.5" fill="#fff"/><path d="M13.5 29 11 39.5 22.5 32z" fill="#fff"/>
+      <circle cx="16.4" cy="21.5" r="2.3" style="fill:var(--logoB)"/><circle cx="22.4" cy="21.5" r="2.3" style="fill:var(--logoB)"/>
+      <rect class="bar" x="27" y="17.2" width="3.4" height="8.6" rx="1.7" style="fill:var(--logoB)"/><rect class="bar" x="32.2" y="14.2" width="3.4" height="14.6" rx="1.7" style="fill:var(--logoB)"/></svg>`; } },
+  unwind: { name: "Unwind", short: "A thought unwinds into a voice",
+    story: "One white line, drawn without lifting the pen, like a kolam. It starts as a spiral (a thought turning in your head) and unwinds into a sound wave (the talk you give). Reads as a brand mark, not a letter. While Ennam listens, the line draws itself.",
+    svg: () => { const id = "lg" + ++gid; return `<svg class="logo" viewBox="0 0 48 48" aria-hidden="true">${tile(id)}<rect width="48" height="48" rx="13" fill="url(#${id})"/>
+      <path class="draw" pathLength="100" d="M16 24a2.5 2.5 0 0 1 5 0a5 5 0 0 1-10 0a7.5 7.5 0 0 1 15 0q2.5-6.5 5 0t5 0t5 0" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`; } },
+  speak: { name: "Speaking எ", short: "Your Tamil letter, speaking",
+    story: "Keeps the letter you started with, எ, the first letter of எண்ணம், but the whole icon is a speech bubble and the letter is speaking (two sound arcs). A Tamil word that speaks: the brand promise. While Ennam listens, the arcs pulse.",
+    svg: () => { const id = "lg" + ++gid; return `<svg class="logo" viewBox="0 0 48 48" aria-hidden="true">${tile(id)}<path d="M13 0h22a13 13 0 0 1 13 13v17a13 13 0 0 1-13 13H17l-11 5 2.6-7.4A13 13 0 0 1 0 30V13A13 13 0 0 1 13 0z" fill="url(#${id})"/>
+      <text x="19.5" y="30.5" text-anchor="middle" font-size="25" font-weight="700" fill="#fff" ${TA}>எ</text>
+      <path class="arc" d="M32.5 15.5a8.5 8.5 0 0 1 0 11" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path class="arc" d="M37 12a13.5 13.5 0 0 1 0 18" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".65"/></svg>`; } },
 };
 
 /* ============ The demo talk (Kavya's project review) ============ */
@@ -518,13 +519,13 @@ const FLAT = [];
 TALK.parts.forEach((p, pi) => p.lines.forEach((l, li) => l.words.forEach((w) => FLAT.push({ pi, li, skip: pi === SKIP.part && li === SKIP.line }))));
 
 /* ============ State (kept in the address so a view can be shared) ============ */
-const SCREENS = [["home", "Home"], ["prepare", "Prepare"], ["draft", "Draft"], ["flow", "Flow"], ["rehearse", "Rehearse"], ["report", "Report"]];
-const STEPS = SCREENS.slice(1);
+const SCREENS = [["brand", "Brand (logos)"], ["home", "Home"], ["prepare", "Prepare"], ["draft", "Draft"], ["flow", "Flow"], ["rehearse", "Rehearse"], ["report", "Report"]];
+const STEPS = SCREENS.slice(2);
 const q = new URLSearchParams(location.search);
 const pick = (k, list, d) => (list.includes(q.get(k)) ? q.get(k) : d);
 const S = {
-  screen: pick("screen", SCREENS.map((s) => s[0]), "home"), palette: pick("theme", Object.keys(PALETTES), "mayil"), mode: pick("mode", ["light", "dark"], "light"),
-  logo: pick("logo", Object.keys(LOGOS), "pulli"), ux: pick("ux", ["dock", "classic"], "dock"), device: pick("device", ["desktop", "phone"], "desktop"),
+  screen: pick("screen", SCREENS.map((s) => s[0]), "home"), palette: pick("theme", Object.keys(PALETTES), "neelam"), mode: pick("mode", ["light", "dark"], "light"),
+  logo: pick("logo", Object.keys(LOGOS), "voice"), ux: pick("ux", ["dock", "classic"], "dock"), device: pick("device", ["desktop", "phone"], "desktop"),
   rec: false, understood: true, fixed: true, typing: false, sheet: null, playing: false, idx: 0, count: 0, flagOk: false,
 };
 const app = document.getElementById("app");
@@ -550,7 +551,7 @@ const stepIndex = () => STEPS.findIndex((s) => s[0] === S.screen);
 const brand = (full = true) => `<button class="brand" data-act="go:home" aria-label="Ennam (எண்ணம்), all talks">${LOGOS[S.logo].svg()}${full ? '<span class="wordmark">ennam</span>' : ""}</button>`;
 
 function header() {
-  const inTalk = S.screen !== "home";
+  const inTalk = S.screen !== "home" && S.screen !== "brand";
   if (S.ux === "classic") {
     return `<header class="hdr">${brand()}${inTalk ? `<div class="crumb only-d"><span>/</span><b>${TALK.title}</b></div>` : ""}<span class="sp"></span>
       ${inTalk ? '<span class="pill"><i></i>Sample<span class="only-d">&nbsp;· read only</span></span>' : ""}
@@ -565,7 +566,7 @@ function header() {
     <button class="icon-btn" aria-label="More: theme, devices, marks" title="Theme, devices, marks" data-act="sheet:menu">${ic("more")}</button></header>`;
 }
 function ministeps() {
-  if (S.ux !== "dock" || S.screen === "home") return "<div></div>";
+  if (S.ux !== "dock" || S.screen === "home" || S.screen === "brand") return "<div></div>";
   const done = stepIndex();
   return `<nav class="ministeps" aria-label="Steps">${STEPS.map(([id, n], i) => `<button data-act="go:${id}" class="${i < done ? "done" : ""}" ${i === done ? 'aria-current="step"' : ""}>${n}</button>`).join("")}</nav>`;
 }
@@ -582,6 +583,16 @@ function talkhead() {
 const waveBars = (n = 28) => `<div class="wave" aria-hidden="true">${"<i></i>".repeat(n)}</div>`;
 
 /* ============ Screens ============ */
+function brandBoard() {
+  const lockup = (k, cls) => `<div class="lock ${cls}">${LOGOS[k].svg()}<span class="wordmark">ennam</span></div>`;
+  return `<div class="wrap"><div class="spread" style="margin-bottom:18px"><div><h1 class="display" style="font-size:36px;margin:0 0 4px!important">Three marks to choose from</h1>
+    <p class="muted">Each shown as an app icon, in the header, on a phone’s home screen and at favicon size. Turn the mic on (Prepare) to see each one listen.</p></div></div>
+    <div class="brand-board">${Object.entries(LOGOS).map(([k, l]) => `<section class="card mark-card"><div class="mark-big">${l.svg()}</div>
+      <div><span class="tag ${S.logo === k ? "you" : ""}">${S.logo === k ? "In use now" : l.short}</span><h3 style="margin-top:8px">${l.name}</h3><p class="story">${l.story}</p>
+      <div class="lockups">${lockup(k, "light")}${lockup(k, "dark")}<div class="homescreen" aria-hidden="true"><span><i></i>Maps</span><span>${l.svg()}Ennam</span><span><i></i>Notes</span></div>
+      <div class="sizes" title="16, 24 and 32 px">${l.svg()}${l.svg()}${l.svg()}</div></div>
+      ${S.logo === k ? "" : `<button class="btn sm pickme" data-act="logo:${k}">Use this one</button>`}</div></section>`).join("")}</div></div>`;
+}
 function home() {
   const cards = `<div class="spread" style="margin-bottom:14px"><h2 style="font-size:22px">Your talks</h2><span class="muted" style="font-size:14px">Samples to start with</span></div>
     <div class="talks">${[["QR attendance app · final review", "Sample · 1.5 min", 4, "Last run 83"], ["Tell me about yourself", "Sample · 1 min", 2, "Not rehearsed yet"], ["Thattu: canteen food waste", "Yesterday · 3 min", 1, "Drafted"]].map(([t, m, p, s]) =>
@@ -701,7 +712,7 @@ function sheet() {
   if (S.sheet === "legend") {
     return `<div class="scrim" data-act="close"><div class="sheet" role="dialog" aria-modal="true" aria-label="What the marks mean" data-stop><h2>What the marks mean</h2>
       <div class="ln"><span class="st">Bold</span>: stress this word</div><div class="ln"><span class="sl">Wide letters</span>: slow down</div><div class="ln">A new line: a short pause</div><div class="ln">A dot <span class="pulli"></span>: breathe</div>
-      <p class="muted" style="font-size:14px">On the stage, said words turn ${S.palette === "kumkum" ? "pink" : "gold"} and missed words turn red, with a wavy line.</p><button class="btn primary" data-act="close">Got it</button></div></div>`;
+      <p class="muted" style="font-size:14px">On the stage, said words turn ${S.palette === "kumkum" ? "pink" : "light blue"} and missed words turn red, with a wavy line.</p><button class="btn primary" data-act="close">Got it</button></div></div>`;
   }
   const modeBtn = (m, icon, label) => `<button aria-pressed="${S.mode === m}" data-act="mode:${m}">${ic(icon)} ${label}</button>`;
   return `<div class="scrim" data-act="close"><div class="sheet" role="dialog" aria-modal="true" aria-label="More" data-stop><h2>More</h2>
@@ -715,7 +726,7 @@ function render() {
   applyTheme();
   Object.assign(app.dataset, { palette: S.palette, mode: S.mode, ux: S.ux, screen: S.screen });
   app.classList.toggle("listening", S.rec || S.playing);
-  const screens = { home, prepare, draft, flow, rehearse, report };
+  const screens = { brand: brandBoard, home, prepare, draft, flow, rehearse, report };
   app.innerHTML = header() + ministeps() + `<main class="main" id="main">${screens[S.screen]()}</main>` + dock() + sheet();
   const vp = document.getElementById("vp");
   vp.className = "vp " + S.device;
@@ -800,6 +811,7 @@ app.addEventListener("click", (e) => {
     case "sheet": S.sheet = arg; render(); break;
     case "close": S.sheet = null; render(); break;
     case "mode": S.mode = arg; render(); break;
+    case "logo": S.logo = arg; render(); break;
     case "toggle-mode": S.mode = S.mode === "dark" ? "light" : "dark"; render(); break;
   }
 });
@@ -841,41 +853,23 @@ $("l-device").onchange = (e) => { S.device = e.target.value; render(); };
 /* ============ Why these? ============ */
 const sw = (id) => `<span class="sws">${PALETTES[id].sw.map((c) => `<i style="background:${c}"></i>`).join("")}</span>`;
 const now = (cond) => (cond ? '<span class="now">on screen now</span>' : "");
-const WHY = () => `<button class="close" data-close>Close</button><h2 id="why-title">Why these choices</h2>
-<p>One idea runs through all of them: <b>Ennam is the app where your voice has a colour.</b> Every theme keeps the same three roles as today (your talk is ink, <b>your voice</b> is the bright colour, <b>Ennam’s notes</b> are the second colour, missed words are red), so whichever you pick, the code only swaps tokens. The token names are the same as <code>tokens.css</code>.</p>
+const WHY = () => `<button class="close" data-close>Close</button><h2 id="why-title">Round 2: two themes, three new marks</h2>
+<p><b>Decided (from round 1):</b> the Voice dock layout. One mic at the bottom centre, no “New talk” or theme icon in the header (both in “More”), steps always visible, the dock in thumb reach on the phone, hold Space to talk.</p>
 
-<h3>Colour themes</h3>
-<table><tr><th></th><th>Theme</th><th>Why it fits Ennam</th><th>Risk</th></tr>
-<tr><td>${sw("marigold")}</td><td><b>Marigold &amp; Indigo</b> (today’s)${now(S.palette === "marigold")}</td><td>Kept as the baseline to compare against.</td><td>Indigo-on-lavender is the look many AI products share in 2025–26, so it’s less memorable.</td></tr>
-<tr><td>${sw("mayil")}</td><td><b>Mayil</b> (peacock)${now(S.palette === "mayil")}</td><td>Peacock blue is calm, for nervous speakers. Cyan reads as sound, so said words glow like a radio display on the navy stage, and Ennam’s notes are bronze. Tamil (the peacock), but without stereotypes. <b>My first pick.</b></td><td>Cyan sits next to green, so keep it blue-leaning (it is).</td></tr>
-<tr><td>${sw("olai")}</td><td><b>Olai</b> (palm-leaf manuscript)${now(S.palette === "olai")}</td><td>Ennam means “thought”, and Tamil thought was written on palm leaves. Parchment, sepia ink, a serif for headings, turmeric for your voice and fountain-pen blue for Ennam. It tells a story judges can repeat: “the palm-leaf app”.</td><td>Warm and literary, not techy. Parchment can look old on a cheap projector.</td></tr>
-<tr><td>${sw("kolam")}</td><td><b>Kolam</b> (chalk and one blue)${now(S.palette === "kolam")}</td><td>Everything is black and white like a rice-flour kolam (with its dot grid), and <b>only your voice has colour</b>. The rule is visible in a 3-minute demo: the screen is grey until you speak. Strongest on a projector.</td><td>Ennam’s notes lose their own colour (grey tint instead). Can feel stark.</td></tr>
-<tr><td>${sw("kumkum")}</td><td><b>Kumkum</b> (your pink to red)${now(S.palette === "kumkum")}</td><td>Blush-white and wine-black, pink for your voice, plum for Ennam. Rare in dev tools, so it stands out, and warm.</td><td>Red already means “missed”. I kept missed words in true red (orange-red on the stage) with a wavy line, and moved your voice to pink, so the two never share a colour. Check it on the stage.</td></tr></table>
+<h3>The two themes</h3>
+<p>Both keep the <b>kolam dot grid</b> you liked, on the page and faintly on the rehearsal stage, and both now follow one rule: <b>the bright shade is your voice, the deep shade is Ennam.</b> So each theme is shades of one colour, as you asked, and the cards get a soft wash of it at the top instead of plain white or plain black.</p>
+<table><tr><th></th><th>Theme</th><th>What changed</th></tr>
+<tr><td>${sw("neelam")}</td><td><b>Neelam</b> (blue)${now(S.palette === "neelam")}</td><td>Light is Mayil’s blue-grey; dark is Marigold &amp; Indigo’s indigo night, not plain black. The blue is softer than Kolam’s: azure for your voice (said words glow light blue on the stage), indigo for Ennam’s notes, so it isn’t “too blue”.</td></tr>
+<tr><td>${sw("kumkum")}</td><td><b>Kumkum</b> (pink)${now(S.palette === "kumkum")}</td><td>Dark rebuilt: a plum night instead of the muddy brown-black, with pink-tinted cards. Light keeps the blush that worked on Home, and the other pages now use shades: bright pink for you, deep wine for Ennam, blush cards and chips. Missed words moved to vermilion (orange-red) so they never read as pink.</td></tr></table>
+<p><b>How to choose:</b> Neelam is calm and safe, reads as “trustworthy tool”. Kumkum is the one judges will remember after 20 demos of blue apps, but it’s a bolder bet. Try both on Rehearse and Report, in dark, with the room lights you expect.</p>
 
-<h3>Logos</h3>
-<p><b>Pulli</b>${now(S.logo === "pulli")}: brings back your Tamil letter (எ, the first letter of எண்ணம்) and adds the pulli, the Tamil dot that the talk already uses for “breathe”. The dot pulses while Ennam listens, so <b>the logo is the listening light</b>. That’s the moment judges remember. <b>My pick.</b><br>
-<b>எ-wave</b>${now(S.logo === "wave")}: the letter with sound bars: thought becomes voice.<br>
-<b>Thought bubble</b>${now(S.logo === "thought")}: reads as “thought + voice” even to someone who can’t read Tamil.<br>
-<b>Kolam loop</b>${now(S.logo === "kolam")}: today’s, for comparison.<br>
-Try each with the mic on (Prepare, tap the mic): every logo moves while listening.</p>
-
-<h3>Layout: the Voice dock</h3>
-<ul>
-<li><b>One mic, always in the same place,</b> at the bottom centre. Its job changes with the step: speak your brief, say a change, start rehearsal, practise the part you missed. You never hunt for the voice button.</li>
-<li><b>“New talk” goes:</b> on Home, the big mic <i>is</i> a new talk; inside a talk it’s in “More”. Starting a talk is a once-a-session action, so it shouldn’t sit in the header on every screen.</li>
-<li><b>Theme moves into “More”</b> as a Light / Dark / System switch, with labels. You set it once; the stage is always dark anyway.</li>
-<li><b>The steps become tabs</b> in the header (chips under it on a phone), always visible, not hidden in a menu.</li>
-<li><b>On a phone</b> the dock is the bottom bar, where the thumb is. The stage fills the screen with its controls in the dock, so more lines of the talk fit.</li>
-<li><b>Hold Space to talk</b> (try it here): press, speak, let go. Like hold-to-record in WhatsApp, which most of your users already know.</li></ul>
-
-<h3>What I referred to, and how people took it</h3>
-<ul>
-<li><b>Google’s Read Along (first “Bolo”, India, 2019):</b> words light up as a child reads aloud, missed words stay unlit, and it works offline. The closest relative of Ennam’s stage. Google reports 800,000+ children read 3 million+ stories in its first five months, with 64% improving (Google’s own figures). <a href="https://techcrunch.com/2019/03/06/google-introduces-educational-app-bolo-to-improve-childrens-literacy-rates-in-india/" target="_blank" rel="noopener">TechCrunch</a> · <a href="https://blog.google/technology/ai/bolo-literacy" target="_blank" rel="noopener">Google</a></li>
-<li><b>Material 3 Expressive (Google, 2025):</b> Google says that across 46 studies with 18,000+ participants, bigger, bolder key actions were found up to 4× faster (in their email test, the Send button), and older users found them as fast as younger ones. This is the case for one big mic rather than many small icons. Google’s internal research, not peer reviewed. <a href="https://design.google/library/expressive-material-design-google-research" target="_blank" rel="noopener">Google Design</a></li>
-<li><b>Thumb reach (Steven Hoober, 2013, 1,300+ people observed):</b> 49% held the phone in one hand, so the main action belongs at the bottom, not in the top corner where the theme icon is today. <a href="https://uxmatters.com/mt/archives/2013/02/how-do-users-really-hold-mobile-devices.php" target="_blank" rel="noopener">UXmatters</a></li>
-<li><b>Hidden navigation (Nielsen Norman Group, 2015–16, 179 people):</b> hiding navigation behind a menu cut how often people found it almost in half. That’s why the steps stay visible on the phone, and only rare actions go into “More”. <a href="https://www.nngroup.com/articles/find-navigation-mobile-even-hamburger/" target="_blank" rel="noopener">NN/g</a></li>
-<li><b>A bold colour can be risky and still win (Airbnb’s Bélo and “Rausch”, 2014):</b> the symbol was mocked online at launch, but the coral-red colour drew little criticism, and the brand outlasted the jokes. For Kumkum: a pink-red identity is a confident choice, and the risk lies in the symbol, so keep the mark simple. <a href="https://www.creativebloq.com/news/the-new-airbnb-logo-was-widely-mocked-in-2014-heres-how-the-brand-had-the-last-laugh" target="_blank" rel="noopener">Creative Bloq</a> · <a href="https://www.dezeen.com/2014/07/17/new-airbnb-logo-comparisons-automotive-anywhere-habitat-genitalia/" target="_blank" rel="noopener">Dezeen</a></li></ul>
-<p style="color:#666;font-size:13.5px">Contrast: each theme’s text pairs were picked for WCAG AA (4.5:1). Before porting, I’ll re-run the checker on the one you choose. The font is Anek Tamil from <code>web/node_modules</code> if it’s installed, otherwise your system’s Tamil font.</p>`;
+<h3>The three marks</h3>
+<p>You wanted something that feels like a real app or company logo, not a letter with a dot. So each mark is now an <b>app icon</b>: a gradient tile with one white symbol, the way most apps on a phone look. Open <b>Screen → Brand (logos)</b> to see each one on a home screen, in the header, light and dark, and at 16 px.</p>
+<ul><li><b>Thought to voice</b>${now(S.logo === "voice")}: a speech bubble where two dots rise into sound bars. It tells the story without words. <b>My pick:</b> clearest at a glance.</li>
+<li><b>Unwind</b>${now(S.logo === "unwind")}: one kolam-like line, a spiral unwinding into a wave. The most “brand” of the three, least literal.</li>
+<li><b>Speaking எ</b>${now(S.logo === "speak")}: your Tamil letter, speaking, inside a bubble-shaped icon. Keeps the Tamil identity.</li></ul>
+<p>Why a single symbol on a tile: the icons people remember (WhatsApp’s phone in a bubble, Spotify’s three sound arcs) are one simple shape in one bold colour that reads at 16 px. A detailed mark or a lone letter gets lost at that size.</p>
+<p style="color:#666;font-size:13.5px">These are directions, drawn in code. Once you pick one, it’s worth an hour of polish: exact curves, an optical check at 16 px, and a one-colour version.</p>`;
 $("l-why").onclick = () => { $("why-in").innerHTML = WHY(); $("why").hidden = false; $("why-in").querySelector("[data-close]").focus(); };
 $("why").addEventListener("click", (e) => { if (e.target.id === "why" || e.target.closest("[data-close]")) $("why").hidden = true; });
 addEventListener("keydown", (e) => { if (e.code === "Escape") $("why").hidden = true; });
