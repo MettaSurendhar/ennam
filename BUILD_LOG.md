@@ -1248,6 +1248,16 @@ That's it. The mobile-responsive UI is fine for now since it is a mock but it st
 - **Said (next):** "good for now. I'll check, but what I'm currently working on is new UI and UX changes. Once those changes are fixed, done, and merged to the dev branch, we'll check and test on a full end-to-end manual test."
 - **Next:** wait for the UI and UX changes to reach `dev`, then a full manual test from start to end (the language checks and the Hindi rating with it).
 
+### R3 UI: the new look in the app (Kumkum, Unwind, the Voice dock)
+- **Said:** "yes, I like this theme. The mock is good. We can proceed with creating a new branch for this and implementing these UI and UX changes, and make sure that doesn't disturb their current existing work.
+
+This has to be UI and UX changes, not the already existing one, because the mock you did is kind of an old UI. There have been changes being made, which are not reflected, but still, it's fine.
+
+You just start implementing the UI in React and make sure that does not disturb any of the components, the code, or the functionality. It just changes or it upgrades.
+
+Put with that pink theme, that coral theme. We can proceed with that if it's fine."
+- **Branch:** `r3/ui-kumkum`, from `dev`, in its own worktree (`.claude/worktrees/ui-kumkum`), because another session shares the main folder and switches branches. That is also how the three mock commits landed on `dev` instead of `r3/ui-explore`: they touch only the mock and this log.
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"

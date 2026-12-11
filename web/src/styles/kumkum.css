@@ -1,0 +1,42 @@
+/* The new look (Kumkum), from docs/design/ennam-v3-explore.html. Loaded last: app.css stays the
+   mock's stylesheet, and this file only layers the new look on top of it. */
+
+/* The kolam dot grid, on the page and faintly on the stage */
+body {
+  background-color: var(--bg);
+  background-image: radial-gradient(var(--dot) 1.25px, transparent 1.5px);
+  background-size: 22px 22px;
+  background-attachment: fixed;
+}
+.stage {
+  background:
+    radial-gradient(rgb(255 255 255 / 7%) 1.2px, transparent 1.4px) 0 0 / 26px 26px,
+    radial-gradient(120% 90% at 50% -10%, var(--stage-2), var(--stage) 62%);
+}
+
+/* Cards carry a soft wash of the theme at the top, not plain white or plain black */
+.card,
+.ecard { background: linear-gradient(180deg, var(--wash), var(--surface-1) 160px); }
+
+/* Your voice is a pink gradient wherever it acts */
+.btn.voice,
+.mic,
+.round { background: var(--you-grad); }
+
+/* "Say it in English." in the hero: the theme's gradient, set in the letters */
+.hl {
+  background: var(--hl);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  padding: 0;
+}
+
+/* The logo listens with you: its line draws itself */
+.logo .draw { stroke-dasharray: 100; }
+.listening .logo .draw { animation: logo-draw 1.8s ease-in-out infinite; }
+@keyframes logo-draw { 0% { stroke-dashoffset: 100; } 55%, 100% { stroke-dashoffset: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .listening .logo .draw { animation: none; }
+}
