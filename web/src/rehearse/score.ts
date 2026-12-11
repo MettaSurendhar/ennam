@@ -31,18 +31,27 @@ export function verdict(score: number, slips: number, focus: boolean): string {
 const MOTIVATION: Record<TalkLanguage, { miss: string; clean: string }> = {
   en: { miss: "You missed {missed}. Practise that part once; your next run can reach {next}.", clean: "Every word landed. Say it just like that." },
   ta: { miss: "{missed} mattum miss aayiduchu. Adha oru thadava practise pannunga; next run {next}+ easy-aa varum.", clean: "Semma! Every word landed. Ippadiye sollunga." },
+  hi: { miss: "Bas {missed} miss ho gaya. Us part ko ek baar practise kijiye; next run mein {next}+ aaram se aayega.", clean: "Bahut badhiya! Every word landed. Bilkul aise hi boliye." },
 };
 
 export const focusTarget = (script: Script): number => Math.max(5, Math.round((script.words.length / PLAN_WPM) * 60));
 
 const TANGLISH_MARKERS = new Set(["pannunga", "pannanum", "venum", "irukku", "aagum", "aagidum", "namma", "naan", "enna", "kulla", "oda", "la"]);
+const HINGLISH_MARKERS = new Set(["hai", "hain", "mujhe", "chahiye", "karna", "karni", "hamara", "hamari", "nahi", "kya", "aur", "bhi", "raha", "rahe", "wala", "wali", "baare", "mein"]);
 
-/** "ta" if the brief has Tamil script, or 3+ of the Tanglish marker words as separate words; otherwise "en". */
+/**
+ * "ta" if the brief has Tamil script, "hi" if Hindi (Devanagari) script; else the one with 3+ of its
+ * marker words as separate words (Tanglish or Hinglish, the more of them if both); otherwise "en".
+ */
 export function talkLanguage(transcript: string | null | undefined): TalkLanguage {
   const text = String(transcript || "");
   if (/[஀-௿]/.test(text)) return "ta";
-  const found = new Set(text.toLowerCase().split(/[^a-z]+/).filter((w) => TANGLISH_MARKERS.has(w)));
-  return found.size >= 3 ? "ta" : "en";
+  if (/[ऀ-ॿ]/.test(text)) return "hi";
+  const words = text.toLowerCase().split(/[^a-z]+/);
+  const ta = new Set(words.filter((w) => TANGLISH_MARKERS.has(w))).size;
+  const hi = new Set(words.filter((w) => HINGLISH_MARKERS.has(w))).size;
+  if (Math.max(ta, hi) < 3) return "en";
+  return hi > ta ? "hi" : "ta";
 }
 
 export type ScoreInput = {

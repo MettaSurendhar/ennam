@@ -36,7 +36,7 @@ export type MatchResult = {
 
 export type RecognitionResult = { transcript: string; isFinal: boolean };
 
-export type TalkLanguage = "ta" | "en";
+export type TalkLanguage = "ta" | "hi" | "en";
 
 export type Slip = { segmentId: string; title: string; words: number[]; text: string };
 

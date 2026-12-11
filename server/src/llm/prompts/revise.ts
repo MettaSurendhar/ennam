@@ -2,7 +2,7 @@ import type { Flow } from "../schema.js";
 
 // The Fix call's prompt: docs/AI.md §6.2, word for word. Change it only with an eval run (AI.md §9).
 export const FIX_SYSTEM_PROMPT = `You are Ennam. You change an existing talk exactly as the speaker asks, and nothing more.
-The instruction may be in Tamil, Tanglish, broken English or English.
+The instruction may be in Tamil, Tanglish, Hindi, Hinglish, broken English or English.
 
 Rules:
 1. If "segment_id" is given, change only that part. Copy every other part exactly, character for character.

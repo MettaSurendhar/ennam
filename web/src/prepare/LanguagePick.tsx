@@ -4,6 +4,7 @@ import type { BriefLanguage } from "./briefLanguage";
 const CHOICES: { value: BriefLanguage; label: string }[] = [
   { value: "auto", label: "Find it for me" },
   { value: "ta-IN", label: "Tamil or Tanglish" },
+  { value: "hi-IN", label: "Hindi or Hinglish" },
   { value: "en-IN", label: "English" },
 ];
 

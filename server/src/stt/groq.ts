@@ -7,7 +7,7 @@ type GroqConfig = {
   model: string;
 };
 
-export const groqSttLanguageSchema = z.enum(["auto", "ta", "en", "ta-Latn"]);
+export const groqSttLanguageSchema = z.enum(["auto", "ta", "en", "ta-Latn", "hi-Latn"]);
 export type GroqSttLanguage = z.infer<typeof groqSttLanguageSchema>;
 
 // "ta-Latn" (Tamil in Latin letters, the BCP 47 tag) is Tanglish: Tamil and English mixed, in English letters.
@@ -15,11 +15,15 @@ export type GroqSttLanguage = z.infer<typeof groqSttLanguageSchema>;
 // prompt, which Groq documents as steering "style or how to spell unfamiliar words" (max 224 tokens).
 // The prompt is about no topic, so its words can't leak into a brief.
 export const TANGLISH_PROMPT = "Naan oru talk pannanum. Indha project pathi konjam sollren. Namma team la ellarum nalla work pannom, result um nalla vandhuchu. Next enna pannanum na, adha kadaisi la solren.";
+// "hi-Latn" is Hinglish, sent the same way for the same reason.
+export const HINGLISH_PROMPT = "Mujhe ek talk deni hai. Is project ke baare mein thoda bata raha hoon. Hamari team ne sabne accha kaam kiya, result bhi accha aaya. Aage kya karna hai, woh end mein bataunga.";
 
 // "auto" sends no language, so Whisper detects it from the recording (one language per recording, not per phrase).
 export function whisperRequest(language: GroqSttLanguage): { language: "ta" | "en" | null; prompt: string | null } {
   if (language === "auto") return { language: null, prompt: null };
-  return language === "ta-Latn" ? { language: "en", prompt: TANGLISH_PROMPT } : { language, prompt: null };
+  if (language === "ta-Latn") return { language: "en", prompt: TANGLISH_PROMPT };
+  if (language === "hi-Latn") return { language: "en", prompt: HINGLISH_PROMPT };
+  return { language, prompt: null };
 }
 
 const transcriptionSchema = z.object({ text: z.string().trim().min(1) });

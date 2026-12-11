@@ -114,7 +114,7 @@ const generateSchema = z.object({
     question: z.string().trim().min(1).max(300),
     answer: z.string().trim().min(1).max(1000),
   })).max(3).optional(),
-  language: z.enum(["ta", "en"]).optional(),
+  language: z.enum(["ta", "hi", "en"]).optional(),
 });
 
 const editPartSchema = z.object({ text: z.string().trim().min(1).max(4000) });
