@@ -1799,3 +1799,11 @@ The only thing is, we have to restructure it according to this so that during th
 
 ### R3 check: the brief's speech-to-text (`r3/stt-check`)
 - **Said:** "now, I also wanted to know: in the prepare and default pages, there is a voice-to-text conversion, right? What AI are we using there? I feel it struggles. Can you test it once again to see whether that is working or whether we should change it to something else, because the live demo matters the most?"
+- **Found:** with a key, the brief goes to Groq Whisper (`STT_MODEL`) after you stop; without one, the browser's own recogniser listens. Tested through the running app (port 3000, an older build of the same route) with made-up briefs read by the Gemini voice and the Windows voice:
+  - **English:** 0–2% words wrong in every language mode, about 0.3 s.
+  - **Tanglish, "Find it for me" (auto, the default since `r3/lang-auto`):** 100% wrong. Whisper took it for Tamil and wrote garbled Tamil script.
+  - **Tanglish, "Tamil or Tanglish":** spelled loosely (68% of words spelled differently) but every point is there ("Ovvoru class layum roll call ku 5 nimisham waste avudu").
+  - **Tanglish as English or Hinglish:** Whisper translated it into short, lossy English (85–93%).
+  - **Hinglish:** not tested: Gemini's limit was reached making the recording.
+  - Groq's docs (speech-to-text page) list `whisper-large-v3` (10.3% WER, translation) and `whisper-large-v3-turbo` (12%, faster); they don't say whether Whisper reports the language it detected, so a two-step auto can't rely on it.
+- **Answered:** the auto default is the problem, not Groq. Proposed: "Find it for me" sends what "Tamil or Tanglish" sends (English with the Tanglish style prompt), which kept English perfect and Tanglish readable; waiting for the go-ahead because it changes `stt.auto.test.ts`.
