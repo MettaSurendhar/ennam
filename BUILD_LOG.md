@@ -1642,6 +1642,11 @@ I don't know, so mention whatever is necessary. I'll mention them in the link tr
 - **Checked:** no RGB colour, picture or RGB gradient left in any CMYK file; every colour is a known brand pink, a grey or a test swatch (the script stops on any other); all four open in PDF.js and were looked at.
 - **Not checked:** a real print. That's what the test page is for.
 
+### Finale: the CMYK pink looks lighter
+> Okay, now the only doubt I have is whether there is a change in the color in CMYK. The print is not that dark as it was here. Now, in CMYK, the pink color is a kind of lighter.
+
+- **Answered:** yes, on purpose: the yellow and black that made the old print dark red are gone, so the pink is brighter and lighter. If it should be darker but still pink, darken with a little black (and a touch of cyan), not yellow; offered a darker set to test.
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"
