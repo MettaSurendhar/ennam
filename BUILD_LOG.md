@@ -1867,3 +1867,18 @@ The only thing is, we have to restructure it according to this so that during th
   - **Hinglish:** not tested: Gemini's limit was reached making the recording.
   - Groq's docs (speech-to-text page) list `whisper-large-v3` (10.3% WER, translation) and `whisper-large-v3-turbo` (12%, faster); they don't say whether Whisper reports the language it detected, so a two-step auto can't rely on it.
 - **Answered:** the auto default is the problem, not Groq. Proposed: "Find it for me" sends what "Tamil or Tanglish" sends (English with the Tanglish style prompt), which kept English perfect and Tanglish readable; waiting for the go-ahead because it changes `stt.auto.test.ts`.
+
+### R3 check: Whisper large-v3 against v3-turbo (`r3/stt-models`)
+- **Said:** "I changed it to Wispr Large V3. Will it be good to go, or will there be any delay, or what? Will there be any latency issues? I wanted to know that. Test with both V3 Turbo and V3. You can change the env if you want, or otherwise you can test some way and let me know."
+- **How:** two local servers read `.env` (not opened or edited) with `STT_MODEL` overridden per process (3318 turbo, 3319 large-v3); the same recordings as the last check (Gemini voice, English and Tanglish, 15 s, and 4× joined for 60 s), sent as the Prepare recorder sends them ("en" for English, "Tamil or Tanglish" for Tanglish), two rounds.
+- **Results** (time from upload to text · words differing from the script):
+
+  | Recording | v3-turbo | large-v3 |
+  |---|---|---|
+  | English, 15 s | 0.3–0.8 s · 2% | 0.4–1.1 s · 0% |
+  | English, 60 s | 0.9–1.2 s · 8–46% (dropped repeated sentences once) | 3.1 s · 0–3% |
+  | Tanglish, 15 s | 0.3 s · 68% | 0.5 s · 45% |
+  | Tanglish, 60 s | 1.1–1.7 s · 77–83% | 1.4 s · 43% |
+
+  large-v3's Tanglish reads like the speaker ("Ovvur class liyom role call ku 5 nimisham waste aavudhu… nanga ur QR code app pannom"); turbo's is rougher ("Ouvu oru class liiyoong… nangva uur QR code app pannnum").
+- **Answered:** keep large-v3. It's more accurate in both languages; the wait after Stop is at most about 3 s for a minute of speech. The running Docker app needs a restart to read the new `.env`.
