@@ -118,6 +118,7 @@
 .vl { display: grid; grid-template-columns: 150px 1fr; gap: 14px; align-items: start; }
 .vl > .btn { justify-self: start; margin-top: 12px; }
 .vl-body svg { display: block; width: 100%; height: 60px; overflow: visible; }
+.vl-scroll { min-width: 0; overflow-x: auto; overflow-y: hidden; padding: 0 28px 4px; scrollbar-width: thin; border-radius: 8px; }
 .vl-line { fill: none; stroke: var(--ink-3); stroke-width: 1.6; stroke-linejoin: round; vector-effect: non-scaling-stroke; opacity: .7; }
 .vl.you .vl-line.played { stroke: var(--you-strong, var(--you)); opacity: 1; stroke-width: 2.2; }
 .vl.model .vl-line.played { stroke: var(--ennam); opacity: 1; stroke-width: 2.2; }
@@ -125,9 +126,9 @@
 .vl.you .vl-box { fill: var(--miss-soft); stroke: var(--miss); stroke-width: 1.5; stroke-dasharray: 4 3; vector-effect: non-scaling-stroke; }
 .vl.model .vl-box { fill: var(--ennam-soft); stroke: var(--ennam); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
 .vl-labels { position: relative; height: 36px; font-size: 12px; color: var(--ink-3); }
-.vl-labels span { position: absolute; top: 2px; white-space: nowrap; transform: translateX(-50%); }
+.vl-labels span { position: absolute; white-space: nowrap; line-height: 15px; transform: translateX(-50%); }
 .vl-labels span.strong { font-weight: 700; color: var(--ink); }
-.vl-labels .vl-tag { top: 19px; transform: none; font-weight: 700; }
+.vl-labels .vl-tag { transform: none; font-weight: 700; }
 .vl.you .vl-tag { color: var(--miss-ink); }
 .vl.model .vl-tag { color: var(--ennam-ink); }
 .vl-empty { margin: 14px 0 0; font-size: 13px; color: var(--ink-3); }

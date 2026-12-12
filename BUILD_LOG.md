@@ -1771,3 +1771,13 @@ For example, in the report, I have to use it for the player model, and I also ha
 
 The only thing is, we have to restructure it according to this so that during the demo, we won't get limit issues since we have separate API keys. Have this as a next plan. First, we'll fix on this." (with 1 screenshot)
 - **Answered:** two plans, waiting for approval: (1) the string scrolls sideways at a fixed width per word, so labels never overlap; (2) a Gemini key list per use (report model, missed words, the whole talk, one part), with the shared keys as the fallback, and the report's prefetch made smaller.
+
+### R3 report: a long line's string scrolls sideways (`r3/wave-scroll`)
+- **Said:** "okay, first, build on plan 1."
+- **Changed:**
+  - `labelLayout.ts` (new): the row's width parts every pair of neighbouring labels (letter widths estimated: 7.4 px bold, 6.6 px plain, 8 px apart), capped at 1.6 times the labels laid end to end, and never less than the room on screen. Rows are worked out at that width: up to 3 for labels, 2 for box tags, below them.
+  - `Wave.tsx`: the string and its labels sit in a sideways scroller sized from the layout; the play buttons stay put; the view follows the playhead; a row that scrolls takes focus with the label "Your line, scroll sideways" (or "The model's line…").
+  - `extras.css`: `.vl-scroll`; labels 15 px tall so rows don't touch. Docs: REHEARSAL §8.2.
+  - Tests: `labelLayout.test.ts`, 6, from the developer's 40-word line (no two labels touch; a wider screen only parts them more; a short line stays narrow on one row; two words said at once go on two rows; tags apart; rows at the room on screen).
+- **Checked:** web typecheck ✓ · web tests 207 ✓ · build ✓ · Playwright 78/78 ✓ (keyless server on 3318) · a throwaway spec (deleted) ran "Watch the demo" to its report and measured the label boxes in the page: 0 overlaps at 1440 px and at 390 px; at 390 px the rows scroll (765 px in 282 px) and take focus. Screenshots looked right at both widths.
+- **Not checked:** your own 40-word line with your voice (the unit test uses its words).
