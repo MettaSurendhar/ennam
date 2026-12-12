@@ -1938,3 +1938,7 @@ The only thing is, we have to restructure it according to this so that during th
 
   large-v3's Tanglish reads like the speaker ("Ovvur class liyom role call ku 5 nimisham waste aavudhu… nanga ur QR code app pannom"); turbo's is rougher ("Ouvu oru class liiyoong… nangva uur QR code app pannnum").
 - **Answered:** keep large-v3. It's more accurate in both languages; the wait after Stop is at most about 3 s for a minute of speech. The running Docker app needs a restart to read the new `.env`.
+
+### R3 question: the Linktree page's button colours (`r3/link-colours`)
+- **Said:** (with a screenshot of Linktree's Buttons settings and the Ennam page preview) "help to choose button color and button text color"
+- **Answer:** the Kumkum pink from `tokens.css`: button `#D81B6A`, text `#FFFFFF` (about 4.9:1, passes WCAG AA). Other option: `#FFF0F6` with `#2A0B18` text (about 16:1).
