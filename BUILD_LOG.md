@@ -1760,6 +1760,13 @@ I don't know, so mention whatever is necessary. I'll mention them in the link tr
 - **Changed:** a 13-slide business deck in the Kumkum theme, built as a private Claude Slides deck (downloads as PowerPoint or PDF): the cover and close with the animated line mark on the plum night; the problem; what Ennam does (three app screenshots: Prepare, Flow, report); the two segments; the market; proof that people pay (the pink statement slide); a competition table; why users would pick Ennam (with the rehearsal stage); the business model; whom to reach first; the first goal as a labelled estimate; the moat and risks; the close with the app's QR. Speaker notes carry what to say and the sources. Everything comes from `docs/MARKET.md`. FINALE.md links the deck.
 - **Checked:** every slide rendered at 1920 × 1080 with nothing cut off or past the footer; a cropped screenshot that cut the report's headline was redone; numbers match MARKET.md and carry their source in the footer or notes; prices and the ₹35 Cr are labelled as prices to test and an estimate.
 
+### Finale: the deck link shows "Page not found"
+> [a screenshot of claude.ai: "Page not found", signed in with a different account]
+
+- **Answered:** the deck is private to the Claude account that made it, and the browser was signed in with another account.
+- **Changed:** a PDF copy of the deck that opens anywhere, `docs/pitch/ennam-market-deck.pdf` (13 pages, 1920 × 1080, the logo as a still), and its speaker notes in `docs/pitch/ennam-market-deck-notes.md`. FINALE.md links both.
+- **Checked:** 13 pages; pages 1 and 3 rendered and looked at (fonts, logo, screenshots).
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"
