@@ -1717,6 +1717,11 @@ I don't know, so mention whatever is necessary. I'll mention them in the link tr
 - **Checked:** all four back QRs decode to `https://linktr.ee/ennam`, in colour and grey; no RGB colour or picture left (a wavy underline that printed as a picture became italics); both sides looked at.
 - **Not checked:** a two-sided test print on board.
 
+### Finale: anything else to print?
+> okay, is there anything else that I can do by printing or something else, or is that it?
+
+- **Answered:** the print set is nearly complete; two more pieces earn points: a "Try it yourself" table card for the mentors' hands-on round, and a one-page leave-behind for the jury. Plus a few non-print items for the day.
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"
