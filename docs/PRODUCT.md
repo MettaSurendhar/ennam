@@ -29,9 +29,9 @@ Chat assistants write text. They don't build the talk from the speaker's own wor
 2. **Your words stay yours.** Ennam changes only what you ask, and flags anything it reworded.
 3. **Facts only from you.** Never invent; ask instead.
 4. **Code checks the AI.** Nothing unchecked reaches the speaker.
-5. **Listen, don't time.** The highlight follows the voice; the timer is only the fallback.
+5. **Listen, don't time.** The highlight follows the voice; Auto-scroll (the clock) is only the fallback.
 6. **Never store a voice,** or the words that were heard.
-7. **Honest labels.** Sample data says "Sample"; the timer says "Timer".
+7. **Honest labels.** Sample data says "Sample"; the clock-driven fallback says "Auto-scroll" and gives no score.
 8. **Works with no keys.** The demos always work.
 9. **One clear next step** on every screen.
 

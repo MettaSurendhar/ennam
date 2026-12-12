@@ -1,6 +1,6 @@
 # Design: Kumkum
 
-How Ennam looks and why. This is the build spec for **K0** (re-skin), plus the screens built in K4–K6 and K8. The visual target is the new-look mock, [`docs/design/ennam-v3-explore.html`](./design/ennam-v3-explore.html), and the app's own screenshots in [`docs/design/screens/kumkum/`](./design/screens/kumkum/) (light at 1440 px, dark at 390 px). The older Marigold mock, [`docs/design/ennam-mock.html`](./design/ennam-mock.html), and [`docs/design/screens/`](./design/screens/) show the layout before the new look. The mock is 570 KB, mostly embedded fonts. **Don't read it whole:** search it for the class you need, or look at the screenshots.
+How Ennam looks and why. This is the build spec for **K0** (re-skin), plus the screens built in K4–K6 and K8. The visual target is the new-look mock, [`docs/design/ennam-v3-explore.html`](./design/ennam-v3-explore.html), and the app's own screenshots in [`docs/design/screens/kumkum/`](./design/screens/kumkum/) (light at 1440 px, dark at 390 px, 11 Dec). The README's screenshots in [`docs/screenshots/`](./screenshots/) show the screens as of 12 Dec (light, 1440 px and 390 px). The older Marigold mock, [`docs/design/ennam-mock.html`](./design/ennam-mock.html), and [`docs/design/screens/`](./design/screens/) show the layout before the new look. The mock is 570 KB, mostly embedded fonts. **Don't read it whole:** search it for the class you need, or look at the screenshots.
 
 ## Contents
 1. [The idea](#1-the-idea)
