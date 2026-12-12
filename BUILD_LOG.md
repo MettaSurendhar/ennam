@@ -1666,3 +1666,13 @@ I don't know, so mention whatever is necessary. I'll mention them in the link tr
   - **Docs:** DESIGN.md §5, ARCHITECTURE.md (code map, column, route, no-key table), FINALE.md, TODO.md.
 - **Checked:** server typecheck ✓ · server tests ✓ · web typecheck ✓ · web tests 196 ✓ · build ✓ · Playwright 78/78 ✓ (keyless server on 3430) · the demo played start to end three times (keyless twice, keyed once), screenshots of each step.
 - **Not checked:** `docker compose up --build` (the Dockerfile now copies `demo-play.json` and `demo-voice/`); how it sounds on the developer's laptop.
+
+### R3 check: is the stage still following the voice? (`r3/check-stage`)
+- **Said:** "in the rehearsal, I now found that it is not following the user voice. I'm not sure whether it has what we discussed in the last fix, like what we got agreed on, and whether it has it properly. Check whether the rehearsal is working properly. I've checked manually, and it is struggling to follow my voice. You check and let me know."
+- **Checked:**
+  - Since `r3/stage-local` merged (`e3e6528`), the matcher, tracker, recogniser, on-device check and painter are unchanged. `useListen.ts` and `Stage.tsx` changed only in labels (Timer → Auto-scroll), the run's target time, the listening logo, and "Watch the demo" forcing hybrid. The stage listens in en-IN (or on-device en-IN/en-US), not affected by the new auto language.
+  - Everything agreed is in: gold for said and misheard words, no red during the run, the marker on your next word, passed words not left white, no syllable lead, on-device listening by default, and the marker stepping back when the browser drops a guess (11 Dec).
+  - web rehearse tests 147 ✓ · reference self-tests 25 ✓.
+  - A simulation through the real tracker (the demo talk, the recogniser's words fed in one at a time, finals every 9 words, 5 seeds each): with clean words the marker is exactly on the last word heard; with 10% misheard words it trails by 0.1 words on average; with 20–30% misheard it trails by 0.3–1.2 on average and stalls up to 4–10 words until the next line start. The delay is the recogniser's plus what it mishears, not the UI.
+- **Changed:** `docs/REHEARSAL.md` §7.1: one stale line ("It never moves back") now matches the 11 Dec change.
+- **Not checked:** a real voice (needs the developer's mic, with `?debug=1`).
