@@ -1711,3 +1711,9 @@ I don't know, so mention whatever is necessary. I'll mention them in the link tr
 
 ### R3 UI: the demo in the developer's own voice (`r3/demo-own-voice`)
 - **Said:** "added the voices to the demo voice folder. Check it and build the demo."
+- **Changed:**
+  - **The demo plays the developer's own voice:** `web/public/demo/brief.mp3`, `fix.mp3` and `run.mp3` (from `demo-voice/`, MP3s saved as `.mpeg`), with Deepgram word times (`npm run demo:timings`). The Windows voice clips are gone.
+  - `demo:timings`: takes `.mpeg` and saves it as `.mp3`; for the run it gives Deepgram the talk's words, as the app does (without them "Ennam" came back as "nm", which the report would count as a missed must-say term); `--add-first <word>` puts back a greeting Deepgram drops at the very start. Deepgram dropped "Vanakkam", though the clip has speech from 0.7 s, before its first word at 1.04 s.
+  - `docs/DEMO-VOICE.md`: the options above and what's in use.
+- **Checked:** server and web typecheck ✓ · build ✓ · `qa/demo-play.spec.ts` 2/2 ✓ (keyless server on 3436) · one more keyless play read through: part 1 word-perfect, the one slip "It listens to every rehearsal" in part 2, the voice notes come from the recording, ends on Home. Deepgram heard "line" where the talk says "lines". That's the only other difference, and the report doesn't list it.
+- **Not checked:** how it sounds on the developer's laptop; `docker compose up --build`.
