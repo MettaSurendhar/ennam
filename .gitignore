@@ -13,3 +13,6 @@ qa/lighthouse/
 # Eval output (Round 3)
 server/eval/out/
 demo-voice/
+
+# Personal print files (contact details): kept local, never committed
+print/
