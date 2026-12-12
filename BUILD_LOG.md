@@ -1950,3 +1950,7 @@ The only thing is, we have to restructure it according to this so that during th
 ### R3 question: the Linktree colours as set (`r3/link-check`)
 - **Said:** (a screenshot of Linktree's Colors settings: background `#000000`, buttons `#BD3970`, button text `#FFFFFF`, page text `#FFF0F6`, title `#FFFFFF`; no words)
 - **Answer:** all readable (white on `#BD3970` is about 5.3:1, passes AA). If the background setting takes a solid colour, `#170A17` (`--stage`, plum night) matches the app better than pure black.
+
+### R3 note: the Linktree page is published (`r3/link-live`)
+- **Said:** (a screenshot: "Linktree published!", one button "Try Ennam live" to https://ennam.onrender.com/; no words)
+- **Answer:** Render deploys only `main`, so the button opens Round 2 (no "Watch the demo") until `dev` is merged into `main`, which waits for the organisers' confirmation and the developer's word.
