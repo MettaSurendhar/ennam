@@ -73,6 +73,9 @@ Opens `https://ennam.onrender.com/`, the live app. The address stays when v2 is 
 
 Checked: both QRs on the card decode to the URL, in colour and in grey, from a low-resolution render. Test the print with two phones from about 1 m. Card paper (200–300 gsm) stands best.
 
+## The "Try Ennam yourself" card
+`try-card-a4-cmyk.pdf`: two A5 landscape cards on one A4 sheet (cut on the dashed line), for the mentors' hands-on round. The QR opens the app; the 10 steps follow the real screens: scan, speak your idea, make it yours (what Ennam understood → Draft my talk), check the draft, fix it by voice, hear it, open Flow, start rehearsal, stop and score, see your report (then Practise this part). Print on 250–300 gsm card and stand it in a holder or against the laptop.
+
 ## The animated logo
 The header icon's animation, the line drawing itself, 1.8 s, looping:
 - `ennam-logo-animated.gif` (on white) and `ennam-logo-animated-dark.gif` (on the dark theme's plum night): on the pink tile, 512 px.

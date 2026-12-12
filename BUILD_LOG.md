@@ -1722,6 +1722,25 @@ I don't know, so mention whatever is necessary. I'll mention them in the link tr
 
 - **Answered:** the print set is nearly complete; two more pieces earn points: a "Try it yourself" table card for the mentors' hands-on round, and a one-page leave-behind for the jury. Plus a few non-print items for the day.
 
+### Finale: the "Try it yourself" card
+> then, can you create me that A5-size card? It would be like, on an A4 paper, there will be two A5-size cards, right? Have it like that, with a flow as if:
+> 1. Scan the QR.
+> 2. Speak by clicking the mic in your own language.
+> 3. Mark it as.
+> 4. Check the draft.
+> 5. Rehearse.
+> 6. Check the draft.
+> 7. Fix the flow.
+> 8. Hear the flow.
+> 9. Start to hers.
+> 10. See your report.
+> This is how it works, right? Make sure these things are clearly mentioned.
+>
+> Create this printable thing as soon as possible.
+
+- **Changed:** `docs/brand/try-card-a4-cmyk.pdf`: two A5 landscape cards on one A4 sheet, CMYK. A pink panel (the line, "Try Ennam yourself", the app's QR, the tagline) and 10 numbered steps named after the real screens and buttons. The dictated list was matched to the app's order: "Mark it as" became "Make it yours" (what Ennam understood → Draft my talk), the second "Check the draft" became "Fix it by voice", and "Hear it", "Open Flow", "Start rehearsal", "Stop and score" follow the app. README and FINALE.md updated.
+- **Checked:** both QRs decode to the app's URL; no RGB left; the preview looked at.
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"
