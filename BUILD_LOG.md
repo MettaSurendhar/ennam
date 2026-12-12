@@ -1946,3 +1946,7 @@ The only thing is, we have to restructure it according to this so that during th
 ### R3 question: the Linktree page's font (`r3/link-font`)
 - **Said:** (with screenshots of Linktree's Page font list and Text settings) "text font ?"
 - **Answer:** the app uses Anek Tamil (`tokens.css`), which Linktree doesn't offer. Closest free choice: Epilogue (Bricolage Grotesque if the paid fonts are on). Title `#FFFFFF`, page text `#FFF0F6` (`--stage-ink`), alternative title font off.
+
+### R3 question: the Linktree colours as set (`r3/link-check`)
+- **Said:** (a screenshot of Linktree's Colors settings: background `#000000`, buttons `#BD3970`, button text `#FFFFFF`, page text `#FFF0F6`, title `#FFFFFF`; no words)
+- **Answer:** all readable (white on `#BD3970` is about 5.3:1, passes AA). If the background setting takes a solid colour, `#170A17` (`--stage`, plum night) matches the app better than pure black.
