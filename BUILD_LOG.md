@@ -1747,6 +1747,19 @@ I don't know, so mention whatever is necessary. I'll mention them in the link tr
 - **Changed:** new `docs/MARKET.md`: who Ennam is for (anyone who must present in English with a flow, whatever language they think in); the two segments (interviews and first jobs; schools, classes 6–10, paid by the school); the market with sourced numbers (AISHE, India Skills Report, UDISE+, SpeakX, PlanetSpark, Yoodli) and a labelled estimate; competitors in eight groups, with what each doesn't do and how Ennam is closer to users; the business model (the developer's plan, with a free plan that stays instead of a one-month trial, credits only for paid AI calls, a 3-month placement pass, starting prices to test, the school licence and what "customised" means as roadmap); whom to approach and in what order; the moat, honestly; lines for the Round 2 slides; sources. FINALE.md links it.
 - **Checked:** every number in it traces to a listed source or is marked as an estimate or a price to test; the "rehearsal costs nothing" point matches the stack (the live listening uses the browser's SpeechRecognition; drafts, fixes, the model voice and the careful pass call paid services).
 
+### Finale: the market and business deck
+> good. What I want, Nobles, is to create a pitch deck, or it can be a PPT, which is only for this business and marketing things. I'm going to create a separate pitch deck for the project presentation, obviously, but for now, I want to create this business and market thing.
+> Refer to how usually this part of business and marketing pitch decks or PPTs will be in a new show, and try to understand that. Try to have that kind of thing, and make sure it is not overdoing the thing, because it is kind of showing that I understand the business and the opportunities out there, and I understand the industry and competition. This is what I'm going to approach. This is what I wanted to deliver to the judges or the jury, not like I'm going to pitch them directly a business.
+> I want this level up to this level.
+> - Make sure to use the Ennam theme, the Ennam GIF, and opening and closing.
+> - Try not to overuse text, and of course, try not to overuse images.
+> - Try to have both properly.
+> - If you want screenshots, take screenshots of whatever page you want, whatever component you want, and use them.
+> - If you want anything else to mention, other images from outside, take them and use them, and create one.
+
+- **Changed:** a 13-slide business deck in the Kumkum theme, built as a private Claude Slides deck (downloads as PowerPoint or PDF): the cover and close with the animated line mark on the plum night; the problem; what Ennam does (three app screenshots: Prepare, Flow, report); the two segments; the market; proof that people pay (the pink statement slide); a competition table; why users would pick Ennam (with the rehearsal stage); the business model; whom to reach first; the first goal as a labelled estimate; the moat and risks; the close with the app's QR. Speaker notes carry what to say and the sources. Everything comes from `docs/MARKET.md`. FINALE.md links the deck.
+- **Checked:** every slide rendered at 1920 × 1080 with nothing cut off or past the footer; a cropped screenshot that cut the report's headline was redone; numbers match MARKET.md and carry their source in the footer or notes; prices and the ₹35 Cr are labelled as prices to test and an estimate.
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"
