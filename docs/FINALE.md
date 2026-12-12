@@ -109,7 +109,7 @@ If the slot is under 3 minutes, drop the users' video into one slide of quotes, 
 
 **Round 1 (mentors) is hands-on, not a pitch.** Stand the "Try Ennam yourself" card (`docs/brand/try-card-a4-cmyk.pdf`) beside the laptop: its 10 steps walk a mentor through the whole journey. Give them the laptop and let them use it: "Speak any talk you have to give, in any language." Open with one line on what to try, then stay quiet and let it hold up. While they try it, point at build depth (50%): what code checks, what happens when the AI fails, what works with no key.
 
-**Round 2 (jury): add these to the blocks, one slide each, so all four criteria are covered:**
+**Round 2 (jury): add these to the blocks, one slide each, so all four criteria are covered:** The market, competitors, business model and slide lines are in [MARKET.md](MARKET.md).
 - **Problem and market:** who (students, freshers, professionals in India who think in Tamil or Hindi and present in English), and how many. Use sourced numbers only, and name the source on the slide.
 - **Competitive edge and moat:** the "Ennam or ChatGPT?" slide, why voice wins, and the moat (the listening engine and the checks are code, built for Indian speakers and their languages).
 - **Technical depth:** the live demo, plus one diagram: brief → understood → draft (checked) → rehearse (listened) → report.

@@ -1741,6 +1741,12 @@ I don't know, so mention whatever is necessary. I'll mention them in the link tr
 - **Changed:** `docs/brand/try-card-a4-cmyk.pdf`: two A5 landscape cards on one A4 sheet, CMYK. A pink panel (the line, "Try Ennam yourself", the app's QR, the tagline) and 10 numbered steps named after the real screens and buttons. The dictated list was matched to the app's order: "Mark it as" became "Make it yours" (what Ennam understood → Draft my talk), the second "Check the draft" became "Fix it by voice", and "Hear it", "Open Flow", "Start rehearsal", "Stop and score" follow the app. README and FINALE.md updated.
 - **Checked:** both QRs decode to the app's URL; no RGB left; the preview looked at.
 
+### Finale: market and business model
+> now, continue working on the market and the business thing that I mentioned earlier. Continue from there and finish it up.
+
+- **Changed:** new `docs/MARKET.md`: who Ennam is for (anyone who must present in English with a flow, whatever language they think in); the two segments (interviews and first jobs; schools, classes 6–10, paid by the school); the market with sourced numbers (AISHE, India Skills Report, UDISE+, SpeakX, PlanetSpark, Yoodli) and a labelled estimate; competitors in eight groups, with what each doesn't do and how Ennam is closer to users; the business model (the developer's plan, with a free plan that stays instead of a one-month trial, credits only for paid AI calls, a 3-month placement pass, starting prices to test, the school licence and what "customised" means as roadmap); whom to approach and in what order; the moat, honestly; lines for the Round 2 slides; sources. FINALE.md links it.
+- **Checked:** every number in it traces to a listed source or is marked as an estimate or a price to test; the "rehearsal costs nothing" point matches the stack (the live listening uses the browser's SpeechRecognition; drafts, fixes, the model voice and the careful pass call paid services).
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"
