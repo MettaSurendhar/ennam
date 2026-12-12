@@ -1682,3 +1682,9 @@ I don't know, so mention whatever is necessary. I'll mention them in the link tr
   - A simulation through the real tracker (the demo talk, the recogniser's words fed in one at a time, finals every 9 words, 5 seeds each): with clean words the marker is exactly on the last word heard; with 10% misheard words it trails by 0.1 words on average; with 20–30% misheard it trails by 0.3–1.2 on average and stalls up to 4–10 words until the next line start. The delay is the recogniser's plus what it mishears, not the UI.
 - **Changed:** `docs/REHEARSAL.md` §7.1: one stale line ("It never moves back") now matches the 11 Dec change.
 - **Not checked:** a real voice (needs the developer's mic, with `?debug=1`).
+
+### R3 UI: the demo in Tanglish, your own voice, and back to Home (`r3/demo-tanglish`)
+- **Said:** "few changes needed on the Prepare page:
+  - Instead of saying in English, you could say it in Tanglish and make it short, make it brief. Don't be too brief, but try to be a bit brief.
+  - The computer voice is still a mess. It is not looking good. The flow is good, but the computer voice is not looking good, so we have to work on something for that. I can record my voice and give it, so let me know how to do it or how you want to have that.
+  - After completing the watch demo, get back to the homepage. That would be a bet. That would be a better end."
