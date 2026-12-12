@@ -1724,3 +1724,9 @@ I don't know, so mention whatever is necessary. I'll mention them in the link tr
   - `docs/DEMO-VOICE.md`: the options above and what's in use.
 - **Checked:** server and web typecheck ✓ · build ✓ · `qa/demo-play.spec.ts` 2/2 ✓ (keyless server on 3436) · one more keyless play read through: part 1 word-perfect, the one slip "It listens to every rehearsal" in part 2, the voice notes come from the recording, ends on Home. Deepgram heard "line" where the talk says "lines". That's the only other difference, and the report doesn't list it.
 - **Not checked:** how it sounds on the developer's laptop; `docker compose up --build`.
+
+### R3 check: `docker compose up --build` output (`r3/docker-check`)
+- **Said:** (pasted build output) "[server-build 5/8] RUN npm ci
+#14 60.37 npm warn deprecated prebuild-install@7.1.3: [+] up 0/1maintained. Please contact the author of the
+ - Image ennam-build-ennam Building"
+- **Answer:** a warning, not an error: `prebuild-install` comes in through `better-sqlite3` and is marked unmaintained; `npm ci` goes on and the build continues.
