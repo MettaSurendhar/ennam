@@ -1708,3 +1708,6 @@ I don't know, so mention whatever is necessary. I'll mention them in the link tr
   - **Tests:** `qa/demo-play.spec.ts` follows the new talk (Tanglish brief, the part 5 edit, the slip "It listens to every rehearsal", ending on Home).
 - **Checked:** server typecheck ✓ · server tests 229 ✓ · web typecheck ✓ · web tests 196 ✓ · build ✓ · Playwright 77/78 then the fixed demo test 2/2 ✓ (keyless server on 3433) · the demo played start to end four times (keyed twice to record the voice, keyless twice).
 
+
+### R3 UI: the demo in the developer's own voice (`r3/demo-own-voice`)
+- **Said:** "added the voices to the demo voice folder. Check it and build the demo."
