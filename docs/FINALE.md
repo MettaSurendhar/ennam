@@ -69,12 +69,52 @@ Build the slides as blocks, and cut from the bottom of this list when time is sh
 |---|---|---|---|
 | **Open** | 0:15 | 0:20 | "Ennam, எண்ணம், means *thought*." The problem in one line: you think in Tamil, you must present in English. |
 | **Users' video** | 0:30 | 0:60 | The cut from the users' video script (their problem → Ennam → their score). |
-| **Live demo** | 1:30 | 2:15 | As above. |
-| **Why it's different** | 0:15 | 0:30 | It writes the talk *from your words*, never invents facts, and **listens while you rehearse**. Your voice is never stored. |
+| **Same brief, in ChatGPT** | 0:15 | 0:30 | One slide: ChatGPT's answer to the demo's brief, with the problems highlighted (see "Ennam or ChatGPT?" below). "Here's the same brief in Ennam." |
+| **Live demo** | 1:30 | 2:00 | As above, with the same brief. Each step answers one highlight on the slide. |
+| **Why it's different** | 0:10 | 0:15 | One line after the demo: "ChatGPT writes you a talk. Ennam gets you ready to give it." Your practice voice is never stored. |
 | **Business** | — | 0:30 | Free for students; colleges and placement cells pay per student. Your real numbers only. |
 | **Close** | 0:15 | 0:15 | Built solo, by voice, with Wispr Flow (the build log). "Rehearse like it's the real stage, and the real stage will feel like a rehearsal." |
 
 If the slot is under 3 minutes, drop the users' video into one slide of quotes, and keep the live demo.
+
+## Ennam or ChatGPT?
+Every judge will think "why not just ask ChatGPT or Gemini?" Answer it before they ask, by showing it.
+
+**The line:** "ChatGPT writes you a talk. Ennam gets you ready to give it." Say too that Ennam uses the same kind of AI (Gemini, Groq); the difference is everything around it. It sounds fair, and it's true.
+
+**What really differs** (claim only what your own test shows):
+
+| | ChatGPT or Gemini | Ennam |
+|---|---|---|
+| **Your words** | Rewrites in its own voice, often an essay | Builds from your brief, in your order, in spoken English |
+| **Facts** | Adds numbers, stories and names you never gave | Code checks every number and name against your brief; anything new is **flagged** |
+| **Time** | Usually too long for the slot | Fits the minutes you asked for |
+| **Delivery** | Plain paragraphs | Marks where to stress, slow down and pause |
+| **Must-say terms** | Sometimes dropped | Checked; kept, or you're told |
+| **Practice** | Not built for it: it doesn't follow your script word by word | **Listens while you rehearse:** gold when said, red when skipped |
+| **Feedback** | None, or general advice | A scored report, the exact lines you missed, "Practise this part" |
+| **Privacy** | Chats are kept in your history unless you turn it off | Your rehearsal voice and the words it heard are never stored; a run keeps only numbers |
+
+**Run the test yourself, the night before:**
+1. Use the **demo's exact brief** (demo-video.md, scene 2), in the free ChatGPT and Gemini the judges use.
+2. Give them a **fair prompt**, the same facts Ennam gets: "Turn this into a 3-minute English talk for hackathon judges. Must say: …" Don't write a weak prompt to make them look bad; judges notice.
+3. Run each **3 times** and keep the typical answer, not the worst. Save all of them, with the date, in case a judge asks if you picked one.
+4. In the kept answer, **mark only what's really there:**
+   - the word count (3 minutes is about 400 words);
+   - every number, story or name that isn't in your brief;
+   - any must-say term it dropped;
+   - sentences too long to say in one breath.
+5. Check the practice row yourself: open ChatGPT's voice mode, read the talk, skip a line. Note what it does. If it does more than you expected, change the table; never claim what you haven't seen.
+
+**How to show it:**
+- **One slide, before the live demo:** ChatGPT's answer on the left (a screenshot), with 3–4 yellow highlights and a short label on each ("never said this", "6 minutes, not 3"). On the right, one line: "Same brief. Now Ennam."
+- **Then the demo answers each highlight, in order:** the draft fits the time; a flag on anything not from your brief; the marks; then Rehearse, the skipped line turns red, and the report. Practice is the part ChatGPT can't show, so spend the most time there.
+- **Don't run ChatGPT live.** It's slow, it gives a different answer each time, and it takes time from your own demo.
+- **Never mock it.** Show, label, move on. The judges use ChatGPT too.
+
+**Likely questions:**
+- *"Couldn't I just write a better prompt?"* "For the writing, partly. But a prompt can't listen to you practise, mark the line you skipped, or check its own facts. That's code, not a prompt."
+- *"Couldn't OpenAI add this tomorrow?"* "They could add a feature. Ennam is built for one job: Indian speakers who think in Tamil or Hindi and present in English, from the first brief to the last practice run."
 
 ## Links and the QR code
 **One link page, one QR code.** The QR points to the link page's address, which never changes; the links on the page can change any time. Claim the page's name now (for example `linktr.ee/ennam`), so the QR can be made before everything is ready.

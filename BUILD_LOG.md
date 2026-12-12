@@ -1611,6 +1611,12 @@ The branding is something that is a plus, I guess, if I am not wrong, but I don'
 I don't know, so mention whatever is necessary. I'll mention them in the link tree, and I'll create a QR code for that link tree. That won't be changed, right? We can add and remove. Is this a good approach, or are there any other better approaches?"
 - **Changed:** `docs/FINALE.md`: a "Links and the QR code" section (what goes on the link page, in order; the QR's rules; where it goes).
 
+### Finale: Ennam or ChatGPT?
+> okay, before building the Quark code, which I will do later, first I wanted to do this for the pitch: I need how Ennum is better than the other apps, right, ChatGPT or Gemini. Usually, users can go to an AI assistant and use it instead of coming to Ennum. How should I show the difference? I understand that I have to run the same thing in both the AI assistant and in Nenam and show how it is different. Just guide me in this and help me with where to place this part, this comparison part.
+
+- **Changed:** `docs/FINALE.md` has a new section, "Ennam or ChatGPT?": the one line, a table of what really differs, how to run a fair test the night before (same brief, fair prompt, 3 runs, mark only what's there, check voice mode yourself), how to show it (one slide before the live demo, the demo answers each highlight, never run ChatGPT live or mock it), and two likely questions. The pitch blocks now put "Same brief, in ChatGPT" just before the live demo, with a one-line recap after it.
+- **Checked:** the privacy row matches PRODUCT.md and REHEARSAL.md (a run keeps only numbers; the brief is part of the saved session, so the claim is about the rehearsal voice); the 3- and 5-minute blocks still add up to under 3 and 5 minutes.
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"
