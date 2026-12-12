@@ -72,10 +72,10 @@ test("pausing keeps every gold word, and Restart clears the stage", async ({ pag
   await expect(page.getByRole("button", { name: "Start rehearsal" })).toBeVisible();
 });
 
-test("with no speech recognition, the stage falls back to the timer and says why", async ({ page }) => {
+test("with no speech recognition, the stage falls back to Auto-scroll and says why", async ({ page }) => {
   await removeSpeech(page);
   await page.goto("/#/talk/demo-student-review/rehearse");
-  await expect(stage(page)).toContainText("This browser can't listen. Use Chrome or Edge, or rehearse with the timer.");
+  await expect(stage(page)).toContainText("This browser can't listen. Use Chrome or Edge, or rehearse with Auto-scroll.");
   await expect(stage(page).getByRole("button", { name: /Auto-scroll/ })).toHaveAttribute("aria-pressed", "true");
   await expect(stage(page).getByRole("button", { name: /Listen/ })).toHaveAttribute("aria-pressed", "false");
 });
