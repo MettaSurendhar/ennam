@@ -30,7 +30,7 @@ test.describe("responsive UI", () => {
         fs.mkdirSync(screenDir, { recursive: true });
         await page.screenshot({ path: `${screenDir}/home-${theme}-${width}.png`, fullPage: true });
 
-        await page.getByRole("button", { name: /Open the demo talk/ }).click();
+        await page.getByRole("button", { name: "Open QR attendance app · final review" }).click();
         await expect(page.getByRole("heading", { name: "QR attendance app · final review" })).toBeVisible();
         for (const step of ["Prepare", "Draft", "Flow", "Rehearse"]) {
           await steps(page).getByRole("button", { name: step }).click();
@@ -44,10 +44,10 @@ test.describe("responsive UI", () => {
   }
 });
 
-test("keyboard opens the demo talk", async ({ page }) => {
+test("keyboard opens the sample talk", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 800 });
   await page.goto("/");
-  await page.getByRole("button", { name: /Open the demo talk/ }).focus();
+  await page.getByRole("button", { name: "Open QR attendance app · final review" }).focus();
   await page.keyboard.press("Enter");
   await expect(page.getByRole("heading", { name: "QR attendance app · final review" })).toBeVisible();
   await expect(page.getByText("This sample is read only. Duplicate it to change the brief.")).toBeVisible();

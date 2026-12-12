@@ -1,10 +1,12 @@
 import express, { type Request, type Response } from "express";
 import { z } from "zod";
 import { ApiError, sendError } from "../lib/errors.js";
+import { demoVoice, keepDemoVoice } from "../demo/demoVoice.js";
 import { requireGeminiTtsConfig, speakLine } from "../tts/gemini.js";
 
 // "Play a model" for one line (REHEARSAL.md §8.2). The line's text goes to Gemini TTS and the WAV
-// comes straight back. Nothing is logged or written to disk.
+// comes straight back. Nothing is logged or written to disk, except while recording the demo's own lines
+// (demo/demoVoice.ts); those lines are answered from the app with no key.
 const limits = new Map<string, { count: number; resetAt: number }>();
 const maxLinesPerMinute = 20;
 
@@ -59,6 +61,11 @@ export function createTtsRouter(): express.Router {
       sendError(response, new ApiError(400, "VALIDATION_ERROR", "Send one line of the talk, up to 400 characters."));
       return;
     }
+    const kept = demoVoice(body.data.text, body.data.slow);
+    if (kept) {
+      response.type("audio/wav").send(kept);
+      return;
+    }
     let config: ReturnType<typeof requireGeminiTtsConfig>;
     try {
       config = requireGeminiTtsConfig();
@@ -79,7 +86,11 @@ export function createTtsRouter(): express.Router {
       return;
     }
     void speakLine(body.data.text, style, config)
-      .then((wav) => { remember(key, wav); response.type("audio/wav").send(wav); })
+      .then((wav) => {
+        remember(key, wav);
+        keepDemoVoice(body.data.text, body.data.slow, wav);
+        response.type("audio/wav").send(wav);
+      })
       .catch((error: unknown) => {
         sendError(response, error instanceof ApiError ? error : new ApiError(502, "LLM_FAILED", "Gemini speech failed."));
       });

@@ -3,8 +3,10 @@
 // Deepgram's careful pass) where the browser can listen, except on Android, where the recogniser and
 // a second mic stream clash; there, Deepgram's live streaming. Without a key: the browser's own.
 // ?stt=hybrid, ?stt=deepgram, ?stt=groq or ?stt=browser forces one (Groq is kept for comparison only).
+// "Watch the demo" always uses hybrid: its run is recorded, for "Play yours".
 import { useEffect, useState } from "react";
 import { api } from "../api/client";
+import { fakesOn } from "../demo/fakes";
 import { isListenSupported } from "./speech";
 import type { Engine } from "./useListen";
 
@@ -19,9 +21,9 @@ function deepgramConfigured(): Promise<boolean> {
 }
 
 export function useEngine(forced: string | null): [Engine, (engine: Engine) => void] {
-  const [engine, setEngine] = useState<Engine>(forced !== null && FORCED.includes(forced) ? (forced as Engine) : "browser");
+  const [engine, setEngine] = useState<Engine>(fakesOn() ? "hybrid" : forced !== null && FORCED.includes(forced) ? (forced as Engine) : "browser");
   useEffect(() => {
-    if ((forced !== null && FORCED.includes(forced)) || !canRecord()) return;
+    if (fakesOn() || (forced !== null && FORCED.includes(forced)) || !canRecord()) return;
     let live = true;
     void deepgramConfigured().then((ok) => { if (live && ok) setEngine(isListenSupported() && !isAndroid() ? "hybrid" : "deepgram"); });
     return () => { live = false; };

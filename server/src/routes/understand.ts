@@ -6,7 +6,7 @@ import { listMessages } from "../db/repo/messages.js";
 import { getSession, setSessionProfile, updateSession, type SessionRow } from "../db/repo/sessions.js";
 import { changedSince, getUnderstanding, readingSha, setUnderstanding, type StoredUnderstanding } from "../db/repo/understanding.js";
 import { ApiError, sendError } from "../lib/errors.js";
-import { createProvider } from "../llm/provider.js";
+import { providerFor } from "../demo/demoPlay.js";
 import { runUnderstand } from "../llm/understand.js";
 
 // Understand (K2, docs/AI.md §6.3): Ennam reads the saved brief and material, proposes the profile, the
@@ -67,7 +67,7 @@ export function createUnderstandRouter(db: EnnamDatabase): express.Router {
     const { session, clientId } = ownedTalk(request);
     const brief = latestBriefText(db, session.id);
     if (!brief) throw new ApiError(409, "VALIDATION_ERROR", "Save your brief first, then Ennam can read it.");
-    const provider = createProvider();
+    const provider = providerFor(session);
     if (rateLimited(clientId)) throw new ApiError(429, "RATE_LIMITED", "Ennam has read a lot in the last minute. Try again in a minute.");
 
     const materials = listMaterialTexts(db, session.id);

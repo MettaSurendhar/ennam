@@ -14,6 +14,8 @@ export type SessionRow = {
   understanding_json?: string | null;
   /** 1 once the speaker named the talk (created with a title, or renamed): Ennam keeps that title. */
   title_by_user?: number;
+  /** 1 for "Watch the demo"'s talk: its AI answers are replayed (server/src/demo/demoPlay.ts). */
+  demo_play?: number;
   created_at: string;
   updated_at: string;
 };
@@ -21,7 +23,7 @@ export type SessionRow = {
 export function listSessions(db: EnnamDatabase, clientId: string): SessionRow[] {
   return db.prepare(`
     SELECT * FROM sessions
-    WHERE is_demo = 1 OR client_id = ?
+    WHERE (is_demo = 1 OR client_id = ?) AND demo_play = 0
     ORDER BY updated_at DESC
   `).all(clientId) as SessionRow[];
 }
@@ -44,6 +46,16 @@ export function createSession(
     VALUES (?, ?, ?, ?, ?)
   `).run(id, clientId, input.title ?? "Untitled talk", input.mode ?? "presentation", input.target_seconds ?? null);
   return getSession(db, id, clientId)!;
+}
+
+/** "Watch the demo": a fresh talk each time, replacing this browser's last one. */
+export function createDemoPlay(db: EnnamDatabase, clientId: string): SessionRow {
+  return db.transaction(() => {
+    db.prepare("DELETE FROM sessions WHERE client_id = ? AND demo_play = 1").run(clientId);
+    const id = createId();
+    db.prepare("INSERT INTO sessions (id, client_id, title, mode, demo_play) VALUES (?, ?, 'Untitled talk', 'presentation', 1)").run(id, clientId);
+    return getSession(db, id, clientId)!;
+  })();
 }
 
 export function updateSession(

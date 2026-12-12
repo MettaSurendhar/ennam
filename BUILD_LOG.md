@@ -1636,3 +1636,33 @@ I don't know, so mention whatever is necessary. I'll mention them in the link tr
 ### R3 question: a free host better than Render? (`r3/log-hosting`)
 - **Said:** "for deploying, I know Render is what we used, and it is good. Is there any other option better than Render and free? If not, it is fine because during the hackathon pitch, I can show it directly. It will be live, so it is fine for now, I guess, if there are no other options."
 - **Changed:** nothing in the app. Answered in chat: stay on Render; wake it before the pitch, keep local Docker as the fallback.
+### R3 UI: a demo talk that plays itself (`r3/demo-autoplay`): question and plan
+- **Said:** "now for the demo talk we now have sample demo, sample talk: two things, two sample talks, which are not quite good, of course.
+  What I want is to have a demo talk but it's supposed to work like how it works naturally. This means:
+  1. When the user clicks the demo talk and the demo talk opens, it has to work: the mic has to be clicked and it looks like someone speaks.
+  2. It then gets typed in the tell enum about the talk component. It should get typed and after getting typed the what enum understood component should update according to that.
+  3. What typed and then draft it again has to be clicked and once it is clicked it should go to the draft page.
+  4. On the draft page click any one fix and click the voice button, the mic button in the footer bar, and say something for the fix.
+  5. Click the apply button and then the changes should be applied.
+  6. Again, similarly, take another part and click the edit button and make changes by typing on it.
+  7. Click the hear button on some other part and hear it.
+  8. Click the practice the flow button and go to the flow and hear.
+  9. Scroll down as if it is being practiced and then click the rehearse start rehearsal button.
+  10. It goes to the rehearsal, where the listen or the auto scroll either has to be started.
+  11. In half the report generation has to be clicked and then it goes to the report.
+  12. The report has to show what is missed and what is not. It should show your talk marked with all the parts.
+  13. It should also show the voice play, yours play, model also.
+  All these things have to be like a video, like it has to happen in a flow, like an animation. No user has to do anything. It should be like a video, but it is happening in the UI.
+  Here, I think you need to use dummy data, dummy transition, everything dummy, just for the demo purpose. Even the voice thing, everything has to work only for this demo part, which has to work properly, as if an agent is doing that, but not literally.
+  We can have a mouse icon for this demo talk purpose, which moves and clicks as if a user does. For this demo talk purpose, we can use that demo video content, that is, the enum pitch, or instead of enum pitch, we can use an enum explanation video: that enum is this and this. Can use for this. This could work. Whether this is possible to be implemented"
+- **Answered:** possible; plan given, waiting for the go-ahead (no code yet).
+- **Said (the answers):** "One suggestion is: for "Play a model," you can get it from the current AI and have it for "Replay a model." "Play yours." You can get it from me if you want. I can record voice and give, for a sentence, what you mention. Otherwise, you can directly use the computer voice again for PlayOS, but for the Play model, use the DA voice model. It would be better. Captions are a good approach, but make sure it doesn't disturb the flow and the visible thing. Then, when you are going to show the caption, make sure that, when talking, it is in English for the preparation page."
+- **Changed (built after the answers):**
+  - **"Watch the demo"** replaces "Open the demo talk" on Home. The whole journey plays by itself on the real screens (about 2 min 25 s): the mic and a spoken English brief written down live, What Ennam understood, Draft my talk, part 1's Fix said by voice and applied ("Vanakkam judges…"), part 4 edited by hand ("Your voice is never stored, so it stays private"), Hear part 3, Practise the flow and Hear part 1, a read down the marks, Start rehearsal, half the talk said with one line skipped, Stop and score, the report (score, the slip, each part marked), Play yours and Play a model. A cursor moves and presses; a small caption bar (bottom left) names each step in English, with Pause and Stop; Esc stops, a click pauses.
+  - **The AI answers are real, recorded once:** `npm run demo:record` ran understand → draft → fix on the demo brief with the developer's keys (gpt-oss-120b; the eval key) and saved the raw answers (`server/src/seed/demo-play.json`). A talk made by `POST /api/demo/play` (new column `sessions.demo_play`, hidden from the list, one per browser) replays them through the same validators and code checks, so it needs no key.
+  - **The voices:** the speaker is a Windows voice (`server/scripts/demo-voice.ps1`, with each word's time); the demo's mic streams that clip and its recogniser "hears" each word on time, so the run's recording is real and "Play yours" plays it. The careful pass returns the clip's word times. The model voice is Gemini's: one run with `DEMO_VOICE_RECORD=1` kept the demo's 4 lines in `server/src/seed/demo-voice/`, served by `/api/tts/line` with no key.
+  - **A real bug, found by the demo:** after speaking a brief on Prepare, opening Draft put the brief into the change bar as a second change (the bar's mic took the finished recording when it mounted). `VoiceInput` now takes only a recording it saw start.
+  - **Tests:** new `qa/demo-play.spec.ts` (the whole demo to the report, Play yours there, the talk not listed; Esc stops); server `routes/demo.test.ts` (replay with no key, one per browser, other talks still 503). Three tests that opened the sample with "Open the demo talk" now open it from its card.
+  - **Docs:** DESIGN.md §5, ARCHITECTURE.md (code map, column, route, no-key table), FINALE.md, TODO.md.
+- **Checked:** server typecheck ✓ · server tests ✓ · web typecheck ✓ · web tests 196 ✓ · build ✓ · Playwright 78/78 ✓ (keyless server on 3430) · the demo played start to end three times (keyless twice, keyed once), screenshots of each step.
+- **Not checked:** `docker compose up --build` (the Dockerfile now copies `demo-play.json` and `demo-voice/`); how it sounds on the developer's laptop.

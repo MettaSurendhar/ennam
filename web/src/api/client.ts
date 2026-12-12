@@ -102,6 +102,8 @@ export const api = {
   deepgramToken: () =>
     request<{ token: string; expiresIn: number; listenUrl: string; model: string; language: string }>("/api/stt/deepgram/token", { method: "POST" }),
   listSessions: () => request<Session[]>("/api/sessions"),
+  /** "Watch the demo": a fresh talk whose AI answers are replayed (server/src/demo/demoPlay.ts). */
+  demoPlay: () => request<{ session: Session }>("/api/demo/play", { method: "POST" }),
   createSession: (title: string) =>
     request<Session>("/api/sessions", {
       method: "POST",

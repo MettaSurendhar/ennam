@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { api } from "../api/client";
 import { useHoldSpace } from "../prepare/useHoldSpace";
 import { useRecorder } from "../store/useRecorder";
@@ -22,8 +22,12 @@ export function VoiceInput({ onText, disabled, big = false }: { onText: (text: s
     return () => { live = false; };
   }, []);
 
+  // Only a recording seen here: one that ended before this mounted (a brief spoken on Prepare) isn't a change.
+  const sawRecording = useRef(false);
   useEffect(() => {
-    if (recorder.status !== "stopped") return;
+    if (recorder.status === "recording") sawRecording.current = true;
+    if (recorder.status !== "stopped" || !sawRecording.current) return;
+    sawRecording.current = false;
     if (recorder.transcript.trim()) onText(recorder.transcript.trim());
     if (!recorder.error) recorder.reset();
   }, [recorder.status]);

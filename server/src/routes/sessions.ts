@@ -19,7 +19,7 @@ import { runFix } from "../llm/fix.js";
 import { runDraft } from "../llm/draft.js";
 import { budgetFor, PRESETS, profileInputSchema, resolveProfile, type TalkProfile } from "../llm/profile.js";
 import { validateFlowOutput } from "../llm/validate.js";
-import { createProvider } from "../llm/provider.js";
+import { providerFor } from "../demo/demoPlay.js";
 import { understandingOut } from "./understand.js";
 import multer from "multer";
 import crypto from "node:crypto";
@@ -467,7 +467,7 @@ export function createSessionsRouter(db: EnnamDatabase, dataDir: string): expres
     if (session.is_demo === 1) throw new ApiError(403, "READ_ONLY_DEMO", "Demo sessions are read-only.");
 
     const input = validate(generateSchema, request.body);
-    const provider = createProvider();
+    const provider = providerFor(session);
 
     const now = Date.now();
     const rate = generateRateLimit.get(browserId);
@@ -584,7 +584,7 @@ export function createSessionsRouter(db: EnnamDatabase, dataDir: string): expres
     if (!session) throw new ApiError(404, "NOT_FOUND", "Session not found.");
     if (session.is_demo === 1) throw new ApiError(403, "READ_ONLY_DEMO", "Demo sessions are read-only.");
 
-    const provider = createProvider();
+    const provider = providerFor(session);
     const input = validate(reviseSchema, request.body);
     const latest = getLatestFlow(db, session.id);
     if (!latest) throw new ApiError(404, "NOT_FOUND", "No flow to revise.");

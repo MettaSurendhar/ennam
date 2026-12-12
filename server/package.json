@@ -7,7 +7,8 @@
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.scripts.json",
     "test": "vitest run",
-    "eval:draft": "tsx scripts/eval-draft.ts"
+    "eval:draft": "tsx scripts/eval-draft.ts",
+    "demo:record": "tsx scripts/demo-record.ts"
   },
   "dependencies": {
     "better-sqlite3": "^11.10.0",

@@ -1,0 +1,242 @@
+{
+  "brief": "I'm presenting Ennam to the hackathon judges, about one minute. Ennam is a speaking coach for people who think in Tamil, Hindi or Tanglish but have to present in English. You just tell it about your talk, in any language, and it writes an English talk that fits your audience. Then it listens while you rehearse. Each word lights up when you say it, and if you skip a line it shows up in the report, so you know exactly what to practise. Your voice is never stored. I want to end by asking the judges to try it for their own next talk.",
+  "fix": {
+    "segment_id": "s1",
+    "instruction": "Start the opening with Vanakkam judges, and make it shorter."
+  },
+  "answers": {
+    "understanding": [
+      {
+        "summary": "You want to showcase Ennam to hackathon judges in a one‑minute talk and invite them to try it for their next presentation.",
+        "title": "Ennam: AI Speaking Coach Demo",
+        "profile": {
+          "talk_type": "other",
+          "audience": "hackathon judges",
+          "speaker_role": "presenter",
+          "field": "technology",
+          "level": "intermediate",
+          "jargon": "plain",
+          "target_seconds": 60,
+          "hook_style": "auto"
+        },
+        "key_terms": [
+          "Ennam",
+          "speaking coach",
+          "Tamil",
+          "Hindi",
+          "Tanglish",
+          "English",
+          "word lights up",
+          "voice never stored"
+        ],
+        "questions": []
+      }
+    ],
+    "talk": [
+      {
+        "title": "Ennam: Your Multilingual Speaking Coach",
+        "language": "en",
+        "target_seconds": 60,
+        "key_terms": [
+          "Ennam",
+          "speaking coach",
+          "Tamil",
+          "Hindi",
+          "Tanglish",
+          "English",
+          "word lights up"
+        ],
+        "segments": [
+          {
+            "id": "s1",
+            "kind": "opening",
+            "role": "hook",
+            "title": "Opening",
+            "text": "What if every *word* you speak could *show* you’re on track? // Imagine a coach that works in your own language.",
+            "slide_hint": null,
+            "key_terms": [],
+            "delivery": {
+              "pace": "normal",
+              "cue": "Smile, make eye contact."
+            }
+          },
+          {
+            "id": "s2",
+            "kind": "point",
+            "role": "story",
+            "title": "Story",
+            "text": "I built *Ennam*, a *speaking coach* for people who think in *Tamil*, *Hindi* or *Tanglish* but need to present in *English*. / You tell it your talk in any language, / and it creates a ready‑made English script.",
+            "slide_hint": null,
+            "key_terms": [
+              "Ennam",
+              "speaking coach",
+              "Tamil",
+              "Hindi",
+              "Tanglish",
+              "English"
+            ],
+            "delivery": {
+              "pace": "normal",
+              "cue": "Gesture to illustrate conversion."
+            }
+          },
+          {
+            "id": "s3",
+            "kind": "point",
+            "role": "point",
+            "title": "How It Works",
+            "text": "During rehearsal *Ennam* listens and each *word* *lights up* as you say it. // If you miss a line, it appears in the report, so you know exactly what to practise.",
+            "slide_hint": null,
+            "key_terms": [
+              "word lights up"
+            ],
+            "delivery": {
+              "pace": "normal",
+              "cue": "Demonstrate with a short phrase."
+            }
+          },
+          {
+            "id": "s4",
+            "kind": "point",
+            "role": "impact",
+            "title": "Why It Matters",
+            "text": "Your voice never leaves the device, protecting privacy. / Judges hear a clear, confident *English* delivery, even if the mind works in *Tamil* or *Hindi*. / That confidence can win the competition.",
+            "slide_hint": null,
+            "key_terms": [
+              "English",
+              "Tamil",
+              "Hindi"
+            ],
+            "delivery": {
+              "pace": "normal",
+              "cue": "Emphasize confidence."
+            }
+          },
+          {
+            "id": "s5",
+            "kind": "closing",
+            "role": "close",
+            "title": "Call to Action",
+            "text": "Please try *Ennam* for your next talk and see how every *word* lights up your performance. // Thank you, judges.",
+            "slide_hint": null,
+            "key_terms": [
+              "Ennam",
+              "word lights up"
+            ],
+            "delivery": {
+              "pace": "slow",
+              "cue": "Open hands, sincere smile."
+            }
+          }
+        ],
+        "questions": [],
+        "flags": []
+      }
+    ],
+    "fix": [
+      {
+        "flow": {
+          "title": "Ennam: Your Multilingual Speaking Coach",
+          "language": "en",
+          "target_seconds": 60,
+          "segments": [
+            {
+              "id": "s1",
+              "kind": "opening",
+              "role": "hook",
+              "title": "Opening",
+              "text": "Vanakkam judges, imagine a coach that makes every *word* you speak show you’re on track.",
+              "key_terms": [],
+              "slide_hint": null,
+              "delivery": {
+                "pace": "normal",
+                "cue": "Smile, make eye contact."
+              }
+            },
+            {
+              "id": "s2",
+              "kind": "point",
+              "role": "story",
+              "title": "Story",
+              "text": "I built *Ennam*, a *speaking coach* for people who think in Tamil, Hindi or Tanglish but need to present in English. / You tell it your talk in any language, / and it creates a ready‑made English script.",
+              "key_terms": [
+                "Ennam",
+                "speaking coach",
+                "Tamil",
+                "Hindi",
+                "Tanglish",
+                "English"
+              ],
+              "slide_hint": null,
+              "delivery": {
+                "pace": "normal",
+                "cue": "Gesture to illustrate conversion."
+              }
+            },
+            {
+              "id": "s3",
+              "kind": "point",
+              "role": "point",
+              "title": "How It Works",
+              "text": "During rehearsal *Ennam* listens and each *word* lights up as you say it. // If you miss a line, it appears in the report, so you know exactly what to practise.",
+              "key_terms": [
+                "word lights up"
+              ],
+              "slide_hint": null,
+              "delivery": {
+                "pace": "normal",
+                "cue": "Demonstrate with a short phrase."
+              }
+            },
+            {
+              "id": "s4",
+              "kind": "point",
+              "role": "impact",
+              "title": "Why It Matters",
+              "text": "Your voice never leaves the device, protecting privacy. / Judges hear a clear, confident *English* delivery, even if the mind works in *Tamil* or Hindi. / That confidence can win the competition.",
+              "key_terms": [
+                "English",
+                "Tamil",
+                "Hindi"
+              ],
+              "slide_hint": null,
+              "delivery": {
+                "pace": "normal",
+                "cue": "Emphasize confidence."
+              }
+            },
+            {
+              "id": "s5",
+              "kind": "closing",
+              "role": "close",
+              "title": "Call to Action",
+              "text": "Please try *Ennam* for your next talk and see how every *word* lights up your performance. // Thank you, judges.",
+              "key_terms": [
+                "Ennam",
+                "word lights up"
+              ],
+              "slide_hint": null,
+              "delivery": {
+                "pace": "slow",
+                "cue": "Open hands, sincere smile."
+              }
+            }
+          ],
+          "key_terms": [
+            "Ennam",
+            "speaking coach",
+            "Tamil",
+            "Hindi",
+            "Tanglish",
+            "English",
+            "word lights up"
+          ],
+          "questions": [],
+          "flags": []
+        },
+        "summary": "Opening now starts with Vanakkam judges and is shorter.",
+        "question": null
+      }
+    ]
+  }
+}

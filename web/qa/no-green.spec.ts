@@ -54,7 +54,7 @@ for (const theme of ["light", "dark"] as const) {
       await page.waitForLoadState("networkidle");
       expect(await findGreen(page), "home").toEqual([]);
 
-      await page.getByRole("button", { name: /Open the demo talk/ }).click();
+      await page.getByRole("button", { name: "Open QR attendance app · final review" }).click();
       await expect(page.getByRole("heading", { name: "QR attendance app · final review" })).toBeVisible();
       for (const step of ["Prepare", "Draft", "Slides", "Flow", "Rehearse"]) {
         await (step === "Slides"
