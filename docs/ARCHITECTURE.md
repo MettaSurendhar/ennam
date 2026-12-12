@@ -2,7 +2,7 @@
 
 Ennam turns what a speaker says (in Tamil, Tanglish, Hindi, Hinglish, broken English or English), plus their material, into an English talk that fits their audience. Then it **listens while they rehearse**: each word turns gold when said and red when skipped, and a scored report shows what to practise.
 
-This doc describes the system as it is (verified against commit `bc967bc`, 30 Nov) and what Round 3 adds. The work order is in [ROUND3.md](./ROUND3.md).
+This doc describes the system as it is on `dev` (checked against the code on 12 Dec). The work order is in [ROUND3.md](./ROUND3.md); the README has a shorter diagram.
 
 ## Contents
 1. [System overview](#1-system-overview)
@@ -22,32 +22,38 @@ This doc describes the system as it is (verified against commit `bc967bc`, 30 No
 ## 1. System overview
 
 ```text
-Browser (React SPA)
-├─ Prepare   recorder (Groq Whisper after Stop, or Web Speech) · brief · profile chips (K3)
-│            · Ennam asks (K2) · material reader (K1: PDF/MD/TXT in the browser)
-├─ Draft     the talk with marks · flags · fix dock: voice or typed (K6) · hand edits (K6)
-├─ Slides    images and PDF pages paired with parts (unchanged)
-└─ Rehearse  Flow view: marks + "i" (K8) → Stage: listening (K4) → Report: score (K5)
-              └─ SpeechRecognition (en-IN) → matcher → word states        [audio never reaches Ennam]
+Browser (React SPA, hash routes #/ and #/talk/:id/:step)
+├─ Home      the mic · Speak, Shape, Rehearse · samples · Watch the demo (web/src/demo/)
+├─ Prepare   recorder: Groq Whisper after Stop (language found, or chosen), or Web Speech with no key
+│            · brief · Files (PDF/MD/TXT read in the browser; PPTX/DOCX/images on the server)
+│            · What Ennam understood (K2): profile chips, must-say terms, title, questions (K3)
+├─ Draft     the talk part by part · flags ("To confirm") · fix dock: voice or typed (K6)
+│            · hand edits · word diff · versions · Hear (Gemini TTS, or the browser's voice)
+├─ Flow      the marked talk with delivery notes (K8) · Hear · Start rehearsal
+├─ Rehearse  the stage (K4): SpeechRecognition en-IN, on-device where Chrome has it
+│            → matcher → word states, painted gold; the run recorded when Deepgram is set
+└─ Report    (K5) the careful pass (Deepgram) → score, breakdown, parts, each line as a string
+             with Play yours / Play a model · saved with the run · Use on another device (link)
         │
-        │ REST /api · header X-Client-Id (an anonymous browser UUID in localStorage)
+        │ REST /api · header X-Client-Id (an anonymous browser key in localStorage)
         ▼
 Express server (one Docker container, Node 20)
-├─ /api/health
-├─ /api/stt/groq ────────────────────► Groq Whisper (optional)
-├─ /api/stt/deepgram/token ──────────► Deepgram token; the browser streams to Deepgram (optional)
+├─ /api/health ──────────────────────── which keys are set (llm, stt, tts, wispr)
+├─ /api/stt/groq ────────────────────► Groq Whisper: the brief (optional)
 ├─ /api/stt/deepgram/transcribe ─────► Deepgram pre-recorded: the careful pass after a run (optional)
-├─ /api/tts/line ────────────────────► Gemini TTS: one line read as marked (optional)
+├─ /api/stt/deepgram/token · /api/stt/groq/rehearse ──► kept for comparison trials (?stt=deepgram, ?stt=groq)
+├─ /api/tts/line ────────────────────► Gemini TTS: one line read as marked, a key list per use (optional)
+├─ /api/demo/play ───────────────────── Watch the demo's talk: recorded AI answers replayed
 ├─ /api/sessions/*
-│   ├─ generate (Draft) · revise (Fix) · understand (K2)
-│   │      └─ context builder → LLM chain: primary → fallback (WP2) → code checks
-│   ├─ segments/:segmentId (hand edit, K6) · versions · restore
+│   ├─ understand (K2) · generate (Draft, K3) · revise (Fix, K6)
+│   │      └─ context builder → LLM chain: primary → fallback (WP2) → code checks → one retry
+│   ├─ segments/:segmentId (hand edit) · flags/dismiss · versions · restore · undo · export
 │   ├─ materials (K1) · assets (slides)
-│   └─ rehearsals (+ metrics, K5)
+│   └─ rehearsals (+ metrics and the saved report, K5)
 ├─ /api/assets/:id/file
-└─ static web/dist
+└─ static web/dist (gzip)
         ▼
-SQLite (WAL) + uploads/ in DATA_DIR. On boot: schema.sql, then migrate.ts (Round 3), then seed demos.
+SQLite (WAL) + uploads/ in DATA_DIR. On boot: schema.sql, then migrate.ts, then seed the demos.
 ```
 
 ## 2. Stack
@@ -57,73 +63,58 @@ SQLite (WAL) + uploads/ in DATA_DIR. On boot: schema.sql, then migrate.ts (Round
 | UI | React 18, Vite, TypeScript, Zustand | Fast to build; strong coding-assistant support |
 | Styling | Plain CSS with tokens (`web/src/styles/tokens.css`) | Full control of the identity; see [DESIGN.md](./DESIGN.md) |
 | Fonts | `@fontsource-variable/anek-tamil` (self-hosted) | English and Tamil in one family; the width axis shows "slow down" |
-| Listening | The browser's `SpeechRecognition` (en-IN) | Live, free, no key; see [REHEARSAL.md](./REHEARSAL.md) |
+| Listening | The browser's `SpeechRecognition` (en-IN; on-device where Chrome has the language) on the stage; Deepgram `nova-3` on the run's recording after Stop (the careful pass) | Live and free on the stage; the careful pass scores more accurately and gives word times. See [REHEARSAL.md](./REHEARSAL.md) |
 | API | Express + TypeScript + zod | One schema checks both API input and LLM output |
 | Database | SQLite via better-sqlite3 | One file, no extra container |
-| LLM | OpenAI-compatible (Groq `gpt-oss-20b` by default) or Gemini; a fallback chain in WP2 | Swapped through environment variables; see [AI.md](./AI.md) |
+| LLM | OpenAI-compatible: Groq `openai/gpt-oss-120b` (chosen by the eval), then a fallback (WP2) | Swapped through environment variables; see [AI.md](./AI.md) |
 | Speech to text | Groq Whisper after Stop, which finds the language itself unless the speaker picks one (Tamil or Tanglish, Hindi or Hinglish, English); Web Speech without a key (it listens for Tamil unless English is picked); Wispr Flow dictation into any text box | Works with no keys; Wispr Flow is used by the speaker, not called by the server |
 | PDF | pdfjs-dist in the browser | Slide images (today) and text (K1) |
 | PPTX and DOCX | jszip on the server | Text and speaker notes (K1), with no LibreOffice |
-| Read-aloud | `speechSynthesis` | Offline and free |
+| Read-aloud | Gemini TTS (`gemini-3.8-flash-tts`), one line at a time, a key list per use; the browser's `speechSynthesis` without a key or on a limit | A human-sounding model voice; still works offline |
 
 ## 3. Code map
 
-**Today** (only files that exist):
+New code goes in its own module; `App.tsx` (166 lines) only routes and wires.
 
 ```text
-server/src/
-  app.ts                  health, routers, assets, static web, gzip
-  index.ts · config.ts    start-up, provider config
-  db/index.ts · schema.sql · repo/{sessions,messages,flows,assets,rehearsals}.ts
-  routes/sessions.ts      sessions, generate, revise, versions, assets, rehearsals (one router)
-  routes/stt.ts · stt/groq.ts
-  llm/index.ts · openaiCompatible.ts · gemini.ts · schema.ts
-  lib/{errors,ids,markup}.ts
-  seed/demoSessions.ts · demo-talk.json · demoSlides/
 web/src/
-  App.tsx                 the whole shell and every tab (1,242 lines)
-  components/Teleprompter.tsx · KolamWave.tsx
-  store/useRecorder.ts · useSessions.ts
-  api/client.ts · types.ts
-  lib/{markup,timing,pdf,duration}.ts
-  styles/{tokens,base,layout}.css · theme.ts · main.tsx
-web/qa/ui.spec.ts         Playwright
-```
+  App.tsx · main.tsx · theme.ts      routes (#/, #/talk/:id/:step, #/link/:key), light and dark
+  api/client.ts · types.ts           every API call; the talk's types
+  shell/     Header (steps thread) · Home · MicMorph · StoryLoop · TalkHead · Tour · DeviceLink
+             · listening (the logo that draws itself while Ennam listens) · progress · format
+  prepare/   Prepare · LanguagePick · briefLanguage · Understood · understanding · ProfileChips
+             · Materials · materialFiles · useHoldSpace                          (K1, K2, K3)
+  draft/     Draft · FixDock · VoiceInput · holdToTalk · EditPart · wordDiff · fixes · LengthCard  (K6)
+  flow/      Flow · Lines · Legend                                                (K8)
+  slides/    Files · Slides
+  rehearse/  the engine: normalize · script · heard · matcher · tracker · score · metrics (K4a)
+             the stage: speech · onDevice · engine · mic · clip · useListen · paint · Stage (K4b)
+             trials kept: deepgramListener · deepgramResults · groqListener
+             the report: review (careful pass) · wordTimes · delivery · prosody · pace · waveform
+             · labelLayout · Wave · voices (Play yours, Play a model) · LineCoach · TalkReview
+             · Report · runs · savedReport                                        (K5)
+  demo/      DemoPlayer · director · steps · voice · fakes                        (Watch the demo)
+  talk/model.ts · lib/{demos,deviceLink,pdf,profile}.ts · store/{useRecorder,useSessions}.ts
+  ui/        Icon · Sheet · toasts · HearButton · speak · voiceLines
+  styles/    tokens · base · app (the mock's sheet) · extras · kumkum
+web/qa/      Playwright specs · fakeSpeech.ts
+web/public/  logo/ · demo/ (the demo's clips with each word's time)
 
-**Round 3 adds.** New code goes in new modules; `App.tsx` changes are wiring only.
-
-```text
-web/src/App.tsx           hash routes (#/, #/talk/:id/:step) and wiring only
-web/src/styles/app.css    the mock's stylesheet, kept as written · extras.css     (UI)
-web/src/ui/               Icon (the mock's icons) · Sheet · toasts · speak         (UI)
-web/src/shell/            Header · Home · TalkHead (steps) · Tour · progress      (UI)
-web/src/talk/model.ts     helpers shared by every screen                          (UI)
-web/src/prepare/Prepare.tsx · web/src/draft/Draft.tsx · LengthCard.tsx             (UI)
-web/src/flow/             Flow · Lines · Legend                                    (K8)
-web/src/slides/Slides.tsx                                                         (UI)
-web/src/rehearse/         normalize · script · heard · matcher · score · metrics   (K4a)
-                          · speech · tracker · paint · useListen · Stage           (K4b)
-                          · Report · runs                                          (K5)
-web/src/draft/            FixDock.tsx · wordDiff.ts · EditPart.tsx                (K6)
-web/src/prepare/          ProfileChips.tsx (K3) · EnnamAsks.tsx (K2) · Materials.tsx · materialFiles.ts (K1)
-web/src/lib/profile.ts    presets and types                                       (K3)
-web/qa/fakeSpeech.ts · listen.spec.ts                                             (K4)
-server/src/db/migrate.ts                                                          (K5, K3)
-server/src/llm/profile.ts · context.ts · checks.ts · validate.ts · draft.ts      (K3)
-server/src/llm/fix.ts · scope.ts   the Fix call and the scope guard               (K6)
-server/src/llm/provider.ts · evalScore.ts · chain.ts                              (K3, WP2)
-server/src/llm/prompts/draft.ts · revise.ts · understand.ts                       (K3, K6, K2)
-server/src/lib/words.ts   normWord and friends, shared with the checks            (K3)
-server/src/lib/extract.ts PPTX/DOCX text · routes/materials.ts · llm/vision.ts (images)  (K1)
-server/src/seed/student-talk.json                                                 (K9)
-server/eval/golden-briefs.json · server/scripts/eval-draft.ts                     (K3)
-web/src/demo/             "Watch the demo": DemoPlayer (cursor, caption, Pause, Stop) · director (the
-                          cursor's moves and presses) · steps (the journey) · voice (the clips as mic and
-                          recogniser) · fakes (put in and taken out around the demo)
-web/public/demo/          the speaker's clips (brief, fix, run) with each word's time
-server/src/demo/          demoPlay.ts (replays the recorded AI answers) · demoVoice.ts (the demo's model lines)
-server/src/routes/demo.ts · seed/demo-play.json · seed/demo-voice/
-server/scripts/demo-record.ts (records the AI answers once, with keys) · demo-voice.ps1 (makes the clips)
+server/src/
+  index.ts · app.ts · config.ts      start-up, routers, health, assets, static web, gzip
+  routes/    sessions · understand · materials · stt · tts · demo
+  db/        index · schema.sql · migrate.ts · repo/{sessions,messages,flows,assets,rehearsals,materials,understanding}
+  llm/       provider · chain · openaiCompatible · gemini · index · schema · jsonSchema · validate
+             · profile · context · checks · tidy · draft · fix · scope · understand · vision · evalScore
+             · prompts/{draft,revise,understand}.ts (exact text from AI.md §6)
+  stt/       groq (the brief) · deepgram (the careful pass)
+  tts/       gemini (the model voice, key lists per use)
+  demo/      demoPlay (recorded AI answers) · demoVoice (the demo's model lines)
+  lib/       errors · ids · markup · words · extract (PPTX/DOCX) · flowEdits · securityHeaders
+  seed/      demoSessions · demo-talk.json · student-talk.json · demo-play.json · demo-voice/ · demoSlides/
+server/eval/ golden-briefs.json · golden-briefs-hindi.json · out/
+server/scripts/ eval-draft.ts · demo-record.ts · demo-timings.ts · demo-voice.ps1
+docs/reference/listen-engine.js      the listening reference and its self-tests
 ```
 
 ## 4. Data
@@ -174,7 +165,7 @@ Errors always look like `{ "error": { "code", "message" } }`. Every input is val
 
 | Method and path | Request | Response | Status |
 |---|---|---|---|
-| `GET /api/health` | n/a | `{ ok, version, llm: { configured, fallbackConfigured }, stt, wispr }` | `fallbackConfigured` added in WP2 |
+| `GET /api/health` | n/a | `{ ok, version, llm: { configured, fallbackConfigured }, stt: { groqConfigured, deepgramConfigured }, tts: { geminiConfigured }, wispr }` | **Changed** |
 | `POST /api/sessions/:id/generate` | `{ transcript, target_seconds?, profile?, key_terms?, answers?, language? }` | `{ version, flow, message, checks, provider? }` | **Changed** (K3) |
 | `POST /api/sessions/:id/revise` | `{ instruction, segment_id? }` | `{ version, flow, message, summary, changed_segment_ids, checks }` or `{ ask }` | **Changed** (K6) |
 | `PUT /api/sessions/:id/segments/:segmentId` | `{ text }`, 1–150 words, valid marks | `{ version, flow }` (`created_by: "user"`, `edited_by_user: true`) | **New** (K6) |
@@ -189,6 +180,10 @@ Errors always look like `{ "error": { "code", "message" } }`. Every input is val
 | `PUT /api/sessions/:id/understanding/answers` | `{ answers: { q1: "…" }, skipped: ["q2"] }` | The answers and skips kept, for the questions asked only | **New** (K2) |
 | `POST /api/sessions/:id/materials` | JSON `{ name, kind, text }` (PDF/MD/TXT read in the browser) or multipart `file` (PPTX/DOCX) | `{ material: { id, name, kind, words } }` | **New** (K1) |
 | `DELETE /api/sessions/:id/materials/:materialId` | n/a | 204 | **New** (K1) |
+| `GET /api/sessions/:id/rehearsals/:rehearsalId/report` | n/a | `{ report }`: a run's saved report (numbers and script text), to open it again here or on another device | **New** (K5) |
+| `POST /api/stt/groq` | multipart `audio`, `language`: `auto`, `ta-Latn`, `hi-Latn`, `ta` or `en` | `{ text }` | **Changed** (auto, Hindi) |
+| `POST /api/stt/deepgram/transcribe` | multipart `audio` (the run's recording), `terms` | `{ words: [{ word, startMs, endMs }] }`; nothing stored | **New** (the careful pass) |
+| `POST /api/tts/line` | `{ text, slow?, use?: model, missed, talk or part }` | A WAV; `X-Voice-Key` names the key list and number ("model 1", "shared 2"), never the key | **New** |
 | Everything else | unchanged | unchanged | n/a |
 
 **Rules:**
@@ -212,10 +207,10 @@ Errors always look like `{ "error": { "code", "message" } }`. Every input is val
 4. The client shows the word diff in indigo, the summary, and Undo (restore the previous version).
 
 **C. Rehearse (K4) and Report (K5)**
-1. The Flow view shows the marked talk; Start opens the stage.
-2. `SpeechRecognition` streams heard text. `matchHeard` recomputes the word states on every result, and the stage paints them.
-3. On Stop, or at the end of the talk, `scoreRun` runs and the report renders.
-4. Saving: an owned talk posts `/rehearsals` with `metrics`; a demo talk saves to `localStorage`.
+1. Flow shows the marked talk; Start rehearsal opens the stage, with a 3·2·1 countdown.
+2. `SpeechRecognition` (on-device where Chrome has the language) streams heard text. `matchHeard` recomputes the word states on every result; the stage paints said words gold and puts "You are here" on the next word. Nothing turns red during the run. With a Deepgram key the run is also recorded (hybrid).
+3. On Stop, or at the end of the talk: the careful pass sends the recording to `/api/stt/deepgram/transcribe` and the words come back with their times; `scoreRun` scores the run from them (from the stage's words without a key), and the report renders: the score, the breakdown, parts, and each line as a string with Play yours (the recording, in memory) and Play a model (`/api/tts/line`, use `model`).
+4. Saving: an owned talk posts `/rehearsals` with `metrics` and the full report (numbers and script text only); a demo talk saves to `localStorage`. `GET …/rehearsals/:id/report` opens it again, on this or another device.
 5. "Practise this part" repeats this flow for one part.
 
 **D. Understand (K2) and Material (K1)**
@@ -234,12 +229,12 @@ Errors always look like `{ "error": { "code", "message" } }`. Every input is val
 | `LLM_REASONING_EFFORT` | `reasoning_effort` for the primary LLM (`low`, `medium`, `high`, `none`) | empty: `low` for `openai/gpt-oss-*` | New (K3; [AI.md §8](./AI.md#8-retries-fallback-and-limits)) |
 | `LLM_JSON_MODE` | `schema` for strict structured outputs, `object` for `json_object` | empty: `schema` for `openai/gpt-oss-*`, `object` for others | New (K3; [AI.md §8](./AI.md#8-retries-fallback-and-limits)) |
 | `VISION_MODEL` | Groq vision model that reads images given as material | empty: `qwen/qwen3.8-27b` | New (K1) |
-| `STT_MODEL` | Groq Whisper model | `whisper-large-v3-turbo` | Existing |
-| `DEEPGRAM_API_KEY`, `DEEPGRAM_API_URL`, `DEEPGRAM_MODEL`, `DEEPGRAM_LANGUAGE` | Live listening in rehearsals (REHEARSAL.md §4.2) | empty, `https://api.deepgram.com`, `nova-3`, `en-IN` | Trial (`r3/stt-deepgram`) |
-| `WISPR_API_KEY`, `WISPR_API_BASE` | Unused in the MVP | empty | Existing |
+| `STT_MODEL` | Groq Whisper model for the brief; needed for Groq transcription | `whisper-large-v3` in `.env.example` (more accurate than `-turbo` in English and Tanglish, 12 Dec) | Existing |
+| `DEEPGRAM_API_KEY`, `DEEPGRAM_API_URL`, `DEEPGRAM_MODEL`, `DEEPGRAM_LANGUAGE` | The careful pass on a run's recording (REHEARSAL.md §4.2) | empty, `https://api.deepgram.com`, `nova-3`, `en-IN` | In use |
+| `WISPR_API_KEY`, `WISPR_API_BASE` | Not used by the server (speakers dictate with Wispr Flow) | empty | Existing |
 | `LLM_FALLBACK_API_KEY`, `LLM_FALLBACK_MODEL`, `LLM_FALLBACK_BASE_URL` | Fallback LLM, OpenAI-compatible (for example Cerebras, `gpt-oss-120b`) | empty (no fallback) | New (WP2) |
 | `LLM_FALLBACK_REASONING_EFFORT`, `LLM_FALLBACK_JSON_MODE` | As `LLM_REASONING_EFFORT` and `LLM_JSON_MODE`, for the fallback | empty (same defaults) | New (WP2) |
-| `GEMINI_API_KEY` (and `_2`, `_3`, tried in turn on a limit), `GEMINI_KEYS_MODEL`, `_MISSED`, `_TALK`, `_PART` (one use each, tried before the shared keys), `GEMINI_API_URL`, `GEMINI_TTS_MODEL`, `GEMINI_TTS_VOICE` | "Play a model" and "Hear the missed words" in the report, "Hear" on Draft and Flow (REHEARSAL.md §8.2) | empty, Gemini's v1beta URL, `gemini-3.8-flash-tts`, `Charon` | Trial (`r3/modulation`) |
+| `GEMINI_API_KEY` (and `_2`, `_3`, tried in turn on a limit), `GEMINI_KEYS_MODEL`, `_MISSED`, `_TALK`, `_PART` (one use each, tried before the shared keys), `GEMINI_API_URL`, `GEMINI_TTS_MODEL`, `GEMINI_TTS_VOICE` | "Play a model" and "Hear the missed words" in the report, "Hear" on Draft and Flow (REHEARSAL.md §8.2) | empty, Gemini's v1beta URL, `gemini-3.8-flash-tts`, `Charon` | In use |
 | `LLM_TIMEOUT_MS` | Timeout per LLM call | `30000` | New (WP2) |
 
 Add every new variable to `.env.example` (empty), to `docker-compose.yml` (`${VAR:-}`) and to the README.
@@ -251,13 +246,16 @@ Add every new variable to `.env.example` (empty), to `docker-compose.yml` (`${VA
 | Start-up, sessions, demos, slides, export | Works |
 | **Listening rehearsal and report** | **Works:** it uses the browser's speech service, not ours |
 | Record and transcript | Works in Chrome (Web Speech); typing and pasting always work |
+| Hear and Play a model | The browser's own voice reads the line; the report says why |
+| The careful pass | Skipped: the browser's listening scores the run, and the report says so |
 | Draft, Fix, Understand | A banner, and 503 `KEY_NOT_SET` from the API |
 | **Watch the demo** | **Works:** its AI answers and model voice were recorded once (`npm run demo:record`, then one run with `DEMO_VOICE_RECORD=1`) and are replayed through the same checks; the mic, recogniser and careful pass are stand-ins fed by its clips |
 
 ## 9. Security and privacy
 
 - **Keys** stay on the server and never appear in responses or logs.
-- **Listening:** the audio goes from the browser to its own speech service (Google for Chrome, Microsoft for Edge). Ennam never receives audio or recognised text, and stores only rehearsal numbers and script text.
+- **Listening:** on the stage, the audio goes from the browser to its own speech service (Google for Chrome, Microsoft for Edge), or stays on the device where Chrome listens locally. With a Deepgram key, the run's recording is relayed once through the server to Deepgram after Stop, and its words go straight back to the browser: nothing is stored or logged. Ennam stores only rehearsal numbers and script text, and a run's saved report holds no heard words.
+- **The brief's audio** goes to Groq after Stop when a key is set, and comes back as text; it isn't stored.
 - **Briefs, answers and material** go to the configured LLM provider, and are stored in SQLite for that browser. They're never logged.
 - **Material is untrusted data:**
   - Prompts tell the model to ignore instructions inside it.
