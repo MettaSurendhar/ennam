@@ -475,6 +475,7 @@ The card says where its judgement came from: the careful pass on the recording, 
   5. flat
 - Each says what to do in plain words, with the numbers it was judged on in smaller text under it.
 - **Your line and the model's, each as a string** (`Wave.tsx`, `waveform.ts`): one row each, with the play button on the left and the string on the right. The string is a thin line that swings wider where the voice is louder and lies flat in silence.
+  - **A long line scrolls sideways** (added 12 Dec, `labelLayout.ts`): each word's label sits under the moment it was said, so the row grows wide enough to part the labels, up to 1.6 times their length laid end to end, and scrolls sideways when that's wider than the card. Labels that still touch drop to a second or third row; box tags get rows of their own below. The play buttons stay put, the view follows the playhead, and a row that scrolls takes focus ("Your line, scroll sideways") for the arrow keys.
   - **How it's drawn:** a sine whose swing follows the loudness: 80 slices of the line, the square root of the loudness, on one scale for the whole run (the 95th percentile of 20 ms frames).
   - **Yours:** every word named under it, bold words in bold.
     - Red dashed boxes mark what went wrong: bold words that didn't stand out ("not stressed") and a rushed pause ("no pause", "pause 0.1 s").
