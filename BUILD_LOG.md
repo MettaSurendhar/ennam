@@ -1737,3 +1737,15 @@ I don't know, so mention whatever is necessary. I'll mention them in the link tr
 #14 60.37 npm warn deprecated prebuild-install@7.1.3: [+] up 0/1maintained. Please contact the author of the
  - Image ennam-build-ennam Building"
 - **Answer:** a warning, not an error: `prebuild-install` comes in through `better-sqlite3` and is marked unmaintained; `npm ci` goes on and the build continues.
+
+### R3 fix: the stage marker catches up when you jump ahead (`r3/stage-jump`)
+- **Said:** "here, you can see the difference. The highlighter or the marker is not following the voice. It is getting back to the sentences.
+
+Here below, you can see that in the third, I moved to the search engine, which is in the next paragraph, but it is still stuck in the previous paragraph. On a line which I already said, it is going back and forth and not following my voice. This is the important feature which, when the judges use it live, has to work appropriately." (with 2 screenshots)
+- **Found:** the browser had heard "…incident diagnosis agent A search platform", but the marker stayed on "now". "search platform" was 16 words ahead: beyond the 8-word window, a jump needs 3 heard words in a row, and the developer had paused after two. Not a line start, so the line catch-up didn't help either.
+- **Changed:**
+  - `matcher.ts` (stage only, `pairAhead`): two content words in a row, 9+ letters together, matching exactly one place up to the end of the next part, move "You are here" past them. `states` and `pos` are unchanged, so the report's judgement still waits for the third word.
+  - Tests: `stageJump.test.ts`, 5, built from the screenshot (the jump; the matcher catching up on the next word; small words and a single word don't jump; nothing changes without the stage option).
+  - Docs: REHEARSAL §7.1.
+- **Checked:** web typecheck ✓ · web tests 201 ✓ (the new test failed before the fix: marker at word 27, "now", instead of 43) · build ✓ · Playwright 76/78 on a keyless server on 3318; the two failures (device link, Space on Home) don't touch the stage and passed on a re-run (7/7) · the scratch simulation is unchanged or slightly better.
+- **Not checked:** your voice. Please re-run the same jump with `?debug=1`.

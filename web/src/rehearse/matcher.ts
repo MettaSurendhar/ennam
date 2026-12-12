@@ -2,6 +2,8 @@
 import { BACK, BIG_JUMP, COMPARE, FILLERS, IGNORE, LINE_CATCHUP_AFTER, LOST_AFTER, REPAIR_BACK, RUN, SWAP_MAX, WINDOW, similar, soundsAlike } from "./normalize";
 import type { MatchResult, ScriptWord, WordState } from "./types";
 
+const PAIR_MIN_LETTERS = 9; // two words this long together are distinctive enough to jump the stage marker on
+
 // End (exclusive) of the segment `ahead` segments after the one holding `pos`.
 function segEndAfter(words: ScriptWord[], pos: number, ahead: number): number {
   const at = words[pos];
@@ -110,6 +112,25 @@ export function matchHeard(words: ScriptWord[], heard: string[], options: MatchO
     ahead = Math.max(ahead, k + 1);
   };
 
+  // Stage only: a speaker who jumps ahead often has only two words heard before a pause, and the
+  // matcher waits for RUN. Two content words in a row that match one place up to the end of the next
+  // part move "You are here" past them now; the judgement still waits for the third.
+  const pairAhead = (h: number): void => {
+    if (h + 1 >= H || rereading(h)) return;
+    const end = segEndAfter(words, pos, 1);
+    let at = -1;
+    for (let k = pos + 1; k + 1 < end; k++) {
+      const a = scriptAt(k);
+      const b = scriptAt(k + 1);
+      if (a.small || b.small || a.n.length + b.n.length < PAIR_MIN_LETTERS || runLen(h, k, 2) < 2) continue;
+      if (at >= 0) return; // two places match: too weak to jump on
+      at = k;
+    }
+    if (at < 0) return;
+    hits.push(at, at + 1);
+    ahead = Math.max(ahead, at + 2);
+  };
+
   for (let h = 0; h < H; h++) {
     const w = heardAt(h);
     const expected = pos < N ? scriptAt(pos).n : null;
@@ -151,6 +172,7 @@ export function matchHeard(words: ScriptWord[], heard: string[], options: MatchO
 
     // 3. Nothing ahead: repair a recent miss, or count the word as lost.
     if (found < 0) {
+      if (options.stage) pairAhead(h);
       const u = repair(h);
       if (u) { spoken += u - 1; h += u - 1; } else {
         lost++;
