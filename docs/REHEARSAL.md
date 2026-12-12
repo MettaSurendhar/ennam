@@ -382,7 +382,7 @@ done ──► score (finals + any last interim) ──► report
   - words heard just ahead
   - passed words where Ennam heard about as many words as it passed content words: misheard, not missed (for example, "still wrong. So we built a QR code" heard as "still from so we will code")
 - **White behind the marker** means not heard: a phrase really skipped. Nothing is red during the run. Red and what was heard instead come in the report, judged from the recording (§8.1).
-- **It never moves back** during a run.
+- **It moves back only when the browser drops a guess** it had made (see the 11 Dec change below), so it never strands ahead of you.
 - **Going back to re-read a line:** while the last two heard words match the 12 words just behind, the marker holds at your next new word. Nothing turns red, and it moves on when you pass it.
 - **The judgement is unchanged:** `states` and `pos`, which time the words and score a run with no careful pass, are the reference's, word for word.
 - `?debug=1` shows `ahead n`: how far the marker is past the matcher's position.
