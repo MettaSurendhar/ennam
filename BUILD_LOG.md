@@ -1628,6 +1628,13 @@ I don't know, so mention whatever is necessary. I'll mention them in the link tr
 
 - **Answered:** yes, they're fine to print (vector, exact size); no, they're RGB, not CMYK, which shop printers convert themselves.
 
+### Finale: printer pinks, and is CMYK a fix?
+> see, I am not sure of how it works. You better look or search for the pink colors which the printers can print. The shop I went to, they printed a color which is the darkest pink, which looks red if it is looked at from far away. That is not quite appropriate, so check the internet for how the printer's pink color works.
+>
+> Next, I'm going to go to a store where it might work, and the CMYK might be a problem. Check on that: whether CMYK is not a fix, but I feel like it might be a fix. If it is, then it is better to have it as CMYK than RGB. Check this and let me know.
+
+- **Answered:** searched how printers make pink and RGB vs CMYK for shops. The deep pinks convert with a lot of yellow (the darkest, `#c8174f`, is about C0 M88 Y60 K22), which is red in ink. A CMYK file with our own ink values (high magenta, little or no yellow) is a real fix if the shop prints CMYK as sent; offered to build CMYK PDFs.
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"
