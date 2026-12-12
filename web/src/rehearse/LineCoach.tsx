@@ -183,6 +183,7 @@ export function LineCoach({ run, words, issues, flagged }: { run: FinishedRun; w
       <div className="coach-notes">
         {yours && <Note kind="info" label="How to read the lines">The line swings wider where the voice is louder and lies flat in silence. Red boxes: what to fix in yours. Indigo boxes: the same place in the model, done right.</Note>}
         {voice && !voice.gemini && <Note kind="warn" label="Browser voice">{voice.why}</Note>}
+        {voice?.gemini && debugOn() && <p className="debug-note">Model voice: Gemini key {voice.keyName ?? "unknown"}</p>}
       </div>
     </div>
   );
@@ -214,3 +215,5 @@ function Note({ kind, label, children }: { kind: "info" | "warn"; label: string;
     </div>
   );
 }
+
+const debugOn = (): boolean => new URLSearchParams(window.location.hash.split("?")[1] ?? "").get("debug") === "1";

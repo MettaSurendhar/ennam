@@ -1,3 +1,4 @@
+import type { VoiceUse } from "../api/client";
 import { canSpeak, stopSpeaking, toggleSpeak, useSpeech } from "./speak";
 import { Icon } from "./Icon";
 
@@ -6,8 +7,9 @@ import { Icon } from "./Icon";
  * readers). While the voice is being fetched it shows a breathing sound wave and "Clearing its throat…".
  * Stop appears while it's on.
  */
-export function HearButton({ id, text, label = "Hear", className = "tbtn", what, stop = true }: {
-  id: string; text: string; label?: string; className?: string; what: string; stop?: boolean;
+export function HearButton({ id, text, use, label = "Hear", className = "tbtn", what, stop = true }: {
+  /** Which Gemini key list reads it: the whole talk, one part, or the report's missed words. */
+  id: string; text: string; use: VoiceUse; label?: string; className?: string; what: string; stop?: boolean;
 }): React.ReactElement | null {
   const playing = useSpeech((s) => s.playing === id);
   const paused = useSpeech((s) => s.paused);
@@ -21,7 +23,7 @@ export function HearButton({ id, text, label = "Hear", className = "tbtn", what,
   return (
     <>
       <button type="button" className={`${className} hear${state === "idle" ? "" : " on"}`} aria-label={spoken} aria-pressed={state === "playing"} aria-busy={warming}
-        title={state === "idle" ? undefined : name} onClick={() => toggleSpeak(id, text)}>
+        title={state === "idle" ? undefined : name} onClick={() => toggleSpeak(id, text, use)}>
         {warming ? (
           <>
             <span className="warm-wave" aria-hidden="true"><i /><i /><i /><i /></span>

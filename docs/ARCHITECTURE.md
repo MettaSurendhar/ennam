@@ -239,7 +239,7 @@ Errors always look like `{ "error": { "code", "message" } }`. Every input is val
 | `WISPR_API_KEY`, `WISPR_API_BASE` | Unused in the MVP | empty | Existing |
 | `LLM_FALLBACK_API_KEY`, `LLM_FALLBACK_MODEL`, `LLM_FALLBACK_BASE_URL` | Fallback LLM, OpenAI-compatible (for example Cerebras, `gpt-oss-120b`) | empty (no fallback) | New (WP2) |
 | `LLM_FALLBACK_REASONING_EFFORT`, `LLM_FALLBACK_JSON_MODE` | As `LLM_REASONING_EFFORT` and `LLM_JSON_MODE`, for the fallback | empty (same defaults) | New (WP2) |
-| `GEMINI_API_KEY` (and `_2`, `_3`, tried in turn on a limit), `GEMINI_API_URL`, `GEMINI_TTS_MODEL`, `GEMINI_TTS_VOICE` | "Play a model" in the report (REHEARSAL.md §8.2) | empty, Gemini's v1beta URL, `gemini-3.8-flash-tts`, `Charon` | Trial (`r3/modulation`) |
+| `GEMINI_API_KEY` (and `_2`, `_3`, tried in turn on a limit), `GEMINI_KEYS_MODEL`, `_MISSED`, `_TALK`, `_PART` (one use each, tried before the shared keys), `GEMINI_API_URL`, `GEMINI_TTS_MODEL`, `GEMINI_TTS_VOICE` | "Play a model" and "Hear the missed words" in the report, "Hear" on Draft and Flow (REHEARSAL.md §8.2) | empty, Gemini's v1beta URL, `gemini-3.8-flash-tts`, `Charon` | Trial (`r3/modulation`) |
 | `LLM_TIMEOUT_MS` | Timeout per LLM call | `30000` | New (WP2) |
 
 Add every new variable to `.env.example` (empty), to `docker-compose.yml` (`${VAR:-}`) and to the README.

@@ -1781,3 +1781,13 @@ The only thing is, we have to restructure it according to this so that during th
   - Tests: `labelLayout.test.ts`, 6, from the developer's 40-word line (no two labels touch; a wider screen only parts them more; a short line stays narrow on one row; two words said at once go on two rows; tags apart; rows at the room on screen).
 - **Checked:** web typecheck ✓ · web tests 207 ✓ · build ✓ · Playwright 78/78 ✓ (keyless server on 3318) · a throwaway spec (deleted) ran "Watch the demo" to its report and measured the label boxes in the page: 0 overlaps at 1440 px and at 390 px; at 390 px the rows scroll (765 px in 282 px) and take focus. Screenshots looked right at both widths.
 - **Not checked:** your own 40-word line with your voice (the unit test uses its words).
+
+### R3 voice: a Gemini key list for each use (`r3/tts-keys`)
+- **Said:** "okay, then let's start building plan 2 also."
+- **Changed:**
+  - **Server:** `tts/gemini.ts`: `VOICE_USES` (model, missed, talk, part); `requireGeminiTtsConfig(use)` takes `GEMINI_KEYS_<USE>` (comma-separated) first, then the shared `GEMINI_API_KEY`, `_2`, `_3`; rested keys after both; a use never borrows another's. `speakLine` returns the key's name too ("model 1", "shared 2"). `routes/tts.ts`: `use` in the body (zod enum, default `model`); `X-Voice-Key` on every clip ("demo", or "…, saved" for one already read); the memory cache keeps the name. `config.ts`: `geminiConfigured` counts the new lists.
+  - **Web:** `api.modelLine(text, slow, use)` returns the clip and the key's name. The report's Play a model sends `model`; Hear the missed words `missed`; Hear the whole talk (Draft, Flow) `talk`; a part's Hear `part` (`HearButton` takes `use`). The report fetches 1 line ahead, not 4. `?debug=1` on the report shows "Model voice: Gemini key model 1" after a play.
+  - **Setup:** `.env.example`, `docker-compose.yml` (passes the four lists), README, ARCHITECTURE, REHEARSAL §8.2.
+  - **Tests:** `tts.keys.test.ts`, 6 (each use its own key and name; all of a use's keys limited → shared, never another use's; a limited key rests; no use means `model`; no own and no shared key → `KEY_NOT_SET`; an unknown use → 400).
+- **Checked:** server typecheck ✓ · server tests 235 ✓ · web typecheck ✓ · web tests 207 ✓ · build ✓ · Playwright 77/78 on a keyless server on 3318; "Watch the demo" timed out under the full run's load and passed alone (2/2) · a clean clone's Docker image with no `.env`: health ✓, Home 200, `/api/tts/line` → `KEY_NOT_SET`, an unknown use → 400.
+- **Not checked:** real Gemini keys per use (needs your keys in `.env`; `?debug=1` on the report shows which answered).

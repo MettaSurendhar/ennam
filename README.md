@@ -75,6 +75,7 @@ The app and offline demo work without any keys. To use Groq for both transcripti
 | `DEEPGRAM_LANGUAGE` | Deepgram language | `en-IN` |
 | `GEMINI_API_KEY` | "Play a model" in the report: a line read by Gemini TTS | Empty (the browser's own voice is used) |
 | `GEMINI_API_KEY_2`, `GEMINI_API_KEY_3` | More Gemini keys, tried in turn when one hits its limit (each from its own Google project) | Empty |
+| `GEMINI_KEYS_MODEL`, `GEMINI_KEYS_MISSED`, `GEMINI_KEYS_TALK`, `GEMINI_KEYS_PART` | Gemini keys for one use each, comma-separated: the report's Play a model, Hear the missed words, hearing the whole talk, hearing one part. Each use tries its own keys first, then the shared ones | Empty |
 | `GEMINI_API_URL` | Gemini API base URL | `https://generativelanguage.googleapis.com/v1beta` |
 | `GEMINI_TTS_MODEL` | Gemini speech model | `gemini-3.8-flash-tts` |
 | `GEMINI_TTS_VOICE` | Gemini voice | `Charon` |

@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { api, ApiClientError } from "../api/client";
+import { api, ApiClientError, type VoiceUse } from "../api/client";
 import { voiceLines, type VoiceLine } from "./voiceLines";
 
 // "Hear it" on the Draft and Flow (the developer's request, 11 Dec): the same human-sounding model voice as
@@ -26,11 +26,11 @@ const done = (r: Run): void => {
   useSpeech.setState({ playing: null, paused: false, loading: false });
 };
 
-function clipFor(line: VoiceLine): Promise<string> {
+function clipFor(line: VoiceLine, use: VoiceUse): Promise<string> {
   const key = `${line.text}|${line.slow.join("|")}`;
   let clip = clips.get(key);
   if (!clip) {
-    clip = api.modelLine(line.text, line.slow).then((blob) => URL.createObjectURL(blob));
+    clip = api.modelLine(line.text, line.slow, use).then(({ audio }) => URL.createObjectURL(audio));
     clips.set(key, clip);
     clip.catch((error: unknown) => {
       clips.delete(key);
@@ -67,42 +67,42 @@ function browserSay(r: Run, lines: VoiceLine[]): void {
 }
 
 /** Reads the lines with Gemini, fetching the next while one plays; the rest go to the browser's voice if it fails. */
-async function read(r: Run, lines: VoiceLine[]): Promise<void> {
+async function read(r: Run, lines: VoiceLine[], use: VoiceUse): Promise<void> {
   for (let k = 0; k < lines.length; k += 1) {
     if (r.stopped) return;
     if (Date.now() < geminiOffUntil) { browserSay(r, lines.slice(k)); return; }
     let url: string;
     try {
       useSpeech.setState({ loading: true });
-      url = await clipFor(lines[k]!);
+      url = await clipFor(lines[k]!, use);
     } catch {
       if (!r.stopped) browserSay(r, lines.slice(k));
       return;
     }
     if (r.stopped) return;
     useSpeech.setState({ loading: false });
-    if (lines[k + 1]) clipFor(lines[k + 1]!).catch(() => undefined);
+    if (lines[k + 1]) clipFor(lines[k + 1]!, use).catch(() => undefined);
     await playClip(r, url);
   }
   done(r);
 }
 
-/** Reads a marked text (a part, or the whole talk) under `key`. */
-export function speak(marked: string, key: string = marked): void {
+/** Reads a marked text (a part, the whole talk, or missed words) under `key`, with that use's Gemini keys. */
+export function speak(marked: string, key: string = marked, use: VoiceUse = "part"): void {
   if (!canSpeak()) return;
   stopSpeaking();
   const r: Run = { key, stopped: false, audio: null, browser: false };
   run = r;
   useSpeech.setState({ playing: key, paused: false, loading: true });
-  void read(r, voiceLines(marked));
+  void read(r, voiceLines(marked), use);
 }
 
 /** Play `text` under `key`; the same key again pauses, then resumes. Another key starts over. */
-export function toggleSpeak(key: string, text: string): void {
+export function toggleSpeak(key: string, text: string, use: VoiceUse = "part"): void {
   if (!canSpeak()) return;
   const { playing, paused } = useSpeech.getState();
   if (playing !== key || !run) {
-    speak(text, key);
+    speak(text, key, use);
     return;
   }
   if (run.browser) {
