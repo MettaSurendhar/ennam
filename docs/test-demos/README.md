@@ -10,9 +10,9 @@ Each demo is in one of the ways people actually think out loud. Speak them into 
 |---|---|---|---|
 | 1. Thattu | **Tanglish** (Tamil in English letters, mixed with English) | Leave it: Ennam finds it (or Tamil or Tanglish) | English |
 | 2. Your resume | **Broken English** | Leave it: Ennam finds it (or English) | English |
-| 3. Ennam's own pitch | **Tamil** (Tamil script) | Leave it: Ennam finds it | English |
+| 3. Ennam's own pitch | **Tamil** (Tamil script) | Leave it (Tamil comes back in English letters) | English |
 
-Ennam finds the language from the recording: one language for the whole recording, mostly from how it starts. A Tanglish brief may come back in Tamil script, which the draft reads just as well. For English letters, open **Language** under the record button and pick **Tamil or Tanglish**.
+By default ("Find it for me") Ennam writes the brief in English letters: Tanglish stays Tanglish, English stays English, and Tamil comes back as Tamil in English letters. It used to let Whisper guess the language, and Whisper wrote Tanglish as garbled Tamil script (12 Dec). For a Hindi or Hinglish brief, open **Language** under the record button and pick **Hindi or Hinglish**.
 
 The fixes in Draft are in the same language as the brief, because that's how a user would ask. The talk itself always comes out in English, so you can present it. That's what Ennam is for. With a Tamil or Tanglish brief, the "Ennam says" line in the report is in Tanglish too.
 

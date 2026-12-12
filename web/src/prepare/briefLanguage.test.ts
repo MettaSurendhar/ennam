@@ -19,3 +19,11 @@ describe("the brief's language", () => {
     expect(recorderNote(true, "auto")).toMatch(/Groq/);
   });
 });
+
+describe("the note under the recorder with Groq", () => {
+  it("by default says Tamil is written in English letters, and points Hindi speakers to their choice", () => {
+    expect(recorderNote(true, "auto")).toMatch(/English letters/);
+    expect(recorderNote(true, "auto")).toMatch(/Choose Hindi or Hinglish/);
+    expect(recorderNote(true, "hi-IN")).not.toMatch(/Choose Hindi/);
+  });
+});

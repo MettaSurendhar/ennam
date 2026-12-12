@@ -1,7 +1,7 @@
 import type { AddressInfo } from "node:net";
 import express from "express";
 import { afterEach, describe, expect, it } from "vitest";
-import { whisperRequest } from "../stt/groq.js";
+import { TANGLISH_PROMPT, whisperRequest } from "../stt/groq.js";
 import { createSttRouter } from "./stt.js";
 
 const configKeys = ["LLM_API_KEY", "LLM_PROVIDER", "LLM_BASE_URL", "STT_MODEL"] as const;
@@ -20,12 +20,15 @@ afterEach(async () => {
   server = undefined;
 });
 
-describe("a brief in any language (auto)", () => {
-  it("asks Whisper for no language and no style prompt", () => {
-    expect(whisperRequest("auto")).toEqual({ language: null, prompt: null });
+// Changed 12 Dec, with the developer's go-ahead: left to detect the language, Whisper wrote a Tanglish brief
+// as garbled Tamil script. "auto" now asks for what "Tamil or Tanglish" asks for.
+describe("a brief in Tamil, Tanglish or English (auto)", () => {
+  it("asks Whisper for English letters with the Tanglish style prompt", () => {
+    expect(whisperRequest("auto")).toEqual(whisperRequest("ta-Latn"));
+    expect(whisperRequest("auto")).toEqual({ language: "en", prompt: TANGLISH_PROMPT });
   });
 
-  it("sends the recording to Groq without a language, so Whisper detects it", async () => {
+  it("sends the recording to Groq as Tanglish, never leaving Whisper to guess", async () => {
     Object.assign(process.env, { LLM_API_KEY: "test-key", LLM_PROVIDER: "openai-compatible", LLM_BASE_URL: "https://api.groq.com/openai/v1", STT_MODEL: "whisper-large-v3-turbo" });
     let sent: FormData | undefined;
     globalThis.fetch = async (input, init) => {
@@ -45,8 +48,8 @@ describe("a brief in any language (auto)", () => {
     });
 
     expect(response.status).toBe(200);
-    expect(sent?.has("language")).toBe(false);
-    expect(sent?.has("prompt")).toBe(false);
+    expect(sent?.get("language")).toBe("en");
+    expect(sent?.get("prompt")).toBe(TANGLISH_PROMPT);
     expect(sent?.get("model")).toBe("whisper-large-v3-turbo");
   });
 });

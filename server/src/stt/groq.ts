@@ -18,10 +18,11 @@ export const TANGLISH_PROMPT = "Naan oru talk pannanum. Indha project pathi konj
 // "hi-Latn" is Hinglish, sent the same way for the same reason.
 export const HINGLISH_PROMPT = "Mujhe ek talk deni hai. Is project ke baare mein thoda bata raha hoon. Hamari team ne sabne accha kaam kiya, result bhi accha aaya. Aage kya karna hai, woh end mein bataunga.";
 
-// "auto" sends no language, so Whisper detects it from the recording (one language per recording, not per phrase).
+// "auto" is sent as Tanglish. Left to detect the language, Whisper took a Tanglish brief for Tamil and wrote
+// garbled Tamil script (100% wrong, 12 Dec); as Tanglish, English stayed near-perfect and Tanglish readable.
+// Hindi and Hinglish speakers pick "hi-Latn".
 export function whisperRequest(language: GroqSttLanguage): { language: "ta" | "en" | null; prompt: string | null } {
-  if (language === "auto") return { language: null, prompt: null };
-  if (language === "ta-Latn") return { language: "en", prompt: TANGLISH_PROMPT };
+  if (language === "auto" || language === "ta-Latn") return { language: "en", prompt: TANGLISH_PROMPT };
   if (language === "hi-Latn") return { language: "en", prompt: HINGLISH_PROMPT };
   return { language, prompt: null };
 }

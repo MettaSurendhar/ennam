@@ -1,8 +1,8 @@
-/** What the speaker will speak in. "auto": Ennam finds out from the recording. */
+/** What the speaker will speak in. "auto", the default: Tamil, Tanglish or English. */
 export type BriefLanguage = "auto" | "ta-IN" | "hi-IN" | "en-IN";
 
-// Groq's Whisper detects the language when it's sent none (server/src/stt/groq.ts). The browser's own
-// speech service can't, so there "auto" listens for Tamil, which also hears the English words of Tanglish.
+// With Groq, "auto" is written down as Tanglish, which keeps English as it is (server/src/stt/groq.ts). The
+// browser's own speech service listens for Tamil, which also hears the English words of Tanglish.
 export const browserLang = (language: BriefLanguage): string => (language === "auto" ? "ta-IN" : language);
 
 // Tamil and Hindi picked by hand are written down in English letters (Tanglish, Hinglish).
@@ -11,6 +11,7 @@ export const groqLang = (language: BriefLanguage): "auto" | "ta-Latn" | "hi-Latn
 
 /** Who writes the brief down, and with which language. */
 export function recorderNote(groq: boolean, language: BriefLanguage): string {
+  if (groq && language === "auto") return "After you stop, the audio goes to Groq to be written down. Tamil is written in English letters. Speaking Hindi? Choose Hindi or Hinglish above.";
   if (groq) return "After you stop, the audio goes to Groq to be written down.";
   if (language === "auto") return "Your browser's speech service writes it down as you speak. It listens for Tamil and Tanglish; choose English or Hindi above if you'll speak that instead.";
   return "Your browser's speech service writes it down as you speak.";
