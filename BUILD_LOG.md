@@ -1754,3 +1754,15 @@ Here below, you can see that in the third, I moved to the search engine, which i
   - Docs: REHEARSAL §7.1.
 - **Checked:** web typecheck ✓ · web tests 201 ✓ (the new test failed before the fix: marker at word 27, "now", instead of 43) · build ✓ · Playwright 76/78 on a keyless server on 3318; the two failures (device link, Space on Home) don't touch the stage and passed on a re-run (7/7) · the scratch simulation is unchanged or slightly better.
 - **Not checked:** your voice. Please re-run the same jump with `?debug=1`.
+
+### R3 plan: the string's words, and a Gemini key per use (`r3/log-wave-keys`)
+- **Said:** "here you can see in the the play, your voice: the sine wave line is proper, but the words below are clumsier. That is because the sentence is too long. Things like this have to be placed like the sine wave is supposed to be horizontally movable for the whole line, so it will not get clumsier, isn't it? First, let me know the plan, whether it works or not.
+
+And it is getting \"Gemini model limit reached\" often, and that is an issue.
+
+What I wanted to know, as a next plan, is that for each page, I want to assign a Gemini API key from different accounts, so that page will use only that account. Even narrowing down, I can provide more Gemini API keys, which can be assigned even for a single page. There will be multiple purposes to use that voice agent, right?
+
+For example, in the report, I have to use it for the player model, and I also have to use it to hear the missing words. In the flow, I have to use it for hearing the full flow or the full draft, or hearing a particular part. It is for different purposes, and I am fine to provide multiple API keys.
+
+The only thing is, we have to restructure it according to this so that during the demo, we won't get limit issues since we have separate API keys. Have this as a next plan. First, we'll fix on this." (with 1 screenshot)
+- **Answered:** two plans, waiting for approval: (1) the string scrolls sideways at a fixed width per word, so labels never overlap; (2) a Gemini key list per use (report model, missed words, the whole talk, one part), with the shared keys as the fallback, and the report's prefetch made smaller.
