@@ -1867,3 +1867,6 @@ The only thing is, we have to restructure it according to this so that during th
   - **Hinglish:** not tested: Gemini's limit was reached making the recording.
   - Groq's docs (speech-to-text page) list `whisper-large-v3` (10.3% WER, translation) and `whisper-large-v3-turbo` (12%, faster); they don't say whether Whisper reports the language it detected, so a two-step auto can't rely on it.
 - **Answered:** the auto default is the problem, not Groq. Proposed: "Find it for me" sends what "Tamil or Tanglish" sends (English with the Tanglish style prompt), which kept English perfect and Tanglish readable; waiting for the go-ahead because it changes `stt.auto.test.ts`.
+
+### R3 check: Whisper large-v3 against v3-turbo (`r3/stt-models`)
+- **Said:** "I changed it to Wispr Large V3. Will it be good to go, or will there be any delay, or what? Will there be any latency issues? I wanted to know that. Test with both V3 Turbo and V3. You can change the env if you want, or otherwise you can test some way and let me know."
