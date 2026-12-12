@@ -1623,6 +1623,11 @@ I don't know, so mention whatever is necessary. I'll mention them in the link tr
 - **Answered:** the PDFs are plain screen colour (RGB, no CMYK, no colour profile); the files are correct, but the shop's printer converts the bright pinks to its inks and they drift towards red. Suggested a test strip of pink variants and asking the shop to print without colour correction.
 - **Checked:** both PDFs use only DeviceRGB, with no ICC profile.
 
+### Finale: are the PDFs CMYK?
+> answer me one thing: is it fine to print using the PDFs? Are they having that CMYK kind of color?
+
+- **Answered:** yes, they're fine to print (vector, exact size); no, they're RGB, not CMYK, which shop printers convert themselves.
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"
