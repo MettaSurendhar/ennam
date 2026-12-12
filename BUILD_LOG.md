@@ -1685,6 +1685,11 @@ I don't know, so mention whatever is necessary. I'll mention them in the link tr
 - **Checked:** both QRs on the card decode to the URL (one at 180°), in colour and grey; no RGB left in either PDF; both previews looked at.
 - **Not checked:** folding a real print, and a phone scan of it.
 
+### Finale: the T-shirt's back
+> okay, but the big stickers on an A4 sheet might not be enough in size, it seems. What would you suggest? I wanted to paste those stickers on the T-shirt's back side. Is it better to print it for a full A4 size or as these two halves in A4 size?
+
+- **Answered:** for a T-shirt's back, one design per full sheet (A4, or A3 if the shop has it); half an A4 is too small to read from a distance. Paper stickers peel on fabric: use vinyl sticker paper and fabric tape or safety pins. Offered full-A4 and A3 versions.
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"
