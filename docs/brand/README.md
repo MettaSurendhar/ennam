@@ -61,6 +61,8 @@ The files above are in screen colour (RGB). A printer turns RGB into its four in
 ### Big stickers (A4 landscape, CMYK)
 `stickers-big-a4-cmyk.pdf`: the sheet split in two, one sticker on each half, 12.5 cm wide with a 3 mm white border: the line alone (`mark-line-black`, the brighter pinks) and the stacked **எண்ணம்** (`ennam-tamil-stacked-paper`, one piece: the border joins the tile and the name). Cut on the dashed line, then trim on the grey outline.
 
+**For a T-shirt's back, one design per A4 sheet (landscape, CMYK):** `sticker-back-line-a4-cmyk.pdf` (the line alone, 27 cm wide) and `sticker-back-tamil-a4-cmyk.pdf` (the stacked **எண்ணம்**, 24 cm wide, one piece). Print on vinyl sticker paper, which bends with the cloth, and back it with fabric tape at the corners or safety pins from inside.
+
 ## The QR code
 Opens `https://ennam.onrender.com/`, the live app. The address stays when v2 is deployed, so the printed QR keeps working. Deep pink modules with the mark in the middle; error correction H (it still scans with up to 30% hidden).
 

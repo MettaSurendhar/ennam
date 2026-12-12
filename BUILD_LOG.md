@@ -1690,6 +1690,12 @@ I don't know, so mention whatever is necessary. I'll mention them in the link tr
 
 - **Answered:** for a T-shirt's back, one design per full sheet (A4, or A3 if the shop has it); half an A4 is too small to read from a distance. Paper stickers peel on fabric: use vinyl sticker paper and fabric tape or safety pins. Offered full-A4 and A3 versions.
 
+### Finale: one design per A4 sheet
+> okay then, create two A4 sheets for each of the designs.
+
+- **Changed:** `docs/brand/sticker-back-line-a4-cmyk.pdf` (the line alone, 27 cm wide) and `sticker-back-tamil-a4-cmyk.pdf` (the stacked எண்ணம், 24 cm wide, one piece), one per A4 landscape sheet, white border and trim line, CMYK; README updated.
+- **Checked:** one A4 landscape page each; no RGB left; previews looked at, with at least 16 mm from the page edges to the trim line.
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"
