@@ -3,6 +3,10 @@ import type { SavedReport } from "../rehearse/savedReport";
 import type { RehearsalMetricsV2 } from "../rehearse/types";
 import type { DraftChecks, Flow, Material, Session, SessionDetail, UnderstandResult } from "./types";
 
+/** What the model voice is for: the report's model line or missed words, the whole talk, or one part. */
+export type VoiceUse = "model" | "missed" | "talk" | "part";
+
+
 export class ApiClientError extends Error {
   constructor(public readonly code: string, message: string) {
     super(message);
@@ -87,16 +91,17 @@ export const api = {
     }
     return body as { words: { word: string; startMs: number; endMs: number }[] };
   },
-  /** "Play a model": one line read by Gemini TTS, as a WAV. Only the line's text is sent. */
-  modelLine: async (text: string, slow: string[]): Promise<Blob> => {
+  /** One line read by Gemini TTS, as a WAV. Only the line's text is sent. `use` picks that use's own Gemini keys;
+   *  keyName says which list and number read it ("model 1", "shared 2"), for ?debug=1. Never the key. */
+  modelLine: async (text: string, slow: string[], use: VoiceUse): Promise<{ audio: Blob; keyName: string | null }> => {
     const headers = new Headers({ "Content-Type": "application/json" });
     headers.set("X-Client-Id", clientId());
-    const response = await fetch("/api/tts/line", { method: "POST", headers, body: JSON.stringify({ text, slow }) });
+    const response = await fetch("/api/tts/line", { method: "POST", headers, body: JSON.stringify({ text, slow, use }) });
     if (!response.ok) {
       const body = await response.json().catch(() => ({}));
       throw new ApiClientError(body.error?.code ?? "INTERNAL", body.error?.message ?? "The model voice failed.");
     }
-    return response.blob();
+    return { audio: await response.blob(), keyName: response.headers.get("X-Voice-Key") };
   },
   /** A short-lived token for one live Deepgram connection, and the server's listening settings. */
   deepgramToken: () =>

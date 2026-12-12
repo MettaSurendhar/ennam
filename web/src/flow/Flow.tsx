@@ -45,7 +45,7 @@ export function Flow({ talkId, flow }: { talkId: string; flow: FlowData }): Reac
                     <h3>{segment.title}</h3>
                     <span className="pt">~{estSecs(segment.text)}s</span>
                     <span className="ptools always">
-                      <HearButton id={`flow-${segment.id}`} text={segment.text} what={`part ${i + 1}`} />
+                      <HearButton id={`flow-${segment.id}`} use="part" text={segment.text} what={`part ${i + 1}`} />
                       <button type="button" className="tbtn you" title="Rehearse this part" onClick={() => rehearse(segment.id)}><Icon name="mic" size="sm" /><span className="only-d">Rehearse</span></button>
                     </span>
                   </header>
@@ -57,14 +57,14 @@ export function Flow({ talkId, flow }: { talkId: string; flow: FlowData }): Reac
           </div>
         </section>
         <div className="sticky-foot dup">
-          <HearButton id="flow-all" text={allText} label="Hear it all" className="btn lg" what="the whole talk" stop={false} />
+          <HearButton id="flow-all" use="talk" text={allText} label="Hear it all" className="btn lg" what="the whole talk" stop={false} />
           <button type="button" className="btn voice lg" onClick={() => rehearse()}><Icon name="mic" /> Start rehearsal</button>
         </div>
       </div>
       <aside className="panel" aria-label="How to read the marks">
         <div className="pcard"><div className="pc-h"><span className="eyebrow">Reading the marks</span><button type="button" className="btn sm ghost" onClick={() => setLegend(true)}>More</button></div><LegendRows /></div>
         <LengthCard flow={flow} />
-        <HearButton id="flow-all" text={allText} label="Hear the whole talk" className="btn lg w100" what="the whole talk" stop={false} />
+        <HearButton id="flow-all" use="talk" text={allText} label="Hear the whole talk" className="btn lg w100" what="the whole talk" stop={false} />
         <button type="button" className="btn voice lg w100" onClick={() => rehearse()}><Icon name="mic" /> Start rehearsal</button>
       </aside>
       {legend && <LegendSheet onClose={() => setLegend(false)} />}

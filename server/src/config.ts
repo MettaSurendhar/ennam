@@ -1,4 +1,5 @@
 import { getFallbackConfig } from "./llm/index.js";
+import { anyGeminiKey } from "./tts/gemini.js";
 
 export type ProviderConfig = {
   llmProvider: string;
@@ -21,7 +22,7 @@ export function readProviderConfig(): ProviderConfig {
     fallbackConfigured: getFallbackConfig() !== null,
     groqSttConfigured: Boolean(apiKey && llmProvider === "openai-compatible" && baseUrl && sttModel),
     deepgramConfigured: Boolean(process.env.DEEPGRAM_API_KEY?.trim()),
-    geminiTtsConfigured: ["GEMINI_API_KEY", "GEMINI_API_KEY_2", "GEMINI_API_KEY_3"].some((name) => Boolean(process.env[name]?.trim())),
+    geminiTtsConfigured: anyGeminiKey(),
     wisprConfigured: Boolean(process.env.WISPR_API_KEY?.trim()),
   };
 }

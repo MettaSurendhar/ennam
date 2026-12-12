@@ -3,10 +3,17 @@
 import { z } from "zod";
 import { ApiError } from "../lib/errors.js";
 
-/** apiKeys: GEMINI_API_KEY, then GEMINI_API_KEY_2 and _3 when set (each from its own project: Google's limits are per project). */
-export type GeminiTtsConfig = { apiKeys: string[]; apiUrl: string; model: string; voice: string };
+/** What the voice is for. Each use has its own keys, so one page's listening can't spend another's limit. */
+export const VOICE_USES = ["model", "missed", "talk", "part"] as const;
+export type VoiceUse = (typeof VOICE_USES)[number];
+/** A key, and which list it came from ("model 1", "shared 2"), for ?debug=1. Never the key itself. */
+export type VoiceKey = { key: string; name: string; own: boolean };
+/** apiKeys: the use's own keys (GEMINI_KEYS_<USE>, comma-separated), then the shared GEMINI_API_KEY, _2 and _3.
+ *  Each key from its own Google project: Google's limits are per project. */
+export type GeminiTtsConfig = { apiKeys: VoiceKey[]; apiUrl: string; model: string; voice: string };
 
-const KEY_VARS = ["GEMINI_API_KEY", "GEMINI_API_KEY_2", "GEMINI_API_KEY_3"];
+export const SHARED_KEY_VARS = ["GEMINI_API_KEY", "GEMINI_API_KEY_2", "GEMINI_API_KEY_3"];
+export const useKeyVar = (use: VoiceUse): string => `GEMINI_KEYS_${use.toUpperCase()}`;
 const REST_MINUTE_MS = 60_000;
 const REST_DAY_MS = 60 * 60_000; // a key out for the day is tried again an hour later
 // Keys that hit Gemini's limit, and when they may be tried again. Memory only.
@@ -17,8 +24,17 @@ export const forgetResting = (): void => resting.clear();
 const MIN_WAV_BYTES = 44 + 24000 * 2 * 0.2; // a header and at least 0.2 s of 24 kHz 16-bit audio
 const MAX_WAV_BYTES = 24000 * 2 * 60; // a minute: a line never takes that long
 
-export function requireGeminiTtsConfig(): GeminiTtsConfig {
-  const apiKeys = [...new Set(KEY_VARS.map((name) => process.env[name]?.trim() || "").filter(Boolean))];
+const listOf = (value: string | undefined): string[] => (value ?? "").split(",").map((k) => k.trim()).filter(Boolean);
+
+/** Whether any Gemini key is set, shared or for a use. */
+export const anyGeminiKey = (): boolean =>
+  SHARED_KEY_VARS.some((name) => Boolean(process.env[name]?.trim())) || VOICE_USES.some((use) => listOf(process.env[useKeyVar(use)]).length > 0);
+
+export function requireGeminiTtsConfig(use: VoiceUse = "model"): GeminiTtsConfig {
+  const own = listOf(process.env[useKeyVar(use)]).map((key, i) => ({ key, name: `${use} ${i + 1}`, own: true }));
+  const shared = SHARED_KEY_VARS.map((name) => process.env[name]?.trim() || "").filter(Boolean).map((key, i) => ({ key, name: `shared ${i + 1}`, own: false }));
+  const seen = new Set<string>();
+  const apiKeys = [...own, ...shared].filter((k) => !seen.has(k.key) && Boolean(seen.add(k.key)));
   if (apiKeys.length === 0) throw new ApiError(503, "KEY_NOT_SET", "No Gemini key is set.");
   return {
     apiKeys,
@@ -50,18 +66,20 @@ export function limitMessage(body: string): string {
   return "Gemini's limit is reached. Try again in a minute.";
 }
 
-export async function speakLine(text: string, style: string, config: GeminiTtsConfig): Promise<Buffer> {
-  // Rested keys last; a key that hits its limit rests and the next one is tried.
+/** The clip and the key that read it. */
+export async function speakLine(text: string, style: string, config: GeminiTtsConfig): Promise<{ wav: Buffer; keyName: string }> {
+  // The use's own keys first, then the shared ones; rested keys after both. A key that hits its limit rests and the next is tried.
   const now = Date.now();
-  const keys = [...config.apiKeys].sort((a, b) => Number((resting.get(a) ?? 0) > now) - Number((resting.get(b) ?? 0) > now));
+  const rank = (k: VoiceKey): number => ((resting.get(k.key) ?? 0) > now ? 2 : 0) + (k.own ? 0 : 1);
+  const keys = [...config.apiKeys].sort((a, b) => rank(a) - rank(b));
   let limited: ApiError | null = null; // the last key's error, when every key failed
-  for (const key of keys) {
+  for (const k of keys) {
     try {
-      return await speakWith(key, text, style, config);
+      return { wav: await speakWith(k.key, text, style, config), keyName: k.name };
     } catch (error) {
       // A limited or refused key rests; the next one is tried. Anything else is a real failure.
       if (!(error instanceof ApiError) || (error.code !== "RATE_LIMITED" && !/refused the key/.test(error.message))) throw error;
-      resting.set(key, Date.now() + (/daily|refused/.test(error.message) ? REST_DAY_MS : REST_MINUTE_MS));
+      resting.set(k.key, Date.now() + (/daily|refused/.test(error.message) ? REST_DAY_MS : REST_MINUTE_MS));
       limited = error;
     }
   }
@@ -85,7 +103,7 @@ async function speakWith(apiKey: string, text: string, style: string, config: Ge
   } catch {
     throw new ApiError(502, "LLM_FAILED", "Gemini could not be reached. Check your connection and try again.");
   }
-  if (response.status === 401 || response.status === 403) throw new ApiError(502, "LLM_FAILED", "Gemini refused the key. Check GEMINI_API_KEY (and _2, _3).");
+  if (response.status === 401 || response.status === 403) throw new ApiError(502, "LLM_FAILED", "Gemini refused the key. Check GEMINI_API_KEY (and _2, _3) and GEMINI_KEYS_*.");
   if (response.status === 429) throw new ApiError(429, "RATE_LIMITED", limitMessage(await response.text().catch(() => "")));
   if (!response.ok) throw new ApiError(502, "LLM_FAILED", `Gemini speech failed with HTTP ${response.status}. Check GEMINI_TTS_MODEL.`);
   const parsed = responseSchema.safeParse(await response.json().catch(() => null));

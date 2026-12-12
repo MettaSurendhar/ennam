@@ -13,7 +13,7 @@ import { PACE_HIGH, PACE_LOW, paceWord } from "./pace";
 import type { FinishedRun } from "./runs";
 import { modelLine, prefetchModels } from "./voices";
 
-const PREFETCH_LINES = 4;
+const PREFETCH_LINES = 1; // Gemini's free limit is a few lines a minute: fetch ahead only the first
 const secs1 = (ms: number): string => `${(ms / 1000).toFixed(1)} s`;
 
 type Marks = { missed: Set<number>; slow: Set<number>; stress: Set<number>; pauses: Map<number, number | null> };
@@ -138,7 +138,7 @@ export function TalkReview({ run, onPractise }: { run: FinishedRun; onPractise: 
             {notes.length > 0 && <ul className="rv-notes">{notes.map((n, k) => <li key={k}>{n}</li>)}</ul>}
             {lines.map((c) => <LineCoach key={c.words[0]} run={run} words={c.words} issues={c.issues} flagged={marks.stress} />)}
             <div className="row">
-              {missed && <HearButton id={`missed-${g.segmentId}`} text={missed} label="Hear the missed words" className="btn sm" what={`in part ${number}`} />}
+              {missed && <HearButton id={`missed-${g.segmentId}`} use="missed" text={missed} label="Hear the missed words" className="btn sm" what={`in part ${number}`} />}
               <button type="button" className="btn sm voice" onClick={() => onPractise(g.segmentId)}><Icon name="mic" size="sm" /> Practise this part</button>
             </div>
           </div>

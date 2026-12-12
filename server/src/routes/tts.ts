@@ -2,7 +2,7 @@ import express, { type Request, type Response } from "express";
 import { z } from "zod";
 import { ApiError, sendError } from "../lib/errors.js";
 import { demoVoice, keepDemoVoice } from "../demo/demoVoice.js";
-import { requireGeminiTtsConfig, speakLine } from "../tts/gemini.js";
+import { requireGeminiTtsConfig, speakLine, VOICE_USES } from "../tts/gemini.js";
 
 // "Play a model" for one line (REHEARSAL.md §8.2). The line's text goes to Gemini TTS and the WAV
 // comes straight back. Nothing is logged or written to disk, except while recording the demo's own lines
@@ -13,11 +13,11 @@ const maxLinesPerMinute = 20;
 // The talk's lines repeat run after run, and Gemini's free tier allows only a few lines a minute:
 // each clip is kept in memory (never on disk), the oldest dropped first, so a line is read once.
 const MAX_CLIPS = 300;
-const clips = new Map<string, Buffer>();
+const clips = new Map<string, { wav: Buffer; keyName: string }>();
 const clipKey = (text: string, style: string, model: string): string => `${model}\n${style}\n${text}`;
-function remember(key: string, wav: Buffer): void {
+function remember(key: string, clip: { wav: Buffer; keyName: string }): void {
   clips.delete(key);
-  clips.set(key, wav);
+  clips.set(key, clip);
   if (clips.size > MAX_CLIPS) clips.delete(clips.keys().next().value!);
 }
 /** For tests: forget every clip. */
@@ -28,6 +28,8 @@ const lineSchema = z.object({
   // A line of the talk: stressed words in capitals; the only tags allowed are Gemini's pauses.
   text: z.string().trim().min(1).max(400).refine((t) => !/[<>]/.test(t.replace(PAUSE_TAG, "")), "Only pause tags are allowed."),
   slow: z.array(z.string().trim().min(1).max(120)).max(5).default([]),
+  // Which page asks, so each spends its own keys: the report's model line or missed words, the whole talk or a part.
+  use: z.enum(VOICE_USES).default("model"),
 });
 
 const STYLE = "A confident presenter speaking to a live audience: clear, warm and varied in pitch, giving the words in capitals extra weight";
@@ -63,12 +65,13 @@ export function createTtsRouter(): express.Router {
     }
     const kept = demoVoice(body.data.text, body.data.slow);
     if (kept) {
+      response.setHeader("X-Voice-Key", "demo");
       response.type("audio/wav").send(kept);
       return;
     }
     let config: ReturnType<typeof requireGeminiTtsConfig>;
     try {
-      config = requireGeminiTtsConfig();
+      config = requireGeminiTtsConfig(body.data.use);
     } catch (error) {
       sendError(response, error instanceof ApiError ? error : new ApiError(500, "INTERNAL", "Something went wrong."));
       return;
@@ -78,7 +81,8 @@ export function createTtsRouter(): express.Router {
     const known = clips.get(key);
     if (known) {
       remember(key, known);
-      response.type("audio/wav").send(known);
+      response.setHeader("X-Voice-Key", `${known.keyName}, saved`);
+      response.type("audio/wav").send(known.wav);
       return;
     }
     if (isRateLimited(clientId)) {
@@ -86,9 +90,10 @@ export function createTtsRouter(): express.Router {
       return;
     }
     void speakLine(body.data.text, style, config)
-      .then((wav) => {
-        remember(key, wav);
+      .then(({ wav, keyName }) => {
+        remember(key, { wav, keyName });
         keepDemoVoice(body.data.text, body.data.slow, wav);
+        response.setHeader("X-Voice-Key", keyName);
         response.type("audio/wav").send(wav);
       })
       .catch((error: unknown) => {

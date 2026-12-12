@@ -60,6 +60,8 @@ const LIMIT_PAUSE_MS = 60_000;
 let limitedUntil = 0;
 let lastProblem = "";
 const cache = new Map<string, Promise<string>>();
+// Which Gemini key list and number read each clip, for ?debug=1.
+const keyNames = new Map<string, string | null>();
 
 function playUrl(url: string, onEnd: () => void): void {
   const audio = new Audio(url);
@@ -97,7 +99,7 @@ async function modelClip(line: ModelLine): Promise<string> {
   const key = keyOf(line);
   let url = cache.get(key);
   if (!url) {
-    url = api.modelLine(line.text, line.slow).then((blob) => URL.createObjectURL(blob));
+    url = api.modelLine(line.text, line.slow, "model").then(({ audio, keyName }) => { keyNames.set(key, keyName); return URL.createObjectURL(audio); });
     cache.set(key, url);
     const waiting = waiters.get(key) ?? [];
     waiters.delete(key);
@@ -137,7 +139,7 @@ export async function modelWave(line: ModelLine): Promise<{ bars: number[]; secs
 }
 
 /** Which voice read the model: Gemini, or the browser's, and why (no key, or what Gemini said). */
-export type ModelVoice = { gemini: true } | { gemini: false; why: string };
+export type ModelVoice = { gemini: true; keyName: string | null } | { gemini: false; why: string };
 
 const NO_KEY = "No Gemini key is set, so your browser's own voice reads the model. It is rougher.";
 
@@ -149,7 +151,7 @@ export async function playModel(line: ModelLine, onEnd: () => void): Promise<Mod
   if (!geminiMissing && (known || Date.now() >= limitedUntil)) {
     try {
       playUrl(await modelClip(line), onEnd);
-      return { gemini: true };
+      return { gemini: true, keyName: keyNames.get(keyOf(line)) ?? null };
     } catch { /* the browser's voice below */ }
   }
   if (!geminiMissing) voice = { gemini: false, why: `${lastProblem || "Gemini couldn't read this line just now."} Your browser's voice read it instead.` };

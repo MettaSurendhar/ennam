@@ -217,7 +217,7 @@ export function Draft({ detail, onDuplicate }: { detail: SessionDetail & { lates
         </div>
         <section className="paper">
           <div className="doc-h"><div><h2>Draft</h2><p className="muted">{readOnly ? "Your talk, part by part. Duplicate this sample to change it." : "Your talk, part by part. Tell Ennam what to change below."}</p></div>
-            <HearButton id="draft-all" text={flow.segments.map((s) => s.text).join(" ")} label="Hear the whole talk" className="btn sm" what="" />
+            <HearButton id="draft-all" use="talk" text={flow.segments.map((s) => s.text).join(" ")} label="Hear the whole talk" className="btn sm" what="" />
           </div>
           {viewing && (
             <div className="version-view" role="status">
@@ -331,7 +331,7 @@ function PartRow({ segment, index, flagged, targeted, terms, readOnly, onFix, on
         <span className="ptools">
           {!readOnly && <button type="button" className="tbtn you" title="Change this part" onClick={onFix}><Icon name="wand" size="sm" /><span className="only-d">Fix</span></button>}
           {!readOnly && !editing && <button type="button" className="tbtn" title="Edit the words yourself" aria-label={`Edit part ${index + 1}`} onClick={() => onEdit(true)}><Icon name="pencil" size="sm" /><span className="only-d">Edit</span></button>}
-          <HearButton id={`draft-${segment.id}`} text={segment.text} what={`part ${index + 1}`} />
+          <HearButton id={`draft-${segment.id}`} use="part" text={segment.text} what={`part ${index + 1}`} />
         </span>
       </header>
       {editing
