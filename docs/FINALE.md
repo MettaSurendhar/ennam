@@ -1,6 +1,34 @@
 # The finale: plan and checklist (Sun 13 Dec)
 
-Everything for the day in one place: what's printed and where it goes, the demo, the pitch, and what's still open. The pitch's format and length come on the day; the blocks below fit whatever slot you get.
+Everything for the day in one place: how the day runs and how it's judged (from the organisers' mail of 12 Dec), what's printed and where it goes, the demo, the pitch, and what's still open.
+
+## The day and how it's judged (organisers' mail, 12 Dec)
+- **Check-in:** 8:00–8:15 am, Registration Area, Main Entry Gate 6 (vehicles: Gate 7). The team check-in code is in the mail; keep it on your phone, not in this public repo.
+- **Bring:** the event ticket (from the RSVP mail), laptop and charger, government photo ID (a digital copy is fine). Good to have: **headphones with a mic**.
+- **The day:** opening keynote → **5-hour build sprint** (polish, add features, work in the mentors' feedback) → **Round 1, everybody, by mentors** → **Round 2, top 15, by the jury** → awards → close at 8 pm.
+- **Every team gets 200 Emergent credits** (optional, on the leader's email, for the sprint).
+
+**Round 1: mentors, 100 points. They use it themselves, off-script.**
+
+| Criterion | Weight | What it means for Ennam |
+|---|---|---|
+| Build depth: logic, data and fallbacks beyond the APIs | **50%** | Show what's yours: the listening engine (word-by-word matching, slips, scoring), the code checks on every AI answer (numbers, names, length, must-say terms), the retry and `LLM_BAD_OUTPUT`, the no-key demo, saved runs and the trend |
+| Live reliability: mentors use it off-script and it holds up | **20%** | A mentor will type or speak their *own* brief, in their own language, and rehearse with their own voice. Test odd inputs before Sunday: a 10-second brief, a Hindi one, a long one, a skipped part, a cough, no mic permission. Keys set, the hotspot ready |
+| Voice-first flow: how much of the core task runs on voice | 15% | The brief by voice, fixes by voice, rehearsal by voice, the model voice. Say it: "from the first idea to the last practice run, you never need to type" |
+| User fit for voice: a clear user, a real pain, why voice wins | 15% | People who think in Tamil or Hindi and must present in English. Voice wins because a talk is spoken: you can only practise it by saying it |
+
+**Round 2: the jury, 100 points, four equal parts.** Build the Round 2 slides on these four (see "The pitch" below).
+
+| Criterion | Weight |
+|---|---|
+| Problem and market opportunity: who it's for, how big | 25% |
+| Competitive edge and adoption: competition, why voice wins, the moat | 25% |
+| Technical depth and relevance: does it deliver on the problem? | 25% |
+| Risks and challenges: what could go wrong, how you'd handle it | 25% |
+
+**The jury:** Vaishak Prashanth (VP, Nexus Ventures), Dhruv Jain (AI investor, PeakXV), Gajendra Jangid (co-founder, Cars24), Kaushik Srinivasan (AI investor, Together Fund), Suhas Motwani (co-founder, The Product Folks), Kiran Bangalore (Partner GM, Microsoft), Amar Srivastava (CEO Online BU and Group CPO, Scaler). Mostly investors and founders: they'll judge it as a business, not only as a build.
+
+**Prizes:** ₹30L across the top 15 (₹7L, ₹5L, ₹3L, then ₹1.5L for 4th–10th, ₹90K for 11th–15th), a Singapore trip for the winner, and three special awards: **Best UX**, **Moonshot**, **Best use of voice**. The top 3 and the special award winners get interview access. Ennam fits **Best use of voice** and **Best UX** best.
 
 ## What's decided
 - **Print:** the English table card, the Tamil table card, one A4 sticker sheet (`docs/brand/`).
@@ -15,7 +43,7 @@ Everything for the day in one place: what's printed and where it goes, the demo,
 |---|---|---|
 | The users' videos | Sat 9 pm | Use their words on one slide (quote, name, role, score before → after), or your own runs' trend |
 | The demo video (`docs/test-demos/demo-video.md`) | Sat night | Live demo only, with the seeded demo talk as the fallback |
-| The pitch's length and format | On the day | Use the blocks below |
+| The pitch's length (the format is known: Round 1 hands-on, Round 2 a jury pitch) | On the day | Use the blocks below |
 
 ## Printing
 - Print each PDF at **100% ("Actual size")**, never "Fit to page".
@@ -78,6 +106,14 @@ Build the slides as blocks, and cut from the bottom of this list when time is sh
 | **Close** | 0:15 | 0:15 | Built solo, by voice, with Wispr Flow (the build log). "Rehearse like it's the real stage, and the real stage will feel like a rehearsal." |
 
 If the slot is under 3 minutes, drop the users' video into one slide of quotes, and keep the live demo.
+
+**Round 1 (mentors) is hands-on, not a pitch.** Give them the laptop and let them use it: "Speak any talk you have to give, in any language." Open with one line on what to try, then stay quiet and let it hold up. While they try it, point at build depth (50%): what code checks, what happens when the AI fails, what works with no key.
+
+**Round 2 (jury): add these to the blocks, one slide each, so all four criteria are covered:**
+- **Problem and market:** who (students, freshers, professionals in India who think in Tamil or Hindi and present in English), and how many. Use sourced numbers only, and name the source on the slide.
+- **Competitive edge and moat:** the "Ennam or ChatGPT?" slide, why voice wins, and the moat (the listening engine and the checks are code, built for Indian speakers and their languages).
+- **Technical depth:** the live demo, plus one diagram: brief → understood → draft (checked) → rehearse (listened) → report.
+- **Risks:** speech recognition on Indian accents and noisy rooms (the careful pass, a headset, practice on any part); AI inventing facts (code flags them); privacy (no voice stored); cost per talk (cheap models, a no-key demo); big AI apps adding a "practice" feature (the focus on Indian speakers and the full journey).
 
 ## Ennam or ChatGPT?
 Every judge will think "why not just ask ChatGPT or Gemini?" Answer it before they ask, by showing it.
