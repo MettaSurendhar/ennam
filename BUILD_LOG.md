@@ -1767,6 +1767,12 @@ I don't know, so mention whatever is necessary. I'll mention them in the link tr
 - **Changed:** a PDF copy of the deck that opens anywhere, `docs/pitch/ennam-market-deck.pdf` (13 pages, 1920 × 1080, the logo as a still), and its speaker notes in `docs/pitch/ennam-market-deck-notes.md`. FINALE.md links both.
 - **Checked:** 13 pages; pages 1 and 3 rendered and looked at (fonts, logo, screenshots).
 
+### Finale: what to prepare, from the mail
+> I forgot what you told me about the email response. What do I have to prepare on? What other things do I have to make sure of?
+
+- **Answered:** a recap of the organisers' mail (check-in, what to bring, the day, both rounds' criteria) and a checklist for tonight and the morning, from FINALE.md.
+- **Changed:** FINALE.md's 5-minute "Business" block now matches the business deck (a free plan that stays, paid plans, school licences), not the older "free for students" line.
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"
