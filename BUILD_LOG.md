@@ -1666,6 +1666,13 @@ I don't know, so mention whatever is necessary. I'll mention them in the link tr
 > These are the two things I wanted to proceed with as a business model, and for this, I wanted to check competitors: these two things, how Ennam is different, how Ennam can pitch, and how Ennam can get success. Also, check for the market in this place, and make sure that this is not just for those who think in Tamil or Hindi and present in English. This is also for people who think in any language, whether it is Tamil, Hindi, Tunglish, broken English, or even proper English, but struggle to present in English in a proper flow.
 > The flow, the presentation, and the rehearsal are key things that this product is providing, which other products might not provide. Make note of all these things. First, work on what I said first, and then work on this.
 
+### Finale: the QR for ennam.onrender.com
+> or, before this, I want to first answer this question simply: Can I use that ennam.orender.com link for generating a QR? If I can, create a QR for printing that is in CMYK, in the same theme, and first give that to me.
+
+- **Changed:** `docs/brand/` has the QR for `https://ennam.onrender.com/`: `ennam-qr-a4-cmyk.pdf` (one 9 cm QR and four 4 cm sticker QRs, CMYK, deep pink modules C5 M100 Y20 K20, the mark in the middle, error correction H), `ennam-qr.svg` and a 300 DPI `ennam-qr.png`. Made with segno (QR) and checked with zxing-cpp, both only in the scratch folder, not the project. README ("The QR code") and FINALE.md (the QR opens the app; Render's free plan sleeps after 15 minutes, so wake it before the judges come).
+- **Checked:** all five QRs on the CMYK page decode to the URL, in colour and in grey, from a low-resolution render; the PNG decodes too; no RGB left in the PDF.
+- **Not checked:** a scan of the real print with a phone.
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"

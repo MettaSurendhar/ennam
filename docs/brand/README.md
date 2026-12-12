@@ -57,6 +57,16 @@ The files above are in screen colour (RGB). A printer turns RGB into its four in
 
 **At the shop:** ask "do you print CMYK PDFs as they are?". If yes, give the `-cmyk` files, with colour correction off. Print the test page first. Glossy sticker paper and coated card keep the pink brighter. The screen previews of the CMYK files are only approximate; the print is what counts.
 
+## The QR code
+Opens `https://ennam.onrender.com/`, the live app. The address stays when v2 is deployed, so the printed QR keeps working. Deep pink modules with the mark in the middle; error correction H (it still scans with up to 30% hidden).
+
+| File | What it is |
+|---|---|
+| `ennam-qr-a4-cmyk.pdf` | Print this: A4, "Scan to try Ennam", one QR 9 cm wide, and four 4 cm ones to cut out as stickers. CMYK; the modules print as C5 M100 Y20 K20, dark enough to scan |
+| `ennam-qr.svg`, `ennam-qr.png` | For slides and screens (the PNG is 300 DPI, 30 cm) |
+
+Checked: every QR on the page decodes to the URL, in colour and in grey, from a low-resolution render. Test the print with two phones from about 1 m. Keep the white edge around each QR when cutting.
+
 ## The animated logo
 The header icon's animation, the line drawing itself, 1.8 s, looping:
 - `ennam-logo-animated.gif` (on white) and `ennam-logo-animated-dark.gif` (on the dark theme's plum night): on the pink tile, 512 px.
