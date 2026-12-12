@@ -157,6 +157,12 @@ Every judge will think "why not just ask ChatGPT or Gemini?" Answer it before th
 ## Links and the QR code
 **Decided (12 Dec): the QR opens the app, `https://ennam.onrender.com/`** (`docs/brand/ennam-qr-a4-cmyk.pdf`: one A4 sheet that folds into a standing triangle, the QR on both faces). It's free, it's already ours, and it keeps working after v2 is deployed to the same address. **Render's free plan sleeps after 15 minutes with no visits and takes about a minute to wake**, so open the site yourself a couple of minutes before the judges arrive, and again between rounds. Don't set up an automatic ping to keep it awake: Render says that's against the free plan's intended use. If it must never sleep on the day, a paid plan for that day is the clean fix. The link page below is optional now.
 
+**The bookmark (to hand to mentors and judges):** its QR opens **`linktr.ee/ennam`**, not the app, so it keeps working if the app moves: change the links in Linktree, never the print. Front: the line, Ennam · எண்ணம், *Speak. Shape. Rehearse.*; back: the three steps, the closing line with Ennam's marks, the QR, and your name, portfolio, LinkedIn and email. The file is `print/bookmark-a4-cmyk.pdf`, kept on this laptop only (it has your contact details, and the repo is public).
+- **Print:** 300–350 gsm board, **two-sided**, at 100%. Page 1 is the fronts, page 2 the backs; the four bookmarks sit symmetrically, so either flip setting lines them up. Ask for one test sheet first.
+- **Cut** on the grey corner marks: 5.5 × 19 cm each, 4 per sheet. 5 sheets make 20.
+- **Hand it with a borderless sticker:** "A little எண்ணம் for your laptop, and a bookmark if you want to try it."
+- **Before printing,** make sure `linktr.ee/ennam` is live and its first link is the app.
+
 **One link page, one QR code.** The QR points to the link page's address, which never changes; the links on the page can change any time. Claim the page's name now (for example `linktr.ee/ennam`), so the QR can be made before everything is ready.
 
 **On the page, in this order** (what a judge wants first):

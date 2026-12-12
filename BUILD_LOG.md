@@ -1701,6 +1701,22 @@ I don't know, so mention whatever is necessary. I'll mention them in the link tr
 
 - **Answered:** suggested a business-card-size "cue card" (a marked line on the front, the QR and your name on the back), handed with a logo sticker; a bookmark as the alternative. Offered to design a printable A4 sheet.
 
+### Finale: the bookmark
+> actually, I like the bookmark idea, but it is a tricky part because currently I'm using Render for deployment. Giving the QR code for Render would not be a good option, right?
+>
+> Let me give you the links. I will give you the Linktree link for Ennam. We'll create a QR code of that for this bookmark idea. Inside the entry, I will mention the links, the demos, and everything, so that even in the future, if I change the deployment to something else, I can change within the Linktree, right?
+>
+> Let me provide the Linktree link, and also provide my personal portfolio link. Use that also somewhere, not as a QR, maybe as a QR or maybe as something else. Use Ennam's tagline, the three words, and use Ennam's logo. It would be better if it is front and back, printed on a board.
+>
+> https://linktr.ee/ennam
+> https://mettasurendhar.github.io/
+> https://www.linkedin.com/in/metta-surendhar/
+> [email address, left out of this public log]
+
+- **Changed:** a two-sided bookmark (5.5 × 19 cm, 4 per A4 landscape sheet, CMYK, crop marks): the front has the line, Ennam · எண்ணம், *Speak. Shape. Rehearse.* and "Think it in your language. Present it in English."; the back has the three steps, the closing line marked, a QR for `linktr.ee/ennam`, and the developer's name and links. It's saved in `print/` (new in `.gitignore`), kept off the public repo because it carries contact details; the email is left out of this log for the same reason. FINALE.md says how to print, cut and hand it out.
+- **Checked:** all four back QRs decode to `https://linktr.ee/ennam`, in colour and grey; no RGB colour or picture left (a wavy underline that printed as a picture became italics); both sides looked at.
+- **Not checked:** a two-sided test print on board.
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"
