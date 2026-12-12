@@ -1975,3 +1975,6 @@ Use the new logos in the brand folder (the appropriate logo). Use screenshots in
   - Docs: README, ARCHITECTURE (stack), `docs/test-demos/README.md` (Tamil comes back in English letters).
   - **Checked:** server typecheck ✓ · server tests 235 ✓ · web typecheck ✓ · web prepare tests 16 ✓ · Playwright language, Hindi and Prepare 5/5 ✓ (keyless server on 3318) · against real Groq (a local server reading `.env`): the Tanglish recording now comes back as Tanglish ("Ouvu oru class liiyoong roll call kui 5 nimi shom waste avudu…") instead of garbled Tamil script; English 0–2%.
   - **Noticed:** that Tanglish text matched v3-turbo's word for word, so the `.env` read here may still name turbo.
+- **Fix 2, the stage's messages (`r3/autoscroll-copy`):** `speech.ts`: the five listening messages say "rehearse with Auto-scroll" instead of "the timer", matching the button. `listen.spec.ts`: the expected text and the test's name follow the new copy (the developer approved the change). REHEARSAL.md: the quoted messages and the browser table.
+  - **Checked:** web typecheck ✓ · web tests 208 ✓ · build ✓ · Playwright 78/78 ✓ (keyless server on 3318, which also covers fix 1 together with everything else).
+- **TODO:** the open item from the docs refresh is done.

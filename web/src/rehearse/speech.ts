@@ -8,11 +8,11 @@ export type ListenState = "starting" | "listening" | "paused" | "stopped";
 export type Listener = { start(): void; pause(): void; resume(): void; stop(): Promise<void> };
 
 export const LISTEN_MESSAGES: Record<ListenError, string> = {
-  blocked: "The microphone is blocked. Allow it in the address bar, or rehearse with the timer.",
-  "no-mic": "No microphone found. Plug one in, or rehearse with the timer.",
-  network: "Listening needs the internet. Rehearse with the timer for now.",
-  unsupported: "This browser can't listen. Use Chrome or Edge, or rehearse with the timer.",
-  other: "Listening stopped. Try again, or rehearse with the timer.",
+  blocked: "The microphone is blocked. Allow it in the address bar, or rehearse with Auto-scroll.",
+  "no-mic": "No microphone found. Plug one in, or rehearse with Auto-scroll.",
+  network: "Listening needs the internet. Rehearse with Auto-scroll for now.",
+  unsupported: "This browser can't listen. Use Chrome or Edge, or rehearse with Auto-scroll.",
+  other: "Listening stopped. Try again, or rehearse with Auto-scroll.",
 };
 
 type ResultList = ArrayLike<ArrayLike<{ transcript: string }> & { isFinal: boolean }>;

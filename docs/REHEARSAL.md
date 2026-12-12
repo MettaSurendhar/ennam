@@ -38,7 +38,7 @@ Port it to TypeScript and keep its behaviour. Where this doc and the reference d
 | Mistakes can be fixed | Saying a skipped word again, soon after, turns it gold and it isn't counted as missed |
 | Recognition quirks don't punish the speaker | "sixty" matches "60", "node js" matches "Node.js", "attendence" matches "attendance" |
 | Nothing is stored that the speaker said | Only numbers and script text are saved; never audio or recognised words |
-| It never dead-ends | No speech support, a blocked mic or no internet falls back to the timer, with a clear reason |
+| It never dead-ends | No speech support, a blocked mic or no internet falls back to Auto-scroll, with a clear reason |
 
 ## 2. How it works
 
@@ -98,8 +98,8 @@ All new web code goes in `web/src/rehearse/`. Keep `App.tsx` changes to wiring o
 |---|---|
 | Chrome and Edge on desktop | Listen (default) |
 | Chrome on Android | Listen. It stops after short silences; restart automatically. It may send cumulative results; `collectHeard` handles that. |
-| Safari | Try Listen; on any error, fall back to the timer |
-| Firefox, or no `SpeechRecognition` / `webkitSpeechRecognition` | Timer, with "This browser can't listen. Use Chrome or Edge, or rehearse with the timer." |
+| Safari | Try Listen; on any error, fall back to Auto-scroll |
+| Firefox, or no `SpeechRecognition` / `webkitSpeechRecognition` | Auto-scroll, with "This browser can't listen. Use Chrome or Edge, or rehearse with Auto-scroll." |
 
 Listening needs a secure page (https or localhost) and an internet connection, because the browser sends audio to its own speech service.
 
@@ -133,10 +133,10 @@ export function createListener(opts: {
   | `event.error` | Do |
   |---|---|
   | `no-speech`, `aborted` | Nothing. `onend` restarts. |
-  | `not-allowed`, `service-not-allowed` | `blocked`: "The microphone is blocked. Allow it in the address bar, or rehearse with the timer." |
-  | `audio-capture` | `no-mic`: "No microphone found. Plug one in, or rehearse with the timer." |
-  | `network` | `network`: "Listening needs the internet. Rehearse with the timer for now." |
-  | anything else | `other`: "Listening stopped. Try again, or rehearse with the timer." |
+  | `not-allowed`, `service-not-allowed` | `blocked`: "The microphone is blocked. Allow it in the address bar, or rehearse with Auto-scroll." |
+  | `audio-capture` | `no-mic`: "No microphone found. Plug one in, or rehearse with Auto-scroll." |
+  | `network` | `network`: "Listening needs the internet. Rehearse with Auto-scroll for now." |
+  | anything else | `other`: "Listening stopped. Try again, or rehearse with Auto-scroll." |
 
 - **Pause:** clear the restart timer, set state `paused`, call `stop()`. `onend` still commits the session's text, so nothing heard is lost.
 - **Resume:** start a new session. `base` carries everything said so far.
@@ -626,7 +626,7 @@ After the last line it fires `onend`. Expose `window.__fakeSpeech.say(text)` for
 ## 11. Known limits
 Say these honestly if a judge asks.
 - **"Um" and "uh" are often dropped by browsers,** so the filler count is a floor. "Basically", "actually" and "literally" are caught.
-- **It needs Chrome or Edge, and the internet.** Other browsers rehearse with the timer.
+- **It needs Chrome or Edge, and the internet.** Other browsers rehearse with Auto-scroll.
 - **Word-by-word only:** paraphrasing turns words red. A key-points mode for leaders who paraphrase comes after the finale.
 - **Short content words** of 3 letters or fewer must be heard exactly ("app" heard as "up" turns red). Key-term words are always judged.
 - **Pronunciation isn't scored.** Ennam scores only what it can measure: words said, terms, pace, fillers and time.
