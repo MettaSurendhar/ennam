@@ -1796,3 +1796,6 @@ The only thing is, we have to restructure it according to this so that during th
   - **Tests:** `tts.keys.test.ts`, 6 (each use its own key and name; all of a use's keys limited → shared, never another use's; a limited key rests; no use means `model`; no own and no shared key → `KEY_NOT_SET`; an unknown use → 400).
 - **Checked:** server typecheck ✓ · server tests 235 ✓ · web typecheck ✓ · web tests 207 ✓ · build ✓ · Playwright 77/78 on a keyless server on 3318; "Watch the demo" timed out under the full run's load and passed alone (2/2) · a clean clone's Docker image with no `.env`: health ✓, Home 200, `/api/tts/line` → `KEY_NOT_SET`, an unknown use → 400.
 - **Not checked:** real Gemini keys per use (needs your keys in `.env`; `?debug=1` on the report shows which answered).
+
+### R3 check: the brief's speech-to-text (`r3/stt-check`)
+- **Said:** "now, I also wanted to know: in the prepare and default pages, there is a voice-to-text conversion, right? What AI are we using there? I feel it struggles. Can you test it once again to see whether that is working or whether we should change it to something else, because the live demo matters the most?"
