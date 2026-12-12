@@ -102,7 +102,7 @@ Build the slides as blocks, and cut from the bottom of this list when time is sh
 | **Same brief, in ChatGPT** | 0:15 | 0:30 | One slide: ChatGPT's answer to the demo's brief, with the problems highlighted (see "Ennam or ChatGPT?" below). "Here's the same brief in Ennam." |
 | **Live demo** | 1:30 | 2:00 | As above, with the same brief. Each step answers one highlight on the slide. |
 | **Why it's different** | 0:10 | 0:15 | One line after the demo: "ChatGPT writes you a talk. Ennam gets you ready to give it." Your practice voice is never stored. |
-| **Business** | — | 0:30 | Free for students; colleges and placement cells pay per student. Your real numbers only. |
+| **Business** | — | 0:30 | A free plan that stays, then monthly, yearly or a placement pass; schools and placement cells pay per student (the business deck). Your real numbers only. |
 | **Close** | 0:15 | 0:15 | Built solo, by voice, with Wispr Flow (the build log). "Rehearse like it's the real stage, and the real stage will feel like a rehearsal." |
 
 If the slot is under 3 minutes, drop the users' video into one slide of quotes, and keep the live demo.
