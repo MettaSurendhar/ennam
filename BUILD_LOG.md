@@ -1652,6 +1652,11 @@ I don't know, so mention whatever is necessary. I'll mention them in the link tr
 
 - **Changed:** `docs/FINALE.md` has a new section, "The day and how it's judged": check-in, what to bring, the day's order (a 5-hour build sprint, Round 1 by mentors, Round 2 the top 15 by the jury), both rounds' criteria with what each means for Ennam, the jury, and the prizes and special awards. The pitch section now says Round 1 is hands-on (mentors use it off-script) and adds one slide per Round 2 criterion, including risks. The check-in code is left out of the repo (it's public).
 
+### Finale: business model and market?
+> answer me whether I have to find the business model and the market which I will be competing with. Answer directly first.
+
+- **Answered:** yes for the market and the competitors (half of Round 2: problem and market 25%, competitive edge and adoption 25%); a simple business model too, since the jury is mostly investors, though it isn't a criterion of its own. Offered to research sourced numbers.
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"
