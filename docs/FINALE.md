@@ -19,6 +19,8 @@ Everything for the day in one place: what's printed and where it goes, the demo,
 
 ## Printing
 - Print each PDF at **100% ("Actual size")**, never "Fit to page".
+- **Use the `-cmyk` PDFs** (in `docs/brand/`). The first print came out red because the printer converted the screen pinks with too much yellow; the CMYK files give it the ink directly (README, "CMYK versions").
+- **Print `print-test-pink-cmyk.pdf` first,** with colour correction off. If its swatches C and F look alike, the shop's printer ignores the file's colours: try another printer or shop.
 - **Table cards:** thick paper (200–300 gsm) stands best. Fold on the dashed line, printed half towards the judges.
 - **Stickers:** A4 sticker paper (glossy or matte vinyl if the shop has it). Print **two sheets**: one to use, one spare. Stickers get bent and lost.
 

@@ -40,6 +40,23 @@ The black versions are brighter, so the pink doesn't look dull on fabric.
 
 Print each at **100% ("Actual size")**, not "Fit to page", or the sizes change. The table cards on thick paper (200–300 gsm) stand best; the stickers on A4 sticker paper. Each has a `.preview.png` to look at first.
 
+### CMYK versions (for print shops: pink, not red)
+The files above are in screen colour (RGB). A printer turns RGB into its four inks itself, and the deep pinks come out red: `#c8174f` becomes about C0 M88 Y60 K22, which is crimson in ink. The `-cmyk` files give the printer the ink directly, with high magenta and little yellow:
+
+| Colour | Screen | Ink in the CMYK files |
+|---|---|---|
+| Light (tile, top-left) | `#ff7ab6` | C0 M55 Y0 K0 |
+| The name | `#d81b6a` | C0 M100 Y10 K0 |
+| Deep (tile, bottom-right) | `#c8174f` | C0 M100 Y25 K5 |
+| Greys (fold line, cut lines) | | black ink only |
+
+| File | What it is |
+|---|---|
+| `table-card-ennam-cmyk.pdf`, `table-card-ennam-tamil-cmyk.pdf`, `stickers-a4-cmyk.pdf` | The same pages in CMYK |
+| `print-test-pink-cmyk.pdf` | One page to print first: 9 pinks with their ink values, and the logos as the cards print them. Swatch F is the old file's darkest pink in ink: if F and C look alike on the print, the printer is changing the colours itself |
+
+**At the shop:** ask "do you print CMYK PDFs as they are?". If yes, give the `-cmyk` files, with colour correction off. Print the test page first. Glossy sticker paper and coated card keep the pink brighter. The screen previews of the CMYK files are only approximate; the print is what counts.
+
 ## The animated logo
 The header icon's animation, the line drawing itself, 1.8 s, looping:
 - `ennam-logo-animated.gif` (on white) and `ennam-logo-animated-dark.gif` (on the dark theme's plum night): on the pink tile, 512 px.
