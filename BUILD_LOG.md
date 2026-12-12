@@ -1696,6 +1696,11 @@ I don't know, so mention whatever is necessary. I'll mention them in the link tr
 - **Changed:** `docs/brand/sticker-back-line-a4-cmyk.pdf` (the line alone, 27 cm wide) and `sticker-back-tamil-a4-cmyk.pdf` (the stacked எண்ணம், 24 cm wide, one piece), one per A4 landscape sheet, white border and trim line, CMYK; README updated.
 - **Checked:** one A4 landscape page each; no RGB left; previews looked at, with at least 16 mm from the page edges to the trim line.
 
+### Finale: something to hand over with the QR
+> Now I have one more thing to ask. For the QR code, is there a way that I can print it and give it to the judges or the mentor? It should not be like handing over a QR code, then they won't take it. It should be something like handing over something that has this QR code. Is there a way? Let me know.
+
+- **Answered:** suggested a business-card-size "cue card" (a marked line on the front, the QR and your name on the back), handed with a logo sticker; a bookmark as the alternative. Offered to design a printable A4 sheet.
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"
