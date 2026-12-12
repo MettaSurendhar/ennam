@@ -1647,6 +1647,11 @@ I don't know, so mention whatever is necessary. I'll mention them in the link tr
 
 - **Answered:** yes, on purpose: the yellow and black that made the old print dark red are gone, so the pink is brighter and lighter. If it should be darker but still pink, darken with a little black (and a touch of cyan), not yellow; offered a darker set to test.
 
+### Finale: the organisers' mail
+> here is the mail I got from Scalar Hackathon for the Rumorose final round. Read it through.
+
+- **Changed:** `docs/FINALE.md` has a new section, "The day and how it's judged": check-in, what to bring, the day's order (a 5-hour build sprint, Round 1 by mentors, Round 2 the top 15 by the jury), both rounds' criteria with what each means for Ennam, the jury, and the prizes and special awards. The pitch section now says Round 1 is hands-on (mentors use it off-script) and adds one slide per Round 2 criterion, including risks. The check-in code is left out of the repo (it's public).
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"
