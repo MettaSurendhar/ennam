@@ -1757,6 +1757,9 @@ I don't know, so mention whatever is necessary. I'll mention them in the link tr
 > - If you want screenshots, take screenshots of whatever page you want, whatever component you want, and use them.
 > - If you want anything else to mention, other images from outside, take them and use them, and create one.
 
+- **Changed:** a 13-slide business deck in the Kumkum theme, built as a private Claude Slides deck (downloads as PowerPoint or PDF): the cover and close with the animated line mark on the plum night; the problem; what Ennam does (three app screenshots: Prepare, Flow, report); the two segments; the market; proof that people pay (the pink statement slide); a competition table; why users would pick Ennam (with the rehearsal stage); the business model; whom to reach first; the first goal as a labelled estimate; the moat and risks; the close with the app's QR. Speaker notes carry what to say and the sources. Everything comes from `docs/MARKET.md`. FINALE.md links the deck.
+- **Checked:** every slide rendered at 1920 × 1080 with nothing cut off or past the footer; a cropped screenshot that cut the report's headline was redone; numbers match MARKET.md and carry their source in the footer or notes; prices and the ₹35 Cr are labelled as prices to test and an estimate.
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"
