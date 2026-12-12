@@ -31,7 +31,7 @@ Open [http://localhost:3000](http://localhost:3000). No API keys and no `.env` f
 ## How it works
 
 ### 1. Speak: tell Ennam about the talk
-Press the mic and say what the talk is about, who will listen and how long you have, in your own language. Ennam finds the language by itself, or you choose it. Add files if you have them (PDF, PowerPoint, Word, Markdown, text or images). Ennam replies with **what it understood**: the kind of talk, the audience, the length, the must-say terms, a title, and up to three questions worth answering.
+Press the mic and say what the talk is about, who will listen and how long you have, in your own language. By default Ennam writes Tamil, Tanglish and English down in English letters; for Hindi or Hinglish, choose it under the mic. Add files if you have them (PDF, PowerPoint, Word, Markdown, text or images). Ennam replies with **what it understood**: the kind of talk, the audience, the length, the must-say terms, a title, and up to three questions worth answering.
 
 ![Prepare: your brief and what Ennam understood](docs/screenshots/prepare.png)
 
@@ -82,7 +82,7 @@ No microphone handy? Press **Watch the demo** on Home: the whole journey plays b
 
 - **The new look (Kumkum):** a new identity, the Unwind logo, and the journey as steps in the header: Prepare, Draft, Flow, Rehearse, Report.
 - **Ennam understands first:** the brief becomes a profile (kind of talk, audience, tone, length), must-say terms, a title and questions, before anything is written.
-- **More languages:** the recorder finds the language by itself; Hindi and Hinglish briefs work as well as Tamil and Tanglish.
+- **More languages:** Hindi and Hinglish briefs work as well as Tamil and Tanglish, and the recorder's default takes Tamil, Tanglish and English without a choice.
 - **Files as material:** PDF, PowerPoint, Word, Markdown, text and images are read into the talk.
 - **Faithful drafts:** one prompt with a profile, code checks on every output (marks, length, must-say terms, numbers, names), a fallback model, and an eval on golden briefs.
 - **Fix by voice:** change one part or the whole talk by speaking; only what you asked changes; hand edits, the word diff, "Looks good", Undo and labelled versions.
@@ -195,6 +195,6 @@ CI runs the typechecks, tests, the reference's self-tests and the web build on p
 - **Listening needs Chrome or Edge** (the browser's `SpeechRecognition`). Other browsers get Auto-scroll, which moves the highlight by the clock and doesn't score.
 - **The browser's listening may use its maker's speech service** (Google for Chrome, Microsoft for Edge) unless it listens on the device. Ennam never receives the audio while you rehearse.
 - **The brief's transcription is sent to Groq after you stop recording,** and the text goes to the AI provider to write the talk. Review the transcript before drafting.
-- **Mixed-language transcription can vary.** If Ennam guesses the language wrong, open "Language" under the mic and choose it.
+- **Mixed-language transcription can vary.** Tamil is written in English letters, spelled loosely; review the transcript. For Hindi or Hinglish, open "Language" under the mic and choose it.
 - **Gemini's free voice has small limits.** When they're reached, the browser's own voice reads the line, and the report says why.
 - **The live site sleeps** on Render's free plan after 15 minutes with no visits, and takes about a minute to wake.

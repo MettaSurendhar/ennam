@@ -67,7 +67,7 @@ SQLite (WAL) + uploads/ in DATA_DIR. On boot: schema.sql, then migrate.ts, then 
 | API | Express + TypeScript + zod | One schema checks both API input and LLM output |
 | Database | SQLite via better-sqlite3 | One file, no extra container |
 | LLM | OpenAI-compatible: Groq `openai/gpt-oss-120b` (chosen by the eval), then a fallback (WP2) | Swapped through environment variables; see [AI.md](./AI.md) |
-| Speech to text | Groq Whisper after Stop, which finds the language itself unless the speaker picks one (Tamil or Tanglish, Hindi or Hinglish, English); Web Speech without a key (it listens for Tamil unless English is picked); Wispr Flow dictation into any text box | Works with no keys; Wispr Flow is used by the speaker, not called by the server |
+| Speech to text | Groq Whisper (`whisper-large-v3`) after Stop. The default ("Find it for me", `auto`) is sent as Tanglish: English letters with a Tanglish style prompt, because Whisper left to detect wrote Tanglish as garbled Tamil script (12 Dec). Hindi or Hinglish, and English, can be picked; Web Speech without a key (it listens for Tamil unless English is picked); Wispr Flow dictation into any text box | Works with no keys; Wispr Flow is used by the speaker, not called by the server |
 | PDF | pdfjs-dist in the browser | Slide images (today) and text (K1) |
 | PPTX and DOCX | jszip on the server | Text and speaker notes (K1), with no LibreOffice |
 | Read-aloud | Gemini TTS (`gemini-3.8-flash-tts`), one line at a time, a key list per use; the browser's `speechSynthesis` without a key or on a limit | A human-sounding model voice; still works offline |

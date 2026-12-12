@@ -1966,3 +1966,12 @@ Use the new logos in the brand folder (the appropriate logo). Use screenshots in
   - `.env.example`: `STT_MODEL=whisper-large-v3` (the model test). PRODUCT: "Auto-scroll", not "Timer". DESIGN: points to the new screenshots. TODO: the Now line.
 - **Checked:** every local path in the README exists; no test reads the README or `.env.example`; the screenshots looked at one by one (the stage and phone Home retaken once: a countdown and a mid-animation frame). Not checked: how GitHub renders the Mermaid diagram (it renders on push).
 - **Noticed, not changed:** the stage's error messages still say "rehearse with the timer" while the button now says Auto-scroll (`speech.ts`).
+
+### R3 fix: "Find it for me" writes Tanglish, and the stage's messages say Auto-scroll (`r3/auto-tanglish`, `r3/autoscroll-copy`)
+- **Said:** "okay, yes, proceed and fix it soon."
+- **Fix 1, "Find it for me" (`r3/auto-tanglish`):**
+  - `stt/groq.ts`: `auto` asks Whisper for what "Tamil or Tanglish" asks for (English letters, the Tanglish style prompt), instead of no language. `briefLanguage.ts`: with Groq, the default's note says Tamil is written in English letters and points Hindi speakers to "Hindi or Hinglish".
+  - Tests: `stt.auto.test.ts` changed with the developer's go-ahead (auto now equals Tanglish; Groq receives `language=en` and the prompt); `briefLanguage.test.ts` +1 (the note).
+  - Docs: README, ARCHITECTURE (stack), `docs/test-demos/README.md` (Tamil comes back in English letters).
+  - **Checked:** server typecheck ✓ · server tests 235 ✓ · web typecheck ✓ · web prepare tests 16 ✓ · Playwright language, Hindi and Prepare 5/5 ✓ (keyless server on 3318) · against real Groq (a local server reading `.env`): the Tanglish recording now comes back as Tanglish ("Ouvu oru class liiyoong roll call kui 5 nimi shom waste avudu…") instead of garbled Tamil script; English 0–2%.
+  - **Noticed:** that Tanglish text matched v3-turbo's word for word, so the `.env` read here may still name turbo.
