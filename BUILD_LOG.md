@@ -1617,6 +1617,12 @@ I don't know, so mention whatever is necessary. I'll mention them in the link tr
 - **Changed:** `docs/FINALE.md` has a new section, "Ennam or ChatGPT?": the one line, a table of what really differs, how to run a fair test the night before (same brief, fair prompt, 3 runs, mark only what's there, check voice mode yourself), how to show it (one slide before the live demo, the demo answers each highlight, never run ChatGPT live or mock it), and two likely questions. The pitch blocks now put "Same brief, in ChatGPT" just before the live demo, with a one-line recap after it.
 - **Checked:** the privacy row matches PRODUCT.md and REHEARSAL.md (a run keeps only numbers; the brief is part of the saved session, so the claim is about the rehearsal voice); the 3- and 5-minute blocks still add up to under 3 and 5 minutes.
 
+### Finale: printed pink comes out red
+> I tried printing the table card and the sticker, but it seems the color is not accurate. Though the color here is pink and shades of pink, the printed color is getting red. Is it a problem in the PDF, or is it a problem on their printer side? I don't know.
+
+- **Answered:** the PDFs are plain screen colour (RGB, no CMYK, no colour profile); the files are correct, but the shop's printer converts the bright pinks to its inks and they drift towards red. Suggested a test strip of pink variants and asking the shop to print without colour correction.
+- **Checked:** both PDFs use only DeviceRGB, with no ICC profile.
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"
