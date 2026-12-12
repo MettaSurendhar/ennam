@@ -1635,6 +1635,13 @@ I don't know, so mention whatever is necessary. I'll mention them in the link tr
 
 - **Answered:** searched how printers make pink and RGB vs CMYK for shops. The deep pinks convert with a lot of yellow (the darkest, `#c8174f`, is about C0 M88 Y60 K22), which is red in ink. A CMYK file with our own ink values (high magenta, little or no yellow) is a real fix if the shop prints CMYK as sent; offered to build CMYK PDFs.
 
+### Finale: CMYK print files
+> yes, please do that and provide me
+
+- **Changed:** `docs/brand/` has CMYK versions of both table cards and the sticker sheet (`-cmyk.pdf`), and `print-test-pink-cmyk.pdf`: 9 pinks with their ink values and the logos. The pinks print with high magenta and little yellow (light C0 M55 Y0 K0, the name C0 M100 Y10 K0, deep C0 M100 Y25 K5); greys use black ink only. No reportlab after all: a small standard-library script swaps every colour in Chrome's PDFs for its ink, so the layout is the same as the RGB files. The tagline sticker's gradient is now vector (it was a small picture); `stickers-a4.pdf` is rebuilt with it, looking the same. README ("CMYK versions") and FINALE.md (Printing) updated.
+- **Checked:** no RGB colour, picture or RGB gradient left in any CMYK file; every colour is a known brand pink, a grey or a test swatch (the script stops on any other); all four open in PDF.js and were looked at.
+- **Not checked:** a real print. That's what the test page is for.
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"
