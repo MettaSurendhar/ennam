@@ -18,6 +18,9 @@ export async function startDemo(navigate: NavigateFunction): Promise<void> {
     const { session } = await api.demoPlay();
     navigate(`/talk/${session.id}/prepare`);
     await playDemo(s);
+    // A finished demo ends where yours begins: Home, with the big mic.
+    navigate("/");
+    window.scrollTo({ top: 0, behavior: "smooth" });
   } catch (error) {
     if (!(error instanceof DemoStopped) || error.message) {
       useSessions.setState({ status: error instanceof Error && error.message ? `The demo stopped: ${error.message}` : "The demo stopped." });

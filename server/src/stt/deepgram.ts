@@ -64,7 +64,7 @@ export type HeardWord = { word: string; startMs: number; endMs: number };
  * The careful pass after a run (REHEARSAL.md §4.2): the whole recording at once, with the talk's
  * words as key terms. Returns each word with its time. Nothing is stored or logged.
  */
-export async function transcribeRecording(audio: Buffer, config: DeepgramConfig, terms: string[]): Promise<HeardWord[]> {
+export async function transcribeRecording(audio: Buffer, config: DeepgramConfig, terms: string[], contentType = "audio/wav"): Promise<HeardWord[]> {
   const query = new URLSearchParams({ model: config.model, language: config.language });
   for (const term of terms) query.append("keyterm", term);
   const body = new ArrayBuffer(audio.byteLength);
@@ -73,7 +73,7 @@ export async function transcribeRecording(audio: Buffer, config: DeepgramConfig,
   try {
     response = await fetch(`${config.apiUrl}/v1/listen?${query.toString()}`, {
       method: "POST",
-      headers: { Authorization: `Token ${config.apiKey}`, "Content-Type": "audio/wav" },
+      headers: { Authorization: `Token ${config.apiKey}`, "Content-Type": contentType },
       body,
       signal: AbortSignal.timeout(90000),
     });

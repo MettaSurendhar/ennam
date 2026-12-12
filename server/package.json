@@ -8,7 +8,8 @@
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.scripts.json",
     "test": "vitest run",
     "eval:draft": "tsx scripts/eval-draft.ts",
-    "demo:record": "tsx scripts/demo-record.ts"
+    "demo:record": "tsx scripts/demo-record.ts",
+    "demo:timings": "tsx scripts/demo-timings.ts"
   },
   "dependencies": {
     "better-sqlite3": "^11.10.0",
