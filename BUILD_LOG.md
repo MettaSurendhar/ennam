@@ -1954,3 +1954,8 @@ The only thing is, we have to restructure it according to this so that during th
 ### R3 note: the Linktree page is published (`r3/link-live`)
 - **Said:** (a screenshot: "Linktree published!", one button "Try Ennam live" to https://ennam.onrender.com/; no words)
 - **Answer:** Render deploys only `main`, so the button opens Round 2 (no "Watch the demo") until `dev` is merged into `main`, which waits for the organisers' confirmation and the developer's word.
+
+### R3 docs: README, architecture and brand brought up to date (`r3/docs-refresh`)
+- **Said:** "Okay, I want you to check the documentation to see whether everything is updated to the current version of the app. Make sure everything is updated: the architecture diagram, the README, mainly the README. Make sure it is updated.
+
+Use the new logos in the brand folder (the appropriate logo). Use screenshots in the README, and use other files in the brand, like \"Try It Yourself\" and \"10 Steps to Try.\" I want to do all the documentation properly. Make sure everything is up to date with what the current dev we have is."
