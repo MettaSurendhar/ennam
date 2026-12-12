@@ -4,7 +4,7 @@
 // The clips and their word times are made by server/scripts/demo-voice.ps1.
 
 type ClipWord = { word: string; startMs: number; endMs: number };
-type Clip = { text: string; durationMs: number; words: ClipWord[]; buffer: AudioBuffer };
+type Clip = { text: string; durationMs: number; words: ClipWord[]; buffer: AudioBuffer; audio?: string };
 type Heard = { text: string; final: boolean }[];
 type Listener = (phrases: Heard) => void;
 
@@ -26,11 +26,10 @@ export async function loadClip(name: string): Promise<Clip> {
   let clip = clips.get(name);
   if (!clip) {
     clip = (async () => {
-      const [meta, wav] = await Promise.all([
-        fetch(`/demo/${name}.json`).then((r) => r.json() as Promise<Omit<Clip, "buffer">>),
-        fetch(`/demo/${name}.wav`).then((r) => r.arrayBuffer()),
-      ]);
-      return { ...meta, buffer: await audio().ctx.decodeAudioData(wav) };
+      const meta = await fetch(`/demo/${name}.json`).then((r) => r.json() as Promise<Omit<Clip, "buffer">>);
+      // A recording of the developer's own voice may be M4A or MP3 (scripts/demo-timings.ts); the browser decodes it.
+      const sound = await fetch(`/demo/${meta.audio ?? `${name}.wav`}`).then((r) => r.arrayBuffer());
+      return { ...meta, buffer: await audio().ctx.decodeAudioData(sound) };
     })();
     clips.set(name, clip);
   }

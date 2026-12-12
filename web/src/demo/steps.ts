@@ -3,8 +3,8 @@
 import { button, field, part, type Stage } from "./director";
 import { loadClip, say } from "./voice";
 
-/** What the demo changes by hand in part 4: Ennam wrote that the voice never leaves the device. */
-export const EDIT = { part: 4, from: "never leaves the device, protecting privacy", to: "is never stored, so it stays private" };
+/** What the demo changes by hand in part 5: Ennam's closing told the judges to "face the judges". */
+export const EDIT = { part: 5, from: "Next time you face the *judges*, try the Ennam app", to: "*Judges*, try the Ennam app for your own next talk" };
 
 const onPage = (step: string): boolean => location.hash.includes(`/${step}`);
 
@@ -113,5 +113,5 @@ export async function playDemo(s: Stage): Promise<void> {
     if (model) { await s.press(model); await s.sleep(1500); await s.waitFor(() => button(/Play a model/), 30_000); }
   }
   s.caption("That's Ennam. Your turn: tap the mic on Home");
-  await s.sleep(3500);
+  await s.sleep(3000);
 }

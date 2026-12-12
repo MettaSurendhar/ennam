@@ -1,18 +1,18 @@
 {
-  "brief": "I'm presenting Ennam to the hackathon judges, about one minute. Ennam is a speaking coach for people who think in Tamil, Hindi or Tanglish but have to present in English. You just tell it about your talk, in any language, and it writes an English talk that fits your audience. Then it listens while you rehearse. Each word lights up when you say it, and if you skip a line it shows up in the report, so you know exactly what to practise. Your voice is never stored. I want to end by asking the judges to try it for their own next talk.",
+  "brief": "Hackathon judges munnadi naan build panna Ennam app pathi oru one minute talk venum. Ennam oru speaking coach. Tamil, Hindi illa Tanglish la yosikkravanga English la present panna adhu help pannum. Talk pathi endha language la sonnalum, audience ku etha maari English talk ezhudhi tharum. Rehearse pannumbodhu listen pannum, sonna ovvoru word um light up aagum, skip panna line report la varum. Voice store aagaadhu. Kadaisiya judges kitta, unga next talk ku Ennam try pannunga nu kekkanum.",
   "fix": {
     "segment_id": "s1",
-    "instruction": "Start the opening with Vanakkam judges, and make it shorter."
+    "instruction": "Opening-a Vanakkam judges nu start pannunga, konjam short-a."
   },
   "answers": {
     "understanding": [
       {
-        "summary": "You want to showcase Ennam to hackathon judges in a one‑minute talk and invite them to try it for their next presentation.",
-        "title": "Ennam: AI Speaking Coach Demo",
+        "summary": "You want a one minute English talk about the Ennam speaking coach app for hackathon judges",
+        "title": "Ennam speaking coach app overview",
         "profile": {
           "talk_type": "other",
-          "audience": "hackathon judges",
-          "speaker_role": "presenter",
+          "audience": "judges",
+          "speaker_role": "developer",
           "field": "technology",
           "level": "intermediate",
           "jargon": "plain",
@@ -20,31 +20,30 @@
           "hook_style": "auto"
         },
         "key_terms": [
-          "Ennam",
+          "Ennam app",
           "speaking coach",
-          "Tamil",
-          "Hindi",
-          "Tanglish",
-          "English",
-          "word lights up",
-          "voice never stored"
+          "one minute talk",
+          "judges"
         ],
-        "questions": []
+        "questions": [
+          {
+            "id": "q1",
+            "text": "What core feature highlights Ennam as a speaking coach?",
+            "why": "Needed for concise demo"
+          }
+        ]
       }
     ],
     "talk": [
       {
-        "title": "Ennam: Your Multilingual Speaking Coach",
+        "title": "Introducing Ennam App",
         "language": "en",
         "target_seconds": 60,
         "key_terms": [
-          "Ennam",
+          "Ennam app",
           "speaking coach",
-          "Tamil",
-          "Hindi",
-          "Tanglish",
-          "English",
-          "word lights up"
+          "one minute talk",
+          "judges"
         ],
         "segments": [
           {
@@ -52,12 +51,12 @@
             "kind": "opening",
             "role": "hook",
             "title": "Opening",
-            "text": "What if every *word* you speak could *show* you’re on track? // Imagine a coach that works in your own language.",
+            "text": "Have you ever wished your *English* could shine even if you think in Tamil or Hindi? //",
             "slide_hint": null,
             "key_terms": [],
             "delivery": {
               "pace": "normal",
-              "cue": "Smile, make eye contact."
+              "cue": "Pause for effect after the question."
             }
           },
           {
@@ -65,19 +64,15 @@
             "kind": "point",
             "role": "story",
             "title": "Story",
-            "text": "I built *Ennam*, a *speaking coach* for people who think in *Tamil*, *Hindi* or *Tanglish* but need to present in *English*. / You tell it your talk in any language, / and it creates a ready‑made English script.",
+            "text": "I built the *Ennam app* as a *speaking coach* for people like us. / It listens to every rehearsal, / lights up each word that is clear, and flags the lines that are missed.",
             "slide_hint": null,
             "key_terms": [
-              "Ennam",
-              "speaking coach",
-              "Tamil",
-              "Hindi",
-              "Tanglish",
-              "English"
+              "Ennam app",
+              "speaking coach"
             ],
             "delivery": {
               "pace": "normal",
-              "cue": "Gesture to illustrate conversion."
+              "cue": "Speak with a friendly tone."
             }
           },
           {
@@ -85,14 +80,14 @@
             "kind": "point",
             "role": "point",
             "title": "How It Works",
-            "text": "During rehearsal *Ennam* listens and each *word* *lights up* as you say it. // If you miss a line, it appears in the report, so you know exactly what to practise.",
+            "text": "When you rehearse, the app records your voice, / compares it to the written script, / and shows a *light* on every word that matches. / Missed words appear in the report.",
             "slide_hint": null,
             "key_terms": [
-              "word lights up"
+              "Ennam app"
             ],
             "delivery": {
               "pace": "normal",
-              "cue": "Demonstrate with a short phrase."
+              "cue": "Use clear articulation."
             }
           },
           {
@@ -100,32 +95,31 @@
             "kind": "point",
             "role": "impact",
             "title": "Why It Matters",
-            "text": "Your voice never leaves the device, protecting privacy. / Judges hear a clear, confident *English* delivery, even if the mind works in *Tamil* or *Hindi*. / That confidence can win the competition.",
+            "text": "With this feedback, you can turn a *one minute talk* into a confident presentation. / Judges hear a polished delivery, / and you avoid hidden gaps.",
             "slide_hint": null,
             "key_terms": [
-              "English",
-              "Tamil",
-              "Hindi"
+              "one minute talk",
+              "judges"
             ],
             "delivery": {
               "pace": "normal",
-              "cue": "Emphasize confidence."
+              "cue": "Emphasize the benefit."
             }
           },
           {
             "id": "s5",
             "kind": "closing",
             "role": "close",
-            "title": "Call to Action",
-            "text": "Please try *Ennam* for your next talk and see how every *word* lights up your performance. // Thank you, judges.",
+            "title": "Close",
+            "text": "Next time you face the *judges*, try the Ennam app and let your voice shine. / Thank you.",
             "slide_hint": null,
             "key_terms": [
-              "Ennam",
-              "word lights up"
+              "Ennam app",
+              "judges"
             ],
             "delivery": {
               "pace": "slow",
-              "cue": "Open hands, sincere smile."
+              "cue": "Smile and pause before the thank you."
             }
           }
         ],
@@ -136,7 +130,7 @@
     "fix": [
       {
         "flow": {
-          "title": "Ennam: Your Multilingual Speaking Coach",
+          "title": "Introducing Ennam App",
           "language": "en",
           "target_seconds": 60,
           "segments": [
@@ -145,12 +139,12 @@
               "kind": "opening",
               "role": "hook",
               "title": "Opening",
-              "text": "Vanakkam judges, imagine a coach that makes every *word* you speak show you’re on track.",
+              "text": "Vanakkam judges! //",
               "key_terms": [],
               "slide_hint": null,
               "delivery": {
                 "pace": "normal",
-                "cue": "Smile, make eye contact."
+                "cue": "Pause for effect after the question."
               }
             },
             {
@@ -158,19 +152,15 @@
               "kind": "point",
               "role": "story",
               "title": "Story",
-              "text": "I built *Ennam*, a *speaking coach* for people who think in Tamil, Hindi or Tanglish but need to present in English. / You tell it your talk in any language, / and it creates a ready‑made English script.",
+              "text": "I built the *Ennam app* as a *speaking coach* for people like us. / It listens to every rehearsal, / lights up each word that is clear, and flags the lines that are missed.",
               "key_terms": [
-                "Ennam",
-                "speaking coach",
-                "Tamil",
-                "Hindi",
-                "Tanglish",
-                "English"
+                "Ennam app",
+                "speaking coach"
               ],
               "slide_hint": null,
               "delivery": {
                 "pace": "normal",
-                "cue": "Gesture to illustrate conversion."
+                "cue": "Speak with a friendly tone."
               }
             },
             {
@@ -178,14 +168,14 @@
               "kind": "point",
               "role": "point",
               "title": "How It Works",
-              "text": "During rehearsal *Ennam* listens and each *word* lights up as you say it. // If you miss a line, it appears in the report, so you know exactly what to practise.",
+              "text": "When you rehearse, the app records your voice, / compares it to the written script, / and shows a *light* on every word that matches. / Missed words appear in the report.",
               "key_terms": [
-                "word lights up"
+                "Ennam app"
               ],
               "slide_hint": null,
               "delivery": {
                 "pace": "normal",
-                "cue": "Demonstrate with a short phrase."
+                "cue": "Use clear articulation."
               }
             },
             {
@@ -193,48 +183,139 @@
               "kind": "point",
               "role": "impact",
               "title": "Why It Matters",
-              "text": "Your voice never leaves the device, protecting privacy. / Judges hear a clear, confident *English* delivery, even if the mind works in *Tamil* or Hindi. / That confidence can win the competition.",
+              "text": "With this feedback, you can turn a *one minute talk* into a confident presentation. / Judges hear a polished delivery, / and you avoid hidden gaps.",
               "key_terms": [
-                "English",
-                "Tamil",
-                "Hindi"
+                "one minute talk",
+                "judges"
               ],
               "slide_hint": null,
               "delivery": {
                 "pace": "normal",
-                "cue": "Emphasize confidence."
+                "cue": "Emphasize the benefit."
               }
             },
             {
               "id": "s5",
               "kind": "closing",
               "role": "close",
-              "title": "Call to Action",
-              "text": "Please try *Ennam* for your next talk and see how every *word* lights up your performance. // Thank you, judges.",
+              "title": "Close",
+              "text": "Next time you face the *judges*, try the Ennam app and let your voice shine. / Thank you.",
               "key_terms": [
-                "Ennam",
-                "word lights up"
+                "Ennam app",
+                "judges"
               ],
               "slide_hint": null,
               "delivery": {
                 "pace": "slow",
-                "cue": "Open hands, sincere smile."
+                "cue": "Smile and pause before the thank you."
               }
             }
           ],
           "key_terms": [
-            "Ennam",
+            "Ennam app",
             "speaking coach",
-            "Tamil",
-            "Hindi",
-            "Tanglish",
-            "English",
-            "word lights up"
+            "one minute talk",
+            "judges"
           ],
           "questions": [],
           "flags": []
         },
-        "summary": "Opening now starts with Vanakkam judges and is shorter.",
+        "summary": "Opening segment now starts with 'Vanakkam judges!'.",
+        "question": null
+      },
+      {
+        "flow": {
+          "title": "Introducing Ennam App",
+          "language": "en",
+          "target_seconds": 60,
+          "segments": [
+            {
+              "id": "s1",
+              "kind": "opening",
+              "role": "hook",
+              "title": "Opening",
+              "text": "Vanakkam judges, welcome! Let’s see how Ennam can boost your English.",
+              "key_terms": [],
+              "slide_hint": null,
+              "delivery": {
+                "pace": "normal",
+                "cue": "Pause for effect after the question."
+              }
+            },
+            {
+              "id": "s2",
+              "kind": "point",
+              "role": "story",
+              "title": "Story",
+              "text": "I built the *Ennam app* as a *speaking coach* for people like us. / It listens to every rehearsal, / lights up each word that is clear, and flags the lines that are missed.",
+              "key_terms": [
+                "Ennam app",
+                "speaking coach"
+              ],
+              "slide_hint": null,
+              "delivery": {
+                "pace": "normal",
+                "cue": "Speak with a friendly tone."
+              }
+            },
+            {
+              "id": "s3",
+              "kind": "point",
+              "role": "point",
+              "title": "How It Works",
+              "text": "When you rehearse, the app records your voice, / compares it to the written script, / and shows a *light* on every word that matches. / Missed words appear in the report.",
+              "key_terms": [
+                "Ennam app"
+              ],
+              "slide_hint": null,
+              "delivery": {
+                "pace": "normal",
+                "cue": "Use clear articulation."
+              }
+            },
+            {
+              "id": "s4",
+              "kind": "point",
+              "role": "impact",
+              "title": "Why It Matters",
+              "text": "With this feedback, you can turn a *one minute talk* into a confident presentation. / Judges hear a polished delivery, / and you avoid hidden gaps.",
+              "key_terms": [
+                "one minute talk",
+                "judges"
+              ],
+              "slide_hint": null,
+              "delivery": {
+                "pace": "normal",
+                "cue": "Emphasize the benefit."
+              }
+            },
+            {
+              "id": "s5",
+              "kind": "closing",
+              "role": "close",
+              "title": "Close",
+              "text": "Next time you face the *judges*, try the Ennam app and let your voice shine. / Thank you.",
+              "key_terms": [
+                "Ennam app",
+                "judges"
+              ],
+              "slide_hint": null,
+              "delivery": {
+                "pace": "slow",
+                "cue": "Smile and pause before the thank you."
+              }
+            }
+          ],
+          "key_terms": [
+            "Ennam app",
+            "speaking coach",
+            "one minute talk",
+            "judges"
+          ],
+          "questions": [],
+          "flags": []
+        },
+        "summary": "Opening now starts with 'Vanakkam judges' and meets word count.",
         "question": null
       }
     ]

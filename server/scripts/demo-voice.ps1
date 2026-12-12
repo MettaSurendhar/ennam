@@ -1,16 +1,16 @@
 # "Watch the demo": the speaker's voice in the demo (the brief, the spoken fix, the rehearsal), read by a
 # Windows voice into WAV files with each word's time, so the demo's mic can play them and its recogniser
 # can "hear" each word on time. Run from server/: powershell -File scripts/demo-voice.ps1
-# A real recording can replace a WAV later; its words' times then need updating to match.
+# A real recording replaces a clip with: npm run demo:timings -- <brief|fix|run> <file> (scripts/demo-timings.ts).
 $ErrorActionPreference = "Stop"
 Add-Type -AssemblyName System.Speech
 $out = Join-Path $PSScriptRoot "..\..\web\public\demo"
 New-Item -ItemType Directory -Force $out | Out-Null
 
 $lines = @{
-  brief = "I'm presenting Ennam to the hackathon judges, about one minute. Ennam is a speaking coach for people who think in Tamil, Hindi or Tanglish but have to present in English. You just tell it about your talk, in any language, and it writes an English talk that fits your audience. Then it listens while you rehearse. Each word lights up when you say it, and if you skip a line it shows up in the report, so you know exactly what to practise. Your voice is never stored. I want to end by asking the judges to try it for their own next talk."
-  fix = "Start the opening with Vanakkam judges, and make it shorter."
-  run = "Vanakkam judges, imagine a coach that makes every word you speak show you're on track. I built Ennam, a speaking coach for people who think in Tamil, Hindi or Tanglish but need to present in English. And it creates a ready-made English script. During rehearsal Ennam listens and each word lights up as you say it."
+  brief = "Hackathon judges munnadi naan build panna Ennam app pathi oru one minute talk venum. Ennam oru speaking coach. Tamil, Hindi illa Tanglish la yosikkravanga English la present panna adhu help pannum. Talk pathi endha language la sonnalum, audience ku etha maari English talk ezhudhi tharum. Rehearse pannumbodhu listen pannum, sonna ovvoru word um light up aagum, skip panna line report la varum. Voice store aagaadhu. Kadaisiya judges kitta, unga next talk ku Ennam try pannunga nu kekkanum."
+  fix = "Opening-a Vanakkam judges nu start pannunga, konjam short-a."
+  run = "Vanakkam judges, welcome! Let's see how Ennam can boost your English. I built the Ennam app as a speaking coach for people like us. Lights up each word that is clear, and flags the lines that are missed. When you rehearse, the app records your voice, compares it to the written script."
 }
 
 foreach ($name in $lines.Keys) {
