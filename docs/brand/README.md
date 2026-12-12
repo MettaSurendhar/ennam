@@ -57,15 +57,19 @@ The files above are in screen colour (RGB). A printer turns RGB into its four in
 
 **At the shop:** ask "do you print CMYK PDFs as they are?". If yes, give the `-cmyk` files, with colour correction off. Print the test page first. Glossy sticker paper and coated card keep the pink brighter. The screen previews of the CMYK files are only approximate; the print is what counts.
 
+
+### Big stickers (A4 landscape, CMYK)
+`stickers-big-a4-cmyk.pdf`: the sheet split in two, one sticker on each half, 12.5 cm wide with a 3 mm white border: the line alone (`mark-line-black`, the brighter pinks) and the stacked **எண்ணம்** (`ennam-tamil-stacked-paper`, one piece: the border joins the tile and the name). Cut on the dashed line, then trim on the grey outline.
+
 ## The QR code
 Opens `https://ennam.onrender.com/`, the live app. The address stays when v2 is deployed, so the printed QR keeps working. Deep pink modules with the mark in the middle; error correction H (it still scans with up to 30% hidden).
 
 | File | What it is |
 |---|---|
-| `ennam-qr-a4-cmyk.pdf` | Print this: A4, "Scan to try Ennam", one QR 9 cm wide, and four 4 cm ones to cut out as stickers. CMYK; the modules print as C5 M100 Y20 K20, dark enough to scan |
+| `ennam-qr-a4-cmyk.pdf` | Print this: a **tent card from one A4 sheet**. Fold on the three dashed lines into a triangle that stands on the table, the QR (9.6 cm) and "Scan to try Ennam" on both faces, and tape the flap under the top edge. CMYK; the modules print as C5 M100 Y20 K20, dark enough to scan |
 | `ennam-qr.svg`, `ennam-qr.png` | For slides and screens (the PNG is 300 DPI, 30 cm) |
 
-Checked: every QR on the page decodes to the URL, in colour and in grey, from a low-resolution render. Test the print with two phones from about 1 m. Keep the white edge around each QR when cutting.
+Checked: both QRs on the card decode to the URL, in colour and in grey, from a low-resolution render. Test the print with two phones from about 1 m. Card paper (200–300 gsm) stands best.
 
 ## The animated logo
 The header icon's animation, the line drawing itself, 1.8 s, looping:

@@ -1673,6 +1673,18 @@ I don't know, so mention whatever is necessary. I'll mention them in the link tr
 - **Checked:** all five QRs on the CMYK page decode to the URL, in colour and in grey, from a low-resolution render; the PNG decodes too; no RGB left in the PDF.
 - **Not checked:** a scan of the real print with a phone.
 
+### Finale: a standing QR card, and two big stickers
+> the Ennam QR A4 PDF: the QR is fine, but the problem is I want a full QR on a single A4 paper. I want a way to fold the paper and keep it steady on the table (a single paper). I don't want the extra QR codes (small QR code sizes for stickers). I don't want them.
+>
+> And I want a sticker for two more things: Markline black image and Ennam stacked paper Tamil image. These two images on an A4 sheet in landscape, split into two:
+> 1. For one image
+> 2. For one image
+> For the sticker, the same CMYK and same color.
+
+- **Changed:** `ennam-qr-a4-cmyk.pdf` is now a tent card from one A4 sheet: two 110 mm faces with the QR (9.6 cm) and "Scan to try Ennam" (one upside down on the sheet, so both read upright when folded), a 55 mm base with the folding steps, and a 22 mm flap to tape; the small sticker QRs are gone. New `stickers-big-a4-cmyk.pdf`: A4 landscape split in two, the line alone and the stacked எண்ணம், 12.5 cm wide, white border and trim line (the Tamil one joined into one piece). README and FINALE.md updated.
+- **Checked:** both QRs on the card decode to the URL (one at 180°), in colour and grey; no RGB left in either PDF; both previews looked at.
+- **Not checked:** folding a real print, and a phone scan of it.
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"
