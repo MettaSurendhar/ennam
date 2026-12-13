@@ -1898,6 +1898,39 @@ Here, for two people saying that there is a reasoning engine which is responsibl
 - **Checked:** the file matches the pasted talk and brief. Committed on top of `dev` without touching the folder, which another session has on `r3/auto-marks` with uncommitted changes.
 
 
+### Finale day: the submission deck (PowerPoint)
+- **Said:** "here is the hackathon pdf , follow this and create the ppt properly with whatever we discussed and decided earlier, if you have doubts ask me . must have ennam branding and theme for sure" (with the organisers' "Hackathon Rules and Regulations" PDF)
+- **Asked:** the real-user evidence (they'll give names, quotes and scores) and the API cost (estimate it).
+- **Changed:** `docs/pitch/ennam-finale-deck.pptx`: 14 slides at 16:9, built around the jury's four 25% criteria, each slide tagged with its criterion:
+  - **Opening:** the cover, with the animated Ennam mark and the QR.
+  - **Problem and market:**
+    - the user and the pain (who, how often, what it costs);
+    - the real users' slide, left with marked places to fill;
+    - the live demo slide;
+    - the market (4.5 crore, 10.2 crore, ₹35 Cr estimate, and who already pays).
+  - **Competitive edge and adoption:**
+    - the competition table;
+    - why they'd switch, why voice wins, and why it's hard to copy;
+    - the plans, a year-one adoption estimate and where to reach users first.
+  - **Technical depth:**
+    - the AI-and-code diagram;
+    - voice end to end;
+    - the build numbers: 21,000+ lines, 500+ tests, 370+ commits, the eval, built by voice.
+  - **Risks and challenges:**
+    - six risks, each with a fallback, including a cost of about ₹10 a talk (estimate);
+    - what I don't know yet.
+  - **Close:** the tagline, the QR and the links.
+
+  Speaker notes are on every slide. Kumkum colours, the Ennam logo, and Calibri for text, which ships with Office.
+- **Checked:**
+  - the skill's `validate.py` passed;
+  - an HTML preview built from the same layout, rendered in Edge, showed no text overflow on any slide, and each slide was looked at;
+  - the numbers come from MARKET.md and the repo (`git rev-list`, test count, line count).
+
+  LibreOffice wasn't installed (the install was declined), so the deck hasn't been rendered by PowerPoint itself.
+- **For the developer:** fill slide 3 with real quotes, roles and scores, then delete its yellow bar. Open the deck in PowerPoint once before submitting.
+
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"
