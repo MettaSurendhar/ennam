@@ -1,4 +1,5 @@
 import { forwardRef, useEffect, useRef, useState } from "react";
+import { useParams } from "react-router-dom";
 import type { Flow } from "../api/types";
 import { Icon } from "../ui/Icon";
 import { useRecorder } from "../store/useRecorder";
@@ -14,6 +15,7 @@ export const RECEIPT_MS = 6000;
 
 /** When Ennam asks back: the question, and answer by voice or by typing (DESIGN.md §9). */
 function AskCard({ asked, onType, onDone }: { asked: Asked; onType: () => void; onDone: () => void }): React.ReactElement {
+  const { id: talkId = "" } = useParams();
   const start = useRecorder((r) => r.start);
   const supported = useRecorder((r) => r.supported);
   return (
@@ -21,7 +23,7 @@ function AskCard({ asked, onType, onDone }: { asked: Asked; onType: () => void; 
       <p className="q"><span className="who ennam" style={{ marginRight: 8 }}><i />Ennam asks</span>{asked.question}</p>
       <p className="said">About <q>{asked.fix.text.trim()}</q>. Add your answer to the change, then Apply.</p>
       <div className="row">
-        {supported && <button type="button" className="btn sm primary" onClick={() => void start()}><Icon name="mic" size="sm" /> Answer by voice</button>}
+        {supported && <button type="button" className="btn sm primary" onClick={() => void start({ kind: "fix", talkId })}><Icon name="mic" size="sm" /> Answer by voice</button>}
         <button type="button" className="btn sm" onClick={onType}><Icon name="pencil" size="sm" /> Type answer</button>
         <button type="button" className="icon-btn" aria-label="Dismiss the question" style={{ width: 34, height: 34 }} onClick={onDone}><Icon name="x" size="sm" /></button>
       </div>
@@ -73,6 +75,7 @@ export const FixDock = forwardRef<HTMLInputElement, {
   /** "Practise the flow": the talk looks good, on to Flow. */
   onConfirm: () => void;
 }>(function FixDock({ flow, fixes, onFixes, working, error, receipt, asked, onAskDone, onApply, onUndo, onDismiss, onConfirm }, inputRef) {
+  const { id: talkId = "" } = useParams();
   const active = fixes.list[fixes.active];
   const parts = fixes.list.filter((f) => f.part !== null);
   const count = ready(fixes).length;
@@ -100,7 +103,7 @@ export const FixDock = forwardRef<HTMLInputElement, {
     const recorder = useRecorder.getState();
     const busy = recorder.status === "recording" || recorder.status === "paused" || recorder.status === "transcribing";
     if (!added || active?.text.trim() || !recorder.supported || busy || working) { if (!busy) typeIt(); return; }
-    void recorder.start().then(() => {
+    void recorder.start({ kind: "fix", talkId }).then(() => {
       const listening = useRecorder.getState().status === "recording";
       setNoMic(!listening);
       if (listening) document.querySelector<HTMLButtonElement>(".composer .mic.on")?.focus();

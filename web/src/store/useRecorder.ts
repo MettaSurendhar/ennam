@@ -31,8 +31,22 @@ declare global {
   }
 }
 
+/**
+ * What a recording is for, and on which talk. A recording outlives the page that started it (switch pages or tabs and
+ * it keeps going); when it stops, only the page it belongs to takes the words, now or when you go back to it.
+ */
+export type RecordTarget = { kind: "brief" | "fix"; talkId: string } | { kind: "answer"; talkId: string; questionId: string };
+
+/** Recording, paused or being written down: a new recording can't start. */
+export const recorderActive = (s: { status: string }): boolean =>
+  s.status === "recording" || s.status === "paused" || s.status === "transcribing";
+
+/** Busy: active, or holding words for the page they belong to. A page that opens now leaves the recorder alone. */
+export const recorderBusy = (s: { status: string; target: RecordTarget | null }): boolean => recorderActive(s) || s.target !== null;
+
 type RecorderState = {
   status: "idle" | "recording" | "paused" | "transcribing" | "stopped";
+  target: RecordTarget | null;
   language: BriefLanguage;
   transcript: string;
   lowConfidence: string[];
@@ -45,7 +59,9 @@ type RecorderState = {
   setLanguage: (language: BriefLanguage) => void;
   setGroqAvailable: (available: boolean) => void;
   setTranscript: (text: string) => void;
-  start: () => Promise<void>;
+  start: (target: RecordTarget) => Promise<void>;
+  /** The page the recording belongs to has taken its words. */
+  consume: () => void;
   pause: () => void;
   resume: () => void;
   stop: () => void;
@@ -85,8 +101,20 @@ function updateSupported(available: boolean): boolean {
   return Boolean(window.SpeechRecognition || window.webkitSpeechRecognition || (available && supportsGroqRecording()));
 }
 
+/** In a hidden tab the browser may refuse to restart its recogniser: try again once the tab is back. */
+function restartWhenVisible(start: () => void): void {
+  try {
+    start();
+  } catch {
+    const again = () => { if (document.visibilityState !== "visible") return; document.removeEventListener("visibilitychange", again); try { start(); } catch { /* stopped meanwhile */ } };
+    document.addEventListener("visibilitychange", again);
+    again();
+  }
+}
+
 export const useRecorder = create<RecorderState>((set, get) => ({
   status: "idle",
+  target: null,
   language: "auto",
   transcript: "",
   lowConfidence: [],
@@ -108,7 +136,9 @@ export const useRecorder = create<RecorderState>((set, get) => ({
     set({ transcript });
   },
 
-  start: async () => {
+  consume: () => set({ target: null }),
+
+  start: async (target) => {
     const Recognition = window.SpeechRecognition ?? window.webkitSpeechRecognition;
     const language = get().language;
     const useGroq = get().groqAvailable && supportsGroqRecording();
@@ -140,9 +170,11 @@ export const useRecorder = create<RecorderState>((set, get) => ({
       };
       sampleLevel();
 
-      finalTranscript = get().transcript;
+      // Every recording starts fresh: only what is said now (a brief said earlier isn't the start of an answer).
+      finalTranscript = "";
       interimTranscript = "";
       processedFinals.clear();
+      set({ transcript: "", lowConfidence: [] });
       elapsedBeforePause = 0;
 
       if (useGroq) {
@@ -191,7 +223,8 @@ export const useRecorder = create<RecorderState>((set, get) => ({
           });
         };
         currentRecorder.start();
-        set({ status: "recording", recordingMode: "groq", elapsedMs: 0, error: null });
+        // The target is set with the status, never before: a page must not take the last recording's words for this one.
+        set({ status: "recording", target, recordingMode: "groq", elapsedMs: 0, error: null });
       } else if (Recognition) {
         recognition = new Recognition();
         recognition.continuous = true;
@@ -228,7 +261,7 @@ export const useRecorder = create<RecorderState>((set, get) => ({
         recognition.onerror = (event) => {
           if (generation !== recordingGeneration) return;
           if (event.error === "not-allowed" || event.error === "service-not-allowed") {
-            set({ error: "Microphone access is blocked. Allow it in the browser's site settings, then press Record again.", status: "idle" });
+            set({ error: "Microphone access is blocked. Allow it in the browser's site settings, then press Record again.", status: "idle", target: null });
           } else if (event.error === "no-speech") {
             set({ error: "I couldn't hear that clearly. Move closer to the phone and record the last part again." });
           } else {
@@ -236,10 +269,11 @@ export const useRecorder = create<RecorderState>((set, get) => ({
           }
         };
         recognition.onend = () => {
-          if (generation === recordingGeneration && get().status === "recording") recognition?.start();
+          const current = recognition;
+          if (generation === recordingGeneration && get().status === "recording" && current) restartWhenVisible(() => current.start());
         };
         recognition.start();
-        set({ status: "recording", recordingMode: "browser", elapsedMs: 0, error: null });
+        set({ status: "recording", target, recordingMode: "browser", elapsedMs: 0, error: null });
       } else {
         throw new Error("Speech recognition is unavailable.");
       }
@@ -262,9 +296,9 @@ export const useRecorder = create<RecorderState>((set, get) => ({
       mediaRecorder = null;
       recordingChunks = [];
       if (error instanceof DOMException && error.name === "NotAllowedError") {
-        set({ error: "Microphone access is blocked. Allow it in the browser's site settings, then press Record again.", status: "idle" });
+        set({ error: "Microphone access is blocked. Allow it in the browser's site settings, then press Record again.", status: "idle", target: null });
       } else {
-        set({ error: "I couldn't start recording. Check microphone access and try again.", status: "idle" });
+        set({ error: "I couldn't start recording. Check microphone access and try again.", status: "idle", target: null });
       }
     }
   },
@@ -323,6 +357,6 @@ export const useRecorder = create<RecorderState>((set, get) => ({
     interimTranscript = "";
     elapsedBeforePause = 0;
     processedFinals.clear();
-    set({ status: "idle", transcript: "", lowConfidence: [], elapsedMs: 0, level: 0, error: null });
+    set({ status: "idle", target: null, transcript: "", lowConfidence: [], elapsedMs: 0, level: 0, error: null });
   },
 }));

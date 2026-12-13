@@ -3,7 +3,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { api, ApiClientError } from "../api/client";
 import type { SessionDetail, Understanding } from "../api/types";
 import { talkLanguage } from "../rehearse/score";
-import { useRecorder } from "../store/useRecorder";
+import { recorderActive, recorderBusy, useRecorder } from "../store/useRecorder";
 import { useSessions } from "../store/useSessions";
 import { DEFAULT_PROFILE, type TalkProfile } from "../lib/profile";
 import { fmt } from "../talk/model";
@@ -48,14 +48,15 @@ export function Prepare({ detail }: { detail: SessionDetail }): React.ReactEleme
   const [reading, setReading] = useState(false);
   const [readError, setReadError] = useState<ReadError | null>(null);
   /** The question being answered by voice: the recording goes to it, not to the brief. */
-  const [answering, setAnswering] = useState<string | null>(null);
+  const answering = recorder.target?.kind === "answer" && recorder.target.talkId === talkId ? recorder.target.questionId : null;
   const [drafting, setDrafting] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [retry, setRetry] = useState(false);
   const recording = recorder.status === "recording" || recorder.status === "paused";
 
+  // A recording started on another page or talk keeps going: opening Prepare leaves it alone.
   useEffect(() => {
-    recorder.reset();
+    if (!recorderBusy(useRecorder.getState())) recorder.reset();
     let live = true;
     void api.getHealth().then((h) => { if (live) recorder.setGroqAvailable(h.stt.groqConfigured); }).catch(() => recorder.setGroqAvailable(false));
     return () => { live = false; };
@@ -64,18 +65,20 @@ export function Prepare({ detail }: { detail: SessionDetail }): React.ReactEleme
   useEffect(() => { setText(saved); }, [saved]);
   useEffect(() => { setUnderstanding(detail.understanding ?? null); }, [detail.understanding]);
 
-  // When a recording ends with words, keep them as the brief, or as the answer being given.
+  // When this talk's recording ends with words, keep them as the brief, or as the answer being given: now, or when
+  // you come back here if you stopped it on another page.
   useEffect(() => {
-    if (recorder.status !== "stopped" || readOnly) return;
+    const t = recorder.target;
+    if (recorder.status !== "stopped" || readOnly || !t || t.talkId !== talkId || t.kind === "fix") return;
     const said = recorder.transcript.trim();
-    if (answering) {
-      setAnswering(null);
-      if (said && understanding) void saveAnswers({ ...understanding.answers, [answering]: said }, understanding.skipped.filter((id) => id !== answering));
+    if (t.kind === "answer") {
+      if (said && understanding) void saveAnswers({ ...understanding.answers, [t.questionId]: said }, understanding.skipped.filter((id) => id !== t.questionId));
       recorder.reset();
       return;
     }
+    recorder.consume();
     if (said) void saveBrief(said, true);
-  }, [recorder.status]);
+  }, [recorder.status, recorder.target]);
 
   /** Ennam reads the saved brief (K2): the chips, terms and title take what it understood. */
   const read = async (): Promise<void> => {
@@ -161,14 +164,15 @@ export function Prepare({ detail }: { detail: SessionDetail }): React.ReactEleme
 
   // The Voice dock: Type on the left, the brief's mic in the middle, the draft on the right. Type turns the
   // whole dock into a text box, with the mic button to come back.
+  const startBrief = () => void recorder.start({ kind: "brief", talkId });
   const mic = readOnly || !recorder.supported || answering !== null ? null
     : recording ? { label: "Stop recording", icon: "stop" as const, run: recorder.stop, on: true }
     : recorder.status === "transcribing" ? { label: "Turning your voice into text", icon: "mic" as const, run: null, on: false }
-    : saved ? { label: "Say it again", icon: "mic" as const, run: () => void recorder.start(), on: false }
-    : { label: "Start speaking", icon: "mic" as const, run: () => void recorder.start(), on: false };
+    : saved ? { label: "Say it again", icon: "mic" as const, run: startBrief, on: false }
+    : { label: "Start speaking", icon: "mic" as const, run: startBrief, on: false };
   // Hold Space to talk: on while a brief can be recorded (it stays on while recording, so letting go stops it).
   useHoldSpace(!readOnly && !typing && recorder.supported && answering === null,
-    () => { const r = useRecorder.getState(); if (r.status !== "recording" && r.status !== "paused" && r.status !== "transcribing") void r.start(); },
+    () => { const r = useRecorder.getState(); if (!recorderActive(r)) void r.start({ kind: "brief", talkId }); },
     () => { const r = useRecorder.getState(); if (r.status === "recording" || r.status === "paused") r.stop(); });
   const openTyping = () => { setText(saved); setTyping(true); };
   const typedChanged = text.trim() !== "" && text.trim() !== saved.trim();
@@ -261,7 +265,7 @@ export function Prepare({ detail }: { detail: SessionDetail }): React.ReactEleme
           {brief && !readOnly && !reading && <ProfileChips profile={profile} onProfile={setProfile} terms={terms} onTerms={setTerms} />}
           {brief && !readOnly && !reading && understanding && (
             <AskList understanding={understanding} answering={answering}
-              onVoice={(id) => { setAnswering(id); void recorder.start(); }} onSave={(answers, skipped) => void saveAnswers(answers, skipped)} />
+              onVoice={(id) => void recorder.start({ kind: "answer", talkId, questionId: id })} onSave={(answers, skipped) => void saveAnswers(answers, skipped)} />
           )}
           {/* A sample shows what Ennam understood (K2) as it was, read only: duplicate it to change or answer. */}
           {readOnly && understanding && (

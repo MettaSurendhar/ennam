@@ -97,8 +97,10 @@ function TermChips({ terms, onTerms }: { terms: string[]; onTerms: (terms: strin
           <input className="input" type="text" autoFocus maxLength={60} aria-label="New must-say term" placeholder="A term to say" value={draft}
             onChange={(e) => setDraft(e.target.value)} onKeyDown={(e) => { if (e.key === "Escape") finish(false); }} onBlur={() => finish(Boolean(draft.trim()))} />
         </form>
-      ) : terms.length < MAX_TERMS && (
+      ) : terms.length < MAX_TERMS ? (
         <button type="button" ref={addRef} className="chip add" onClick={() => setAdding(true)}><Icon name="plus" size="sm" /> Add term</button>
+      ) : (
+        <span className="faint" style={{ fontSize: 13, alignSelf: "center" }}>Up to {MAX_TERMS} terms. Remove one to add another.</span>
       )}
     </div>
   );

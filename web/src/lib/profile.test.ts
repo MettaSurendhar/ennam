@@ -19,12 +19,14 @@ describe("profile presets", () => {
 });
 
 describe("must-say terms", () => {
-  it("adds trimmed terms without duplicates, up to 8", () => {
+  it("adds trimmed terms without duplicates, up to 12", () => {
     expect(addTerm(["QR code"], "  Node.js  ")).toEqual(["QR code", "Node.js"]);
     expect(addTerm(["QR code"], "qr CODE")).toEqual(["QR code"]);
     expect(addTerm(["QR code"], "   ")).toEqual(["QR code"]);
     const eight = Array.from({ length: 8 }, (_, i) => `t${i}`);
-    expect(addTerm(eight, "one more")).toEqual(eight);
+    expect(addTerm(eight, "one more")).toEqual([...eight, "one more"]);
+    const twelve = Array.from({ length: 12 }, (_, i) => `t${i}`);
+    expect(addTerm(twelve, "one more")).toEqual(twelve);
   });
 });
 

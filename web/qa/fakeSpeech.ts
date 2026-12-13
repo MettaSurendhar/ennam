@@ -18,12 +18,14 @@ export async function installFakeSpeech(page: Page, lines: string[]): Promise<vo
       maxAlternatives = 1;
       lang = "";
       onstart: (() => void) | null = null;
-      onresult: ((event: { results: unknown }) => void) | null = null;
+      onresult: ((event: { results: unknown; resultIndex: number }) => void) | null = null;
       onerror: ((event: { error: string }) => void) | null = null;
       onend: (() => void) | null = null;
       private running = false;
       private busy = false;
       private results: Result[] = [];
+      /** The session's end after the queue runs dry; a new line cancels it, as a real recogniser keeps listening. */
+      endTimer: ReturnType<typeof setTimeout> | null = null;
 
       start(): void {
         if (this.running) throw new Error("InvalidStateError: already started");
@@ -38,7 +40,7 @@ export async function installFakeSpeech(page: Page, lines: string[]): Promise<vo
       pump(): void {
         if (!this.running || this.busy) return;
         const line = queue.shift();
-        if (line === undefined) { setTimeout(() => this.end(), 300); return; }
+        if (line === undefined) { this.endTimer = setTimeout(() => this.end(), 300); return; }
         // "[pause 1200]" waits that long before the next line, like a speaker pausing.
         const wait = /^\[pause (\d+)\]$/.exec(line);
         if (wait) { this.busy = true; setTimeout(() => { this.busy = false; this.pump(); }, Number(wait[1])); return; }
@@ -56,7 +58,8 @@ export async function installFakeSpeech(page: Page, lines: string[]): Promise<vo
       }
       private emit(): void {
         const list = this.results.map((r) => Object.assign([{ transcript: r.transcript, confidence: 0.9 }], { isFinal: r.isFinal }));
-        this.onresult?.({ results: list });
+        // As Chrome: the whole session's results, and resultIndex (here always 0: every result is sent again).
+        this.onresult?.({ results: list, resultIndex: 0 });
       }
       private end(): void {
         if (!this.running) return;
@@ -70,7 +73,13 @@ export async function installFakeSpeech(page: Page, lines: string[]): Promise<vo
     const w = window as unknown as Record<string, unknown>;
     w.SpeechRecognition = FakeRecognition;
     w.webkitSpeechRecognition = FakeRecognition;
-    w.__fakeSpeech = { say: (text: string) => { queue.push(text); current?.pump(); } };
+    w.__fakeSpeech = {
+      say: (text: string) => {
+        queue.push(text);
+        if (current?.endTimer) { clearTimeout(current.endTimer); current.endTimer = null; }
+        current?.pump();
+      },
+    };
   }, lines);
 }
 
