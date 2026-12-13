@@ -1,15 +1,17 @@
 import { test, expect } from "@playwright/test";
+import { withFlag } from "./sampleTalk";
 
 // Every screen's controls do something (the mock's layout, built for real).
 test("Draft shows the talk on the thread, with its checks and flags", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
+  await withFlag(page);
   await page.goto("/#/talk/demo-ennam-pitch/draft");
   await expect(page.locator(".role[data-r='Hook']")).toHaveText("Hook");
   await expect(page.locator(".role[data-r='Close']")).toHaveText("Close");
   await expect(page.locator(".prose .kt").first()).toBeVisible();
   const panel = page.getByRole("complementary", { name: "Talk check" });
-  await expect(panel).toContainText("6/6");
-  await expect(panel.locator(".checks li")).toHaveCount(6);
+  await expect(panel).toContainText("4/4");
+  await expect(panel.locator(".checks li")).toHaveCount(4);
   await page.locator(".flag").first().click();
   await expect(page.getByRole("dialog", { name: "Check before presenting" })).toContainText("Check this claim");
   await page.getByRole("button", { name: "Got it" }).click();
@@ -21,7 +23,7 @@ test("Draft shows the talk on the thread, with its checks and flags", async ({ p
 test("Flow switches to key words, opens the legend, and starts rehearsal", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/#/talk/demo-ennam-pitch/flow");
-  await expect(page.locator(".paper .pulli").first()).toBeVisible();
+  await expect(page.locator(".paper .st").first()).toBeVisible();
   await page.getByRole("button", { name: "Key words" }).click();
   await expect(page.locator(".lines.key").first()).toBeVisible();
   await page.getByRole("button", { name: "What the marks mean" }).click();
@@ -34,10 +36,16 @@ test("Flow switches to key words, opens the legend, and starts rehearsal", async
   await expect(page.getByRole("button", { name: "Start rehearsal" })).toBeVisible();
 });
 
-test("Report stays locked until a run", async ({ page }) => {
-  await page.goto("/#/talk/demo-ennam-pitch/prepare");
+test("Report stays locked until a run, and the sample's run opens it", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: /Tap and tell Ennam/ }).click();
   const steps = page.getByRole("navigation", { name: "Steps" });
   await expect(steps.getByRole("button", { name: "Report" })).toBeDisabled();
+
+  await page.goto("/#/talk/demo-ennam-pitch/prepare");
+  await steps.getByRole("button", { name: "Report" }).click();
+  await expect(page).toHaveURL(/\/report$/);
+  await expect(page.locator(".ring b")).toHaveText("52");
 });
 
 test("a sample can be duplicated, renamed, found on Home and deleted with Undo", async ({ page }) => {

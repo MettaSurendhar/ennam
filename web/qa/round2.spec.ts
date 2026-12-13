@@ -41,7 +41,7 @@ test("Flow marks each part's delivery note; the stage times a run against the ta
   await expect(page.locator(".cue-note").first()).toContainText("Delivery");
   await page.goto("/#/talk/demo-ennam-pitch/rehearse");
   const stage = page.getByRole("region", { name: "Rehearsal stage" });
-  await expect(stage).toContainText("of 1:20");
+  await expect(stage).toContainText("of 0:52");
   await expect(stage.getByRole("button", { name: /Auto-scroll/ })).toBeVisible();
   await expect(stage).not.toContainText("Timer run");
 });

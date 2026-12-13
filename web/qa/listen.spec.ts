@@ -1,12 +1,9 @@
 import { test, expect, type Page } from "@playwright/test";
-import fs from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { installFakeSpeech, removeSpeech } from "./fakeSpeech";
+import { studentTalk as talk, withStudentTalk } from "./sampleTalk";
 
-// docs/REHEARSAL.md §10.2, on the student demo.
-const here = path.dirname(fileURLToPath(import.meta.url));
-const talk = JSON.parse(fs.readFileSync(path.resolve(here, "../../server/src/seed/ennam-talk.json"), "utf8")) as { flow: { segments: { text: string }[] } };
+// docs/REHEARSAL.md §10.2, on the engine's fixture talk, rehearsed in the sample's place.
+test.beforeEach(async ({ page }) => { await withStudentTalk(page); });
 const plain = (text: string): string => text.replace(/[*~]/g, "").replace(/\s\/\/?\s/g, " ").replace(/\s+/g, " ").trim();
 const part = (n: number): string => plain(talk.flow.segments[n - 1]!.text);
 const part2Short = part(2).replace(/\s*and at the end, the register is still wrong\.$/, "");

@@ -22,12 +22,12 @@ test("a run on your own talk is saved, and its report opens on another device", 
 
   await laptop.goto(`${talkUrl}/rehearse`);
   await laptop.getByRole("button", { name: "Start rehearsal" }).click();
-  await expect(laptop.locator(".w.ok", { hasText: "there" })).toBeVisible({ timeout: 10_000 });
+  await expect(laptop.locator(".w.ok", { hasText: "English" })).toBeVisible({ timeout: 10_000 });
   await laptop.getByRole("button", { name: /Stop and score/ }).click();
   await expect(laptop).toHaveURL(/\/report$/);
   const score = await laptop.locator(".ring b").innerText();
   const eyebrow = await laptop.locator(".rp-hero .eyebrow").first().innerText();
-  expect(eyebrow).toMatch(/run 3/i); // after the copied sample runs, 52 and 74
+  expect(eyebrow).toMatch(/run 2/i); // after the copied sample run (the demo's, 52)
 
   await laptop.getByRole("button", { name: "More" }).click();
   await laptop.getByRole("button", { name: "Use on another device" }).click();
@@ -40,5 +40,5 @@ test("a run on your own talk is saved, and its report opens on another device", 
   await expect(phone.locator(".ring b")).toHaveText(score);
   await expect(phone.getByText("Opened from your saved runs")).toBeVisible();
   await expect(phone.locator(".rv-part", { hasText: "Part 2" }).locator(".rv-miss").first()).toBeVisible();
-  await expect(phone.locator(".tb")).toHaveCount(3); // the trend: 52, 74 and this run
+  await expect(phone.locator(".tb")).toHaveCount(2); // the trend: the sample's 52 and this run
 });

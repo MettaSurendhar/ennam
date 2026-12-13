@@ -18,7 +18,7 @@ test("the run is recorded alongside the recogniser, and goes to the careful pass
   await installFakeSpeech(page, [opening]);
   await page.goto("/#/talk/demo-ennam-pitch/rehearse?stt=hybrid");
   await page.getByRole("button", { name: "Start rehearsal" }).click();
-  await expect(stage(page).locator(".w.ok", { hasText: "there" })).toBeVisible({ timeout: 8_000 });
+  await expect(stage(page).locator(".w.ok", { hasText: "English" })).toBeVisible({ timeout: 8_000 });
   await page.getByRole("button", { name: /Stop and score/ }).click();
   // No Deepgram key on the test server: the pass is tried, and the report says why it wasn't used.
   await expect(page.getByText(/careful pass failed \(No Deepgram key is set\.\)/)).toBeVisible();
