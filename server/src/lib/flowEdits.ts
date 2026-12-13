@@ -1,5 +1,5 @@
 import type { Flow } from "../llm/schema.js";
-import { validateMarkup } from "./markup.js";
+import { stripMarkup, validateMarkup } from "./markup.js";
 
 // The speaker's own changes (K6): a hand edit of one part, and "Looks good" on a flag. Pure; the routes save
 // each result as a new version made by the user, so Undo works the same as after a fix.
@@ -9,6 +9,9 @@ export const MAX_EDIT_WORDS = 150;
 export type EditResult = { ok: true; flow: Flow } | { ok: false; message: string };
 
 const squash = (text: string): string => text.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+
+/** Whether a flag's quoted words are still in a part's text (marks ignored). */
+export const quoteStillIn = (text: string, quote: string): boolean => squash(stripMarkup(text)).includes(squash(quote));
 
 /**
  * Replaces one part's text with the speaker's words (1–150 words, marks that parse) and tags it edited by

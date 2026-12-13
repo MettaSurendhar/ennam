@@ -32,8 +32,9 @@ export async function playDemo(s: Stage): Promise<void> {
 
   // 4–5. A fix by voice on part 1, then Apply.
   s.caption("4 · Change a part by voice");
+  // Fix starts listening by itself.
   await s.press(await s.waitFor(() => part(1)?.querySelector<HTMLButtonElement>("button[title='Change this part']")));
-  await s.press(await s.waitFor(() => button("Say the change")));
+  await s.waitFor(() => button(/^Stop, /));
   await say("fix");
   await s.sleep(300);
   await s.press(await s.waitFor(() => button(/^Stop, /)));

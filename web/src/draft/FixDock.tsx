@@ -1,4 +1,4 @@
-import { forwardRef, useEffect, useState } from "react";
+import { forwardRef, useEffect, useRef, useState } from "react";
 import type { Flow } from "../api/types";
 import { Icon } from "../ui/Icon";
 import { useRecorder } from "../store/useRecorder";
@@ -55,7 +55,7 @@ function ReceiptCard({ receipt, onUndo, onDismiss }: { receipt: Receipt; onUndo:
 }
 
 // The fix dock (K6, DESIGN.md §9), shaped like Prepare's: closed, it's Type · the mic (or double-tap and hold
-// Space) · Practise the flow. It opens into a bar for the change: on Type, on a part's Fix, when what you said is written down,
+// Space) · Practise the flow. It opens into a bar for the change: on Type, on a part's Fix (listening), when what you said is written down,
 // or when Ennam asks back. What you said shows read only, with a pencil to edit it; Type opens it ready to type.
 // Each part's Fix adds a chip with its own words; one Apply runs them all.
 export const FixDock = forwardRef<HTMLInputElement, {
@@ -78,6 +78,8 @@ export const FixDock = forwardRef<HTMLInputElement, {
   const count = ready(fixes).length;
   const label = (part: number) => `Part ${part + 1} · ${flow.segments[part]?.title ?? ""}`;
   const [typing, setTyping] = useState(false);
+  /** Fix tried to listen and couldn't (mic blocked or missing), so the bar is ready to type instead. */
+  const [noMic, setNoMic] = useState(false);
   /** The words in the bar came from your voice: shown read only until you press the pencil. */
   const [spoken, setSpoken] = useState(false);
   const box = (): HTMLInputElement | null => (inputRef && "current" in inputRef ? inputRef.current : null);
@@ -85,11 +87,28 @@ export const FixDock = forwardRef<HTMLInputElement, {
   const open = typing || spoken || parts.length > 0 || count > 0 || asked !== null || Boolean(active?.text.trim());
   const editable = !spoken;
   const edit = () => { setSpoken(false); window.setTimeout(() => { box()?.focus(); const v = box()?.value.length ?? 0; box()?.setSelectionRange(v, v); }, 0); };
-  const close = () => { setTyping(false); setSpoken(false); };
-  // A part's Fix opens the bar ready to type into that part.
-  useEffect(() => { if (parts.length > 0) { setSpoken(false); window.setTimeout(() => box()?.focus(), 0); } }, [fixes.active, parts.length]);
+  const close = () => { setTyping(false); setSpoken(false); setNoMic(false); };
+  // A part's Fix opens the bar listening for that part's change (Ennam is voice first). It's ready to type
+  // instead when the part already has words, when this browser can't record, or when the mic is blocked.
+  const partsBefore = useRef(parts.length);
+  useEffect(() => {
+    const added = parts.length > partsBefore.current;
+    partsBefore.current = parts.length;
+    if (parts.length === 0) return;
+    setSpoken(false);
+    const typeIt = () => window.setTimeout(() => box()?.focus(), 0);
+    const recorder = useRecorder.getState();
+    const busy = recorder.status === "recording" || recorder.status === "paused" || recorder.status === "transcribing";
+    if (!added || active?.text.trim() || !recorder.supported || busy || working) { if (!busy) typeIt(); return; }
+    void recorder.start().then(() => {
+      const listening = useRecorder.getState().status === "recording";
+      setNoMic(!listening);
+      if (listening) document.querySelector<HTMLButtonElement>(".composer .mic.on")?.focus();
+      else typeIt();
+    });
+  }, [fixes.active, parts.length]);
   // Applied (the change notice arrives): the bar closes. Clearing the box yourself keeps it open.
-  useEffect(() => { if (receipt) { setTyping(false); setSpoken(false); } }, [receipt]);
+  useEffect(() => { if (receipt) { setTyping(false); setSpoken(false); setNoMic(false); } }, [receipt]);
 
   return (
     <>
@@ -99,6 +118,7 @@ export const FixDock = forwardRef<HTMLInputElement, {
           {count > 0 && <button type="button" className="btn sm" style={{ marginLeft: "auto", flex: "none" }} onClick={onApply}><Icon name="undo" size="sm" /> Try again</button>}
         </div>
       )}
+      {!working && noMic && <p className="note" aria-live="polite"><Icon name="info" size="sm" /><span>The microphone isn't available, so type the change.</span></p>}
       {!working && !error && asked && <AskCard asked={asked} onDone={onAskDone} onType={() => { setTyping(true); edit(); }} />}
       {!working && !error && receipt && <ReceiptCard receipt={receipt} onUndo={() => receipt.undoTo !== null && onUndo(receipt.undoTo)} onDismiss={onDismiss} />}
       {open ? (

@@ -193,7 +193,8 @@ export function Draft({ detail, onDuplicate }: { detail: SessionDetail & { lates
   };
   const history = onScreen(versions);
 
-  const fixPart = (index: number) => { setFixes((f) => pickPart(f, index)); setCheck(null); inputRef.current?.focus(); };
+  // The dock then listens for the change (FixDock), or gets the cursor where it can't.
+  const fixPart = (index: number) => { setFixes((f) => pickPart(f, index)); setCheck(null); };
 
   /** "Looks good" on a flag: the speaker checked it, so it goes (a version made by the user, which Undo can take back). */
   const looksGood = async (flag: { segment_id: string; note: string }): Promise<void> => {
