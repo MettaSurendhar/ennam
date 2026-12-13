@@ -17,9 +17,10 @@ const understood: Understanding = {
 };
 
 describe("what Ennam understood, on Prepare", () => {
-  it("keeps the speaker's terms first and adds Ennam's without duplicates, up to 8", () => {
+  it("keeps the speaker's terms first and adds Ennam's without duplicates, up to 12", () => {
     expect(mergeTerms(["flutter", "Firebase"], ["QR attendance", "Flutter"])).toEqual(["flutter", "Firebase", "QR attendance"]);
-    expect(mergeTerms(["a", "b", "c", "d", "e", "f", "g", "h"], ["i"])).toHaveLength(8);
+    const twelve = Array.from({ length: 12 }, (_, i) => `t${i}`);
+    expect(mergeTerms(twelve, ["one more"])).toHaveLength(12);
   });
 
   it("sends only answered questions to the draft, with the question's words", () => {
