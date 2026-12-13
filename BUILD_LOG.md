@@ -2087,3 +2087,13 @@ Set it up and let me know. I will paste the details in the env, and then we will
 - **Tests:** `llm/useKeys.test.ts` (4): each use's own key, the fallback to `LLM_API_KEY`, voice-to-text with only its key, and the `Authorization` header Groq receives for fix and draft.
 - **Checked:** server typecheck ✓ · server tests 243 ✓ · a keyless server on 3318: health ✓ with both new fields false.
 - **Answered:** what the report uses (the browser's live listening during the run; with `DEEPGRAM_API_KEY`, desktop runs are recorded and Deepgram's careful pass re-hears the run after Stop to judge every word, pace and stress; Gemini for the model voice). Deepgram is configured on the local app on port 3000 (health says so); without it, the report says the careful pass needs Deepgram and uses the live words.
+
+### R3 check: the new keys, live (`r3/keys-live-test`)
+- **Said:** "now I have updated the environment API keys, whatever you mentioned. Test it and let me know. Once it is ready, we can deploy."
+- **Checked** (a local server on 3318 reading `.env`, a Windows-voice test clip; `.env` not opened):
+  - health: `fixKeySeparate` ✓, `sttKeySeparate` ✓, Deepgram ✓, Gemini ✓
+  - real calls: voice-to-text ✓ (0.75 s, word for word), draft ✓ (1.9 s, 5 parts), fix ✓ (5 s), Gemini voice ✓ (`shared 1`), Deepgram's careful pass ✓ (25/25 words)
+  - with the fallback switched off: all three Groq uses ✓, so each key works alone
+  - a broken drafting key: draft fails (401), voice-to-text still works; a broken fixing key: draft works, fix fails (401). Each use sends only its own key.
+  - the server's output holds none of the test's words
+- **Noticed:** the fallback is still set in `.env` (health says so); the model voice used `shared 1`, so `GEMINI_KEYS_MODEL` is empty or all its keys rested.
