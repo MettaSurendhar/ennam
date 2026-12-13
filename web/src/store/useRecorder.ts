@@ -148,7 +148,6 @@ export const useRecorder = create<RecorderState>((set, get) => ({
     }
 
     const generation = ++recordingGeneration;
-    set({ target });
     try {
       const currentStream = await navigator.mediaDevices.getUserMedia({ audio: true });
       if (generation !== recordingGeneration) {
@@ -171,9 +170,11 @@ export const useRecorder = create<RecorderState>((set, get) => ({
       };
       sampleLevel();
 
-      finalTranscript = get().transcript;
+      // Every recording starts fresh: only what is said now (a brief said earlier isn't the start of an answer).
+      finalTranscript = "";
       interimTranscript = "";
       processedFinals.clear();
+      set({ transcript: "", lowConfidence: [] });
       elapsedBeforePause = 0;
 
       if (useGroq) {
@@ -222,7 +223,8 @@ export const useRecorder = create<RecorderState>((set, get) => ({
           });
         };
         currentRecorder.start();
-        set({ status: "recording", recordingMode: "groq", elapsedMs: 0, error: null });
+        // The target is set with the status, never before: a page must not take the last recording's words for this one.
+        set({ status: "recording", target, recordingMode: "groq", elapsedMs: 0, error: null });
       } else if (Recognition) {
         recognition = new Recognition();
         recognition.continuous = true;
@@ -271,7 +273,7 @@ export const useRecorder = create<RecorderState>((set, get) => ({
           if (generation === recordingGeneration && get().status === "recording" && current) restartWhenVisible(() => current.start());
         };
         recognition.start();
-        set({ status: "recording", recordingMode: "browser", elapsedMs: 0, error: null });
+        set({ status: "recording", target, recordingMode: "browser", elapsedMs: 0, error: null });
       } else {
         throw new Error("Speech recognition is unavailable.");
       }
