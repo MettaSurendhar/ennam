@@ -1778,6 +1778,17 @@ I don't know, so mention whatever is necessary. I'll mention them in the link tr
 
 - **Answered:** read as "today is the finale, what to prepare for the event" (13 Dec); a plan for the morning, the 5-hour sprint, Round 1 and Round 2, from FINALE.md. Asked to confirm the reading.
 
+### Finale day: an accurate demo talk
+> I'm going to go to talk about the demo. Although it is a demo talk, which is good, it's not quite accurate to what the demo is. Try to remember the talk. I don't know whether anyone... to the app speaking code, so that makes it a few lines less. Execute English lines and the lines. Once the talk is ready, then I will check the full flow, and if it works fine, then we can deploy it.
+
+- **Answered:** proposed a shorter "Watch the demo" talk, taking "the app records your voice" as inaccurate. Not applied: see the next entry.
+
+### Finale day: keep the demo; a brief for the live demo
+> again, store the voice records in DB. Check it and make sure it happens, so you have to change the demo. Don't make changes in the demo talk or demo presentation. It should have exactly what it has previously. Just provide me a draft demo talk which I have to input in the package. Which I will use for the in-person demo with the judges
+
+- **Checked:** the app does record the run's voice (Deepgram), for the careful pass and "Play yours", but in memory only: `runs.ts` ("Memory only: never saved, and replaced by the next run") and `useListen.ts` (the recording is discarded after the careful pass). Nothing goes into SQLite, per hard rule 8. So the demo line "the app records your voice, compares it to the written script" is true as it stands; "Watch the demo" is left exactly as it was.
+- **Answered:** a Tanglish brief for the live demo with the judges (a final-year student's one-minute project intro for a placement panel), the voice fix to say, and the line to skip in rehearsal. Storing recordings in the database was not done: it would break hard rule 8 and every "your voice is never stored" claim, so it needs the developer's explicit decision.
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"
