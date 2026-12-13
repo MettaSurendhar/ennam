@@ -1,10 +1,14 @@
 import { getFallbackConfig } from "./llm/index.js";
+import { sttKey } from "./stt/groq.js";
 import { anyGeminiKey } from "./tts/gemini.js";
 
 export type ProviderConfig = {
   llmProvider: string;
   llmConfigured: boolean;
   fallbackConfigured: boolean;
+  /** Whether fixing and voice-to-text have their own keys (LLM_FIX_API_KEY, STT_API_KEY), not LLM_API_KEY. */
+  fixKeySeparate: boolean;
+  sttKeySeparate: boolean;
   groqSttConfigured: boolean;
   deepgramConfigured: boolean;
   geminiTtsConfigured: boolean;
@@ -20,7 +24,9 @@ export function readProviderConfig(): ProviderConfig {
     llmProvider,
     llmConfigured: Boolean(apiKey),
     fallbackConfigured: getFallbackConfig() !== null,
-    groqSttConfigured: Boolean(apiKey && llmProvider === "openai-compatible" && baseUrl && sttModel),
+    fixKeySeparate: Boolean(process.env.LLM_FIX_API_KEY?.trim()),
+    sttKeySeparate: Boolean(process.env.STT_API_KEY?.trim()),
+    groqSttConfigured: Boolean(sttKey() && llmProvider === "openai-compatible" && baseUrl && sttModel),
     deepgramConfigured: Boolean(process.env.DEEPGRAM_API_KEY?.trim()),
     geminiTtsConfigured: anyGeminiKey(),
     wisprConfigured: Boolean(process.env.WISPR_API_KEY?.trim()),

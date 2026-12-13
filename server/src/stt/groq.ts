@@ -33,8 +33,11 @@ const clipSchema = z.object({ text: z.string().trim() });
 /** Options for short rehearsal clips: a spelling hint, and silence may come back empty. */
 export type GroqClipOptions = { prompt?: string; allowEmpty?: boolean };
 
+/** Voice-to-text uses STT_API_KEY, or LLM_API_KEY when that is empty. */
+export const sttKey = (): string => process.env.STT_API_KEY?.trim() || process.env.LLM_API_KEY?.trim() || "";
+
 export function requireGroqSttConfig(): GroqConfig {
-  const apiKey = process.env.LLM_API_KEY?.trim() || "";
+  const apiKey = sttKey();
   if (!apiKey) throw new ApiError(503, "KEY_NOT_SET", "No AI key is set.");
 
   const provider = process.env.LLM_PROVIDER?.trim() || "openai-compatible";

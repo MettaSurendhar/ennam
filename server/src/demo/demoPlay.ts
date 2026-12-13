@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import { z } from "zod";
 import { ApiError } from "../lib/errors.js";
 import type { SessionRow } from "../db/repo/sessions.js";
-import type { LlmArgs, LlmProvider } from "../llm/index.js";
+import type { LlmArgs, LlmProvider, LlmUse } from "../llm/index.js";
 import { createProvider } from "../llm/provider.js";
 
 export const DEMO_PLAY_FILE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../seed/demo-play.json");
@@ -46,4 +46,4 @@ export class ScriptedProvider implements LlmProvider {
 export const demoProvider = (): LlmProvider => new ScriptedProvider(demoPlayScript().answers);
 
 /** The demo's talk replays; every other talk asks the configured AI. */
-export const providerFor = (session: SessionRow): LlmProvider => (session.demo_play === 1 ? demoProvider() : createProvider());
+export const providerFor = (session: SessionRow, use: LlmUse = "draft"): LlmProvider => (session.demo_play === 1 ? demoProvider() : createProvider(use));
