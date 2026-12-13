@@ -2130,3 +2130,6 @@ Set it up and let me know. I will paste the details in the env, and then we will
   - Docs: README, ARCHITECTURE (seed, demo sessions), DESIGN, REHEARSAL (sample runs, manual tests), JUDGES.
 - **Checked:** server typecheck ✓ · server tests 244 ✓ · web typecheck ✓ · web tests 208 ✓ · Playwright 80/80 ✓ (keyless server on 3318) · a clean clone's Docker image with no `.env`: one sample, its run (52) with a report, Home ✓.
 - **Not checked (needs a person):** how Home, the sample's Prepare, Draft and report look. The README screenshots still show the old student sample.
+
+### R3 fix: recording keeps going when you switch tabs or pages (`r3/keep-recording`)
+- **Said:** "one more problem I found out is that the app, when I started recording and then shifted between pages, is getting paused, but it's not supposed to. When I click record and I'm just shifting between pages, either on the phone or on my laptop, just switch between tabs until I stop holding the space, resume it, or stop it. It should continue recording. This has to be the behavior for all the recording components in all the pages"
