@@ -1793,6 +1793,14 @@ I don't know, so mention whatever is necessary. I'll mention them in the link tr
 - **Said** (with a screenshot of Prepare, "You said · English": "Namo team up to a stage. It is called an academic course. … Namma team la, adha kadaisi la solren. Nereo sepannum, result um nalla vandha kadaisi la solren. …"): "the talk i gave : Hackathon judges munnadi naan build panna Ennam app pathi oru one minute talk venum. Ennam oru speaking coach. Tamil, Hindi illa Tanglish la yosikkravanga English la present panna adhu help pannum. Talk pathi endha language la sonnalum, audience ku etha maari English talk ezhudhi tharum. Rehearse pannumbodhu listen pannum, sonna ovvoru word um light up aagum, skip panna line report la varum. Voice store aagaadhu. Kadaisiya judges kitta, unga next talk ku Ennam try pannunga nu kekkanum. but the voice to text did it wrong in the prepare page [Request interrupted by user] check it and let me know"
 - **Found:** "Namma team la", "result um nalla vandha" and "adha kadaisi la solren" aren't in what was said: they're `TANGLISH_PROMPT` (`server/src/stt/groq.ts`), the style hint sent with every default ("Find it for me") recording since `r3/auto-tanglish`. Whisper copied its prompt into the transcript where it couldn't make out the audio, and forced to `en` it turned the Tamil opening into English-sounding words. "English" on the label follows from that text (`talkLanguage`). Not fixed yet: options given to the developer.
 
+- **Said (next):** "now i changed the model to whispr large v3 from v3 turbo, now test it and let me know"
+- **Checked:** the developer's own recording of this brief (`web/public/demo/brief.mp3`) through `transcribeWithGroq` against real Groq, from a script in the scratch folder (the `.env` read, never printed):
+  - **`whisper-large-v3`, the app's default (en + the Tanglish hint):** right, in Tanglish, with no hint text copied: "Hackathon judges vannadi, na build pannan Ennam app pathi ur one minute talk venum. Ennam ur speaking coach. … unga next talk ku Ennam try pannunga, abdiin kekkanum." Small slips only ("Voice door agadhu" for "store").
+  - **`whisper-large-v3-turbo`, the same file and request:** garbled ("nabil pannnum app pannum one minute talk pannum… Ennum"), as on the developer's screen.
+  - **v3 with no hint:** a fluent English translation that loses the meaning at the end. **v3 in Tamil:** Tamil script, Ennam as "NM".
+  - The fix (`fix.mp3`) on v3's default: "Open inge, vanakkam judges, me start pannunga, konja sharta."
+- **Outcome:** the turbo model was the main cause. The hint can still be copied when audio is unclear, so the guard against it (fix 1) is still advised; not built without the go-ahead. A running server needs a restart to pick up the new model.
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"
