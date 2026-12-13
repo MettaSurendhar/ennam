@@ -33,7 +33,7 @@ async function start(): Promise<{ url: string; headers: Record<string, string>; 
   await new Promise<void>((resolve) => server!.once("listening", resolve));
   const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}/api/sessions`;
   const headers = { "X-Client-Id": "own-changes", "Content-Type": "application/json" };
-  const demoId = "demo-student-review";
+  const demoId = "demo-ennam-pitch";
   const copy = await (await fetch(`${url}/${demoId}/duplicate`, { method: "POST", headers })).json() as { id: string };
   return { url, headers, demoId, copyId: copy.id };
 }
@@ -60,6 +60,9 @@ describe("the speaker's own changes (K6)", () => {
 
   it("removes a flag on Looks good", async () => {
     const { url, headers, copyId } = await start();
+    // The sample has no flags, so this copy gets one, as the code checks would add it.
+    const added = { segment_id: "s2", note: "Check this.", quote: "speaking coach" };
+    db!.prepare("UPDATE flow_versions SET flow_json = json_set(flow_json, '$.flags', json(?)) WHERE session_id = ?").run(JSON.stringify([added]), copyId);
     const detail = await (await fetch(`${url}/${copyId}`, { headers })).json() as { latest_flow: { flow: FlowBody["flow"] } };
     const flag = detail.latest_flow.flow.flags[0];
     expect(flag).toBeDefined();
