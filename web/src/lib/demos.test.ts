@@ -14,12 +14,12 @@ const session = (id: string, isDemo: number): Session => ({
 });
 
 describe("orderDemos", () => {
-  it("puts the student demo first and leaves out owned talks", () => {
-    const ordered = orderDemos([session("demo-wispr-flow", 1), session("mine", 0), session(FEATURED_DEMO_ID, 1)]);
-    expect(ordered.map((item) => item.id)).toEqual([FEATURED_DEMO_ID, "demo-wispr-flow"]);
+  it("puts the sample talk first and leaves out owned talks", () => {
+    const ordered = orderDemos([session("demo-other", 1), session("mine", 0), session(FEATURED_DEMO_ID, 1)]);
+    expect(ordered.map((item) => item.id)).toEqual([FEATURED_DEMO_ID, "demo-other"]);
   });
 
-  it("keeps the order when the student demo is missing", () => {
+  it("keeps the order when the sample talk is missing", () => {
     expect(orderDemos([session("demo-a", 1), session("demo-b", 1)]).map((item) => item.id)).toEqual(["demo-a", "demo-b"]);
   });
 });
