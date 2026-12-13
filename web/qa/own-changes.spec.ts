@@ -84,7 +84,7 @@ test("Undo in Changes steps back one change at a time, and the list shows the ne
 });
 
 // A hand-edited part has no marks; Practise the flow adds them before the Flow opens (the developer's report, 13 Dec).
-test("Practise the flow marks a hand-edited part: stress on its terms, a new line per sentence, a dot after a question", async ({ page }) => {
+test("Practise the flow marks a hand-edited part: stress on its terms, a new line per sentence, a dot after a question, the ending slowed", async ({ page }) => {
   await ownTalk(page);
   const part = page.locator("#part-1");
   await part.getByRole("button", { name: "Edit part 2" }).click();
@@ -99,6 +99,7 @@ test("Practise the flow marks a hand-edited part: stress on its terms, a new lin
   await expect(second.locator(".st", { hasText: "speaking coach" })).toBeVisible();
   await expect(second.locator(".ln")).toHaveCount(3);
   await expect(second.locator(".pulli")).toHaveCount(1);
+  await expect(second.locator(".sl", { hasText: "rehearsal" })).toBeVisible();
   // One version, which Undo can take back.
   await page.goto(page.url().replace(/\/flow$/, "/draft"));
   await expect(page.getByText(/Ennam marked part/).first()).toBeVisible();

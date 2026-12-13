@@ -8,20 +8,29 @@ const OPENING = "Would you believe me if I said that what every team in this roo
 
 describe("marks for a part that has none", () => {
   it("adds pauses and stress, and never changes a word", () => {
-    const marked = markPart(OPENING, ["Ennam", "hackathon"]);
+    const marked = markPart(OPENING, ["Ennam", "hackathon"], { endPause: true });
     expect(hasMarks(marked)).toBe(true);
     expect(validateMarkup(marked).ok).toBe(true);
     expect(stripMarkup(marked)).toBe(stripMarkup(OPENING));
-    // A full pause after the question, short pauses between the other sentences, the term stressed once.
+    // A dot after the question and after each punch line, new lines between the others, the term stressed once,
+    // the closing words slowed, and a dot at the end of the opening.
     expect(marked).toContain("is one app? // And it takes");
-    expect(marked).toContain("coffee. / Yes. / It's *Ennam*.");
+    expect(marked).toContain("coffee. / Yes. // It's *Ennam*. // Ennam means");
     expect(marked.match(/\*Ennam\*/g)).toHaveLength(1);
+    expect(marked.endsWith("helps you ~rehearse it~. //")).toBe(true);
   });
 
-  it("pauses at a comma only in a long sentence, after a few words", () => {
+  it("pauses at one comma only in a long sentence, after a few words, and never inside a list of names", () => {
     const marked = markPart("First you speak in any language you like, and Ennam listens for who is listening, how long you have and what you must say.", []);
     expect(marked).toContain("like, / and Ennam");
-    expect(markPart("Yes, it works.", [])).toBe("Yes, it works.");
+    expect(marked.match(/ \/ /g)).toHaveLength(1);
+    expect(markPart("Yes, it works.", [])).not.toContain("/");
+    expect(markPart("You just talk, in Tamil, Tanglish, Hindi, Hinglish or broken English, the way you think.", [])).toContain("Hindi, Hinglish or broken English, / the way");
+  });
+
+  it("slows the closing words of the part, never inside a stress", () => {
+    expect(markPart("And if you want a change, just say it. Only that part changes.", [])).toBe("And if you want a change, just say it. / Only that ~part changes~.");
+    expect(markPart("Say it to the judges.", ["the judges"])).toBe("Say it to *the judges*.");
   });
 
   it("stresses a number with its unit when no term is in the part", () => {
