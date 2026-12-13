@@ -131,3 +131,49 @@ describe("the listener (REHEARSAL.md §4, §10.1)", () => {
     expect(errors).toEqual(["unsupported"]);
   });
 });
+
+// Switching to another tab or app: the run goes on (the developer's request, 13 Dec).
+describe("the listener in a hidden tab", () => {
+  let state: "visible" | "hidden" = "visible";
+  const page = new EventTarget();
+  const show = (next: "visible" | "hidden") => { state = next; page.dispatchEvent(new Event("visibilitychange")); };
+  beforeEach(() => {
+    state = "visible";
+    vi.stubGlobal("document", Object.defineProperty(page, "visibilityState", { configurable: true, get: () => state }));
+  });
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("a recogniser error while hidden doesn't end the run: it restarts", async () => {
+    const { listener, rec, errors, states } = setup();
+    listener.start();
+    show("hidden");
+    rec().fail("network");
+    rec().end();
+    await vi.advanceTimersByTimeAsync(300);
+    expect(errors).toEqual([]);
+    expect(rec().starts).toBe(2);
+    expect(states[states.length - 1]).toBe("listening");
+  });
+
+  it("a refused restart while hidden waits for the tab to come back", async () => {
+    const { listener, rec, errors } = setup();
+    listener.start();
+    show("hidden");
+    const refuse = rec().start.bind(rec());
+    rec().start = () => { throw new Error("not allowed in the background"); };
+    rec().end();
+    await vi.advanceTimersByTimeAsync(2000);
+    expect(errors).toEqual([]);
+    rec().start = refuse;
+    show("visible");
+    expect(rec().starts).toBe(2);
+  });
+
+  it("a blocked microphone still ends it", () => {
+    const { listener, rec, errors } = setup();
+    listener.start();
+    show("hidden");
+    rec().fail("not-allowed");
+    expect(errors).toEqual(["blocked"]);
+  });
+});

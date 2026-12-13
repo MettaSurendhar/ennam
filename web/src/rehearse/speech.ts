@@ -47,6 +47,13 @@ export const isListenSupported = (): boolean => recognitionCtor() !== null;
 
 const join = (a: string, b: string): string => [a, b].filter(Boolean).join(" ");
 
+/** On another tab or app the browser may cut the recogniser off. That isn't the speaker stopping: the run goes on. */
+const hidden = (): boolean => typeof document !== "undefined" && document.visibilityState === "hidden";
+function whenVisible(run: () => void): void {
+  const back = (): void => { if (hidden()) return; document.removeEventListener("visibilitychange", back); run(); };
+  document.addEventListener("visibilitychange", back);
+}
+
 function errorKind(code: string): ListenError | null {
   if (code === "no-speech" || code === "aborted") return null;
   if (code === "not-allowed" || code === "service-not-allowed") return "blocked";
@@ -114,7 +121,8 @@ export function createListener(opts: {
     };
     r.onerror = (event) => {
       const kind = errorKind(event.error);
-      if (!kind) return;
+      // Hidden, only a blocked mic ends the run; anything else, the recogniser restarts (now, or when the tab is back).
+      if (!kind || (hidden() && kind !== "blocked")) return;
       wanted = "stopped";
       clearRestart();
       opts.onError(kind, LISTEN_MESSAGES[kind]);
@@ -155,6 +163,7 @@ export function createListener(opts: {
       rec.start();
     } catch {
       pending = false;
+      if (hidden()) { whenVisible(begin); return; }
       if (retried) {
         wanted = "stopped";
         opts.onError("other", LISTEN_MESSAGES.other);
