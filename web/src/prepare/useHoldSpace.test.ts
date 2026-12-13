@@ -61,4 +61,22 @@ describe("createDoubleTapHold", () => {
     g.cancel();
     expect(calls).toEqual(["start", "stop"]);
   });
+
+  it("forget (a page change, or the window losing focus) leaves the recording going until Space is let go", () => {
+    const g = make();
+    g.keyDown(); g.keyUp(); g.keyDown();
+    vi.advanceTimersByTime(SECOND_HOLD_MS + 10);
+    g.forget();
+    expect(calls).toEqual(["start"]);
+    g.keyUp();
+    expect(calls).toEqual(["start", "stop"]);
+  });
+
+  it("forget drops a tap that was waiting for its second", () => {
+    const g = make();
+    g.keyDown(); g.keyUp();
+    g.forget();
+    vi.advanceTimersByTime(DOUBLE_MS + 10);
+    expect(calls).toEqual([]);
+  });
 });

@@ -9,7 +9,8 @@ export const SECOND_HOLD_MS = 200;
 export const ownsKeys = (target: EventTarget | null): boolean =>
   target instanceof Element && target.closest("input, textarea, select, [contenteditable='true']") !== null;
 
-export type DoubleTapHold = { keyDown: () => void; keyUp: () => void; cancel: () => void };
+/** `forget` drops a half-made gesture (a tap waiting for its second) but leaves a recording going. */
+export type DoubleTapHold = { keyDown: () => void; keyUp: () => void; cancel: () => void; forget: () => void };
 
 /**
  * Double-tap and hold Space to talk (the developer's request, 12 Dec): tap, then press again and hold; letting go
@@ -51,7 +52,22 @@ export function createDoubleTapHold({ start, stop, onSingleTap, gapMs = DOUBLE_M
       talking = false;
       second = false;
     },
+    forget() {
+      clear();
+      second = false;
+    },
   };
+}
+
+// A hold outlives the page and the window it started in (switch pages or tabs and the recording goes on):
+// letting go of Space anywhere stops it.
+let held: (() => void) | null = null;
+const endHeld = (): void => { held = null; window.removeEventListener("keyup", releaseHeld, true); };
+function releaseHeld(event: KeyboardEvent): void {
+  if (event.code !== "Space" || !held) return;
+  const stop = held;
+  endHeld();
+  stop();
 }
 
 /**
@@ -62,7 +78,11 @@ export function useHoldSpace(enabled: boolean, start: () => void, stop: () => vo
   useEffect(() => {
     if (!enabled) return;
     let tapped: HTMLElement | null = null;
-    const gesture = createDoubleTapHold({ start, stop, onSingleTap: () => { tapped?.click(); } });
+    const gesture = createDoubleTapHold({
+      start: () => { start(); held = stop; window.addEventListener("keyup", releaseHeld, true); },
+      stop: () => { if (!held) return; endHeld(); stop(); },
+      onSingleTap: () => { tapped?.click(); },
+    });
     const onDown = (event: KeyboardEvent) => {
       if (event.code !== "Space" || ownsKeys(event.target)) return;
       event.preventDefault(); // no page scroll, no button press yet
@@ -78,12 +98,12 @@ export function useHoldSpace(enabled: boolean, start: () => void, stop: () => vo
     };
     window.addEventListener("keydown", onDown, true);
     window.addEventListener("keyup", onUp, true);
-    window.addEventListener("blur", gesture.cancel);
+    window.addEventListener("blur", gesture.forget);
     return () => {
-      gesture.cancel();
+      gesture.forget();
       window.removeEventListener("keydown", onDown, true);
       window.removeEventListener("keyup", onUp, true);
-      window.removeEventListener("blur", gesture.cancel);
+      window.removeEventListener("blur", gesture.forget);
     };
   }, [enabled]);
 }
