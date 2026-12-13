@@ -1826,6 +1826,26 @@ I don't know, so mention whatever is necessary. I'll mention them in the link tr
 - **Said:** "explain to me: even on the draft page for the voice, does it automatically find out the language and then it creates, or is there a default one selected?"
 - **Answered:** Draft's mic is Prepare's recorder (`useRecorder`) with the same language setting and no picker of its own. The default is "Find it for me" (`auto`), which with Groq is sent as Tanglish (English letters, the Tanglish hint), not detected; without Groq the browser listens for Tamil (`ta-IN`). A language picked on Prepare carries over until the page reloads. Noticed: the closed picker still says "Language: Ennam finds it", which no longer matches what `auto` does.
 
+### Finale day: the mentor talk and the AI-and-code diagram
+- **Said:** "- hook : do you belive if i say that my app ennam is what currently needed for all the teams in the room, which will give them a chance to win . and it takes time to sip a cup of coffee. yes it is , the Ennam , mean thought in tamil, where you speak, ennam shapes your speach and help you reahearse for the pitch. 
+- first let me go though how ennam actually works ( here i want to show an archi / flow diagram , how ennam works, show where ai(mention the provider name) work and show where code(name it as Ennam) work. so prepare an memarid arichi in the readme, i'll open that and explain , provide me with the archi explanation in brief points )
+- lets have a demo ( provide an demo talk for me, to pitch the ennam app to the mentor, prepare input in tanglish , then i'll take of the rest , just provide me points what i should in each stage and wht should not be missed)
+- then mention that its voice first flow and mention user fit for voice in brief. 
+- finally aks the judges to use try it out by following the 10 steps . 
+
+this is how i want"
+- **Changed:**
+  - `README.md`: a new section, "How Ennam works: the AI and Ennam's code". It has a Mermaid flow, left to right: Speak → Shape → Rehearse → SQLite. AI boxes are pink and name the provider and model (Groq Whisper, Groq gpt-oss-120b, Groq vision, Gemini TTS, Deepgram nova-3); Ennam's code boxes are dark (file reading, the context builder, code checks, the flagged draft, the fix scope, the listening engine, the score, Play yours, SQLite). The section is linked from the top links.
+  - `docs/MENTOR-TALK.md`: the five-part talk:
+    - the hook;
+    - how it works, in points on the diagram;
+    - a live demo with a new Tanglish brief (AmmaCare, made up for the demo), and a table for each stage: do and say, don't miss, don't;
+    - voice first and why voice fits these users;
+    - the 10 steps to try it.
+  - `docs/JUDGES.md`: links it.
+- **Checked:** both README diagrams render with Mermaid 11 (headless Edge, no errors), and the new one fits one screen at 1900 px. The providers, models and score weights match `.env.example`, `llm/vision.ts` and `rehearse/score.ts`.
+
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"
