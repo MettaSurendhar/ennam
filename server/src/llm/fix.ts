@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { ApiError } from "../lib/errors.js";
+import { quoteStillIn } from "../lib/flowEdits.js";
 import { missingTerms, nameGuard, numberGuard, talkWords, type DraftChecks } from "./checks.js";
 import type { LlmProvider } from "./index.js";
 import { DRAFT_JSON_SCHEMA, dropNullQuotes } from "./jsonSchema.js";
@@ -69,6 +70,19 @@ function proposedFlow(raw: unknown, current: Flow, scope: Scope): { flow: Flow }
   return { flow: { ...current, segments, flags: flags.success ? flags.data : [] } };
 }
 
+/**
+ * A flag the model carried over onto a changed part goes once the words it quotes are gone ("React Native"
+ * fixed to "React"), as after a hand edit; the guards below then flag whatever the new words still need.
+ */
+export function dropStaleFlags(before: Flow, after: Flow, changed: readonly string[]): Flow {
+  const carried = (f: Flow["flags"][number]) => before.flags.some((b) => b.segment_id === f.segment_id && b.note === f.note);
+  const textOf = (id: string) => after.segments.find((s) => s.id === id)?.text ?? "";
+  return {
+    ...after,
+    flags: after.flags.filter((f) => !changed.includes(f.segment_id) || !carried(f) || f.quote === undefined || quoteStillIn(textOf(f.segment_id), f.quote)),
+  };
+}
+
 /** Number and name guards on the changed parts only: the rest keep the flags they had (AI.md §7.4, §7.4b). */
 function guard(flow: Flow, changed: readonly string[], sources: readonly string[]): { flow: Flow; numbers: string[]; names: string[] } {
   const only: Flow = { ...flow, segments: flow.segments.filter((s) => changed.includes(s.id)), flags: flow.flags };
@@ -130,7 +144,7 @@ export async function runFix(provider: LlmProvider, input: FixInput): Promise<Fi
       failures = validation.failures;
       continue;
     }
-    const guarded = guard(dropAnswered(validation.flow, input.instruction), changed, sources);
+    const guarded = guard(dropStaleFlags(current, dropAnswered(validation.flow, input.instruction), changed), changed, sources);
     return {
       kind: "changed",
       flow: guarded.flow,

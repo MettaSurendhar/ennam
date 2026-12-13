@@ -432,6 +432,7 @@ Count the plain words of all parts.
 - **A question back:** if `question` is set and no allowed part changed, return `{ ask: question }` with status 200, create no version, and don't retry.
 - **Nothing changed** in the allowed parts (text, title, delivery cue and pace all compared; a cue-only change counts): retry once with "You did not change part {n}". If it's still unchanged, return `{ ask: "I couldn't make that change. Can you say it another way?" }`.
 - **`changed_segment_ids`:** the allowed parts that differ. The client highlights only those.
+- **Flags on the changed parts:** one the model carried over from before goes once the words it quotes are no longer in the part ("React Native" fixed to "React"), as after a hand edit; then the number and name guards (§7.4) run on the changed parts and flag what the new words still need. Flags on other parts stay as they were.
 
 ### 7.6 Understand (hard)
 - Keep a key term only if its squashed form (normalised, spaces removed) is a substring of the squashed brief + material.

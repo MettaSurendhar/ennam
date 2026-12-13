@@ -102,6 +102,7 @@
 
 ## Sun 13 (live)
 - [ ] Anything that slipped
+  - [x] A Fix drops a flag whose words are gone, and a part's Fix starts listening (`r3/draft-flags-voice`)
 - [x] **Watch the demo** (`r3/demo-autoplay`, at the developer's request): the journey plays by itself on the real screens, with recorded AI answers and voices, no keys
   - [ ] You: watch it once on the laptop for the finale (sound on), and say if the speaker's voice should be your own recording
 - [x] **K2. Ennam understands** (pulled forward on `r3/k2-understand`): `prompts/understand.ts` and `POST /understand`; the profile chips filled in, with the summary line; "Ennam asks" cards; answers going into the draft; "Check before presenting" questions answered through Fix

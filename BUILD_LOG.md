@@ -1807,6 +1807,21 @@ I don't know, so mention whatever is necessary. I'll mention them in the link tr
 - **Changed:** new `docs/JUDGES.md`: the morning checklist; the sprint plan (odd inputs to try on the hall's Wi-Fi, what to expect); the live-demo brief, fix and skip; Round 1 (the opening line, a build-depth point for each step while mentors use it); the Round 2 pitch, timed, with the words to say and what to do if something breaks; about 30 likely questions with short answers (product, technical, voice, privacy, business, about you); the numbers to remember. FINALE.md links it.
 - **Checked:** the technical answers against ARCHITECTURE.md, AI.md §7–8 and the code (the recording kept in memory only; the score's weights from the report); the business answers against MARKET.md; code size from `git ls-files` (about 20,800 lines of TypeScript and CSS, 425 test cases).
 
+### R3 draft-flags-voice: a checked flag goes away, and Fix starts with the voice (`r3/draft-flags-voice`)
+- **Said** (with a screenshot of Draft: part 3 says "React" but still has "Check this name: I couldn't find React Native", part 4 says "three teams" with "Check this number: I couldn't find 3", both listed under To confirm): "for the checks, once the check is done, the check must be removed, right, but it is still showing. On the draft page, once the fix is clicked and it is taking input, it directly goes to a typing input. It should not. It's supposed to get input using voice, so it should be on voice input by default. Everything else is fine. Fix this and let me know."
+- **Found:**
+  - **The flag:** after a Fix, the changed part took whatever flags the model sent back, and the model copies its old flags. So "React Native" stayed flagged on a part that now says "React". A hand edit already drops a flag whose quoted words are gone; a Fix didn't. Part 4's "3" flag is right, though: the part still says "three teams", which isn't in the brief. "Looks good" clears it.
+  - **Fix:** a part's Fix put the cursor in the text box.
+- **Changed:**
+  - `llm/fix.ts`: `dropStaleFlags`. On the changed parts, a flag carried over from before goes once its quote isn't in the new text; the number and name guards then flag what the new words still need. `lib/flowEdits.ts`: `quoteStillIn`, shared.
+  - `draft/FixDock.tsx`: a part's Fix starts the recorder and focuses Stop; what's said goes into that part's change. It's ready to type when the part already has words, the browser can't record, or the mic is blocked (with the note "The microphone isn't available, so type the change."). `Draft.tsx`: Fix no longer focuses the box itself.
+  - `demo/steps.ts`: "Watch the demo" waits for Fix's own listening instead of pressing the mic.
+  - **Tests:** server `llm/staleFlags.test.ts` (4); Playwright `fix-voice.spec.ts` (2).
+  - **Docs:** DESIGN §9 (the dock), AI.md §7.5 (flags on changed parts), TODO.
+- **Checked:** server typecheck ✓ · server tests 239 ✓ · web typecheck ✓ · web tests 208 ✓ · build ✓ · Playwright 80/80 (keyless server on 3318). "Space on Home… holding Space on Prepare" failed once in the full run and passed 5 of 5 alone; it's on Prepare, which this change doesn't touch.
+- **For the developer:** on a real draft, press Fix on a part and say the change; and fix a flagged name away to see its flag go.
+
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"
