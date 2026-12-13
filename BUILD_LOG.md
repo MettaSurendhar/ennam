@@ -1846,6 +1846,58 @@ this is how i want"
 - **Checked:** both README diagrams render with Mermaid 11 (headless Edge, no errors), and the new one fits one screen at 1900 px. The providers, models and score weights match `.env.example`, `llm/vision.ts` and `rehearse/score.ts`.
 
 
+### Question: how does Nova-3 help, if the listening and the score are code?
+- **Said:** "Rehearse: the browser hears you, and Ennam's own listening engine matches each word to the script live, so it turns gold, and it follows you if you skip. After Stop, Deepgram's nova-3 does a careful pass of the recording.
+The score is code, not a prompt: accuracy 40, must-say terms 15, pace 15, fluency 15, timing 15. Play yours is drawn by Ennam; Play a model is Gemini's voice.
+Here, for two people saying that there is a reasoning engine which is responsible for understanding the word by word and highlighting, and the score is also a code (which means there is a scoring engine which is responsible for the score). Then how Nova is helping, give me a brief"
+- **Answered:** the engines judge words; Nova-3 is the ears. It hears the whole recording after Stop with the talk's terms as hints and returns accurate words with start and end times. The matcher re-runs on them for the report; the score uses the words (accuracy, terms) and the times (pace, pauses, slow phrases). Without it, the live guesses are used (REHEARSAL.md §4.2, §4.3).
+
+### Finale day: the pitch brief in Tanglish
+- **Said:** "still the pitch talk is not at all good, provide me pitch i gave to you, in tanglish, i'll use ennam itself to create the pitch, please mention what and all i have make sure while drafting . i wante to create tanglish pitch input for prepare page for ennam whith the given below : [the hook, pages, voice first, users and try-it-yourself outline from the previous prompt] no need to mention archi now. this is important, i'll show them this as proof that ennam really works , that even my pitch is given by ennam and i rehersed using it. provide it here itself no need for md file"
+- **Answered:** a Tanglish brief for Prepare, and what to check while drafting.
+
+### Finale day: the pitch brief, corrected
+- **Said:** "\"Apparam ovvoru page pathiyum rendu rendu points sollanum, live demo pannikitte.\" i want you to mention points aobut every page, don't translate this as it is. \"ovvoru word-um gold aagum\" - it won't get gold, it get highlighted . \" card la irukka 10 steps follow pannunga.\" can follow the 10 steps in the card, but its not needed, ennam is user friendly you can go with the flow fix these and give the speech"
+- **Answered:** the brief with those three fixes.
+
+### Question: does the phone show on the laptop?
+- **Said:** "okay i'm thinking of doing this in my phone, will that reflect in my laptop ? answer directly"
+- **Answered:** only through More → Use on another device (the same key on both, same site). Render's free disk may be wiped by a redeploy, so keep screenshots.
+
+### Question: why was the pitch draft poor?
+- **Said:** "here's a problem, the brief i gave in prepare: [the brief as transcribed] the settings : attached screenshot the talk i got as draft and i'm not satisfied, why this happened and how it can be fixed ? through internal prompt change / model change ?cause i want it to work proper for sure : [the 10-part draft]"
+- **Answered:**
+  - **Causes:**
+    - the brief was misheard (APK, nmorender.com);
+    - the profile picked up the wrong terms, 3:00, and the answer "english";
+    - the draft prompt ignores instructions inside the brief by design and imposes the preset roles, so a story and results were invented;
+    - the checks only catch numbers and names.
+  - **For today:** type the brief, put the order in "Anything else?", set 2:00 and fix the terms.
+  - **Later:** a prompt change with an eval run, not a model change.
+
+### Question: the second draft sounds robotic
+- **Said:** "it gave this talk draft : [a 7-part draft] but it doesn't sound the way you ( a better model) give the draft talk right ? cause it doesn't sound human anywhere and something is making it not good don't knwo what"
+- **Answered:**
+  - **Why:** the fixed part sizes and the short-sentence rules give every part the same shape, and the model added false feature claims (an outline, red words while speaking, tildes). Much of the brief was dropped.
+  - **For today:** keep the parts and replace the text with Edit; an edited talk for each part.
+
+### Question: what about drafting live?
+- **Said:** "okay for  now i can use yours, but what about live demo and judges demo ? then i need a proper drafting right ? what should i do then ?"
+- **Answered:**
+  - Test ordinary briefs now. If they read badly, make a prompt change on a branch for an eval run, and deploy early.
+  - Use a preset, 1:00–1:30, typed briefs, and the "Anything else?" box.
+  - Frame the flags and Fix as the design.
+
+### Question: a test brief on Thunai
+- **Said:** "then create the test tanglish draft on my project instead of someother project, here's my project thunai : https://github.com/MettaSurendhar/thunai use this."
+- **Answered:** two test briefs from Thunai's README: a typed project review at 1:30, and a spoken interview at 1:00. Each comes with what a good draft has and the red flags to look for.
+
+### Finale day: the pitch talk, stored
+- **Said:** "store this talk in md for pitch : [the 7-part talk] along with its tanglish speech : [the Tanglish brief]"
+- **Changed:** `docs/pitch/ennam-pitch-talk.md`: the 7-part talk and its Tanglish brief, both as given, plus the settings for Prepare.
+- **Checked:** the file matches the pasted talk and brief. Committed on top of `dev` without touching the folder, which another session has on `r3/auto-marks` with uncommitted changes.
+
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"
