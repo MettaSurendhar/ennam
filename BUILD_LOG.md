@@ -2101,3 +2101,7 @@ Set it up and let me know. I will paste the details in the env, and then we will
 ### R3 question: which optional variables to set (`r3/log-env-question`)
 - **Said:** "haven't set these keys in my env, shuold i ? if so, brief me what its for an d what to set ?" (with `LLM_REASONING_EFFORT`, `LLM_JSON_MODE`, the fallback comment, `LLM_TIMEOUT_MS` and `GEMINI_KEYS_MODEL/MISSED/TALK/PART` pasted from `.env.example`)
 - **Answered:** leave the reasoning effort, JSON mode and timeout empty (their defaults are what the K3 eval chose); the Gemini lists are optional, worth setting only with keys from extra Google projects, `GEMINI_KEYS_MODEL` first. No code changed.
+
+### R3: `dev` into `main` (`r3/log-push-main`)
+- **Said:** "okay now i added, please proceed to push to main"
+- **Done:** `main` fast-forwarded to `dev` (no merge commit; `main` had nothing `dev` lacked) and pushed to GitHub at the developer's request. Render deploys `main`. Checked beforehand: the deploy check, the new keys live, a clean Docker build with no `.env`.
