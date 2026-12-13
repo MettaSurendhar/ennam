@@ -64,7 +64,7 @@ Then hand over the laptop and **stay quiet**. Help only if they're stuck.
 - **Fix:** "Code decides which part may change before the AI is called, and copies every other part back, so a fix never rewrites your whole talk."
 - **Rehearse:** "The listening is my own engine: it matches each word you say to the script, live in the browser, and keeps up if you skip or repeat."
 - **Report:** "After you stop, a careful pass re-checks the recording for an accurate score. The score is code, not a prompt: accuracy, must-say terms, pace, fluency, timing."
-- **Anytime:** "It works with no API keys: the demo talks are seeded and run offline. Your voice is never stored; a run keeps only numbers."
+- **Anytime:** "It works with no API keys: the sample talk is seeded and runs offline. Your voice is never stored; a run keeps only numbers."
 
 **Close:** "Thank you. Here's a bookmark: the QR has the app and the demo." Hand one bookmark and one sticker.
 
@@ -108,7 +108,7 @@ Answer in one or two sentences, then stop. If you don't know, say "I haven't tes
 - *"What if the AI makes things up?"* "Every number and name in the draft is checked against what you said and your files. Anything I can't find is flagged on the draft for you to confirm."
 - *"Accents and noisy rooms?"* "That's the real risk. Recognition runs in Indian English, the careful pass re-checks the recording, and you can practise one part at a time. A headset helps most."
 - *"How much did you build?"* "About 20,000 lines of TypeScript and CSS, 425 tests, in about two weeks, solo."
-- *"What happens with no internet or no keys?"* "It still starts: the demo talks are seeded and work offline, and the listening uses the browser."
+- *"What happens with no internet or no keys?"* "It still starts: the sample talk is seeded and works offline, and the listening uses the browser."
 - *"How does the score work?"* "Out of 100: accuracy 40, must-say terms 15, pace 15, fluency 15, timing 15, all from what you actually said."
 
 **Voice**

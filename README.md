@@ -27,7 +27,7 @@ Built for the Scaler × Wispr Flow "Build for Bharat" hackathon (theme: Educatio
 docker compose up --build
 ```
 
-Open [http://localhost:3000](http://localhost:3000). No API keys and no `.env` file are needed: the sample talks and **Watch the demo** work fully offline. Anything that needs an AI model shows a clear "key not set" message until you add a key.
+Open [http://localhost:3000](http://localhost:3000). No API keys and no `.env` file are needed: the sample talk (the one **Watch the demo** builds, with its report) and **Watch the demo** itself work fully offline. Anything that needs an AI model shows a clear "key not set" message until you add a key.
 
 ## How it works
 

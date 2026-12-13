@@ -111,7 +111,7 @@ server/src/
   tts/       gemini (the model voice, key lists per use)
   demo/      demoPlay (recorded AI answers) · demoVoice (the demo's model lines)
   lib/       errors · ids · markup · words · extract (PPTX/DOCX) · flowEdits · securityHeaders
-  seed/      demoSessions · demo-talk.json · student-talk.json · demo-play.json · demo-voice/ · demoSlides/
+  seed/      demoSessions · ennam-talk.json (the sample) · demo-play.json · demo-voice/
 server/eval/ golden-briefs.json · golden-briefs-hindi.json · out/
 server/scripts/ eval-draft.ts · demo-record.ts · demo-timings.ts · demo-voice.ps1
 docs/reference/listen-engine.js      the listening reference and its self-tests
@@ -152,11 +152,11 @@ CREATE INDEX IF NOT EXISTS idx_materials_session ON materials(session_id, create
 
 **Don't change existing CHECK constraints:** SQLite can't alter them. Store new kinds of information in `meta_json` or in new columns.
 
-**Demo sessions** are seeded on every boot from the list `DEMO_SESSIONS` in `server/src/seed/demoSessions.ts`: `demo-wispr-flow` (`demo-talk.json`) and `demo-student-review` (`student-talk.json`).
-- Demo sessions not in the list are deleted; browsers' own talks are never touched.
+**Demo sessions** are seeded on every boot from the list `DEMO_SESSIONS` in `server/src/seed/demoSessions.ts`: one sample, `demo-ennam-pitch` (`ennam-talk.json`), the talk **Watch the demo** builds. Its brief, reading, final talk (after the demo's voice fix and hand edit) and run (score 52, with its saved report) were exported from a real play of the demo with no key, so the sample and the demo tell one story.
+- Demo sessions not in the list are deleted, with any slide files they had; browsers' own talks are never touched. (The Round 2 Wispr Flow sample and the student review were removed on 13 Dec; the student talk lives on as the rehearsal engine's test fixture, `web/src/test-fixtures/student-talk.json`.)
 - The transcript message's `meta_json` holds the brief's `language` (`ta`, `hi` or `en`).
-- A demo's optional `understanding` (the student demo has one, written only from its brief) is stored in `understanding_json`, with the hash of its brief and no files, so the sample shows K2 with no key. `updated_at` isn't touched, so the order stays.
-- The API lists demos in the list's order. Home shows the student demo first (`web/src/lib/demos.ts`). The guided tour uses the Wispr demo, because it has slides.
+- A demo's optional `understanding` is stored in `understanding_json`, with the hash of its brief and no files, so the sample shows K2 with no key. `updated_at` isn't touched, so the order stays.
+- The API lists demos in the list's order. Home shows the sample first (`web/src/lib/demos.ts`), and the guided tour walks through it: Home, Prepare, Draft, Rehearse.
 - Demos are read-only for every browser.
 
 ## 5. API
