@@ -2110,3 +2110,7 @@ Set it up and let me know. I will paste the details in the env, and then we will
 - **Said:** "gh is logged in check now and let me know"
 - **Found:** the first CI run on `main` (and `dev`) failed only at "Install Playwright and Edge": `ubuntu-latest` is now Ubuntu 26.04, and Playwright says "does not support ffmpeg on ubuntu26.04-x64". Server, web, the image build and the no-key start-up all passed.
 - **Changed:** `ci.yml`: the Docker job runs on `ubuntu-24.04`. Checked: it can only be checked on GitHub, after a push.
+
+### R3 question: Render's environment (`r3/log-render-env`)
+- **Said:** "previously i had only these keys , now i should use all the key values used in the env right ?" (a screenshot of Render's six variables: `LLM_API_KEY`, `LLM_BASE_URL`, `LLM_MODEL`, `LLM_PROVIDER`, `MAX_UPLOAD_MB`, `STT_MODEL`)
+- **Answered:** add the keys and model settings from `.env`, not `PORT` or `DATA_DIR`; check `LLM_MODEL` and `STT_MODEL` hold the v2 values. No code changed.
