@@ -56,16 +56,19 @@ const post = (url: string, id: string, body: unknown) =>
   fetch(`${url}/${id}/rehearsals`, { method: "POST", headers, body: JSON.stringify(body) });
 
 describe("saving runs", () => {
-  it("the student demo comes with its two sample runs, 52 then 74, oldest first", async () => {
+  it("the sample comes with the demo's run, scored 52, and its saved report", async () => {
     const { url } = await start();
-    const detail = await (await fetch(`${url}/demo-student-review`, { headers })).json() as { last_rehearsals: { metrics: { score: number; sample: boolean } | null; created_at: string }[] };
-    const runs = [...detail.last_rehearsals].reverse();
-    expect(runs.map((r) => r.metrics?.score)).toEqual([52, 74]);
-    expect(runs.every((r) => r.metrics?.sample)).toBe(true);
-    // Reseeding on the next boot doesn't add them twice.
+    const detail = await (await fetch(`${url}/demo-ennam-pitch`, { headers })).json() as { last_rehearsals: { id: string; target_ms: number; has_report: boolean; metrics: { score: number; sample: boolean } | null }[] };
+    expect(detail.last_rehearsals.map((r) => r.metrics?.score)).toEqual([52]);
+    const run = detail.last_rehearsals[0]!;
+    expect(run).toMatchObject({ target_ms: 52_000, has_report: true, metrics: { sample: true } });
+    const report = await fetch(`${url}/demo-ennam-pitch/rehearsals/${run.id}/report`, { headers });
+    expect(report.status).toBe(200);
+    expect(await report.json()).toMatchObject({ report: { report: { score: 52 }, review: { source: "pass" } } });
+    // Reseeding on the next boot doesn't add it twice.
     seedDemoSessions(db!, dataDir!);
-    const again = await (await fetch(`${url}/demo-student-review`, { headers })).json() as { last_rehearsals: unknown[] };
-    expect(again.last_rehearsals).toHaveLength(2);
+    const again = await (await fetch(`${url}/demo-ennam-pitch`, { headers })).json() as { last_rehearsals: unknown[] };
+    expect(again.last_rehearsals).toHaveLength(1);
   });
 
   it("saves a run's metrics, returns them parsed, and puts the score in the run's message", async () => {
@@ -101,14 +104,14 @@ describe("saving runs", () => {
 
   it("a copy of the demo keeps its runs, metrics included", async () => {
     const { url } = await start();
-    const copy = await (await fetch(`${url}/demo-student-review/duplicate`, { method: "POST", headers })).json() as { id: string };
+    const copy = await (await fetch(`${url}/demo-ennam-pitch/duplicate`, { method: "POST", headers })).json() as { id: string };
     const detail = await (await fetch(`${url}/${copy.id}`, { headers })).json() as { last_rehearsals: { metrics: { score: number } | null }[] };
-    expect(detail.last_rehearsals.map((r) => r.metrics?.score).sort()).toEqual([52, 74]);
+    expect(detail.last_rehearsals.map((r) => r.metrics?.score)).toEqual([52]);
   });
 
   it("demo talks stay read-only", async () => {
     const { url } = await start();
-    expect((await post(url, "demo-student-review", { version_id: crypto.randomUUID(), wpm: 130, duration_ms: 1000, target_ms: null, per_segment: [] })).status).toBe(403);
+    expect((await post(url, "demo-ennam-pitch", { version_id: crypto.randomUUID(), wpm: 130, duration_ms: 1000, target_ms: null, per_segment: [] })).status).toBe(403);
   });
 
   it("saves the run's full report, minus anything heard, and serves it again", async () => {

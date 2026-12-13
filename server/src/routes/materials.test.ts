@@ -121,7 +121,7 @@ describe("materials API (K1)", () => {
     expect((await upload(base, fresh, headers, "virus.exe", "MZ")).status).toBe(415);
     expect((await upload(base, fresh, headers, "logo.svg", "<svg/>")).status).toBe(415);
     expect((await addText(base, fresh, headers, { name: "blank.md", kind: "md", text: " \u0000 " })).status).toBe(422);
-    expect((await addText(base, "demo-student-review", headers, { name: "x.txt", kind: "txt", text: "Hello there." })).status).toBe(403);
+    expect((await addText(base, "demo-ennam-pitch", headers, { name: "x.txt", kind: "txt", text: "Hello there." })).status).toBe(403);
   });
 
   it("copies material when a talk is duplicated, and feeds it to the draft", async () => {

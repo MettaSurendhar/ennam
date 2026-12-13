@@ -2,7 +2,7 @@
 // The reference is loaded as text and run as CommonJS, so it stays untouched and no Node types are needed.
 import { describe, expect, it } from "vitest";
 import referenceSource from "../../../docs/reference/listen-engine.js?raw";
-import studentTalk from "../../../server/src/seed/student-talk.json";
+import studentTalk from "../test-fixtures/student-talk.json";
 import { collectHeard } from "./heard";
 import { displayState, matchHeard } from "./matcher";
 import { heardTokens, normWord, numberWordsToDigits } from "./normalize";

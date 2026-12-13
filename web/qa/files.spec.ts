@@ -6,7 +6,7 @@ import { expect, test } from "@playwright/test";
 const steps = (page: import("@playwright/test").Page) => page.getByRole("navigation", { name: "Steps" });
 
 test("Files keeps the step you were on, and goes back to it", async ({ page }) => {
-  await page.goto("/#/talk/demo-student-review/flow");
+  await page.goto("/#/talk/demo-ennam-pitch/flow");
   await expect(steps(page).getByRole("button", { name: "Flow" })).toHaveAttribute("aria-current", "step");
   const files = page.locator('[data-tour-target="slides-tab"]');
   await expect(files).toContainText("Files");
@@ -28,6 +28,6 @@ test("Files keeps the step you were on, and goes back to it", async ({ page }) =
 });
 
 test("opened by link in a new tab, Files goes back to the draft", async ({ page }) => {
-  await page.goto("/#/talk/demo-student-review/slides");
+  await page.goto("/#/talk/demo-ennam-pitch/slides");
   await expect(page.getByRole("button", { name: "Back to Draft" })).toBeVisible();
 });

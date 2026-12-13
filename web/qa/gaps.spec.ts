@@ -7,7 +7,7 @@ import { installFakeSpeech } from "./fakeSpeech";
 // The gaps after the new look: the Voice dock's centre mic and hold Space on Prepare, Space on Home,
 // "Hear the missed words" in the report, and a Rehearse stage that fits the screen.
 const here = path.dirname(fileURLToPath(import.meta.url));
-const talk = JSON.parse(fs.readFileSync(path.resolve(here, "../../server/src/seed/student-talk.json"), "utf8")) as { flow: { segments: { text: string }[] } };
+const talk = JSON.parse(fs.readFileSync(path.resolve(here, "../../server/src/seed/ennam-talk.json"), "utf8")) as { flow: { segments: { text: string }[] } };
 // Prepare's recorder asks for the microphone first: give it a fake one, as hybrid.spec.ts does.
 test.use({ launchOptions: { args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"] }, permissions: ["microphone"] });
 const plain = (text: string): string => text.replace(/[*~]/g, "").replace(/\s\/\/?\s/g, " ").replace(/\s+/g, " ").trim();
@@ -29,7 +29,7 @@ test("Space on Home starts a talk, and holding Space on Prepare records through 
 });
 
 test("a sample's Prepare has no mic in its dock, only See the draft", async ({ page }) => {
-  await page.goto("/#/talk/demo-student-review/prepare");
+  await page.goto("/#/talk/demo-ennam-pitch/prepare");
   const dock = page.getByRole("toolbar", { name: "Your brief and the draft" });
   await expect(dock.getByRole("button", { name: /See the draft/ })).toBeVisible();
   await expect(dock.getByRole("button", { name: "Start speaking" })).toHaveCount(0);
@@ -38,7 +38,7 @@ test("a sample's Prepare has no mic in its dock, only See the draft", async ({ p
 test("the report offers Hear the missed words on a part with missed words", async ({ page }) => {
   test.setTimeout(60_000);
   await installFakeSpeech(page, [plain(talk.flow.segments[0]!.text), plain(talk.flow.segments[2]!.text)]);
-  await page.goto("/#/talk/demo-student-review/rehearse");
+  await page.goto("/#/talk/demo-ennam-pitch/rehearse");
   await page.getByRole("button", { name: "Start rehearsal" }).click();
   await expect(page.locator(".w.ok").first()).toBeVisible({ timeout: 10_000 });
   await page.getByRole("button", { name: /Stop and score/ }).click();
@@ -48,7 +48,7 @@ test("the report offers Hear the missed words on a part with missed words", asyn
 
 test("on Rehearse the stage's controls fit a laptop screen without scrolling", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/#/talk/demo-student-review/rehearse");
+  await page.goto("/#/talk/demo-ennam-pitch/rehearse");
   const start = page.getByRole("button", { name: "Start rehearsal" });
   await expect(start).toBeVisible();
   const box = await start.boundingBox();
@@ -56,7 +56,7 @@ test("on Rehearse the stage's controls fit a laptop screen without scrolling", a
 });
 
 test("the student sample shows what Ennam understood (K2), read only, and a copy can answer", async ({ page }) => {
-  await page.goto("/#/talk/demo-student-review/prepare");
+  await page.goto("/#/talk/demo-ennam-pitch/prepare");
   await expect(page.getByText("Here's what I understood")).toBeVisible();
   await expect(page.getByText("Ennam named the talk")).toBeVisible();
   const asks = page.getByRole("list", { name: "Ennam asks" });

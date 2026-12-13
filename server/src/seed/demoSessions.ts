@@ -7,18 +7,12 @@ import { createId } from "../lib/ids.js";
 
 type DemoEntry = { id: string; file: string };
 
-// Seeded on every boot. Demo sessions not in this list are deleted. Earlier entries are
-// seeded as more recently updated, so the session list keeps this order.
+// Seeded on every boot. Demo sessions not in this list are deleted, with any files they had.
+// The sample is the talk "Watch the demo" builds: its brief, reading, final talk and run were
+// exported from a real play of the demo (no key), so the sample and the demo tell one story.
 export const DEMO_SESSIONS: readonly DemoEntry[] = [
-  { id: "demo-wispr-flow", file: "demo-talk.json" },
-  { id: "demo-student-review", file: "student-talk.json" },
+  { id: "demo-ennam-pitch", file: "ennam-talk.json" },
 ];
-
-type DemoSlide = {
-  file: string;
-  label: string;
-  segment_id: string;
-};
 
 type DemoData = {
   session_title: string;
@@ -27,33 +21,39 @@ type DemoData = {
   language?: "ta" | "en";
   transcript: string;
   profile?: unknown;
-  /** What Ennam understood from this brief (K2), so a sample shows that step with no key. Written from the brief only. */
+  /** What Ennam understood from this brief (K2), so a sample shows that step with no key. */
   understanding?: unknown;
   flow: unknown;
-  slides: DemoSlide[];
-  /** Runs scored by the reference engine, so the trend tells a story before anyone rehearses (REHEARSAL.md §9). */
-  sample_runs?: { days_ago: number; metrics: { wpm: number | null; duration_ms: number } & Record<string, unknown> }[];
+  /** Runs, so the report and the trend show before anyone rehearses (REHEARSAL.md §9). `report` is the saved report (§9.1). */
+  sample_runs?: { days_ago: number; metrics: { wpm: number | null; duration_ms: number } & Record<string, unknown>; target_ms?: number; report?: unknown }[];
 };
 
 export function seedDemoSessions(db: EnnamDatabase, dataDir: string): void {
   const seedDir = path.dirname(fileURLToPath(import.meta.url));
-  const uploadsDir = path.join(dataDir, "uploads");
-  fs.mkdirSync(uploadsDir, { recursive: true });
   const demos = DEMO_SESSIONS.map((entry) => ({
     id: entry.id,
     data: JSON.parse(fs.readFileSync(path.join(seedDir, entry.file), "utf8")) as DemoData,
   }));
 
-  const seed = db.transaction(() => {
-    const ids = demos.map((demo) => demo.id);
-    db.prepare(`DELETE FROM sessions WHERE is_demo = 1 AND id NOT IN (${ids.map(() => "?").join(", ")})`).run(...ids);
-    demos.forEach((demo, index) => seedDemo(db, demo.id, demo.data, index, seedDir, uploadsDir));
-  });
-
-  seed();
+  const ids = demos.map((demo) => demo.id);
+  const keep = `id NOT IN (${ids.map(() => "?").join(", ")})`;
+  const gone = (db.prepare(`SELECT id FROM sessions WHERE is_demo = 1 AND ${keep}`).all(...ids) as { id: string }[]).map((row) => row.id);
+  db.transaction(() => {
+    db.prepare(`DELETE FROM sessions WHERE is_demo = 1 AND ${keep}`).run(...ids);
+    demos.forEach((demo, index) => seedDemo(db, demo.id, demo.data, index));
+  })();
+  removeUploads(path.join(dataDir, "uploads"), gone);
 }
 
-function seedDemo(db: EnnamDatabase, id: string, demo: DemoData, index: number, seedDir: string, uploadsDir: string): void {
+/** A removed demo's slides were stored as "<demo id>-<n>-<name>". */
+function removeUploads(uploadsDir: string, demoIds: string[]): void {
+  if (!demoIds.length || !fs.existsSync(uploadsDir)) return;
+  for (const name of fs.readdirSync(uploadsDir)) {
+    if (demoIds.some((id) => name.startsWith(`${id}-`))) fs.rmSync(path.join(uploadsDir, name), { force: true });
+  }
+}
+
+function seedDemo(db: EnnamDatabase, id: string, demo: DemoData, index: number): void {
   const updatedAt = `-${index} seconds`;
   const profileJson = demo.profile === undefined ? null : JSON.stringify(demo.profile);
   const existing = db.prepare("SELECT id FROM sessions WHERE id = ?").get(id) as { id: string } | undefined;
@@ -99,26 +99,11 @@ function seedDemo(db: EnnamDatabase, id: string, demo: DemoData, index: number, 
 
   for (const run of demo.sample_runs ?? []) {
     db.prepare(`
-      INSERT INTO rehearsals (id, session_id, version_id, wpm, duration_ms, target_ms, per_segment_json, metrics_json, created_at)
-      VALUES (?, ?, ?, ?, ?, ?, '[]', ?, datetime('now', ?))
-    `).run(createId(), id, versionId, run.metrics.wpm ?? 0, run.metrics.duration_ms, demo.target_seconds * 1000, JSON.stringify(run.metrics), `-${run.days_ago} days`);
+      INSERT INTO rehearsals (id, session_id, version_id, wpm, duration_ms, target_ms, per_segment_json, metrics_json, report_json, created_at)
+      VALUES (?, ?, ?, ?, ?, ?, '[]', ?, ?, datetime('now', ?))
+    `).run(
+      createId(), id, versionId, run.metrics.wpm ?? 0, run.metrics.duration_ms, run.target_ms ?? demo.target_seconds * 1000,
+      JSON.stringify(run.metrics), run.report === undefined ? null : JSON.stringify(run.report), `-${run.days_ago} days`,
+    );
   }
-
-  demo.slides.forEach((slide, position) => {
-    const sourceName = path.basename(slide.file);
-    const sourcePath = path.join(seedDir, "demoSlides", sourceName);
-    if (!fs.existsSync(sourcePath)) return;
-
-    const assetId = createId();
-    const storedName = `${id}-${position + 1}-${sourceName}`;
-    fs.copyFileSync(sourcePath, path.join(uploadsDir, storedName));
-    db.prepare(`
-      INSERT INTO assets (id, session_id, kind, filename, stored_name, mime, width, height, position, label)
-      VALUES (?, ?, 'image', ?, ?, 'image/png', 960, 540, ?, ?)
-    `).run(assetId, id, sourceName, storedName, position, slide.label);
-    db.prepare(`
-      INSERT INTO segment_assets (session_id, segment_id, asset_id)
-      VALUES (?, ?, ?)
-    `).run(id, slide.segment_id, assetId);
-  });
 }

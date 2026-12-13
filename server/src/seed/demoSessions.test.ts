@@ -29,23 +29,24 @@ afterEach(() => {
 });
 
 describe("demo seeding", () => {
-  it("seeds every demo in the list, including the student review", () => {
+  it("seeds the sample: the talk Watch the demo builds", () => {
     const { db, dataDir } = freshDatabase();
     seedDemoSessions(db, dataDir);
 
-    expect(demoIds(db)).toEqual(["demo-student-review", "demo-wispr-flow"]);
-    const flow = JSON.parse(getLatestFlow(db, "demo-student-review")!.flow_json) as {
+    expect(demoIds(db)).toEqual(["demo-ennam-pitch"]);
+    const flow = JSON.parse(getLatestFlow(db, "demo-ennam-pitch")!.flow_json) as {
       key_terms: string[];
       segments: { role: string }[];
       flags: unknown[];
       questions: unknown[];
     };
-    expect(flow.segments).toHaveLength(8);
+    expect(flow.segments).toHaveLength(5);
     expect(flow.segments[0]?.role).toBe("hook");
     expect(flow.segments.at(-1)?.role).toBe("close");
-    expect(flow.key_terms).toContain("Node.js");
-    expect(flow.flags.length).toBeGreaterThan(0);
-    expect(flow.questions.length).toBeGreaterThan(0);
+    expect(flow.key_terms).toContain("speaking coach");
+    // The talk after the demo's voice fix (part 1) and hand edit (part 5).
+    expect(JSON.stringify(flow)).toContain("Vanakkam judges");
+    expect(JSON.stringify(flow)).toContain("*Judges*, try the Ennam app for your own next talk");
   });
 
   it("stores the brief's language in the transcript message's meta", () => {
@@ -79,10 +80,22 @@ describe("demo seeding", () => {
 
     seedDemoSessions(db, dataDir);
 
-    expect(demoIds(db)).toEqual(["demo-student-review", "demo-wispr-flow"]);
+    expect(demoIds(db)).toEqual(["demo-ennam-pitch"]);
     const mine = listSessions(db, "browser-k9").filter((session) => session.is_demo === 0);
     expect(mine.map((session) => session.id)).toEqual([owned.id]);
     expect(listMessages(db, owned.id)).toHaveLength(1);
+  });
+
+  it("removes a retired demo's slide files, and only those", () => {
+    const { db, dataDir } = freshDatabase();
+    const uploads = path.join(dataDir, "uploads");
+    fs.mkdirSync(uploads, { recursive: true });
+    db.prepare("INSERT INTO sessions (id, client_id, title, is_demo) VALUES ('demo-wispr-flow', NULL, 'Old demo', 1)").run();
+    for (const name of ["demo-wispr-flow-1-slide-1.png", "a1b2c3-my-slide.png"]) fs.writeFileSync(path.join(uploads, name), "png");
+
+    seedDemoSessions(db, dataDir);
+
+    expect(fs.readdirSync(uploads)).toEqual(["a1b2c3-my-slide.png"]);
   });
 
   it("lists demos in the seed list's order", () => {
@@ -92,14 +105,13 @@ describe("demo seeding", () => {
     const listed = listSessions(db, "any-browser").filter((session) => session.is_demo === 1).map((session) => session.id);
     expect(listed).toEqual(DEMO_SESSIONS.map((demo) => demo.id));
   });
-  it("gives the student sample a reading of its own brief (K2), current, with one open question", () => {
+  it("gives the sample a reading of its own brief (K2), current, with one open question", () => {
     const { db, dataDir } = freshDatabase();
     seedDemoSessions(db, dataDir);
     seedDemoSessions(db, dataDir);
-    const reading = understandingOut(db, "demo-student-review");
-    expect(reading).toMatchObject({ current: true, changed: null, title: "QR attendance app · final review", answers: {}, skipped: [] });
+    const reading = understandingOut(db, "demo-ennam-pitch");
+    expect(reading).toMatchObject({ current: true, changed: null, title: "Ennam speaking coach app overview", answers: {}, skipped: [] });
     expect(reading?.questions.map((q) => q.id)).toEqual(["q1"]);
-    expect(reading?.key_terms).toContain("college ID");
-    expect(understandingOut(db, "demo-wispr-flow")).toBeNull();
+    expect(reading?.key_terms).toContain("Ennam app");
   });
 });

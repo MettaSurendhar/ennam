@@ -570,7 +570,7 @@ So a report opens again after a reload, or on another device through "Use on ano
 
 **Demo talks are read-only** (the server returns 403 `READ_ONLY_DEMO`). For demos, `runs.ts` keeps runs in `localStorage` under `ennam-runs:<sessionId>`: at most 20, newest last, same `RehearsalMetricsV2` shape. The trend merges the server's sample runs with these.
 
-**Seeded sample runs (K9):** `server/src/seed/student-talk.json` carries two `sample_runs`, scored by the reference engine (52 two days ago, then 74 yesterday), so the trend tells a story before anyone rehearses. Seed them as `rehearsals` rows on the demo's flow version, with `created_at = datetime('now', '-N days')`. A clean live run on stage (one line skipped on purpose) scores about 93.
+**Seeded sample runs:** `server/src/seed/ennam-talk.json` carries one `sample_run`: Watch the demo's run (half the talk, one line skipped, score 52), with its saved report (§9.1) and its `target_ms`, so the report opens before anyone rehearses. It's seeded as a `rehearsals` row on the sample's flow version, with `created_at = datetime('now', '-N days')`. A clean live run on stage (one line skipped on purpose) scores about 93.
 
 ## 10. Tests
 
@@ -602,7 +602,7 @@ The fake replaces `SpeechRecognition` and `webkitSpeechRecognition`. `start()` f
 After the last line it fires `onend`. Expose `window.__fakeSpeech.say(text)` for extra lines.
 
 **Test:**
-1. Open the student demo → Rehearse → Start.
+1. Open the sample → Rehearse → Start. (`listen.spec.ts` rehearses the engine's fixture talk, the QR attendance review in `web/src/test-fixtures/`, in the sample's place: it has the full pause these steps need.)
 2. Say part 1 exactly; say part 2 without its last sentence; say part 3.
 3. Expect:
    - gold words, and the current word moving
@@ -613,8 +613,8 @@ After the last line it fires `onend`. Expose `window.__fakeSpeech.say(text)` for
 **Also test:** with no `SpeechRecognition`, the stage shows the timer fallback message.
 
 ### 10.3 By hand, with a real mic (write results in `BUILD_LOG.md`)
-1. **Chrome desktop with a headset:** read the student demo normally. The gold lags speech by no more than about 1 s; nothing turns red on the stage; the run ends by itself about 2 s after the last line.
-2. **Skip** the "It runs on Node.js" line: those words stay white on the stage; the report marks them red, lists the slip and the missed terms, and (with Deepgram) what was heard instead.
+1. **Chrome desktop with a headset:** read the sample normally. The gold lags speech by no more than about 1 s; nothing turns red on the stage; the run ends by itself about 2 s after the last line.
+2. **Skip** the "It listens to every rehearsal" line: those words stay white on the stage; the report marks them red, lists the slip and the missed terms, and (with Deepgram) what was heard instead.
 3. **Repair:** after skipping, say "Node.js" again: it turns gold.
 4. **Read fast** (about 180 wpm): pace turns marigold; the "You rushed" remark appears.
 5. **Say "basically" twice:** the filler chip shows, and fluency drops.

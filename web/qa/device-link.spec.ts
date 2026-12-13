@@ -4,7 +4,7 @@ import { expect, test } from "@playwright/test";
 
 test("a talk made in one browser opens in another through the link, and the first can go back", async ({ browser }) => {
   const laptop = await browser.newPage();
-  await laptop.goto("/#/talk/demo-student-review/draft");
+  await laptop.goto("/#/talk/demo-ennam-pitch/draft");
   await laptop.getByRole("region", { name: "Change the talk" }).getByRole("button", { name: "Duplicate to edit" }).click();
   await expect(laptop.getByRole("region", { name: "Change the talk" }).getByRole("button", { name: "Type", exact: true })).toBeVisible();
   const talkUrl = laptop.url();

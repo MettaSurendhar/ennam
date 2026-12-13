@@ -29,8 +29,8 @@ describe("validateFlowOutput v2 (docs/AI.md §4)", () => {
     expect(failuresOf(talk())).toEqual([]);
   });
 
-  it("accepts both seeded talks", () => {
-    for (const file of ["student-talk.json", "demo-talk.json"]) {
+  it("accepts the seeded talk", () => {
+    for (const file of ["ennam-talk.json"]) {
       const seed = JSON.parse(fs.readFileSync(new URL(`../seed/${file}`, import.meta.url), "utf8")) as { flow: Flow };
       expect(failuresOf(seed.flow, seed.flow)).toEqual([]);
     }
