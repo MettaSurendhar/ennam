@@ -1983,3 +1983,6 @@ Use the new logos in the brand folder (the appropriate logo). Use screenshots in
 - **Fix 2, the stage's messages (`r3/autoscroll-copy`):** `speech.ts`: the five listening messages say "rehearse with Auto-scroll" instead of "the timer", matching the button. `listen.spec.ts`: the expected text and the test's name follow the new copy (the developer approved the change). REHEARSAL.md: the quoted messages and the browser table.
   - **Checked:** web typecheck ✓ · web tests 208 ✓ · build ✓ · Playwright 78/78 ✓ (keyless server on 3318, which also covers fix 1 together with everything else).
 - **TODO:** the open item from the docs refresh is done.
+
+### R3 check: ready to deploy? (`r3/deploy-check`)
+- **Said:** "Check whether this is ready to deploy. If it is ready, we can move to main and then start deploying. Testi kontrol et." (interrupted) "check and let me know"
