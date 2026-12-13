@@ -1986,3 +1986,10 @@ Use the new logos in the brand folder (the appropriate logo). Use screenshots in
 
 ### R3 check: ready to deploy? (`r3/deploy-check`)
 - **Said:** "Check whether this is ready to deploy. If it is ready, we can move to main and then start deploying. Testi kontrol et." (interrupted) "check and let me know"
+- **Checked (dev at `12af200`):**
+  - server typecheck ✓ · server tests 235 ✓ · web typecheck ✓ · web tests 208 ✓ · build ✓ · the listening reference's self-tests 25 ✓
+  - a clean clone's Docker image with no `.env`: health ✓ (no keys), Home ✓, the two sample talks seeded ✓, a draft without a key → 503 `KEY_NOT_SET` ✓
+  - Playwright against that container: 77/78; the device-link test timed out under load and passed alone (2/2), as it has before
+  - **The upgrade Render will do:** `main`'s image made a talk on a data volume; `dev`'s image then opened the same volume: the migrations ran, the Round 2 talk is still listed and opens, and the new sample was added. (A first try was wrong: Git Bash rewrote `/var/data` in the Docker arguments, so neither container used the volume.)
+  - `main` has no commits that `dev` lacks: the merge is a clean fast-forward of 281 commits. CI runs on `main` too.
+- **Answered:** ready, from the code's side. Not merged: `dev` into `main` waits for the developer (and the organisers' go-ahead). Before deploying: Render's environment needs the new variables.
