@@ -104,7 +104,7 @@ describe("POST /generate (K3)", () => {
     await new Promise<void>((resolve, reject) => server.close((error) => (error ? reject(error) : resolve())));
   });
 
-  it("rejects more than 8 must-say terms", async () => {
+  it("rejects more than 12 must-say terms", async () => {
     dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "ennam-generate-"));
     db = openDatabase(dataDir);
     const server = createApp(db, dataDir).listen(0);
@@ -116,7 +116,7 @@ describe("POST /generate (K3)", () => {
     const response = await fetch(`${base}/${session.id}/generate`, {
       method: "POST",
       headers,
-      body: JSON.stringify({ transcript: BRIEF, key_terms: Array.from({ length: 9 }, (_, i) => `term ${i}`) }),
+      body: JSON.stringify({ transcript: BRIEF, key_terms: Array.from({ length: 13 }, (_, i) => `term ${i}`) }),
     });
     expect(response.status).toBe(400);
     expect((await response.json() as { error: { code: string } }).error.code).toBe("VALIDATION_ERROR");

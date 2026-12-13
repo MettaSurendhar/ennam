@@ -250,7 +250,7 @@ Shown in the Rehearse tab's **Flow** state (K8), and, more lightly, in Draft.
 - **Audience:** a short text input, pre-filled by the preset.
 - **Style:** a segmented control, Technical · Business · Plain.
 - **Length:** the existing target picker.
-- **Must-say terms:** removable chips, plus a dashed "+ Add term" chip.
+- **Must-say terms:** removable chips, plus a dashed "+ Add term" chip, up to 12 (Ennam suggests up to 8). At 12 the chip gives way to "Up to 12 terms. Remove one to add another."
 
 **K2: Ennam proposes them** (built 11 Dec).
 - After the brief is saved, Ennam reads it ("Reading your brief…", with skeleton lines), then fills the same chips. It shows its summary in an Ennam bubble: "Here's what I understood · from your voice", then "You want a 90-second project review for professors…".

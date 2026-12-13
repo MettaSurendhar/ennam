@@ -49,7 +49,8 @@ export function secondsFromMinutes(minutes: number): number {
 
 /** "Something else": the speaker names the talk type in their own words. */
 export const chooseOwnType = (profile: TalkProfile, purpose: string): TalkProfile => ({ ...profile, talk_type: "other", purpose });
-export const MAX_TERMS = 8;
+/** Must-say terms a speaker can keep: as many as a talk holds (server/src/llm/schema.ts). Ennam suggests up to 8. */
+export const MAX_TERMS = 12;
 
 export const DEFAULT_PROFILE: TalkProfile = {
   talk_type: "other", audience: "", speaker_role: "", field: "",

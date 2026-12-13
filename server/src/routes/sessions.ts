@@ -109,7 +109,7 @@ const generateSchema = z.object({
   transcript: z.string().trim().min(1).max(30000),
   target_seconds: z.number().int().min(60).max(900).nullable().optional(),
   profile: profileInputSchema.optional(),
-  key_terms: z.array(z.string().trim().min(1).max(60)).max(8).optional(),
+  key_terms: z.array(z.string().trim().min(1).max(60)).max(12).optional(),
   answers: z.array(z.object({
     question: z.string().trim().min(1).max(300),
     answer: z.string().trim().min(1).max(1000),
