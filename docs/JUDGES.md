@@ -1,6 +1,6 @@
 # Finale day: the full run, the words, the questions
 
-Everything to do and say on Sun 13 Dec, in order. The plan behind it is in [FINALE.md](FINALE.md); the business numbers are in [MARKET.md](MARKET.md) and the business deck ([pitch/ennam-market-deck.pdf](pitch/ennam-market-deck.pdf), with [notes](pitch/ennam-market-deck-notes.md)).
+Everything to do and say on Sun 13 Dec, in order. **The mentor talk (hook, the AI-and-code diagram, the AmmaCare demo, voice first, the 10 steps) is in [MENTOR-TALK.md](MENTOR-TALK.md).** The plan behind it is in [FINALE.md](FINALE.md); the business numbers are in [MARKET.md](MARKET.md) and the business deck ([pitch/ennam-market-deck.pdf](pitch/ennam-market-deck.pdf), with [notes](pitch/ennam-market-deck-notes.md)).
 
 ## 1. Now, before you leave
 - [ ] **Bag:** ticket (RSVP mail), government photo ID, laptop + charger, headset with mic, phone + power bank, check-in code on the phone.

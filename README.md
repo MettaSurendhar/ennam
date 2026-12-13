@@ -13,6 +13,7 @@ Ennam is a speaking coach for people who think in their mother tongue and have t
 <p align="center">
   <a href="https://ennam.onrender.com/"><strong>Open the live app</strong></a>
   · <a href="https://youtu.be/_tbc3RbwTvU">Watch the Round 2 demo</a>
+  · <a href="#how-ennam-works-the-ai-and-ennams-code">The AI and the code</a>
   · <a href="#try-it-yourself-10-steps">Try it in 10 steps</a>
 </p>
 
@@ -90,6 +91,71 @@ No microphone handy? Press **Watch the demo** on Home: the whole journey plays b
 - **The report:** a score, the breakdown, what to work on, part by part, each line as a string with **Play yours** and **Play a model** (Gemini's voice, with a key list for each use).
 - **Runs saved:** each run's full report is saved (never what you said), and opens again after a reload or on another device through **Use on another device**.
 - **Watch the demo:** the whole journey, played on the real screens with recorded answers, offline.
+
+## How Ennam works: the AI and Ennam's code
+
+Pink boxes are AI models, each named with its provider. Dark boxes are Ennam's own code. Dashed boxes are you and the browser. The AI writes and transcribes; Ennam's code decides, checks, listens and scores.
+
+```mermaid
+flowchart LR
+  YOU(["You speak<br/>Tamil · Tanglish · Hindi<br/>Hinglish · English"])
+
+  subgraph S1["1 · Speak"]
+    direction TB
+    STT["Groq · Whisper large-v3<br/>voice to text"]
+    FILES["Ennam: reads your files<br/>PDF · PowerPoint · Word"]
+    VIS["Groq · vision model<br/>reads images"]
+    UND["Groq · gpt-oss-120b<br/>understands: audience, length,<br/>must-say terms, questions"]
+    STT --> UND
+    FILES --> UND
+    VIS --> UND
+  end
+
+  subgraph S2["2 · Shape"]
+    direction TB
+    CTX["Ennam: context builder<br/>brief + answers + files"]
+    GEN["Groq · gpt-oss-120b<br/>writes the talk, with marks"]
+    CHK["Ennam: code checks<br/>marks · length · must-say terms<br/>numbers · names"]
+    DRAFT["Ennam: your talk<br/>anything new flagged<br/>'To confirm', never hidden"]
+    FIX["Ennam: fix by voice<br/>picks the part, Groq rewrites it,<br/>copies every other part back"]
+    HEAR["Gemini · TTS<br/>Hear it read aloud"]
+    CTX --> GEN --> CHK
+    CHK -- "fails: retry once" --> GEN
+    CHK --> DRAFT --> FIX --> HEAR
+  end
+
+  subgraph S3["3 · Rehearse"]
+    direction TB
+    BR["Browser speech<br/>Chrome · en-IN"]
+    LIS["Ennam: listening engine<br/>matches each word, turns it gold,<br/>follows skips"]
+    DG["Deepgram · nova-3<br/>careful pass after Stop"]
+    SC["Ennam: the score<br/>accuracy · terms · pace<br/>fluency · timing"]
+    PY["Ennam: Play yours<br/>your voice as a string"]
+    PM["Gemini · TTS<br/>Play a model"]
+    BR --> LIS --> DG --> SC
+    SC --> PY
+    SC --> PM
+  end
+
+  DB[("Ennam: SQLite<br/>talks · versions · runs<br/>numbers only, never your voice")]
+
+  YOU --> S1
+  S1 --> S2
+  S2 --> S3
+  S3 --> DB
+
+  classDef ai fill:#ffe2ee,stroke:#d81b6a,stroke-width:2px,color:#2a0b18
+  classDef code fill:#2a0b18,stroke:#8a1c4a,color:#fff3f7
+  classDef other fill:#ffffff,stroke:#5c2d40,stroke-dasharray:4 3,color:#2a0b18
+  class STT,VIS,UND,GEN,HEAR,DG,PM ai
+  class FILES,CTX,CHK,DRAFT,FIX,LIS,SC,PY,DB code
+  class YOU,BR other
+  style S1 fill:#fff3f7,stroke:#ecc2d2
+  style S2 fill:#fff3f7,stroke:#ecc2d2
+  style S3 fill:#fff3f7,stroke:#ecc2d2
+```
+
+With no keys, every pink box falls back: the browser's own speech recognition and voice, and recorded answers for the samples and **Watch the demo**.
 
 ## Architecture
 
