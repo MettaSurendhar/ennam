@@ -1822,6 +1822,10 @@ I don't know, so mention whatever is necessary. I'll mention them in the link tr
 - **For the developer:** on a real draft, press Fix on a part and say the change; and fix a flagged name away to see its flag go.
 
 
+### Question: does Draft's voice find the language?
+- **Said:** "explain to me: even on the draft page for the voice, does it automatically find out the language and then it creates, or is there a default one selected?"
+- **Answered:** Draft's mic is Prepare's recorder (`useRecorder`) with the same language setting and no picker of its own. The default is "Find it for me" (`auto`), which with Groq is sent as Tanglish (English letters, the Tanglish hint), not detected; without Groq the browser listens for Tamil (`ta-IN`). A language picked on Prepare carries over until the page reloads. Noticed: the closed picker still says "Language: Ennam finds it", which no longer matches what `auto` does.
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"
