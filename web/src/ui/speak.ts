@@ -14,6 +14,9 @@ export const useSpeech = create<SpeechState>(() => ({ playing: null, paused: fal
 
 // After Gemini says no key, or its limit, the browser's voice reads for a while instead of asking again.
 const LIMIT_PAUSE_MS = 60_000;
+/** The browser's voice: give up if it hasn't started by now, or runs well past the line (about 1.5 words a second, slow). */
+const SAY_START_MS = 3000;
+const SAY_WORDS_PER_SEC = 1.5;
 let geminiOffUntil = 0;
 const clips = new Map<string, Promise<string>>();
 
@@ -61,7 +64,23 @@ function browserSay(r: Run, lines: VoiceLine[]): void {
   if (voice) utterance.voice = voice;
   utterance.lang = "en-IN";
   utterance.rate = 0.95;
-  utterance.onend = () => done(r);
+  // Some browsers (Linux with no voices, a stuck queue) never start or never end an utterance: Hear mustn't stay
+  // on Stop. Not started in 3 s, or running far past the line's length (paused time not counted), it gives up.
+  const words = utterance.text.split(/\s+/).length;
+  let started = false;
+  let playedMs = 0;
+  const watch = window.setInterval(() => {
+    if (run !== r) { window.clearInterval(watch); return; }
+    if (!useSpeech.getState().paused) playedMs += 500;
+    if ((!started && playedMs >= SAY_START_MS) || playedMs >= SAY_START_MS + (words / SAY_WORDS_PER_SEC) * 1000) {
+      window.clearInterval(watch);
+      synth.cancel();
+      done(r);
+    }
+  }, 500);
+  utterance.onstart = () => { started = true; };
+  utterance.onend = () => { window.clearInterval(watch); done(r); };
+  utterance.onerror = utterance.onend;
   useSpeech.setState({ loading: false });
   synth.speak(utterance);
 }

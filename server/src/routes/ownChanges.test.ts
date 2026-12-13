@@ -70,7 +70,7 @@ describe("the speaker's own changes (K6)", () => {
     expect(body.marked).toContain(2);
     expect(body.version).toMatchObject({ created_by: "user" });
     expect(body.version.label).toMatch(/^Ennam marked part/);
-    expect(body.flow.segments[1]!.text).toBe("I built the *Ennam app* for people like us. / Is it a *speaking coach*? // It listens to every rehearsal.");
+    expect(body.flow.segments[1]!.text).toBe("I built the *Ennam app* for people like us. / Is it a *speaking coach*? // It listens to ~every rehearsal~.");
     expect(body.flow.segments[2]!.text).toBe(marked3);
 
     const again = await fetch(`${url}/${copyId}/marks`, { method: "POST", headers });
