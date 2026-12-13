@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import studentTalk from "../../../server/src/seed/student-talk.json";
+import studentTalk from "../test-fixtures/student-talk.json";
 import { PLAN_WPM } from "./normalize";
 import { matchHeard } from "./matcher";
 import { buildScript } from "./script";

@@ -1,0 +1,2084 @@
+{
+  "session_title": "Ennam speaking coach app overview",
+  "mode": "presentation",
+  "target_seconds": 60,
+  "language": "ta",
+  "transcript": "Hackathon judges munnadi naan build panna Ennam app pathi oru one minute talk venum. Ennam oru speaking coach. Tamil, Hindi illa Tanglish la yosikkravanga English la present panna adhu help pannum. Talk pathi endha language la sonnalum, audience ku etha maari English talk ezhudhi tharum. Rehearse pannumbodhu listen pannum, sonna ovvoru word um light up aagum, skip panna line report la varum. Voice store aagaadhu. Kadaisiya judges kitta, unga next talk ku Ennam try pannunga nu kekkanum.",
+  "profile": {
+    "talk_type": "other",
+    "audience": "judges",
+    "speaker_role": "developer",
+    "field": "technology",
+    "level": "intermediate",
+    "jargon": "plain",
+    "target_seconds": 60,
+    "hook_style": "auto"
+  },
+  "understanding": {
+    "summary": "You want a one minute English talk about the Ennam speaking coach app for hackathon judges",
+    "title": "Ennam speaking coach app overview",
+    "key_terms": [
+      "Ennam app",
+      "speaking coach",
+      "one minute talk",
+      "judges"
+    ],
+    "questions": [
+      {
+        "id": "q1",
+        "text": "What core feature highlights Ennam as a speaking coach?",
+        "why": "Needed for concise demo"
+      }
+    ],
+    "answers": {},
+    "skipped": []
+  },
+  "flow": {
+    "title": "Introducing Ennam App",
+    "language": "en",
+    "target_seconds": 60,
+    "segments": [
+      {
+        "id": "s1",
+        "kind": "opening",
+        "role": "hook",
+        "title": "Opening",
+        "text": "Vanakkam judges, welcome! Let’s see how Ennam can boost your English.",
+        "key_terms": [],
+        "slide_hint": null,
+        "delivery": {
+          "pace": "normal",
+          "cue": "Pause for effect after the question."
+        }
+      },
+      {
+        "id": "s2",
+        "kind": "point",
+        "role": "story",
+        "title": "Story",
+        "text": "I built the *Ennam app* as a *speaking coach* for people like us. / It listens to every rehearsal, / lights up each word that is clear, and flags the lines that are missed.",
+        "key_terms": [
+          "Ennam app",
+          "speaking coach"
+        ],
+        "slide_hint": null,
+        "delivery": {
+          "pace": "normal",
+          "cue": "Speak with a friendly tone."
+        }
+      },
+      {
+        "id": "s3",
+        "kind": "point",
+        "role": "point",
+        "title": "How It Works",
+        "text": "When you rehearse, the app records your voice, / compares it to the written script, / and shows a *light* on every word that matches. / Missed words appear in the report.",
+        "key_terms": [
+          "Ennam app"
+        ],
+        "slide_hint": null,
+        "delivery": {
+          "pace": "normal",
+          "cue": "Use clear articulation."
+        }
+      },
+      {
+        "id": "s4",
+        "kind": "point",
+        "role": "impact",
+        "title": "Why It Matters",
+        "text": "With this feedback, you can turn a *one minute talk* into a confident presentation. / Judges hear a polished delivery, / and you avoid hidden gaps.",
+        "key_terms": [
+          "one minute talk",
+          "judges"
+        ],
+        "slide_hint": null,
+        "delivery": {
+          "pace": "normal",
+          "cue": "Emphasize the benefit."
+        }
+      },
+      {
+        "id": "s5",
+        "kind": "closing",
+        "role": "close",
+        "title": "Close",
+        "text": "*Judges*, try the Ennam app for your own next talk and let your voice shine. / Thank you.",
+        "key_terms": [
+          "Ennam app",
+          "judges"
+        ],
+        "slide_hint": null,
+        "delivery": {
+          "pace": "slow",
+          "cue": "Smile and pause before the thank you."
+        },
+        "edited_by_user": true
+      }
+    ],
+    "key_terms": [
+      "Ennam app",
+      "speaking coach",
+      "one minute talk",
+      "judges"
+    ],
+    "questions": [],
+    "flags": []
+  },
+  "sample_runs": [
+    {
+      "days_ago": 1,
+      "target_ms": 52000,
+      "metrics": {
+        "v": 2,
+        "mode": "listen",
+        "focus_segment_id": null,
+        "duration_ms": 16479,
+        "wpm": 189,
+        "score": 52,
+        "parts": {
+          "accuracy": 17.7,
+          "key_terms": 11.3,
+          "pace": 7.8,
+          "fluency": 15,
+          "timing": 0
+        },
+        "max": {
+          "accuracy": 40,
+          "key_terms": 15
+        },
+        "coverage": 0.44299999999999995,
+        "key_terms": [
+          {
+            "term": "Ennam app",
+            "said": true
+          },
+          {
+            "term": "speaking coach",
+            "said": true
+          },
+          {
+            "term": "one minute talk",
+            "said": false
+          },
+          {
+            "term": "judges",
+            "said": true
+          }
+        ],
+        "fillers": {
+          "total": 0,
+          "top": []
+        },
+        "slips": [
+          {
+            "segment_id": "s2",
+            "text": "It listens to every rehearsal"
+          },
+          {
+            "segment_id": "s3",
+            "text": "and shows a light on every word that matches. Missed words appear in the report"
+          },
+          {
+            "segment_id": "s4",
+            "text": "With this feedback, you can turn a one minute talk into a confident presentation. Judges hear a polished delivery, and y"
+          },
+          {
+            "segment_id": "s5",
+            "text": "Judges, try the Ennam app for your own next talk and let your voice shine. Thank"
+          }
+        ],
+        "per_segment": [
+          {
+            "segment_id": "s1",
+            "said": 7,
+            "total": 7
+          },
+          {
+            "segment_id": "s2",
+            "said": 13,
+            "total": 15
+          },
+          {
+            "segment_id": "s3",
+            "said": 7,
+            "total": 15
+          },
+          {
+            "segment_id": "s4",
+            "said": 0,
+            "total": 14
+          },
+          {
+            "segment_id": "s5",
+            "said": 0,
+            "total": 10
+          }
+        ],
+        "sample": true
+      },
+      "report": {
+        "v": 1,
+        "focus_segment_id": null,
+        "focus_label": "",
+        "secs": 16.479,
+        "script": {
+          "words": [
+            {
+              "i": 0,
+              "raw": "Vanakkam",
+              "n": "vanakkam",
+              "seg": 0,
+              "segmentId": "s1",
+              "stress": false,
+              "slow": false,
+              "small": false
+            },
+            {
+              "i": 1,
+              "raw": "judges,",
+              "n": "judges",
+              "seg": 0,
+              "segmentId": "s1",
+              "stress": false,
+              "slow": false,
+              "small": false
+            },
+            {
+              "i": 2,
+              "raw": "welcome!",
+              "n": "welcome",
+              "seg": 0,
+              "segmentId": "s1",
+              "stress": false,
+              "slow": false,
+              "small": false
+            },
+            {
+              "i": 3,
+              "raw": "Let’s",
+              "n": "lets",
+              "seg": 0,
+              "segmentId": "s1",
+              "stress": false,
+              "slow": false,
+              "small": true
+            },
+            {
+              "i": 4,
+              "raw": "see",
+              "n": "see",
+              "seg": 0,
+              "segmentId": "s1",
+              "stress": false,
+              "slow": false,
+              "small": false
+            },
+            {
+              "i": 5,
+              "raw": "how",
+              "n": "how",
+              "seg": 0,
+              "segmentId": "s1",
+              "stress": false,
+              "slow": false,
+              "small": true
+            },
+            {
+              "i": 6,
+              "raw": "Ennam",
+              "n": "ennam",
+              "seg": 0,
+              "segmentId": "s1",
+              "stress": false,
+              "slow": false,
+              "small": false
+            },
+            {
+              "i": 7,
+              "raw": "can",
+              "n": "can",
+              "seg": 0,
+              "segmentId": "s1",
+              "stress": false,
+              "slow": false,
+              "small": true
+            },
+            {
+              "i": 8,
+              "raw": "boost",
+              "n": "boost",
+              "seg": 0,
+              "segmentId": "s1",
+              "stress": false,
+              "slow": false,
+              "small": false
+            },
+            {
+              "i": 9,
+              "raw": "your",
+              "n": "your",
+              "seg": 0,
+              "segmentId": "s1",
+              "stress": false,
+              "slow": false,
+              "small": true
+            },
+            {
+              "i": 10,
+              "raw": "English.",
+              "n": "english",
+              "seg": 0,
+              "segmentId": "s1",
+              "stress": false,
+              "slow": false,
+              "small": false
+            },
+            {
+              "i": 11,
+              "raw": "I",
+              "n": "i",
+              "seg": 1,
+              "segmentId": "s2",
+              "stress": false,
+              "slow": false,
+              "small": true
+            },
+            {
+              "i": 12,
+              "raw": "built",
+              "n": "built",
+              "seg": 1,
+              "segmentId": "s2",
+              "stress": false,
+              "slow": false,
+              "small": false
+            },
+            {
+              "i": 13,
+              "raw": "the",
+              "n": "the",
+              "seg": 1,
+              "segmentId": "s2",
+              "stress": false,
+              "slow": false,
+              "small": true
+            },
+            {
+              "i": 14,
+              "raw": "Ennam",
+              "n": "ennam",
+              "seg": 1,
+              "segmentId": "s2",
+              "stress": true,
+              "slow": false,
+              "small": false
+            },
+            {
+              "i": 15,
+              "raw": "app",
+              "n": "app",
+              "seg": 1,
+              "segmentId": "s2",
+              "stress": true,
+              "slow": false,
+              "small": false
+            },
+            {
+              "i": 16,
+              "raw": "as",
+              "n": "as",
+              "seg": 1,
+              "segmentId": "s2",
+              "stress": false,
+              "slow": false,
+              "small": true
+            },
+            {
+              "i": 17,
+              "raw": "a",
+              "n": "a",
+              "seg": 1,
+              "segmentId": "s2",
+              "stress": false,
+              "slow": false,
+              "small": true
+            },
+            {
+              "i": 18,
+              "raw": "speaking",
+              "n": "speaking",
+              "seg": 1,
+              "segmentId": "s2",
+              "stress": true,
+              "slow": false,
+              "small": false
+            },
+            {
+              "i": 19,
+              "raw": "coach",
+              "n": "coach",
+              "seg": 1,
+              "segmentId": "s2",
+              "stress": true,
+              "slow": false,
+              "small": false
+            },
+            {
+              "i": 20,
+              "raw": "for",
+              "n": "for",
+              "seg": 1,
+              "segmentId": "s2",
+              "stress": false,
+              "slow": false,
+              "small": true
+            },
+            {
+              "i": 21,
+              "raw": "people",
+              "n": "people",
+              "seg": 1,
+              "segmentId": "s2",
+              "stress": false,
+              "slow": false,
+              "small": false
+            },
+            {
+              "i": 22,
+              "raw": "like",
+              "n": "like",
+              "seg": 1,
+              "segmentId": "s2",
+              "stress": false,
+              "slow": false,
+              "small": false
+            },
+            {
+              "i": 23,
+              "raw": "us.",
+              "n": "us",
+              "seg": 1,
+              "segmentId": "s2",
+              "stress": false,
+              "slow": false,
+              "small": true
+            },
+            {
+              "i": 24,
+              "raw": "It",
+              "n": "it",
+              "seg": 1,
+              "segmentId": "s2",
+              "stress": false,
+              "slow": false,
+              "small": true
+            },
+            {
+              "i": 25,
+              "raw": "listens",
+              "n": "listens",
+              "seg": 1,
+              "segmentId": "s2",
+              "stress": false,
+              "slow": false,
+              "small": false
+            },
+            {
+              "i": 26,
+              "raw": "to",
+              "n": "to",
+              "seg": 1,
+              "segmentId": "s2",
+              "stress": false,
+              "slow": false,
+              "small": true
+            },
+            {
+              "i": 27,
+              "raw": "every",
+              "n": "every",
+              "seg": 1,
+              "segmentId": "s2",
+              "stress": false,
+              "slow": false,
+              "small": true
+            },
+            {
+              "i": 28,
+              "raw": "rehearsal,",
+              "n": "rehearsal",
+              "seg": 1,
+              "segmentId": "s2",
+              "stress": false,
+              "slow": false,
+              "small": false
+            },
+            {
+              "i": 29,
+              "raw": "lights",
+              "n": "lights",
+              "seg": 1,
+              "segmentId": "s2",
+              "stress": false,
+              "slow": false,
+              "small": false
+            },
+            {
+              "i": 30,
+              "raw": "up",
+              "n": "up",
+              "seg": 1,
+              "segmentId": "s2",
+              "stress": false,
+              "slow": false,
+              "small": true
+            },
+            {
+              "i": 31,
+              "raw": "each",
+              "n": "each",
+              "seg": 1,
+              "segmentId": "s2",
+              "stress": false,
+              "slow": false,
+              "small": true
+            },
+            {
+              "i": 32,
+              "raw": "word",
+              "n": "word",
+              "seg": 1,
+              "segmentId": "s2",
+              "stress": false,
+              "slow": false,
+              "small": false
+            },
+            {
+              "i": 33,
+              "raw": "that",
+              "n": "that",
+              "seg": 1,
+              "segmentId": "s2",
+              "stress": false,
+              "slow": false,
+              "small": true
+            },
+            {
+              "i": 34,
+              "raw": "is",
+              "n": "is",
+              "seg": 1,
+              "segmentId": "s2",
+              "stress": false,
+              "slow": false,
+              "small": true
+            },
+            {
+              "i": 35,
+              "raw": "clear,",
+              "n": "clear",
+              "seg": 1,
+              "segmentId": "s2",
+              "stress": false,
+              "slow": false,
+              "small": false
+            },
+            {
+              "i": 36,
+              "raw": "and",
+              "n": "and",
+              "seg": 1,
+              "segmentId": "s2",
+              "stress": false,
+              "slow": false,
+              "small": true
+            },
+            {
+              "i": 37,
+              "raw": "flags",
+              "n": "flags",
+              "seg": 1,
+              "segmentId": "s2",
+              "stress": false,
+              "slow": false,
+              "small": false
+            },
+            {
+              "i": 38,
+              "raw": "the",
+              "n": "the",
+              "seg": 1,
+              "segmentId": "s2",
+              "stress": false,
+              "slow": false,
+              "small": true
+            },
+            {
+              "i": 39,
+              "raw": "lines",
+              "n": "lines",
+              "seg": 1,
+              "segmentId": "s2",
+              "stress": false,
+              "slow": false,
+              "small": false
+            },
+            {
+              "i": 40,
+              "raw": "that",
+              "n": "that",
+              "seg": 1,
+              "segmentId": "s2",
+              "stress": false,
+              "slow": false,
+              "small": true
+            },
+            {
+              "i": 41,
+              "raw": "are",
+              "n": "are",
+              "seg": 1,
+              "segmentId": "s2",
+              "stress": false,
+              "slow": false,
+              "small": true
+            },
+            {
+              "i": 42,
+              "raw": "missed.",
+              "n": "missed",
+              "seg": 1,
+              "segmentId": "s2",
+              "stress": false,
+              "slow": false,
+              "small": false
+            },
+            {
+              "i": 43,
+              "raw": "When",
+              "n": "when",
+              "seg": 2,
+              "segmentId": "s3",
+              "stress": false,
+              "slow": false,
+              "small": true
+            },
+            {
+              "i": 44,
+              "raw": "you",
+              "n": "you",
+              "seg": 2,
+              "segmentId": "s3",
+              "stress": false,
+              "slow": false,
+              "small": true
+            },
+            {
+              "i": 45,
+              "raw": "rehearse,",
+              "n": "rehearse",
+              "seg": 2,
+              "segmentId": "s3",
+              "stress": false,
+              "slow": false,
+              "small": false
+            },
+            {
+              "i": 46,
+              "raw": "the",
+              "n": "the",
+              "seg": 2,
+              "segmentId": "s3",
+              "stress": false,
+              "slow": false,
+              "small": true
+            },
+            {
+              "i": 47,
+              "raw": "app",
+              "n": "app",
+              "seg": 2,
+              "segmentId": "s3",
+              "stress": false,
+              "slow": false,
+              "small": false
+            },
+            {
+              "i": 48,
+              "raw": "records",
+              "n": "records",
+              "seg": 2,
+              "segmentId": "s3",
+              "stress": false,
+              "slow": false,
+              "small": false
+            },
+            {
+              "i": 49,
+              "raw": "your",
+              "n": "your",
+              "seg": 2,
+              "segmentId": "s3",
+              "stress": false,
+              "slow": false,
+              "small": true
+            },
+            {
+              "i": 50,
+              "raw": "voice,",
+              "n": "voice",
+              "seg": 2,
+              "segmentId": "s3",
+              "stress": false,
+              "slow": false,
+              "small": false
+            },
+            {
+              "i": 51,
+              "raw": "compares",
+              "n": "compares",
+              "seg": 2,
+              "segmentId": "s3",
+              "stress": false,
+              "slow": false,
+              "small": false
+            },
+            {
+              "i": 52,
+              "raw": "it",
+              "n": "it",
+              "seg": 2,
+              "segmentId": "s3",
+              "stress": false,
+              "slow": false,
+              "small": true
+            },
+            {
+              "i": 53,
+              "raw": "to",
+              "n": "to",
+              "seg": 2,
+              "segmentId": "s3",
+              "stress": false,
+              "slow": false,
+              "small": true
+            },
+            {
+              "i": 54,
+              "raw": "the",
+              "n": "the",
+              "seg": 2,
+              "segmentId": "s3",
+              "stress": false,
+              "slow": false,
+              "small": true
+            },
+            {
+              "i": 55,
+              "raw": "written",
+              "n": "written",
+              "seg": 2,
+              "segmentId": "s3",
+              "stress": false,
+              "slow": false,
+              "small": false
+            },
+            {
+              "i": 56,
+              "raw": "script,",
+              "n": "script",
+              "seg": 2,
+              "segmentId": "s3",
+              "stress": false,
+              "slow": false,
+              "small": false
+            },
+            {
+              "i": 57,
+              "raw": "and",
+              "n": "and",
+              "seg": 2,
+              "segmentId": "s3",
+              "stress": false,
+              "slow": false,
+              "small": true
+            },
+            {
+              "i": 58,
+              "raw": "shows",
+              "n": "shows",
+              "seg": 2,
+              "segmentId": "s3",
+              "stress": false,
+              "slow": false,
+              "small": false
+            },
+            {
+              "i": 59,
+              "raw": "a",
+              "n": "a",
+              "seg": 2,
+              "segmentId": "s3",
+              "stress": false,
+              "slow": false,
+              "small": true
+            },
+            {
+              "i": 60,
+              "raw": "light",
+              "n": "light",
+              "seg": 2,
+              "segmentId": "s3",
+              "stress": true,
+              "slow": false,
+              "small": false
+            },
+            {
+              "i": 61,
+              "raw": "on",
+              "n": "on",
+              "seg": 2,
+              "segmentId": "s3",
+              "stress": false,
+              "slow": false,
+              "small": true
+            },
+            {
+              "i": 62,
+              "raw": "every",
+              "n": "every",
+              "seg": 2,
+              "segmentId": "s3",
+              "stress": false,
+              "slow": false,
+              "small": true
+            },
+            {
+              "i": 63,
+              "raw": "word",
+              "n": "word",
+              "seg": 2,
+              "segmentId": "s3",
+              "stress": false,
+              "slow": false,
+              "small": false
+            },
+            {
+              "i": 64,
+              "raw": "that",
+              "n": "that",
+              "seg": 2,
+              "segmentId": "s3",
+              "stress": false,
+              "slow": false,
+              "small": true
+            },
+            {
+              "i": 65,
+              "raw": "matches.",
+              "n": "matches",
+              "seg": 2,
+              "segmentId": "s3",
+              "stress": false,
+              "slow": false,
+              "small": false
+            },
+            {
+              "i": 66,
+              "raw": "Missed",
+              "n": "missed",
+              "seg": 2,
+              "segmentId": "s3",
+              "stress": false,
+              "slow": false,
+              "small": false
+            },
+            {
+              "i": 67,
+              "raw": "words",
+              "n": "words",
+              "seg": 2,
+              "segmentId": "s3",
+              "stress": false,
+              "slow": false,
+              "small": false
+            },
+            {
+              "i": 68,
+              "raw": "appear",
+              "n": "appear",
+              "seg": 2,
+              "segmentId": "s3",
+              "stress": false,
+              "slow": false,
+              "small": false
+            },
+            {
+              "i": 69,
+              "raw": "in",
+              "n": "in",
+              "seg": 2,
+              "segmentId": "s3",
+              "stress": false,
+              "slow": false,
+              "small": true
+            },
+            {
+              "i": 70,
+              "raw": "the",
+              "n": "the",
+              "seg": 2,
+              "segmentId": "s3",
+              "stress": false,
+              "slow": false,
+              "small": true
+            },
+            {
+              "i": 71,
+              "raw": "report.",
+              "n": "report",
+              "seg": 2,
+              "segmentId": "s3",
+              "stress": false,
+              "slow": false,
+              "small": false
+            },
+            {
+              "i": 72,
+              "raw": "With",
+              "n": "with",
+              "seg": 3,
+              "segmentId": "s4",
+              "stress": false,
+              "slow": false,
+              "small": true
+            },
+            {
+              "i": 73,
+              "raw": "this",
+              "n": "this",
+              "seg": 3,
+              "segmentId": "s4",
+              "stress": false,
+              "slow": false,
+              "small": true
+            },
+            {
+              "i": 74,
+              "raw": "feedback,",
+              "n": "feedback",
+              "seg": 3,
+              "segmentId": "s4",
+              "stress": false,
+              "slow": false,
+              "small": false
+            },
+            {
+              "i": 75,
+              "raw": "you",
+              "n": "you",
+              "seg": 3,
+              "segmentId": "s4",
+              "stress": false,
+              "slow": false,
+              "small": true
+            },
+            {
+              "i": 76,
+              "raw": "can",
+              "n": "can",
+              "seg": 3,
+              "segmentId": "s4",
+              "stress": false,
+              "slow": false,
+              "small": true
+            },
+            {
+              "i": 77,
+              "raw": "turn",
+              "n": "turn",
+              "seg": 3,
+              "segmentId": "s4",
+              "stress": false,
+              "slow": false,
+              "small": false
+            },
+            {
+              "i": 78,
+              "raw": "a",
+              "n": "a",
+              "seg": 3,
+              "segmentId": "s4",
+              "stress": false,
+              "slow": false,
+              "small": true
+            },
+            {
+              "i": 79,
+              "raw": "one",
+              "n": "1",
+              "seg": 3,
+              "segmentId": "s4",
+              "stress": true,
+              "slow": false,
+              "small": false
+            },
+            {
+              "i": 80,
+              "raw": "minute",
+              "n": "minute",
+              "seg": 3,
+              "segmentId": "s4",
+              "stress": true,
+              "slow": false,
+              "small": false
+            },
+            {
+              "i": 81,
+              "raw": "talk",
+              "n": "talk",
+              "seg": 3,
+              "segmentId": "s4",
+              "stress": true,
+              "slow": false,
+              "small": false
+            },
+            {
+              "i": 82,
+              "raw": "into",
+              "n": "into",
+              "seg": 3,
+              "segmentId": "s4",
+              "stress": false,
+              "slow": false,
+              "small": true
+            },
+            {
+              "i": 83,
+              "raw": "a",
+              "n": "a",
+              "seg": 3,
+              "segmentId": "s4",
+              "stress": false,
+              "slow": false,
+              "small": true
+            },
+            {
+              "i": 84,
+              "raw": "confident",
+              "n": "confident",
+              "seg": 3,
+              "segmentId": "s4",
+              "stress": false,
+              "slow": false,
+              "small": false
+            },
+            {
+              "i": 85,
+              "raw": "presentation.",
+              "n": "presentation",
+              "seg": 3,
+              "segmentId": "s4",
+              "stress": false,
+              "slow": false,
+              "small": false
+            },
+            {
+              "i": 86,
+              "raw": "Judges",
+              "n": "judges",
+              "seg": 3,
+              "segmentId": "s4",
+              "stress": false,
+              "slow": false,
+              "small": false
+            },
+            {
+              "i": 87,
+              "raw": "hear",
+              "n": "hear",
+              "seg": 3,
+              "segmentId": "s4",
+              "stress": false,
+              "slow": false,
+              "small": false
+            },
+            {
+              "i": 88,
+              "raw": "a",
+              "n": "a",
+              "seg": 3,
+              "segmentId": "s4",
+              "stress": false,
+              "slow": false,
+              "small": true
+            },
+            {
+              "i": 89,
+              "raw": "polished",
+              "n": "polished",
+              "seg": 3,
+              "segmentId": "s4",
+              "stress": false,
+              "slow": false,
+              "small": false
+            },
+            {
+              "i": 90,
+              "raw": "delivery,",
+              "n": "delivery",
+              "seg": 3,
+              "segmentId": "s4",
+              "stress": false,
+              "slow": false,
+              "small": false
+            },
+            {
+              "i": 91,
+              "raw": "and",
+              "n": "and",
+              "seg": 3,
+              "segmentId": "s4",
+              "stress": false,
+              "slow": false,
+              "small": true
+            },
+            {
+              "i": 92,
+              "raw": "you",
+              "n": "you",
+              "seg": 3,
+              "segmentId": "s4",
+              "stress": false,
+              "slow": false,
+              "small": true
+            },
+            {
+              "i": 93,
+              "raw": "avoid",
+              "n": "avoid",
+              "seg": 3,
+              "segmentId": "s4",
+              "stress": false,
+              "slow": false,
+              "small": false
+            },
+            {
+              "i": 94,
+              "raw": "hidden",
+              "n": "hidden",
+              "seg": 3,
+              "segmentId": "s4",
+              "stress": false,
+              "slow": false,
+              "small": false
+            },
+            {
+              "i": 95,
+              "raw": "gaps.",
+              "n": "gaps",
+              "seg": 3,
+              "segmentId": "s4",
+              "stress": false,
+              "slow": false,
+              "small": false
+            },
+            {
+              "i": 96,
+              "raw": "Judges,",
+              "n": "judges",
+              "seg": 4,
+              "segmentId": "s5",
+              "stress": true,
+              "slow": false,
+              "small": false
+            },
+            {
+              "i": 97,
+              "raw": "try",
+              "n": "try",
+              "seg": 4,
+              "segmentId": "s5",
+              "stress": false,
+              "slow": false,
+              "small": false
+            },
+            {
+              "i": 98,
+              "raw": "the",
+              "n": "the",
+              "seg": 4,
+              "segmentId": "s5",
+              "stress": false,
+              "slow": false,
+              "small": true
+            },
+            {
+              "i": 99,
+              "raw": "Ennam",
+              "n": "ennam",
+              "seg": 4,
+              "segmentId": "s5",
+              "stress": false,
+              "slow": false,
+              "small": false
+            },
+            {
+              "i": 100,
+              "raw": "app",
+              "n": "app",
+              "seg": 4,
+              "segmentId": "s5",
+              "stress": false,
+              "slow": false,
+              "small": false
+            },
+            {
+              "i": 101,
+              "raw": "for",
+              "n": "for",
+              "seg": 4,
+              "segmentId": "s5",
+              "stress": false,
+              "slow": false,
+              "small": true
+            },
+            {
+              "i": 102,
+              "raw": "your",
+              "n": "your",
+              "seg": 4,
+              "segmentId": "s5",
+              "stress": false,
+              "slow": false,
+              "small": true
+            },
+            {
+              "i": 103,
+              "raw": "own",
+              "n": "own",
+              "seg": 4,
+              "segmentId": "s5",
+              "stress": false,
+              "slow": false,
+              "small": false
+            },
+            {
+              "i": 104,
+              "raw": "next",
+              "n": "next",
+              "seg": 4,
+              "segmentId": "s5",
+              "stress": false,
+              "slow": false,
+              "small": false
+            },
+            {
+              "i": 105,
+              "raw": "talk",
+              "n": "talk",
+              "seg": 4,
+              "segmentId": "s5",
+              "stress": false,
+              "slow": false,
+              "small": false
+            },
+            {
+              "i": 106,
+              "raw": "and",
+              "n": "and",
+              "seg": 4,
+              "segmentId": "s5",
+              "stress": false,
+              "slow": false,
+              "small": true
+            },
+            {
+              "i": 107,
+              "raw": "let",
+              "n": "let",
+              "seg": 4,
+              "segmentId": "s5",
+              "stress": false,
+              "slow": false,
+              "small": true
+            },
+            {
+              "i": 108,
+              "raw": "your",
+              "n": "your",
+              "seg": 4,
+              "segmentId": "s5",
+              "stress": false,
+              "slow": false,
+              "small": true
+            },
+            {
+              "i": 109,
+              "raw": "voice",
+              "n": "voice",
+              "seg": 4,
+              "segmentId": "s5",
+              "stress": false,
+              "slow": false,
+              "small": false
+            },
+            {
+              "i": 110,
+              "raw": "shine.",
+              "n": "shine",
+              "seg": 4,
+              "segmentId": "s5",
+              "stress": false,
+              "slow": false,
+              "small": false
+            },
+            {
+              "i": 111,
+              "raw": "Thank",
+              "n": "thank",
+              "seg": 4,
+              "segmentId": "s5",
+              "stress": false,
+              "slow": false,
+              "small": false
+            },
+            {
+              "i": 112,
+              "raw": "you.",
+              "n": "you",
+              "seg": 4,
+              "segmentId": "s5",
+              "stress": false,
+              "slow": false,
+              "small": true
+            }
+          ],
+          "segs": [
+            {
+              "segmentId": "s1",
+              "title": "Opening",
+              "role": "Hook",
+              "start": 0,
+              "end": 11,
+              "lines": [
+                {
+                  "gapBefore": false,
+                  "words": [
+                    0,
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7,
+                    8,
+                    9,
+                    10
+                  ]
+                }
+              ]
+            },
+            {
+              "segmentId": "s2",
+              "title": "Story",
+              "role": "Story",
+              "start": 11,
+              "end": 43,
+              "lines": [
+                {
+                  "gapBefore": false,
+                  "words": [
+                    11,
+                    12,
+                    13,
+                    14,
+                    15,
+                    16,
+                    17,
+                    18,
+                    19,
+                    20,
+                    21,
+                    22,
+                    23
+                  ]
+                },
+                {
+                  "gapBefore": false,
+                  "words": [
+                    24,
+                    25,
+                    26,
+                    27,
+                    28
+                  ]
+                },
+                {
+                  "gapBefore": false,
+                  "words": [
+                    29,
+                    30,
+                    31,
+                    32,
+                    33,
+                    34,
+                    35,
+                    36,
+                    37,
+                    38,
+                    39,
+                    40,
+                    41,
+                    42
+                  ]
+                }
+              ]
+            },
+            {
+              "segmentId": "s3",
+              "title": "How It Works",
+              "role": "Point",
+              "start": 43,
+              "end": 72,
+              "lines": [
+                {
+                  "gapBefore": false,
+                  "words": [
+                    43,
+                    44,
+                    45,
+                    46,
+                    47,
+                    48,
+                    49,
+                    50
+                  ]
+                },
+                {
+                  "gapBefore": false,
+                  "words": [
+                    51,
+                    52,
+                    53,
+                    54,
+                    55,
+                    56
+                  ]
+                },
+                {
+                  "gapBefore": false,
+                  "words": [
+                    57,
+                    58,
+                    59,
+                    60,
+                    61,
+                    62,
+                    63,
+                    64,
+                    65
+                  ]
+                },
+                {
+                  "gapBefore": false,
+                  "words": [
+                    66,
+                    67,
+                    68,
+                    69,
+                    70,
+                    71
+                  ]
+                }
+              ]
+            },
+            {
+              "segmentId": "s4",
+              "title": "Why It Matters",
+              "role": "Impact",
+              "start": 72,
+              "end": 96,
+              "lines": [
+                {
+                  "gapBefore": false,
+                  "words": [
+                    72,
+                    73,
+                    74,
+                    75,
+                    76,
+                    77,
+                    78,
+                    79,
+                    80,
+                    81,
+                    82,
+                    83,
+                    84,
+                    85
+                  ]
+                },
+                {
+                  "gapBefore": false,
+                  "words": [
+                    86,
+                    87,
+                    88,
+                    89,
+                    90
+                  ]
+                },
+                {
+                  "gapBefore": false,
+                  "words": [
+                    91,
+                    92,
+                    93,
+                    94,
+                    95
+                  ]
+                }
+              ]
+            },
+            {
+              "segmentId": "s5",
+              "title": "Close",
+              "role": "Close",
+              "start": 96,
+              "end": 113,
+              "lines": [
+                {
+                  "gapBefore": false,
+                  "words": [
+                    96,
+                    97,
+                    98,
+                    99,
+                    100,
+                    101,
+                    102,
+                    103,
+                    104,
+                    105,
+                    106,
+                    107,
+                    108,
+                    109,
+                    110
+                  ]
+                },
+                {
+                  "gapBefore": false,
+                  "words": [
+                    111,
+                    112
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "report": {
+          "fillers": {
+            "total": 0,
+            "top": []
+          },
+          "score": 52,
+          "parts": {
+            "accuracy": 17.7,
+            "key_terms": 11.3,
+            "pace": 7.8,
+            "fluency": 15,
+            "timing": 0
+          },
+          "max": {
+            "accuracy": 40,
+            "key_terms": 15,
+            "pace": 15,
+            "fluency": 15,
+            "timing": 15
+          },
+          "wpm": 189,
+          "coverage": 0.44299999999999995,
+          "keyTerms": [
+            {
+              "term": "Ennam app",
+              "said": true
+            },
+            {
+              "term": "speaking coach",
+              "said": true
+            },
+            {
+              "term": "one minute talk",
+              "said": false
+            },
+            {
+              "term": "judges",
+              "said": true
+            }
+          ],
+          "slips": [
+            {
+              "segmentId": "s2",
+              "title": "Story",
+              "words": [
+                24,
+                25,
+                26,
+                27,
+                28
+              ],
+              "text": "It listens to every rehearsal"
+            },
+            {
+              "segmentId": "s3",
+              "title": "How It Works",
+              "words": [
+                57,
+                58,
+                59,
+                60,
+                61,
+                62,
+                63,
+                64,
+                65,
+                66,
+                67,
+                68,
+                69,
+                70,
+                71
+              ],
+              "text": "and shows a light on every word that matches. Missed words appear in the report"
+            },
+            {
+              "segmentId": "s4",
+              "title": "Why It Matters",
+              "words": [
+                72,
+                73,
+                74,
+                75,
+                76,
+                77,
+                78,
+                79,
+                80,
+                81,
+                82,
+                83,
+                84,
+                85,
+                86,
+                87,
+                88,
+                89,
+                90,
+                91,
+                92,
+                93,
+                94,
+                95
+              ],
+              "text": "With this feedback, you can turn a one minute talk into a confident presentation. Judges hear a polished delivery, and y"
+            },
+            {
+              "segmentId": "s5",
+              "title": "Close",
+              "words": [
+                96,
+                97,
+                98,
+                99,
+                100,
+                101,
+                102,
+                103,
+                104,
+                105,
+                106,
+                107,
+                108,
+                109,
+                110,
+                111
+              ],
+              "text": "Judges, try the Ennam app for your own next talk and let your voice shine. Thank"
+            }
+          ],
+          "perSegment": [
+            {
+              "segmentId": "s1",
+              "said": 7,
+              "total": 7,
+              "missed": 0
+            },
+            {
+              "segmentId": "s2",
+              "said": 13,
+              "total": 15,
+              "missed": 2
+            },
+            {
+              "segmentId": "s3",
+              "said": 7,
+              "total": 15,
+              "missed": 8
+            },
+            {
+              "segmentId": "s4",
+              "said": 0,
+              "total": 14,
+              "missed": 14
+            },
+            {
+              "segmentId": "s5",
+              "said": 0,
+              "total": 10,
+              "missed": 10
+            }
+          ],
+          "why": {
+            "accuracy": "27 of 61 content words said.",
+            "key_terms": "Missed: one minute talk.",
+            "pace": "Too fast: you took 0:16 for what takes about 0:24 at a calm pace.",
+            "fluency": "No filler words heard.",
+            "timing": "0:16 against 0:52, 36 s early."
+          },
+          "remarks": [
+            {
+              "good": true,
+              "text": "Opening was word-perfect."
+            },
+            {
+              "good": false,
+              "text": "Say the must-say terms: \"one minute talk\". Your audience listen for them."
+            },
+            {
+              "good": false,
+              "text": "You rushed: 0:16 for what takes about 0:24 at a calm pace. Slow down, and stop at every pause dot."
+            }
+          ],
+          "verdict": "Getting there.",
+          "motivation": "\"one minute talk\" mattum miss aayiduchu. Adha oru thadava practise pannunga; next run 62+ easy-aa varum."
+        },
+        "delivery": {
+          "pauses": [],
+          "slows": []
+        },
+        "review": {
+          "source": "pass",
+          "times": {
+            "saidAt": [
+              4334,
+              4734,
+              5374,
+              6094,
+              6414,
+              6574,
+              6814,
+              7374,
+              7534,
+              7774,
+              8014,
+              8494,
+              8814,
+              9054,
+              9134,
+              9534,
+              9774,
+              10094,
+              10254,
+              10574,
+              10894,
+              11134,
+              11454,
+              11774,
+              null,
+              null,
+              null,
+              null,
+              null,
+              12733,
+              13133,
+              13293,
+              13533,
+              13773,
+              14013,
+              14173,
+              14573,
+              14893,
+              15213,
+              15453,
+              15693,
+              15933,
+              16173,
+              17213,
+              17453,
+              17613,
+              18173,
+              18333,
+              18493,
+              18813,
+              19053,
+              19533,
+              19853,
+              20013,
+              20093,
+              20173,
+              20413
+            ],
+            "endAt": [
+              4734,
+              5374,
+              6014,
+              6414,
+              6574,
+              6814,
+              7374,
+              7534,
+              7774,
+              8014,
+              8494,
+              8814,
+              9054,
+              9134,
+              9534,
+              9774,
+              10094,
+              10254,
+              10574,
+              10894,
+              11134,
+              11454,
+              11774,
+              12014,
+              null,
+              null,
+              null,
+              null,
+              null,
+              13133,
+              13293,
+              13533,
+              13773,
+              14013,
+              14173,
+              14573,
+              14893,
+              15213,
+              15453,
+              15693,
+              15933,
+              16173,
+              16813,
+              17453,
+              17613,
+              18173,
+              18333,
+              18493,
+              18813,
+              19053,
+              19533,
+              19853,
+              20013,
+              20093,
+              20173,
+              20413,
+              20813
+            ]
+          },
+          "stress": [
+            {
+              "mark": {
+                "start": 14,
+                "end": 15
+              },
+              "status": "rushed",
+              "db": -1.3,
+              "st": -2.2
+            },
+            {
+              "mark": {
+                "start": 18,
+                "end": 19
+              },
+              "status": "held",
+              "db": 3.2,
+              "st": 1.4
+            },
+            {
+              "mark": {
+                "start": 60,
+                "end": 60
+              },
+              "status": "open",
+              "db": null,
+              "st": null
+            },
+            {
+              "mark": {
+                "start": 79,
+                "end": 81
+              },
+              "status": "open",
+              "db": null,
+              "st": null
+            },
+            {
+              "mark": {
+                "start": 96,
+                "end": 96
+              },
+              "status": "open",
+              "db": null,
+              "st": null
+            }
+          ],
+          "lines": [
+            {
+              "seg": 0,
+              "words": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10
+              ],
+              "startMs": 4334,
+              "endMs": 8494,
+              "rangeSt": 8.9,
+              "monotone": false,
+              "trailDb": 9
+            },
+            {
+              "seg": 1,
+              "words": [
+                11,
+                12,
+                13,
+                14,
+                15,
+                16,
+                17,
+                18,
+                19,
+                20,
+                21,
+                22,
+                23
+              ],
+              "startMs": 8494,
+              "endMs": 12014,
+              "rangeSt": 7.9,
+              "monotone": false,
+              "trailDb": null
+            },
+            {
+              "seg": 1,
+              "words": [
+                29,
+                30,
+                31,
+                32,
+                33,
+                34,
+                35,
+                36,
+                37,
+                38,
+                39,
+                40,
+                41,
+                42
+              ],
+              "startMs": 12733,
+              "endMs": 16813,
+              "rangeSt": 8.1,
+              "monotone": false,
+              "trailDb": 13.1
+            },
+            {
+              "seg": 2,
+              "words": [
+                43,
+                44,
+                45,
+                46,
+                47,
+                48,
+                49,
+                50
+              ],
+              "startMs": 17213,
+              "endMs": 19533,
+              "rangeSt": 6.9,
+              "monotone": false,
+              "trailDb": null
+            },
+            {
+              "seg": 2,
+              "words": [
+                51,
+                52,
+                53,
+                54,
+                55,
+                56
+              ],
+              "startMs": 19533,
+              "endMs": 20813,
+              "rangeSt": 4.9,
+              "monotone": false,
+              "trailDb": null
+            }
+          ],
+          "pace": [
+            {
+              "segmentId": "s1",
+              "wpm": 159,
+              "secs": 4.2,
+              "calmSecs": 5.1
+            },
+            {
+              "segmentId": "s2",
+              "wpm": 195,
+              "secs": 8.3,
+              "calmSecs": 12.5
+            },
+            {
+              "segmentId": "s3",
+              "wpm": 233,
+              "secs": 3.6,
+              "calmSecs": 6.5
+            },
+            {
+              "segmentId": "s4",
+              "wpm": null,
+              "secs": null,
+              "calmSecs": null
+            },
+            {
+              "segmentId": "s5",
+              "wpm": null,
+              "secs": null,
+              "calmSecs": null
+            }
+          ],
+          "speechSecs": 16.479
+        }
+      }
+    }
+  ]
+}

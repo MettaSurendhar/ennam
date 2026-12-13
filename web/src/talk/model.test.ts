@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import studentTalk from "../../../server/src/seed/student-talk.json";
+import studentTalk from "../test-fixtures/student-talk.json";
 import type { Flow } from "../api/types";
 import { estSecs, fmt, formatMinutes, hasTerm, keyTermsOf, lengthFit, plainText, roleLabel } from "./model";
 
