@@ -2045,3 +2045,25 @@ Use the new logos in the brand folder (the appropriate logo). Use screenshots in
 ### R3 question: will testing use up the keys before the live demo? (`r3/log-keys-question`)
 - **Said:** "now, this I need to deploy, but one thing I want to make sure: now I'm testing, so for the next 4 hours I'll be testing the environment. I'm concerned about the API tokens: whether I lose the limit, whether that will affect my demo, live demo. Of course, I will ask the judges or mentors to use that, so they will be using my API keys. Should I provide you with more API keys for different projects at different accounts so that you can use it appropriately, like for demo or for live, or you can shift between the keys when the element gets over? I want to make this clear. If this is fixed, then we can push to the demo."
 - **Answered:** what already switches keys (Gemini voice: per-use lists, shared keys, a limited key rests; the AI: primary then `LLM_FALLBACK_*`), what doesn't (Groq transcription and Deepgram use one key each), and that limits are per account or project, not per key. Recommended: separate accounts for local testing and for Render. No code changed.
+
+### R3: a Groq key for each use (`r3/groq-keys`)
+- **Said:** "few things to note down here:
+- It seems like, for Grok Wispr and the GPT OS 1.5B, for both the models, you are using the same API key, which you should not.
+- Let me provide you with another Grok key. Make it use one that is for drafting, and I will provide another GPT Grok GPT OS key for that, which is for fixing.
+- Don't use the same key for both: drafting uses a separate one, and fixing uses a separate one.
+- Similarly, voice-to-text uses a separate API key. I will provide it.
+- Already, there is an existing one API key, and I will provide two more API keys for this from different accounts.
+- I wanted to know what maybe he's used for the report, what he's reported, and whether Deepgram is actually being used.
+- I wanted to mention the fallback Seripras thing is not working, and I'm not going to implement it.
+- Everything depends on the Ennam API keys only.
+Set it up and let me know. I will paste the details in the env, and then we will proceed with the requirement."
+- **Changed:**
+  - `llm/index.ts`: `LlmUse` (`draft` | `fix`) and `llmKeyFor(use)`: fixing uses `LLM_FIX_API_KEY`, drafting `LLM_API_KEY`. `requireLlmConfig`, `createPrimaryProvider`, `createProvider` and `providerFor` take the use; `/revise` (Fix, Change it) asks with `fix`. Drafting, reading the brief (`/understand`) and reading images stay on `LLM_API_KEY`.
+  - `stt/groq.ts`: `sttKey()`: voice-to-text (brief and rehearsal clips) uses `STT_API_KEY`.
+  - Each new key is optional and falls back to `LLM_API_KEY`, so one key still runs everything and no key still shows "key not set".
+  - Health: `llm.fixKeySeparate` and `stt.sttKeySeparate` say whether each use has its own key (no key is shown).
+  - `.env.example`, `docker-compose.yml`, README and ARCHITECTURE configuration tables.
+  - Not changed: the `LLM_FALLBACK_*` code stays; the developer won't set it.
+- **Tests:** `llm/useKeys.test.ts` (4): each use's own key, the fallback to `LLM_API_KEY`, voice-to-text with only its key, and the `Authorization` header Groq receives for fix and draft.
+- **Checked:** server typecheck ✓ · server tests 243 ✓ · a keyless server on 3318: health ✓ with both new fields false.
+- **Answered:** what the report uses (the browser's live listening during the run; with `DEEPGRAM_API_KEY`, desktop runs are recorded and Deepgram's careful pass re-hears the run after Stop to judge every word, pace and stress; Gemini for the model voice). Deepgram is configured on the local app on port 3000 (health says so); without it, the report says the careful pass needs Deepgram and uses the live words.
