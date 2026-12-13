@@ -9,14 +9,14 @@ import { installFakeSpeech } from "./fakeSpeech";
 test.use({ launchOptions: { args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"] }, permissions: ["microphone"] });
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const talk = JSON.parse(fs.readFileSync(path.resolve(here, "../../server/src/seed/student-talk.json"), "utf8")) as { flow: { segments: { text: string }[] } };
+const talk = JSON.parse(fs.readFileSync(path.resolve(here, "../../server/src/seed/ennam-talk.json"), "utf8")) as { flow: { segments: { text: string }[] } };
 const opening = talk.flow.segments[0]!.text.replace(/[*~]/g, "").replace(/\s\/\/?\s/g, " ").replace(/\s+/g, " ").trim();
 const stage = (page: Page) => page.getByRole("region", { name: "Rehearsal stage" });
 
 test("the run is recorded alongside the recogniser, and goes to the careful pass after Stop", async ({ page }) => {
   test.setTimeout(45_000);
   await installFakeSpeech(page, [opening]);
-  await page.goto("/#/talk/demo-student-review/rehearse?stt=hybrid");
+  await page.goto("/#/talk/demo-ennam-pitch/rehearse?stt=hybrid");
   await page.getByRole("button", { name: "Start rehearsal" }).click();
   await expect(stage(page).locator(".w.ok", { hasText: "there" })).toBeVisible({ timeout: 8_000 });
   await page.getByRole("button", { name: /Stop and score/ }).click();

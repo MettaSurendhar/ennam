@@ -3,7 +3,7 @@ import { test, expect } from "@playwright/test";
 // Round 2 on the pages (12 Dec): Draft's dock and versions, Flow's delivery notes, and runs timed against the talk.
 
 test("Draft: the dock is Type · mic · Practise the flow; an earlier version opens and can become the talk", async ({ page }) => {
-  await page.goto("/#/talk/demo-student-review/draft");
+  await page.goto("/#/talk/demo-ennam-pitch/draft");
   await page.getByRole("region", { name: "Change the talk" }).getByRole("button", { name: "Duplicate to edit" }).click();
   const dock = page.getByRole("region", { name: "Change the talk" });
   await expect(dock.getByRole("button", { name: "Type", exact: true })).toBeVisible();
@@ -37,9 +37,9 @@ test("Draft: the dock is Type · mic · Practise the flow; an earlier version op
 });
 
 test("Flow marks each part's delivery note; the stage times a run against the talk itself", async ({ page }) => {
-  await page.goto("/#/talk/demo-student-review/flow");
+  await page.goto("/#/talk/demo-ennam-pitch/flow");
   await expect(page.locator(".cue-note").first()).toContainText("Delivery");
-  await page.goto("/#/talk/demo-student-review/rehearse");
+  await page.goto("/#/talk/demo-ennam-pitch/rehearse");
   const stage = page.getByRole("region", { name: "Rehearsal stage" });
   await expect(stage).toContainText("of 1:20");
   await expect(stage.getByRole("button", { name: /Auto-scroll/ })).toBeVisible();

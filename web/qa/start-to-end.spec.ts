@@ -8,14 +8,14 @@ import { installFakeSpeech } from "./fakeSpeech";
 // browser, its run and report are saved, and the other browser opens the same report through
 // "Use on another device". With no keys, the report comes from what the browser heard.
 const here = path.dirname(fileURLToPath(import.meta.url));
-const talk = JSON.parse(fs.readFileSync(path.resolve(here, "../../server/src/seed/student-talk.json"), "utf8")) as { flow: { segments: { text: string }[] } };
+const talk = JSON.parse(fs.readFileSync(path.resolve(here, "../../server/src/seed/ennam-talk.json"), "utf8")) as { flow: { segments: { text: string }[] } };
 const opening = talk.flow.segments[0]!.text.replace(/[*~]/g, "").replace(/\s\/\/?\s/g, " ").replace(/\s+/g, " ").trim();
 
 test("a run on your own talk is saved, and its report opens on another device", async ({ browser }) => {
   test.setTimeout(90_000);
   const laptop = await (await browser.newContext()).newPage();
   await installFakeSpeech(laptop, [opening]);
-  await laptop.goto("/#/talk/demo-student-review/draft");
+  await laptop.goto("/#/talk/demo-ennam-pitch/draft");
   await laptop.getByRole("region", { name: "Change the talk" }).getByRole("button", { name: "Duplicate to edit" }).click();
   await expect(laptop.getByRole("region", { name: "Change the talk" }).getByRole("button", { name: "Type", exact: true })).toBeVisible();
   const talkUrl = laptop.url().replace(/\/draft.*$/, "");

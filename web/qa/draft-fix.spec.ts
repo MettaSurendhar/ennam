@@ -3,7 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 // The fix dock and Hear, after the developer's manual test on 10 Dec (K6).
 
 async function ownTalk(page: Page): Promise<void> {
-  await page.goto("/#/talk/demo-student-review/draft");
+  await page.goto("/#/talk/demo-ennam-pitch/draft");
   await page.getByRole("region", { name: "Change the talk" }).getByRole("button", { name: "Duplicate to edit" }).click();
   await expect(page.getByRole("region", { name: "Change the talk" }).getByRole("button", { name: "Type", exact: true })).toBeVisible();
 }
@@ -112,7 +112,7 @@ test("Hear plays, pauses and resumes a part", async ({ page }) => {
     };
     Object.defineProperty(window, "speechSynthesis", { value: fake, configurable: true });
   });
-  await page.goto("/#/talk/demo-student-review/flow");
+  await page.goto("/#/talk/demo-ennam-pitch/flow");
   await page.getByRole("button", { name: "Hear part 1" }).click();
   await page.getByRole("button", { name: "Pause part 1" }).click();
   await page.getByRole("button", { name: "Resume part 1" }).click();

@@ -30,8 +30,8 @@ test.describe("responsive UI", () => {
         fs.mkdirSync(screenDir, { recursive: true });
         await page.screenshot({ path: `${screenDir}/home-${theme}-${width}.png`, fullPage: true });
 
-        await page.getByRole("button", { name: "Open QR attendance app · final review" }).click();
-        await expect(page.getByRole("heading", { name: "QR attendance app · final review" })).toBeVisible();
+        await page.getByRole("button", { name: "Open Ennam speaking coach app overview" }).click();
+        await expect(page.getByRole("heading", { name: "Ennam speaking coach app overview" })).toBeVisible();
         for (const step of ["Prepare", "Draft", "Flow", "Rehearse"]) {
           await steps(page).getByRole("button", { name: step }).click();
           await expect(steps(page).getByRole("button", { name: step })).toHaveAttribute("aria-current", "step");
@@ -47,16 +47,16 @@ test.describe("responsive UI", () => {
 test("keyboard opens the sample talk", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 800 });
   await page.goto("/");
-  await page.getByRole("button", { name: "Open QR attendance app · final review" }).focus();
+  await page.getByRole("button", { name: "Open Ennam speaking coach app overview" }).focus();
   await page.keyboard.press("Enter");
-  await expect(page.getByRole("heading", { name: "QR attendance app · final review" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Ennam speaking coach app overview" })).toBeVisible();
   await expect(page.getByText("This sample is read only. Duplicate it to change the brief.")).toBeVisible();
 });
 
 test("the logo goes back to all talks, and the look in More switches theme", async ({ page }) => {
   await page.setViewportSize({ width: 1024, height: 900 });
-  await page.goto("/#/talk/demo-student-review/draft");
-  await expect(page.locator(".hdr-crumb")).toContainText("QR attendance app");
+  await page.goto("/#/talk/demo-ennam-pitch/draft");
+  await expect(page.locator(".hdr-crumb")).toContainText("Ennam speaking coach app");
   await page.getByRole("button", { name: "More" }).click();
   await page.getByRole("button", { name: "Dark" }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
@@ -74,7 +74,7 @@ test("guided demo tour spotlights controls and advances when they are clicked", 
   await page.getByRole("button", { name: /Take a quick tour/ }).click();
 
   const tour = page.getByRole("region", { name: "Guided demo tour" });
-  await expect(tour).toContainText("Step 1 of 5");
+  await expect(tour).toContainText("Step 1 of 4");
   const start = page.locator('[data-tour-target="record-talk"]');
   await expect(page.locator(".tour-spot")).toBeVisible();
   const aligned = await start.evaluate((target) => {
@@ -85,15 +85,13 @@ test("guided demo tour spotlights controls and advances when they are clicked", 
   expect(aligned).toBe(true);
 
   await start.click();
-  await expect(tour).toContainText("Step 2 of 5");
-  await expect(page.getByRole("heading", { name: "Getting started with Wispr Flow" })).toBeVisible();
+  await expect(tour).toContainText("Step 2 of 4");
+  await expect(page.getByRole("heading", { name: "Ennam speaking coach app overview" })).toBeVisible();
   await page.locator('[data-tour-target="draft-step"]').click();
   await expect(steps(page).getByRole("button", { name: "Draft" })).toHaveAttribute("aria-current", "step");
-  await expect(tour).toContainText("Step 3 of 5");
-  await page.locator('[data-tour-target="slides-tab"]').click();
-  await expect(page.locator('[data-tour-target="slides-tab"]')).toHaveAttribute("aria-pressed", "true");
+  await expect(tour).toContainText("Step 3 of 4");
   await page.locator('[data-tour-target="rehearse-tab"]').click();
-  await expect(tour).toContainText("Step 5 of 5");
+  await expect(tour).toContainText("Step 4 of 4");
   await page.locator('[data-tour-target="rehearse-play"]').click();
   await expect(tour).toHaveCount(0);
   await expect(page.locator(".countdown")).toBeVisible();

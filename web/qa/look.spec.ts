@@ -5,7 +5,7 @@ import { installFakeSpeech } from "./fakeSpeech";
 
 test("the page is marked listening only while the stage is live", async ({ page }) => {
   await installFakeSpeech(page, ["Good morning."]);
-  await page.goto("/#/talk/demo-student-review/rehearse");
+  await page.goto("/#/talk/demo-ennam-pitch/rehearse");
   await expect(page.locator("html")).not.toHaveClass(/listening/);
   await page.getByRole("button", { name: "Start rehearsal" }).click();
   await expect(page.locator("html")).toHaveClass(/listening/, { timeout: 8000 });
@@ -14,9 +14,9 @@ test("the page is marked listening only while the stage is live", async ({ page 
 });
 
 test("the steps thread sits in the header, and More holds New talk and the look", async ({ page }) => {
-  await page.goto("/#/talk/demo-student-review/draft");
+  await page.goto("/#/talk/demo-ennam-pitch/draft");
   await expect(page.locator(".hdr").getByRole("navigation", { name: "Steps" })).toBeVisible();
-  await expect(page.locator(".hdr").getByRole("heading", { name: "QR attendance app · final review" })).toBeVisible();
+  await expect(page.locator(".hdr").getByRole("heading", { name: "Ennam speaking coach app overview" })).toBeVisible();
   await page.getByRole("button", { name: "More" }).click();
   await expect(page.getByRole("dialog", { name: "More" }).getByRole("button", { name: "New talk" })).toBeVisible();
   await page.getByRole("button", { name: "Light" }).click();

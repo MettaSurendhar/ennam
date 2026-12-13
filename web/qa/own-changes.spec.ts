@@ -3,7 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 // K6: hand edits, "Looks good" on a flag, and the highlight on words Ennam inserted.
 
 async function ownTalk(page: Page): Promise<string> {
-  await page.goto("/#/talk/demo-student-review/draft");
+  await page.goto("/#/talk/demo-ennam-pitch/draft");
   await page.getByRole("region", { name: "Change the talk" }).getByRole("button", { name: "Duplicate to edit" }).click();
   await expect(page.getByRole("region", { name: "Change the talk" }).getByRole("button", { name: "Type", exact: true })).toBeVisible();
   return page.url().match(/talk\/([^/]+)\/draft/)![1]!;

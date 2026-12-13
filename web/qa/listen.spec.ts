@@ -6,7 +6,7 @@ import { installFakeSpeech, removeSpeech } from "./fakeSpeech";
 
 // docs/REHEARSAL.md §10.2, on the student demo.
 const here = path.dirname(fileURLToPath(import.meta.url));
-const talk = JSON.parse(fs.readFileSync(path.resolve(here, "../../server/src/seed/student-talk.json"), "utf8")) as { flow: { segments: { text: string }[] } };
+const talk = JSON.parse(fs.readFileSync(path.resolve(here, "../../server/src/seed/ennam-talk.json"), "utf8")) as { flow: { segments: { text: string }[] } };
 const plain = (text: string): string => text.replace(/[*~]/g, "").replace(/\s\/\/?\s/g, " ").replace(/\s+/g, " ").trim();
 const part = (n: number): string => plain(talk.flow.segments[n - 1]!.text);
 const part2Short = part(2).replace(/\s*and at the end, the register is still wrong\.$/, "");
@@ -17,7 +17,7 @@ test("listening paints gold, keeps red for the report, and a clean practice run 
   test.setTimeout(60_000);
   expect(part2Short).not.toBe(part(2));
   await installFakeSpeech(page, [part(1), part2Short, part(3)]);
-  await page.goto("/#/talk/demo-student-review/rehearse");
+  await page.goto("/#/talk/demo-ennam-pitch/rehearse");
   await page.getByRole("button", { name: "Start rehearsal" }).click();
 
   // Gold words, and the current word moving.
@@ -58,7 +58,7 @@ test("listening paints gold, keeps red for the report, and a clean practice run 
 
 test("pausing keeps every gold word, and Restart clears the stage", async ({ page }) => {
   await installFakeSpeech(page, [part(1)]);
-  await page.goto("/#/talk/demo-student-review/rehearse");
+  await page.goto("/#/talk/demo-ennam-pitch/rehearse");
   await page.getByRole("button", { name: "Start rehearsal" }).click();
   await expect(page.getByRole("button", { name: "Pause" })).toBeVisible({ timeout: 8_000 });
   const gold = await stage(page).locator(".w.ok").count();
@@ -74,7 +74,7 @@ test("pausing keeps every gold word, and Restart clears the stage", async ({ pag
 
 test("with no speech recognition, the stage falls back to Auto-scroll and says why", async ({ page }) => {
   await removeSpeech(page);
-  await page.goto("/#/talk/demo-student-review/rehearse");
+  await page.goto("/#/talk/demo-ennam-pitch/rehearse");
   await expect(stage(page)).toContainText("This browser can't listen. Use Chrome or Edge, or rehearse with Auto-scroll.");
   await expect(stage(page).getByRole("button", { name: /Auto-scroll/ })).toHaveAttribute("aria-pressed", "true");
   await expect(stage(page).getByRole("button", { name: /Listen/ })).toHaveAttribute("aria-pressed", "false");
@@ -87,7 +87,7 @@ const afterGreeting = opening.replace(/^Good morning\.\s*/, "");
 test("running straight through a full pause marks its dot red in the report, not on the stage", async ({ page }) => {
   test.setTimeout(45_000);
   await installFakeSpeech(page, [opening]);
-  await page.goto("/#/talk/demo-student-review/rehearse");
+  await page.goto("/#/talk/demo-ennam-pitch/rehearse");
   await page.getByRole("button", { name: "Start rehearsal" }).click();
   await expect(stage(page).locator(".w.ok", { hasText: "there" })).toBeVisible({ timeout: 8_000 });
   await expect(stage(page).locator(".pulli.miss")).toHaveCount(0);
@@ -114,7 +114,7 @@ test("running straight through a full pause marks its dot red in the report, not
 test("holding the full pause keeps the dot marigold in the report", async ({ page }) => {
   test.setTimeout(45_000);
   await installFakeSpeech(page, ["Good morning.", "[pause 1200]", afterGreeting]);
-  await page.goto("/#/talk/demo-student-review/rehearse");
+  await page.goto("/#/talk/demo-ennam-pitch/rehearse");
   await page.getByRole("button", { name: "Start rehearsal" }).click();
   await expect(stage(page).locator(".w.ok", { hasText: "there" })).toBeVisible({ timeout: 10_000 });
   await page.getByRole("button", { name: /Stop and score/ }).click();
@@ -125,7 +125,7 @@ test("holding the full pause keeps the dot marigold in the report", async ({ pag
 test("words left unsaid stay white on the stage, can still be said, and are red only in the report", async ({ page }) => {
   test.setTimeout(45_000);
   await installFakeSpeech(page, ["Good morning.", "[pause 800]", "Every class in our college starts with five minutes of roll call, and some students answer for friends who are"]);
-  await page.goto("/#/talk/demo-student-review/rehearse");
+  await page.goto("/#/talk/demo-ennam-pitch/rehearse");
   await page.getByRole("button", { name: "Start rehearsal" }).click();
   await expect(stage(page).locator(".w.ok", { hasText: "friends" })).toBeVisible({ timeout: 8_000 });
   await page.waitForTimeout(4_500); // longer than the old "moved on" wait: still nothing red
@@ -141,7 +141,7 @@ test("words left unsaid stay white on the stage, can still be said, and are red 
 test("hybrid: the browser's recogniser drives the stage, and without a microphone recording the report says so", async ({ page }) => {
   test.setTimeout(45_000);
   await installFakeSpeech(page, [opening]);
-  await page.goto("/#/talk/demo-student-review/rehearse?stt=hybrid&debug=1");
+  await page.goto("/#/talk/demo-ennam-pitch/rehearse?stt=hybrid&debug=1");
   await expect(page.getByText("records the run in this browser")).toBeVisible();
   await page.getByRole("button", { name: "Start rehearsal" }).click();
   await expect(stage(page).locator(".w.ok", { hasText: "there" })).toBeVisible({ timeout: 8_000 });

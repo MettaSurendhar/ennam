@@ -4,7 +4,7 @@ import { expect, test, type Page } from "@playwright/test";
 // instead of opening a text box. Where the mic can't start, the bar is ready to type.
 
 async function ownTalk(page: Page): Promise<void> {
-  await page.goto("/#/talk/demo-student-review/draft");
+  await page.goto("/#/talk/demo-ennam-pitch/draft");
   await page.getByRole("region", { name: "Change the talk" }).getByRole("button", { name: "Duplicate to edit" }).click();
   await expect(page.getByRole("region", { name: "Change the talk" }).getByRole("button", { name: "Type", exact: true })).toBeVisible();
 }

@@ -3,7 +3,7 @@ import { test, expect } from "@playwright/test";
 // Every screen's controls do something (the mock's layout, built for real).
 test("Draft shows the talk on the thread, with its checks and flags", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/#/talk/demo-student-review/draft");
+  await page.goto("/#/talk/demo-ennam-pitch/draft");
   await expect(page.locator(".role[data-r='Hook']")).toHaveText("Hook");
   await expect(page.locator(".role[data-r='Close']")).toHaveText("Close");
   await expect(page.locator(".prose .kt").first()).toBeVisible();
@@ -20,7 +20,7 @@ test("Draft shows the talk on the thread, with its checks and flags", async ({ p
 
 test("Flow switches to key words, opens the legend, and starts rehearsal", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/#/talk/demo-student-review/flow");
+  await page.goto("/#/talk/demo-ennam-pitch/flow");
   await expect(page.locator(".paper .pulli").first()).toBeVisible();
   await page.getByRole("button", { name: "Key words" }).click();
   await expect(page.locator(".lines.key").first()).toBeVisible();
@@ -35,13 +35,13 @@ test("Flow switches to key words, opens the legend, and starts rehearsal", async
 });
 
 test("Report stays locked until a run", async ({ page }) => {
-  await page.goto("/#/talk/demo-student-review/prepare");
+  await page.goto("/#/talk/demo-ennam-pitch/prepare");
   const steps = page.getByRole("navigation", { name: "Steps" });
   await expect(steps.getByRole("button", { name: "Report" })).toBeDisabled();
 });
 
 test("a sample can be duplicated, renamed, found on Home and deleted with Undo", async ({ page }) => {
-  await page.goto("/#/talk/demo-student-review/prepare");
+  await page.goto("/#/talk/demo-ennam-pitch/prepare");
   await page.getByRole("button", { name: "Duplicate to edit" }).click();
   await expect(page.locator(".proto")).toHaveCount(0);
   await expect(page.getByRole("region", { name: "Change the talk" }).getByRole("button", { name: "Type", exact: true })).toBeVisible();
@@ -136,7 +136,7 @@ test("material: a text file is read for the draft, and can be removed (K1)", asy
 });
 
 test("material: a sample talk is read only", async ({ page }) => {
-  await page.goto("/#/talk/demo-student-review/prepare");
+  await page.goto("/#/talk/demo-ennam-pitch/prepare");
   await page.getByRole("button", { name: "Files", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Material", exact: true })).toBeVisible();
   await expect(page.getByText("No files for this sample.")).toBeVisible();
