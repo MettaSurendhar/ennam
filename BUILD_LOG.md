@@ -2097,3 +2097,7 @@ Set it up and let me know. I will paste the details in the env, and then we will
   - a broken drafting key: draft fails (401), voice-to-text still works; a broken fixing key: draft works, fix fails (401). Each use sends only its own key.
   - the server's output holds none of the test's words
 - **Noticed:** the fallback is still set in `.env` (health says so); the model voice used `shared 1`, so `GEMINI_KEYS_MODEL` is empty or all its keys rested.
+
+### R3 question: which optional variables to set (`r3/log-env-question`)
+- **Said:** "haven't set these keys in my env, shuold i ? if so, brief me what its for an d what to set ?" (with `LLM_REASONING_EFFORT`, `LLM_JSON_MODE`, the fallback comment, `LLM_TIMEOUT_MS` and `GEMINI_KEYS_MODEL/MISSED/TALK/PART` pasted from `.env.example`)
+- **Answered:** leave the reasoning effort, JSON mode and timeout empty (their defaults are what the K3 eval chose); the Gemini lists are optional, worth setting only with keys from extra Google projects, `GEMINI_KEYS_MODEL` first. No code changed.
