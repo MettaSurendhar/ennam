@@ -2114,3 +2114,7 @@ Set it up and let me know. I will paste the details in the env, and then we will
 ### R3 question: Render's environment (`r3/log-render-env`)
 - **Said:** "previously i had only these keys , now i should use all the key values used in the env right ?" (a screenshot of Render's six variables: `LLM_API_KEY`, `LLM_BASE_URL`, `LLM_MODEL`, `LLM_PROVIDER`, `MAX_UPLOAD_MB`, `STT_MODEL`)
 - **Answered:** add the keys and model settings from `.env`, not `PORT` or `DATA_DIR`; check `LLM_MODEL` and `STT_MODEL` hold the v2 values. No code changed.
+
+### R3 request: the sample talk becomes Watch the demo's talk (`r3/log-sample-question`)
+- **Said:** "deployed, and a few things about the sample talks that are relevant. Instead of them having the demo talks, which are from the "Watch the Demo" part, have "Watch the Demo" have flow from start to reverse. Have it as the demo talk and remove the current sample talks."
+- **Read as:** one sample talk on Home, the one Watch the demo builds (the Ennam pitch for the judges, from brief to report), replacing "Getting started with Wispr Flow" and "QR attendance app · final review". Planned first: it changes existing tests that use the two samples, so the plan and questions went to the developer before any code.
