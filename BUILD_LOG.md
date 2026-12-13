@@ -1801,6 +1801,12 @@ I don't know, so mention whatever is necessary. I'll mention them in the link tr
   - The fix (`fix.mp3`) on v3's default: "Open inge, vanakkam judges, me start pannunga, konja sharta."
 - **Outcome:** the turbo model was the main cause. The hint can still be copied when audio is unclear, so the guard against it (fix 1) is still advised; not built without the go-ahead. A running server needs a restart to pick up the new model.
 
+### Finale day: the full prep pack
+> okay create the full flow for me from what to do and talk to give to the judge and qns might expect - everyting for me to prepare now
+
+- **Changed:** new `docs/JUDGES.md`: the morning checklist; the sprint plan (odd inputs to try on the hall's Wi-Fi, what to expect); the live-demo brief, fix and skip; Round 1 (the opening line, a build-depth point for each step while mentors use it); the Round 2 pitch, timed, with the words to say and what to do if something breaks; about 30 likely questions with short answers (product, technical, voice, privacy, business, about you); the numbers to remember. FINALE.md links it.
+- **Checked:** the technical answers against ARCHITECTURE.md, AI.md §7–8 and the code (the recording kept in memory only; the score's weights from the report); the business answers against MARKET.md; code size from `git ls-files` (about 20,800 lines of TypeScript and CSS, 425 test cases).
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"
