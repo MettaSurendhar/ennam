@@ -2213,3 +2213,7 @@ Set it up and let me know. I will paste the details in the env, and then we will
 - **Tests:** `autoMarks.test.ts` (5, from the developer's hand-edited opening), `ownChanges.test.ts` +1 (the route: one version, marked parts left alone, a second call changes nothing, samples refused), `qa/own-changes.spec.ts` +1 (a hand edit, Practise the flow, stress, three lines, the dot, the version in Changes).
 - **Checked:** server typecheck ✓ · server tests 250 ✓ · web typecheck ✓ · web tests 213 ✓ · Playwright 83/84 in the full parallel run; the one failure (`hybrid.spec`, the sample's careful pass) passed 3/3 alone and doesn't touch this change.
 - **Not checked (needs a person):** how the marks read on your own edited talk.
+
+### R3 question: why the live app doesn't show the changes (`r3/log-live-question`)
+- **Said:** "why i'm not able to see any of these changes in the live ennam app ?"
+- **Answered:** none of today's later work was pushed: Render deploys `main` on GitHub, which was still at the earlier push. Waiting for the developer's go-ahead to push.
