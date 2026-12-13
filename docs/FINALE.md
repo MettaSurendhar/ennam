@@ -1,6 +1,6 @@
 # The finale: plan and checklist (Sun 13 Dec)
 
-Everything for the day in one place: how the day runs and how it's judged (from the organisers' mail of 12 Dec), what's printed and where it goes, the demo, the pitch, and what's still open.
+**The run of the day, the words to say and the likely questions are in [JUDGES.md](JUDGES.md).** Everything for the day in one place: how the day runs and how it's judged (from the organisers' mail of 12 Dec), what's printed and where it goes, the demo, the pitch, and what's still open.
 
 ## The day and how it's judged (organisers' mail, 12 Dec)
 - **Check-in:** 8:00–8:15 am, Registration Area, Main Entry Gate 6 (vehicles: Gate 7). The team check-in code is in the mail; keep it on your phone, not in this public repo.
