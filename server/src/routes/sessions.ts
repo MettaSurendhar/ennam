@@ -584,7 +584,7 @@ export function createSessionsRouter(db: EnnamDatabase, dataDir: string): expres
     if (!session) throw new ApiError(404, "NOT_FOUND", "Session not found.");
     if (session.is_demo === 1) throw new ApiError(403, "READ_ONLY_DEMO", "Demo sessions are read-only.");
 
-    const provider = providerFor(session);
+    const provider = providerFor(session, "fix");
     const input = validate(reviseSchema, request.body);
     const latest = getLatestFlow(db, session.id);
     if (!latest) throw new ApiError(404, "NOT_FOUND", "No flow to revise.");

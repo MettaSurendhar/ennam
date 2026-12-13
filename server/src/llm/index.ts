@@ -12,10 +12,17 @@ export interface LlmProvider {
   generateJson(args: LlmArgs): Promise<unknown>;
 }
 
-export function getLlmConfig(): { provider: string; apiKey: string; model: string; baseUrl: string } {
+/** What the AI is asked to do. Each use can have its own Groq key, so one can't spend the other's limit. */
+export type LlmUse = "draft" | "fix";
+
+/** Drafting (and reading the brief and images) uses LLM_API_KEY; fixing uses LLM_FIX_API_KEY, or LLM_API_KEY when that is empty. */
+export const llmKeyFor = (use: LlmUse): string =>
+  (use === "fix" ? process.env.LLM_FIX_API_KEY?.trim() : "") || process.env.LLM_API_KEY?.trim() || "";
+
+export function getLlmConfig(use: LlmUse = "draft"): { provider: string; apiKey: string; model: string; baseUrl: string } {
   return {
     provider: process.env.LLM_PROVIDER?.trim() || "openai-compatible",
-    apiKey: process.env.LLM_API_KEY?.trim() || "",
+    apiKey: llmKeyFor(use),
     model: process.env.LLM_MODEL?.trim() || "",
     baseUrl: process.env.LLM_BASE_URL?.trim() || "",
   };
@@ -29,8 +36,8 @@ export function getFallbackConfig(): { apiKey: string; model: string; baseUrl: s
   return apiKey && model && baseUrl ? { apiKey, model, baseUrl } : null;
 }
 
-export function requireLlmConfig(model?: string): { provider: string; apiKey: string; model: string; baseUrl: string } {
-  const config = { ...getLlmConfig(), ...(model ? { model } : {}) };
+export function requireLlmConfig(model?: string, use: LlmUse = "draft"): { provider: string; apiKey: string; model: string; baseUrl: string } {
+  const config = { ...getLlmConfig(use), ...(model ? { model } : {}) };
   if (!config.apiKey) {
     throw new ApiError(503, "KEY_NOT_SET", "No AI key is set.");
   }

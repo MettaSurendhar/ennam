@@ -226,6 +226,7 @@ Errors always look like `{ "error": { "code", "message" } }`. Every input is val
 | `PORT`, `DATA_DIR`, `MAX_UPLOAD_MB` | Server basics | `3000`, `./data`, `15` | Existing |
 | `EVAL_LLM_API_KEY` | The prompt eval's own key, so evals don't spend the app's quota | Empty: the eval uses `LLM_API_KEY` | New (K3) |
 | `LLM_PROVIDER`, `LLM_API_KEY`, `LLM_MODEL`, `LLM_BASE_URL` | Primary LLM | `openai-compatible`, empty, `openai/gpt-oss-120b` in `.env.example` (chosen by the K3 eval), Groq's URL | Existing |
+| `LLM_FIX_API_KEY`, `STT_API_KEY` | Groq keys of their own for fixing the talk and for the brief's voice-to-text, so one use can't spend another's limit (limits are per Groq account) | Empty: `LLM_API_KEY` | New (13 Dec) |
 | `LLM_REASONING_EFFORT` | `reasoning_effort` for the primary LLM (`low`, `medium`, `high`, `none`) | empty: `low` for `openai/gpt-oss-*` | New (K3; [AI.md §8](./AI.md#8-retries-fallback-and-limits)) |
 | `LLM_JSON_MODE` | `schema` for strict structured outputs, `object` for `json_object` | empty: `schema` for `openai/gpt-oss-*`, `object` for others | New (K3; [AI.md §8](./AI.md#8-retries-fallback-and-limits)) |
 | `VISION_MODEL` | Groq vision model that reads images given as material | empty: `qwen/qwen3.8-27b` | New (K1) |

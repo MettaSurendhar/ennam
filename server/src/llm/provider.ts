@@ -1,7 +1,7 @@
 import { ApiError } from "../lib/errors.js";
 import { ProviderChain } from "./chain.js";
 import { GeminiProvider } from "./gemini.js";
-import { getFallbackConfig, requireLlmConfig, type LlmProvider } from "./index.js";
+import { getFallbackConfig, requireLlmConfig, type LlmProvider, type LlmUse } from "./index.js";
 import { jsonModeFor, OpenAiCompatibleProvider, reasoningEffortFor } from "./openaiCompatible.js";
 
 const DEFAULT_TIMEOUT_MS = 30000;
@@ -12,8 +12,8 @@ export function timeoutMs(): number {
 }
 
 /** The primary provider alone. The eval uses it, so it measures one model; `model` overrides LLM_MODEL. */
-export function createPrimaryProvider(model?: string): LlmProvider {
-  const config = requireLlmConfig(model);
+export function createPrimaryProvider(model?: string, use: LlmUse = "draft"): LlmProvider {
+  const config = requireLlmConfig(model, use);
   if (config.provider === "openai-compatible") {
     if (!config.baseUrl) throw new ApiError(503, "LLM_FAILED", "LLM_BASE_URL is not set.");
     return new OpenAiCompatibleProvider(config.apiKey, config.model, config.baseUrl, reasoningEffortFor(config.model, process.env.LLM_REASONING_EFFORT), jsonModeFor(config.model, process.env.LLM_JSON_MODE), timeoutMs());
@@ -21,9 +21,9 @@ export function createPrimaryProvider(model?: string): LlmProvider {
   return new GeminiProvider(config.apiKey, config.model, config.baseUrl);
 }
 
-/** What the routes use: the primary, then the fallback when LLM_FALLBACK_* is set (WP2). */
-export function createProvider(): LlmProvider {
-  const primary = createPrimaryProvider();
+/** What the routes use: the primary (with the use's key), then the fallback when LLM_FALLBACK_* is set (WP2). */
+export function createProvider(use: LlmUse = "draft"): LlmProvider {
+  const primary = createPrimaryProvider(undefined, use);
   const fallback = getFallbackConfig();
   if (!fallback) return new ProviderChain([primary]);
   return new ProviderChain([primary, new OpenAiCompatibleProvider(
