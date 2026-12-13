@@ -1807,6 +1807,9 @@ I don't know, so mention whatever is necessary. I'll mention them in the link tr
 - **Changed:** new `docs/JUDGES.md`: the morning checklist; the sprint plan (odd inputs to try on the hall's Wi-Fi, what to expect); the live-demo brief, fix and skip; Round 1 (the opening line, a build-depth point for each step while mentors use it); the Round 2 pitch, timed, with the words to say and what to do if something breaks; about 30 likely questions with short answers (product, technical, voice, privacy, business, about you); the numbers to remember. FINALE.md links it.
 - **Checked:** the technical answers against ARCHITECTURE.md, AI.md §7–8 and the code (the recording kept in memory only; the score's weights from the report); the business answers against MARKET.md; code size from `git ls-files` (about 20,800 lines of TypeScript and CSS, 425 test cases).
 
+### R3 draft-flags-voice: a checked flag goes away, and Fix starts with the voice (`r3/draft-flags-voice`)
+- **Said** (with a screenshot of Draft: part 3 says "React" but still has "Check this name: I couldn't find React Native", part 4 says "three teams" with "Check this number: I couldn't find 3", both listed under To confirm): "for the checks, once the check is done, the check must be removed, right, but it is still showing. On the draft page, once the fix is clicked and it is taking input, it directly goes to a typing input. It should not. It's supposed to get input using voice, so it should be on voice input by default. Everything else is fine. Fix this and let me know."
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"
