@@ -2150,3 +2150,6 @@ Set it up and let me know. I will paste the details in the env, and then we will
 - **Checked:** server tests 244 ✓ · web typecheck ✓ · web tests 213 ✓ · Playwright 83/83 ✓ (keyless server on 3318) · the new journeys 9/9 in a row.
 - **Not checked (needs a person):** a real phone switching apps mid-recording (a phone may suspend the browser in the background), and a real Chrome tab switch during a rehearsal.
 - **Noticed, not changed:** `web/src/draft/holdToTalk.ts` (left Shift) is no longer used anywhere.
+
+### R3 fix: Practise the flow adds marks to unmarked parts (`r3/auto-marks`)
+- **Said:** "its not working, when the prepare the flow is clicked, then it should check and add the marks, during the draft its not necessary , do this fix properly asap" (two screenshots: a fix on part 1 that Ennam couldn't make, and Flow with hand-edited parts carrying no marks)
