@@ -138,7 +138,9 @@ Copy [.env.example](.env.example) to `.env`, add the keys you have, and run `doc
 | `DATA_DIR` | SQLite file and uploads | `./data` |
 | `MAX_UPLOAD_MB` | Per-file upload limit | `15` |
 | `LLM_PROVIDER` | Provider mode; `openai-compatible` for Groq | `openai-compatible` |
-| `LLM_API_KEY` | Groq key: writing the talk, and the brief's transcription | Empty ("key not set") |
+| `LLM_API_KEY` | Groq key for drafting the talk (and reading the brief and images) | Empty ("key not set") |
+| `LLM_FIX_API_KEY` | Groq key for fixing the talk (a part's Fix, Change it). Best from another Groq account: limits are per account | Empty: uses `LLM_API_KEY` |
+| `STT_API_KEY` | Groq key for the brief's voice-to-text (Whisper). Best from a third account | Empty: uses `LLM_API_KEY` |
 | `LLM_MODEL` | The talk's model (chosen by the draft eval, [docs/AI.md](docs/AI.md) §9) | `openai/gpt-oss-120b` |
 | `LLM_BASE_URL` | OpenAI-compatible base URL | `https://api.groq.com/openai/v1` |
 | `LLM_REASONING_EFFORT` | `low`, `medium`, `high`, or `none` to send nothing | Empty: `low` for `openai/gpt-oss-*` |
@@ -147,7 +149,7 @@ Copy [.env.example](.env.example) to `.env`, add the keys you have, and run `doc
 | `LLM_FALLBACK_API_KEY`, `LLM_FALLBACK_MODEL`, `LLM_FALLBACK_BASE_URL` | A second OpenAI-compatible model, tried when the first fails | Empty (no fallback) |
 | `LLM_FALLBACK_REASONING_EFFORT`, `LLM_FALLBACK_JSON_MODE` | As above, for the fallback | Empty |
 | `EVAL_LLM_API_KEY` | The prompt eval's own key (`npm run eval:draft`) | Empty: uses `LLM_API_KEY` |
-| `STT_MODEL` | Groq Whisper model for the brief (`whisper-large-v3` was more accurate in English and Tanglish in our test; `-turbo` is a little faster). Needed, with `LLM_API_KEY`, for Groq transcription | `whisper-large-v3` in `.env.example` |
+| `STT_MODEL` | Groq Whisper model for the brief (`whisper-large-v3` was more accurate in English and Tanglish in our test; `-turbo` is a little faster). Needed, with `STT_API_KEY` or `LLM_API_KEY`, for Groq transcription | `whisper-large-v3` in `.env.example` |
 | `VISION_MODEL` | Reads images added as files (Groq vision) | Empty: `qwen/qwen3.8-27b` |
 | `DEEPGRAM_API_KEY` | The careful pass on a run's recording, and word times for delivery | Empty (the browser's listening scores the run) |
 | `DEEPGRAM_API_URL`, `DEEPGRAM_MODEL`, `DEEPGRAM_LANGUAGE` | Deepgram settings | `https://api.deepgram.com`, `nova-3`, `en-IN` |
