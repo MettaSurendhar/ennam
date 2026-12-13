@@ -212,6 +212,9 @@ export const api = {
       body: JSON.stringify({ text }),
     }),
   /** "Looks good" on a flag (K6): removes it, as a version made by the user. */
+  /** Practise the flow: parts with no marks get them (server/src/lib/autoMarks.ts). */
+  markParts: (sessionId: string) =>
+    request<{ version: unknown; flow: unknown; marked: number[] }>(`/api/sessions/${sessionId}/marks`, { method: "POST" }),
   dismissFlag: (sessionId: string, flag: { segment_id: string; note: string }) =>
     request<{ version: unknown; flow: unknown }>(`/api/sessions/${sessionId}/flags/dismiss`, {
       method: "POST",

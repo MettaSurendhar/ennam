@@ -15,6 +15,7 @@ import { NO_FIXES, pickPart, ready, withoutApplied, type Fix, type Fixes } from 
 import { EditPart } from "./EditPart";
 import { LengthCard } from "./LengthCard";
 import { insertedWords, wordsOf } from "./wordDiff";
+import { ensureMarks } from "../flow/marks";
 
 type Check = { kind: "flag"; index: number; note: string; quote?: string } | { kind: "question"; text: string };
 type Version = { id: string; version: number; created_by: string; label: string | null; restored_from: number | null };
@@ -79,7 +80,11 @@ export function Draft({ detail, onDuplicate }: { detail: SessionDetail & { lates
   const fit = lengthFit(flow);
   const okTerms = terms.filter((t) => hasTerm(flow, t)).length;
   const toConfirm = flow.flags.length + flow.questions.length;
-  const confirm = () => navigate(`/talk/${talkId}/flow`);
+  // Practise the flow: unmarked parts (hand edits) get their marks first, so the Flow opens marked.
+  const confirm = async (): Promise<void> => {
+    await ensureMarks(talkId, flow, readOnly);
+    navigate(`/talk/${talkId}/flow`);
+  };
 
   useEffect(() => stopSpeaking, []);
   useEffect(() => {

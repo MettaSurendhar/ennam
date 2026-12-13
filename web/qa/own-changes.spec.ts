@@ -82,3 +82,24 @@ test("Undo in Changes steps back one change at a time, and the list shows the ne
   await expect(prose).toHaveText(original);
   await expect(panel.getByRole("button", { name: "Undo" })).toHaveCount(0);
 });
+
+// A hand-edited part has no marks; Practise the flow adds them before the Flow opens (the developer's report, 13 Dec).
+test("Practise the flow marks a hand-edited part: stress on its terms, a new line per sentence, a dot after a question", async ({ page }) => {
+  await ownTalk(page);
+  const part = page.locator("#part-1");
+  await part.getByRole("button", { name: "Edit part 2" }).click();
+  await part.getByRole("textbox", { name: "Your words for part 2" }).fill("I built the Ennam app for people like us. Is it a speaking coach? It listens to every rehearsal.");
+  await part.getByRole("button", { name: "Save" }).click();
+  await expect(part.getByText("Edited by you")).toBeVisible();
+
+  await page.getByRole("region", { name: "Change the talk" }).getByRole("button", { name: "Practise the flow" }).click();
+  await expect(page).toHaveURL(/\/flow$/);
+  const second = page.locator("article.part").nth(1);
+  await expect(second.locator(".st", { hasText: "Ennam app" })).toBeVisible();
+  await expect(second.locator(".st", { hasText: "speaking coach" })).toBeVisible();
+  await expect(second.locator(".ln")).toHaveCount(3);
+  await expect(second.locator(".pulli")).toHaveCount(1);
+  // One version, which Undo can take back.
+  await page.goto(page.url().replace(/\/flow$/, "/draft"));
+  await expect(page.getByText(/Ennam marked part/).first()).toBeVisible();
+});
