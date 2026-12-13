@@ -68,6 +68,10 @@ type RecorderState = {
   reset: () => void;
 };
 
+/** After Stop, the browser's recogniser gets this long, at least, to send its last words, and this long at most. */
+const STOP_SETTLE_MS = 300;
+const STOP_MAX_MS = 2000;
+
 let recognition: SpeechRecognitionLike | null = null;
 let mediaRecorder: MediaRecorder | null = null;
 let recordingChunks: Blob[] = [];
@@ -334,10 +338,21 @@ export const useRecorder = create<RecorderState>((set, get) => ({
       mediaRecorder.stop();
       return;
     }
-    recognition?.stop();
+    // The browser can still send the last words after stop(): wait for its end (at least a moment, at most
+    // STOP_MAX_MS), writing it down meanwhile, so the words said just before Stop are kept.
+    const current = recognition;
     recognition = null;
     stopAudioMonitor();
-    set({ status: "stopped", level: 0 });
+    if (!current) { set({ status: "stopped", level: 0 }); return; }
+    const generation = recordingGeneration;
+    let ended = false;
+    let settled = false;
+    const finish = () => { if (generation === recordingGeneration && get().status === "transcribing") set({ status: "stopped" }); };
+    current.onend = () => { ended = true; if (settled) finish(); };
+    window.setTimeout(() => { settled = true; if (ended) finish(); }, STOP_SETTLE_MS);
+    window.setTimeout(finish, STOP_MAX_MS);
+    set({ status: "transcribing", level: 0 });
+    current.stop();
   },
 
   reset: () => {

@@ -2253,3 +2253,13 @@ Set it up and let me know. I will paste the details in the env, and then we will
 
 ### R3 fix: richer marks for hand edits (`r3/auto-marks-2`)
 - **Said:** "it seems the prepare flow is working but there's a bug, it seems its only using the terms must say for it and using only the stress marks, missing everything else or not considering anything else." (a screenshot of Flow: stressed terms and new lines, no slow words, no dots)
+- **Said, while it was being built:** "why am i still getting this samples , i asked it to update right ?" (a screenshot of the live Home with the two old samples)
+- **Changed:**
+  - `autoMarks.ts`: the closing words of each part slowed (`~…~`, two words, never inside a stress); a dot after a punch line (four words or fewer) as well as after a question, and at the end of the opening; the first number stressed as well as the terms; one comma pause, only in a sentence of 14+ words, and never before a capitalised word (a list of names).
+  - CI (the first run since the Ubuntu pin got to the browser tests: 82/84). Two causes, both fixed in the app:
+    - `speak.ts`: the browser's voice gives up if it hasn't started in 3 s or runs far past the line (pauses not counted). On GitHub's Linux it never started, so Hear part 3 stayed on Stop and Watch the demo timed out.
+    - `useRecorder`: after Stop, the browser's recogniser gets at least 0.3 s and at most 2 s to send its last words ("Writing it down…"); before, words arriving just after Stop were dropped. GitHub's fast runner pressed Stop before `fix-voice.spec`'s fake sent its words.
+  - DESIGN: the marks.
+- **Tests:** `autoMarks.test.ts` (now 6: the opening's dots and slow ending, one comma pause and none mid-list, the slow ending never inside a stress); the route and Playwright marks tests follow the new marks (both written this morning for this feature).
+- **Checked:** server tests ✓ · web typecheck ✓ · web tests 213 ✓ · Playwright 84/84 ✓.
+- **The live site:** `main` on GitHub has had the new code since 08:47, but Render hadn't deployed it (the live list still shows the old samples; local port 3000 shows the new one). Likely Render deploys only after CI passes; the developer was asked to check Render's events, or deploy by hand.
