@@ -1773,6 +1773,11 @@ I don't know, so mention whatever is necessary. I'll mention them in the link tr
 - **Answered:** a recap of the organisers' mail (check-in, what to bring, the day, both rounds' criteria) and a checklist for tonight and the morning, from FINALE.md.
 - **Changed:** FINALE.md's 5-minute "Business" block now matches the business deck (a free plan that stays, paid plans, school licences), not the older "free for students" line.
 
+### Finale day: what to prepare
+> Today is the 9th, and I'm going to prepare for the exam. What should we prepare for the exam?
+
+- **Answered:** read as "today is the finale, what to prepare for the event" (13 Dec); a plan for the morning, the 5-hour sprint, Round 1 and Round 2, from FINALE.md. Asked to confirm the reading.
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"
