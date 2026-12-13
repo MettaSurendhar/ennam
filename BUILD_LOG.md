@@ -1931,6 +1931,35 @@ Here, for two people saying that there is a reasoning engine which is responsibl
 - **For the developer:** fill slide 3 with real quotes, roles and scores, then delete its yellow bar. Open the deck in PowerPoint once before submitting.
 
 
+### Finale day: the submission deck, light theme and real users
+- **Said:** "only getting the logo, below it mention the Ennam in english 
+then we're gona put this in what real users told. 
+
+vishwanath , final year, msc integrated IT student at anna univeristy , ceg - preparing for interviews but strugling in preparing his intern experiences and project explanaitons, now using ennam able to get a flow and rehearse it. 
+
+similarly Akbar Habeeb B, senior software engineer, samsung electronics, able to thing and his work spontaneously but struggled for creating a flow and reahersing it , which ennam helps him and he gave this review : 
+- One thing I particularly liked is how the app helps correct the flow of our sentences while speaking. As Indians and non-native English speakers, many of us tend to pause in the middle of a sentence, struggle to find the right words, or break the natural flow of what we're trying to say. The way Ennam helps address this is really interesting.
+- I think this is a great starting point because it helps people understand how to frame sentences more naturally and communicate more fluently, rather than just focusing on learning English.
+- The way it makes these corrections quickly and neatly is also a big plus. I believe this can genuinely help people become more confident speakers and gradually develop a more natural way of speaking English.
+
+and manas dutt, Associate Technical Consultant at Perficient India, colleage of mine, for presenting his capstone projects to management/leadership team, he's able to articulate in hinglish but struggled with the flow which he got it helped by ennam and rehersed . 
+
+in th live demo seciton provide the link of the app https://ennam.onrender.com/ and to click watch live demo . 
+
+don't use white and black themes , use only white one 
+
+mention the number on the right end corner and ennam logo on the left end corner.
+
+rest is good, try to add illustrations if possible , fix these and give it me the ppt as soon as possible" (with a screenshot of the cover, where the animated mark showed only part of the logo)
+- **Changed:** `docs/pitch/ennam-finale-deck.pptx`:
+  - **All light:** the cover, the demo and the close moved to the light theme. The cover and the close use the stacked logo, with "Ennam" under the mark, in place of the animated GIF.
+  - **Slide 3:** filled in with Vishwanath, Akbar Habeeb B (his review quoted on the slide, in full in the notes) and Manas Dutt, each with Before and With Ennam.
+  - **Slide 4:** a "Try it now" bar linking https://ennam.onrender.com/, telling viewers to press Watch the demo.
+  - **Footer:** the logo on the left, the slide number on the right.
+  - **Icons:** lucide icons on slides 2, 5, 7, 11, 12 and the demo bar.
+- **Checked:** `validate.py` passed. The HTML preview showed no overflow on any slide, and each slide was looked at after the fixes (two icon collisions fixed).
+
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"
