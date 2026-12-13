@@ -2105,3 +2105,8 @@ Set it up and let me know. I will paste the details in the env, and then we will
 ### R3: `dev` into `main` (`r3/log-push-main`)
 - **Said:** "okay now i added, please proceed to push to main"
 - **Done:** `main` fast-forwarded to `dev` (no merge commit; `main` had nothing `dev` lacked) and pushed to GitHub at the developer's request. Render deploys `main`. Checked beforehand: the deploy check, the new keys live, a clean Docker build with no `.env`.
+
+### R3 fix: CI's browser tests on a pinned Ubuntu (`r3/ci-ubuntu-pin`)
+- **Said:** "gh is logged in check now and let me know"
+- **Found:** the first CI run on `main` (and `dev`) failed only at "Install Playwright and Edge": `ubuntu-latest` is now Ubuntu 26.04, and Playwright says "does not support ffmpeg on ubuntu26.04-x64". Server, web, the image build and the no-key start-up all passed.
+- **Changed:** `ci.yml`: the Docker job runs on `ubuntu-24.04`. Checked: it can only be checked on GitHub, after a push.
