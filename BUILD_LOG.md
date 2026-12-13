@@ -2250,3 +2250,6 @@ Set it up and let me know. I will paste the details in the env, and then we will
 ### R3 question: why the live app doesn't show the changes (`r3/log-live-question`)
 - **Said:** "why i'm not able to see any of these changes in the live ennam app ?"
 - **Answered:** none of today's later work was pushed: Render deploys `main` on GitHub, which was still at the earlier push. Waiting for the developer's go-ahead to push.
+
+### R3 fix: richer marks for hand edits (`r3/auto-marks-2`)
+- **Said:** "it seems the prepare flow is working but there's a bug, it seems its only using the terms must say for it and using only the stress marks, missing everything else or not considering anything else." (a screenshot of Flow: stressed terms and new lines, no slow words, no dots)
