@@ -55,7 +55,8 @@ jobs:
   docker:
     name: Docker · no-key start-up and UI tests
     needs: [server, web]
-    runs-on: ubuntu-latest
+    # Pinned: Playwright can't install its browser tools on ubuntu-latest (26.04) yet.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - name: Build the image
