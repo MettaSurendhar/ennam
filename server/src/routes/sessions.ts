@@ -14,6 +14,7 @@ const RECENT_RUNS = 20;
 import { listMaterials, listMaterialTexts } from "../db/repo/materials.js";
 import { ApiError, sendError } from "../lib/errors.js";
 import { dismissFlag, editPart, type EditResult } from "../lib/flowEdits.js";
+import { markUnmarked } from "../lib/autoMarks.js";
 import { flowSchema } from "../llm/schema.js";
 import { runFix } from "../llm/fix.js";
 import { runDraft } from "../llm/draft.js";
@@ -451,6 +452,16 @@ export function createSessionsRouter(db: EnnamDatabase, dataDir: string): expres
     const input = validate(editPartSchema, request.body);
     const part = flow.segments.findIndex((s) => s.id === request.params.segmentId) + 1;
     saveOwnChange(response, sessionId, editPart(flow, request.params.segmentId, input.text), `You edited part ${part}`);
+  });
+
+  // Practise the flow: parts with no marks (hand edits) get them, in code, as one version Undo can take back.
+  router.post("/:id/marks", (request, response) => {
+    const { sessionId, flow } = ownLatestFlow(request.params.id, request);
+    const result = markUnmarked(flow);
+    if (!result.marked.length) { response.json({ version: null, flow, marked: [] }); return; }
+    const which = result.marked.length === 1 ? `part ${result.marked[0]}` : `parts ${result.marked.slice(0, -1).join(", ")} and ${result.marked.at(-1)}`;
+    const version = addFlowVersion(db, sessionId, JSON.stringify(result.flow), "user", undefined, { label: `Ennam marked ${which} for delivery` });
+    response.status(201).json({ version, flow: result.flow, marked: result.marked });
   });
 
   router.post("/:id/flags/dismiss", (request, response) => {

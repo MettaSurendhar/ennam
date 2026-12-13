@@ -2202,3 +2202,14 @@ Set it up and let me know. I will paste the details in the env, and then we will
 - **Checked:** server tests 244 ✓ · web typecheck ✓ · web tests 213 ✓ · Playwright 83/83 ✓ (keyless server on 3318) · the new journeys 9/9 in a row.
 - **Not checked (needs a person):** a real phone switching apps mid-recording (a phone may suspend the browser in the background), and a real Chrome tab switch during a rehearsal.
 - **Noticed, not changed:** `web/src/draft/holdToTalk.ts` (left Shift) is no longer used anywhere.
+
+### R3 fix: Practise the flow adds marks to unmarked parts (`r3/auto-marks`)
+- **Said:** "its not working, when the prepare the flow is clicked, then it should check and add the marks, during the draft its not necessary , do this fix properly asap" (two screenshots: a fix on part 1 that Ennam couldn't make, and Flow with hand-edited parts carrying no marks)
+- **Changed:**
+  - `server/src/lib/autoMarks.ts` (new): `hasMarks`, `markPart` (stress on the part's must-say terms, longest first, at most 3, or its first number with its unit; a short pause between sentences and at a comma in a sentence over 12 words; a full pause after a question that's followed by more; the result must strip back to the same text, or the part stays as it was), `markUnmarked` (only parts with no marks).
+  - `POST /api/sessions/:id/marks`: marks the unmarked parts as one version made by the user, labelled "Ennam marked part N for delivery" (201), or changes nothing (200); samples 403.
+  - Web: `flow/marks.ts` `ensureMarks`: Practise the flow (Draft's dock and the sample note) marks first, then opens Flow; opening Flow from the steps does the same. The status line says which parts got marks. A failure leaves the talk as it is.
+  - DESIGN: marks for hand edits.
+- **Tests:** `autoMarks.test.ts` (5, from the developer's hand-edited opening), `ownChanges.test.ts` +1 (the route: one version, marked parts left alone, a second call changes nothing, samples refused), `qa/own-changes.spec.ts` +1 (a hand edit, Practise the flow, stress, three lines, the dot, the version in Changes).
+- **Checked:** server typecheck ✓ · server tests 250 ✓ · web typecheck ✓ · web tests 213 ✓ · Playwright 83/84 in the full parallel run; the one failure (`hybrid.spec`, the sample's careful pass) passed 3/3 alone and doesn't touch this change.
+- **Not checked (needs a person):** how the marks read on your own edited talk.

@@ -8,6 +8,8 @@ import { HearButton } from "../ui/HearButton";
 import { stopSpeaking } from "../ui/speak";
 import { LegendRows, LegendSheet } from "./Legend";
 import { Lines } from "./Lines";
+import { ensureMarks } from "./marks";
+import { useSessions } from "../store/useSessions";
 
 // The marked talk before you rehearse (K8, DESIGN.md §8), from the mock's Flow view.
 export function Flow({ talkId, flow }: { talkId: string; flow: FlowData }): React.ReactElement {
@@ -15,6 +17,9 @@ export function Flow({ talkId, flow }: { talkId: string; flow: FlowData }): Reac
   const [mode, setMode] = useState<"full" | "key">("full");
   const [legend, setLegend] = useState(false);
   useEffect(() => stopSpeaking, []);
+  // Opened from the steps, not from Practise the flow: unmarked parts still get their marks.
+  const readOnly = useSessions((s) => s.active?.session.is_demo === 1);
+  useEffect(() => { void ensureMarks(talkId, flow, readOnly); }, [talkId]);
   const rehearse = (part?: string) => navigate(`/talk/${talkId}/rehearse${part ? `?part=${part}` : ""}`);
   const allText = flow.segments.map((s) => s.text).join(" ");
 

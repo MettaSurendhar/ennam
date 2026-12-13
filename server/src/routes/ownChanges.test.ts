@@ -58,6 +58,27 @@ describe("the speaker's own changes (K6)", () => {
     expect(sample.status).toBe(403);
   });
 
+  it("Practise the flow marks the parts that have none, as one version, and leaves marked parts alone", async () => {
+    const { url, headers, demoId, copyId } = await start();
+    await fetch(`${url}/${copyId}/segments/s2`, { method: "PUT", headers, body: JSON.stringify({ text: "I built the Ennam app for people like us. Is it a speaking coach? It listens to every rehearsal." }) });
+    const before = await (await fetch(`${url}/${copyId}`, { headers })).json() as { latest_flow: { flow: FlowBody["flow"] } };
+    const marked3 = before.latest_flow.flow.segments[2]!.text;
+
+    const response = await fetch(`${url}/${copyId}/marks`, { method: "POST", headers });
+    expect(response.status).toBe(201);
+    const body = await response.json() as FlowBody & { marked: number[]; version: { label: string; created_by: string } };
+    expect(body.marked).toContain(2);
+    expect(body.version).toMatchObject({ created_by: "user" });
+    expect(body.version.label).toMatch(/^Ennam marked part/);
+    expect(body.flow.segments[1]!.text).toBe("I built the *Ennam app* for people like us. / Is it a *speaking coach*? // It listens to every rehearsal.");
+    expect(body.flow.segments[2]!.text).toBe(marked3);
+
+    const again = await fetch(`${url}/${copyId}/marks`, { method: "POST", headers });
+    expect(again.status).toBe(200);
+    expect((await again.json() as { marked: number[] }).marked).toEqual([]);
+    expect((await fetch(`${url}/${demoId}/marks`, { method: "POST", headers })).status).toBe(403);
+  });
+
   it("removes a flag on Looks good", async () => {
     const { url, headers, copyId } = await start();
     // The sample has no flags, so this copy gets one, as the code checks would add it.
