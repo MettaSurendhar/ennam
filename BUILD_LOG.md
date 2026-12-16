@@ -1997,6 +1997,11 @@ rest is good, try to add illustrations if possible , fix these and give it me th
 - **Done:** a free libSQL database in Mumbai, with a read and write token. The check made and removed a small table over the same HTTP call Ennam uses. The first two tokens were shown in the chat; the developer was asked to cancel both. `r3/usage-db` merged into the local `main`.
 - **Not checked:** Ennam itself with this database, until it's live: `/api/health` should then say `"saved":true`.
 
+### R3: `main` pushed for the open beta
+- **Said:** "okay i added the keys and values mentioned, now continue with the git pushand check the github checks"
+- **Done:** pushed `main` (7d8f543 → 41af492), as the developer asked. All three CI jobs passed: server, web, Docker with the UI tests.
+- **Not live yet:** about 10 minutes after CI passed, Render still served the 13 Dec build (no `storage` on `/api/health`). The developer was asked to deploy by hand.
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"
