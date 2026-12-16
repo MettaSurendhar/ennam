@@ -88,7 +88,10 @@ export function updateSession(
 export function deleteSession(db: EnnamDatabase, id: string, clientId: string): boolean {
   const session = getSession(db, id, clientId);
   if (!session || session.is_demo === 1) return false;
-  db.prepare("DELETE FROM sessions WHERE id = ? AND client_id = ?").run(id, clientId);
+  db.transaction(() => {
+    db.prepare("DELETE FROM sessions WHERE id = ? AND client_id = ?").run(id, clientId);
+    db.prepare("INSERT OR IGNORE INTO deleted_talks (id) VALUES (?)").run(id);
+  })();
   return true;
 }
 

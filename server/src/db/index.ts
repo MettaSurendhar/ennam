@@ -6,11 +6,11 @@ import { migrate } from "./migrate.js";
 
 export type EnnamDatabase = Database.Database;
 
-export function openDatabase(dataDir: string): EnnamDatabase {
+export function openDatabase(dataDir: string, file = "ennam.db"): EnnamDatabase {
   fs.mkdirSync(dataDir, { recursive: true });
   fs.mkdirSync(path.join(dataDir, "uploads"), { recursive: true });
 
-  const db = new Database(path.join(dataDir, "ennam.db"));
+  const db = new Database(path.join(dataDir, file));
   db.pragma("journal_mode = WAL");
   db.pragma("foreign_keys = ON");
 

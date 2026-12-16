@@ -20,7 +20,11 @@ function hasColumn(db: EnnamDatabase, table: string, column: string): boolean {
   return columns.some((c) => c.name === column);
 }
 
-// K1: what the speaker gave Ennam to read. Only text is kept (never the file), for that browser's talk.
+// materials (K1): what the speaker gave Ennam to read. Only text is kept (never the file), for that browser's talk.
+// meta: the hosted copy's switch (hosted/mirror.ts).
+// deleted_talks: so a copy in a browser, or an older server, can't bring a deleted talk back.
+// visits, not_counted: the usage log (repo/visits.ts).
+// daily_use: each browser's free AI uses today (lib/dailyLimits.ts).
 const TABLES = `
 CREATE TABLE IF NOT EXISTS materials (
   id TEXT PRIMARY KEY,
@@ -32,6 +36,39 @@ CREATE TABLE IF NOT EXISTS materials (
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 CREATE INDEX IF NOT EXISTS idx_materials_session ON materials(session_id, created_at);
+CREATE TABLE IF NOT EXISTS meta (
+  key TEXT PRIMARY KEY,
+  value TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS daily_use (
+  client_id TEXT NOT NULL,
+  day TEXT NOT NULL,
+  kind TEXT NOT NULL,
+  used INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (client_id, day, kind)
+);
+CREATE TABLE IF NOT EXISTS deleted_talks (
+  id TEXT PRIMARY KEY,
+  deleted_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE TABLE IF NOT EXISTS visits (
+  id TEXT PRIMARY KEY,
+  visitor TEXT NOT NULL,
+  started_at TEXT NOT NULL,
+  last_at TEXT NOT NULL,
+  active_secs INTEGER NOT NULL DEFAULT 0,
+  timezone TEXT,
+  device TEXT,
+  drafts INTEGER NOT NULL DEFAULT 0,
+  changes INTEGER NOT NULL DEFAULT 0,
+  scripts INTEGER NOT NULL DEFAULT 0,
+  rehearsals INTEGER NOT NULL DEFAULT 0,
+  practised_secs INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS idx_visits_visitor ON visits(visitor, last_at);
+CREATE TABLE IF NOT EXISTS not_counted (
+  visitor TEXT PRIMARY KEY
+);
 `;
 
 export function migrate(db: EnnamDatabase): void {

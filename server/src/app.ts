@@ -3,22 +3,30 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { readProviderConfig } from "./config.js";
+import type { MirrorState } from "./db/hosted/mirror.js";
 import type { EnnamDatabase } from "./db/index.js";
 import { createDemoRouter } from "./routes/demo.js";
+import { createKeepRouter } from "./routes/keep.js";
 import { createMaterialsRouter } from "./routes/materials.js";
+import { createScriptRouter } from "./routes/script.js";
 import { createSessionsRouter } from "./routes/sessions.js";
 import { createSttRouter } from "./routes/stt.js";
 import { createTtsRouter } from "./routes/tts.js";
 import { createUnderstandRouter } from "./routes/understand.js";
+import { createVisitsRouter } from "./routes/visits.js";
 import { ApiError, sendError } from "./lib/errors.js";
+import { dailyUse } from "./lib/dailyLimits.js";
+import { crossOrigin } from "./lib/crossOrigin.js";
 import { deleteAsset } from "./db/repo/assets.js";
 import { securityHeaders, setAssetHeaders } from "./lib/securityHeaders.js";
 
-export function createApp(db: EnnamDatabase, dataDir: string): express.Express {
+export function createApp(db: EnnamDatabase, dataDir: string, storage: () => { hosted: false } | MirrorState = () => ({ hosted: false })): express.Express {
   const app = express();
 
   app.disable("x-powered-by");
   app.use(securityHeaders);
+  app.use("/api", crossOrigin);
+  app.use("/api/sessions/restore", express.json({ limit: "6mb" }));
   app.use(express.json({ limit: "1mb" }));
 
   app.get("/api/health", (_request, response) => {
@@ -29,12 +37,21 @@ export function createApp(db: EnnamDatabase, dataDir: string): express.Express {
       llm: { configured: providers.llmConfigured, fallbackConfigured: providers.fallbackConfigured, fixKeySeparate: providers.fixKeySeparate },
       stt: { groqConfigured: providers.groqSttConfigured, sttKeySeparate: providers.sttKeySeparate, deepgramConfigured: providers.deepgramConfigured },
       tts: { geminiConfigured: providers.geminiTtsConfigured },
+      storage: storage(),
       wispr: { configured: providers.wisprConfigured },
     });
   });
 
   app.use("/api/stt", createSttRouter());
   app.use("/api/demo", createDemoRouter(db));
+  app.get("/api/usage", (request, response) => {
+    const browserId = request.header("X-Client-Id")?.trim();
+    if (!browserId) sendError(response, new ApiError(400, "VALIDATION_ERROR", "X-Client-Id is required."));
+    else response.json(dailyUse(db, browserId));
+  });
+  app.use("/api/visits", createVisitsRouter(db));
+  app.use("/api/sessions", createKeepRouter(db));
+  app.use("/api/sessions", createScriptRouter(db));
   app.use("/api/sessions/:id/materials", createMaterialsRouter(db));
   app.use("/api/tts", createTtsRouter());
   app.use("/api/sessions/:id", createUnderstandRouter(db));

@@ -1,7 +1,8 @@
 import type { TalkProfile } from "../lib/profile";
 import type { SavedReport } from "../rehearse/savedReport";
 import type { RehearsalMetricsV2 } from "../rehearse/types";
-import type { DraftChecks, Flow, Material, Session, SessionDetail, UnderstandResult } from "./types";
+import { apiUrl } from "./base";
+import type { DailyUse, DraftChecks, Flow, Material, Session, SessionDetail, UnderstandResult, UsageLog, UsageTotals } from "./types";
 
 /** What the model voice is for: the report's model line or missed words, the whole talk, or one part. */
 export type VoiceUse = "model" | "missed" | "talk" | "part";
@@ -26,20 +27,58 @@ export function clientId(): string {
   return id;
 }
 
-async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
-  const headers = new Headers(options.headers);
-  headers.set("X-Client-Id", clientId());
-  if (options.body && !headers.has("Content-Type")) {
-    headers.set("Content-Type", "application/json");
-  }
+/** Set by keep/keep.ts: the copies of your talks kept in this browser. */
+type TalkHooks = {
+  /** A talk was opened or changed: copy it soon. */
+  changed: (id: string) => void;
+  /** The speaker deleted a talk: its copy goes too. */
+  deleted: (id: string) => Promise<void>;
+  /** The server doesn't know a talk: true once it's been given back from its copy. */
+  missing: (id: string) => Promise<boolean>;
+};
+export const talkHooks: TalkHooks = { changed: () => undefined, deleted: async () => undefined, missing: async () => false };
 
-  const response = await fetch(path, { ...options, headers });
-  if (response.status === 204) return undefined as T;
-  const body = await response.json();
-  if (!response.ok) {
-    throw new ApiClientError(body.error?.code ?? "INTERNAL", body.error?.message ?? "Something went wrong.");
+const NO_ANSWER = "Ennam's server didn't answer. It may be waking up: try again in a minute.";
+const TALK_PATH = /^\/api\/sessions\/([0-9a-f-]{36})(?:\/|$)/;
+
+async function failure(response: Response, fallback: string): Promise<ApiClientError> {
+  try {
+    const body = await response.json() as { error?: { code?: string; message?: string } };
+    return new ApiClientError(body.error?.code ?? "INTERNAL", body.error?.message ?? fallback);
+  } catch {
+    // Not from Ennam: the host's own page while the server starts.
+    return new ApiClientError("NO_ANSWER", NO_ANSWER);
   }
-  return body as T;
+}
+
+/**
+ * One call to the server, with this browser's key. If the server has lost the talk it's about, the talk is given
+ * back from this browser's copy and the call is made once more.
+ */
+async function send(path: string, init: RequestInit = {}, fallback = "Something went wrong.", heal = true): Promise<Response> {
+  const headers = new Headers(init.headers);
+  headers.set("X-Client-Id", clientId());
+  let response: Response;
+  try {
+    response = await fetch(apiUrl(path), { ...init, headers });
+  } catch {
+    throw new ApiClientError("NO_ANSWER", NO_ANSWER);
+  }
+  const talkId = TALK_PATH.exec(path)?.[1];
+  if (!response.ok) {
+    const error = await failure(response, fallback);
+    if (heal && talkId && error.code === "NOT_FOUND" && await talkHooks.missing(talkId)) return send(path, init, fallback, false);
+    throw error;
+  }
+  if (heal && talkId && init.method !== "DELETE") talkHooks.changed(talkId);
+  return response;
+}
+
+async function request<T>(path: string, options: RequestInit = {}, heal = true): Promise<T> {
+  const headers = new Headers(options.headers);
+  if (options.body && !headers.has("Content-Type")) headers.set("Content-Type", "application/json");
+  const response = await send(path, { ...options, headers }, undefined, heal);
+  return response.status === 204 ? undefined as T : await response.json() as T;
 }
 
 export const api = {
@@ -54,53 +93,26 @@ export const api = {
     const extension = audio.type.includes("ogg") ? "ogg" : audio.type.includes("mp4") ? "m4a" : "webm";
     form.append("audio", audio, `recording.${extension}`);
     form.append("language", language);
-    const headers = new Headers();
-    headers.set("X-Client-Id", clientId());
-    const response = await fetch("/api/stt/groq", { method: "POST", headers, body: form });
-    const body = await response.json();
-    if (!response.ok) {
-      throw new ApiClientError(body.error?.code ?? "INTERNAL", body.error?.message ?? "Transcription failed.");
-    }
-    return body as { text: string };
+    return await (await send("/api/stt/groq", { method: "POST", body: form }, "Transcription failed.")).json() as { text: string };
   },
   // A short rehearsal clip (Groq trial). The must-say terms help Whisper spell them.
   transcribeClip: async (wav: Blob, terms: string): Promise<{ text: string }> => {
     const form = new FormData();
     form.append("audio", wav, "clip.wav");
     if (terms) form.append("terms", terms);
-    const headers = new Headers();
-    headers.set("X-Client-Id", clientId());
-    const response = await fetch("/api/stt/groq/rehearse", { method: "POST", headers, body: form });
-    const body = await response.json();
-    if (!response.ok) {
-      throw new ApiClientError(body.error?.code ?? "INTERNAL", body.error?.message ?? "Transcription failed.");
-    }
-    return body as { text: string };
+    return await (await send("/api/stt/groq/rehearse", { method: "POST", body: form }, "Transcription failed.")).json() as { text: string };
   },
   /** The careful pass after a run: the whole recording, once, to Deepgram through our server. Nothing is kept. */
   transcribeRun: async (wav: Blob, terms: string[]): Promise<{ words: { word: string; startMs: number; endMs: number }[] }> => {
     const form = new FormData();
     form.append("audio", wav, "run.wav");
     form.append("terms", JSON.stringify(terms));
-    const headers = new Headers();
-    headers.set("X-Client-Id", clientId());
-    const response = await fetch("/api/stt/deepgram/transcribe", { method: "POST", headers, body: form });
-    const body = await response.json();
-    if (!response.ok) {
-      throw new ApiClientError(body.error?.code ?? "INTERNAL", body.error?.message ?? "Scoring failed.");
-    }
-    return body as { words: { word: string; startMs: number; endMs: number }[] };
+    return await (await send("/api/stt/deepgram/transcribe", { method: "POST", body: form }, "Scoring failed.")).json() as { words: { word: string; startMs: number; endMs: number }[] };
   },
   /** One line read by Gemini TTS, as a WAV. Only the line's text is sent. `use` picks that use's own Gemini keys;
    *  keyName says which list and number read it ("model 1", "shared 2"), for ?debug=1. Never the key. */
   modelLine: async (text: string, slow: string[], use: VoiceUse): Promise<{ audio: Blob; keyName: string | null }> => {
-    const headers = new Headers({ "Content-Type": "application/json" });
-    headers.set("X-Client-Id", clientId());
-    const response = await fetch("/api/tts/line", { method: "POST", headers, body: JSON.stringify({ text, slow, use }) });
-    if (!response.ok) {
-      const body = await response.json().catch(() => ({}));
-      throw new ApiClientError(body.error?.code ?? "INTERNAL", body.error?.message ?? "The model voice failed.");
-    }
+    const response = await send("/api/tts/line", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text, slow, use }) }, "The model voice failed.");
     return { audio: await response.blob(), keyName: response.headers.get("X-Voice-Key") };
   },
   /** A short-lived token for one live Deepgram connection, and the server's listening settings. */
@@ -114,6 +126,21 @@ export const api = {
       method: "POST",
       body: JSON.stringify({ title }),
     }),
+  /** "Paste my script": a talk made of your own words, with no AI. */
+  createFromScript: (text: string, title: string) =>
+    request<Session>("/api/sessions/script", { method: "POST", body: JSON.stringify({ text, ...(title ? { title } : {}) }) }),
+  /** "Still here", for the usage log: seconds in use since the last time. Never anything said or written. */
+  visit: (beat: { active_secs: number; timezone: string | null; device: "phone" | "computer" }, leaving: boolean) =>
+    request<void>("/api/visits", { method: "POST", body: JSON.stringify(beat), keepalive: leaving }),
+  /** Home's numbers; null until enough people have used Ennam. */
+  getTotals: () => request<{ totals: UsageTotals | null }>("/api/visits/totals"),
+  getUsageLog: (key: string) => request<UsageLog>("/api/visits/log", { headers: { "X-Usage-Key": key } }),
+  leaveThisBrowserOut: (key: string) => request<void>("/api/visits/leave-out", { method: "POST", headers: { "X-Usage-Key": key } }),
+  /** What's left of today's free AI drafts and changes; null where there's no limit. */
+  getUsage: () => request<DailyUse>("/api/usage"),
+  /** A talk's copy, to keep in this browser (keep/keep.ts). */
+  getBackup: (id: string) => request<{ talk: unknown }>(`/api/sessions/${id}/backup`, {}, false),
+  restoreTalk: (talk: unknown) => request<{ restored: boolean }>("/api/sessions/restore", { method: "POST", body: JSON.stringify(talk) }, false),
   getSession: (id: string) => request<SessionDetail>(`/api/sessions/${id}`),
   /** A run on your own talk: numbers and script text only (REHEARSAL.md §9). */
   addRehearsal: (sessionId: string, metrics: RehearsalMetricsV2, versionId: string, targetMs: number | null, report: SavedReport) =>
@@ -132,12 +159,7 @@ export const api = {
   uploadAssets: async (sessionId: string, files: File[]): Promise<unknown[]> => {
     const form = new FormData();
     for (const file of files) form.append("files", file);
-    const headers = new Headers();
-    headers.set("X-Client-Id", clientId());
-    const response = await fetch(`/api/sessions/${sessionId}/assets`, { method: "POST", headers, body: form });
-    const body = await response.json();
-    if (!response.ok) throw new ApiClientError(body.error?.code ?? "INTERNAL", body.error?.message ?? "Upload failed.");
-    return body as unknown[];
+    return await (await send(`/api/sessions/${sessionId}/assets`, { method: "POST", body: form }, "Upload failed.")).json() as unknown[];
   },
   /** PDF, Markdown and text are read in the browser and sent as text. */
   addMaterialText: (sessionId: string, input: { name: string; kind: "pdf" | "md" | "txt"; text: string }) =>
@@ -146,12 +168,7 @@ export const api = {
   uploadMaterial: async (sessionId: string, file: File): Promise<{ material: Material }> => {
     const form = new FormData();
     form.append("file", file);
-    const headers = new Headers();
-    headers.set("X-Client-Id", clientId());
-    const response = await fetch(`/api/sessions/${sessionId}/materials`, { method: "POST", headers, body: form });
-    const body = await response.json();
-    if (!response.ok) throw new ApiClientError(body.error?.code ?? "INTERNAL", body.error?.message ?? "Upload failed.");
-    return body as { material: Material };
+    return await (await send(`/api/sessions/${sessionId}/materials`, { method: "POST", body: form }, "Upload failed.")).json() as { material: Material };
   },
   deleteMaterial: (sessionId: string, materialId: string) =>
     request<void>(`/api/sessions/${sessionId}/materials/${materialId}`, { method: "DELETE" }),
@@ -167,8 +184,10 @@ export const api = {
       method: "PUT",
       body: JSON.stringify({ asset_id: assetId }),
     }),
-  deleteSession: (id: string) =>
-    request<void>(`/api/sessions/${id}`, { method: "DELETE" }),
+  deleteSession: async (id: string): Promise<void> => {
+    await request<void>(`/api/sessions/${id}`, { method: "DELETE" });
+    await talkHooks.deleted(id);
+  },
   duplicateSession: (id: string) =>
     request<Session>(`/api/sessions/${id}/duplicate`, { method: "POST" }),
   addMessage: (sessionId: string, input: {
@@ -231,6 +250,6 @@ export const api = {
     request<unknown>(`/api/sessions/${sessionId}/versions/${version}/restore`, { method: "POST" }),
   assetUrl: (id: string) => {
     const idForRequest = localStorage.getItem("ennam-client-id") ?? clientId();
-    return `/api/assets/${id}/file?client=${encodeURIComponent(idForRequest)}`;
+    return apiUrl(`/api/assets/${id}/file?client=${encodeURIComponent(idForRequest)}`);
   },
 };

@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import type { NavigateFunction } from "react-router-dom";
 import { api } from "../api/client";
+import { dontKeep } from "../keep/keep";
 import { useRecorder } from "../store/useRecorder";
 import { useSessions } from "../store/useSessions";
 import { Icon } from "../ui/Icon";
@@ -11,11 +12,12 @@ import { playDemo } from "./steps";
 /** "Watch the demo": a fresh demo talk, then the journey plays by itself. */
 export async function startDemo(navigate: NavigateFunction): Promise<void> {
   if (useDemo.getState().on) return;
-  installFakes();
   useDemo.setState({ on: true, paused: false, caption: "Opening the demo talk…" });
   const s = stage();
   try {
+    await installFakes();
     const { session } = await api.demoPlay();
+    dontKeep(session.id);
     navigate(`/talk/${session.id}/prepare`);
     await playDemo(s);
     // A finished demo ends where yours begins: Home, with the big mic.

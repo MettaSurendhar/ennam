@@ -15,10 +15,15 @@ export class BadJsonOutputError extends Error {
 
 /** A provider's HTTP failure or timeout, which the fallback chain (chain.ts) may pass to the next provider. */
 export class ProviderHttpError extends ApiError {
-  constructor(readonly httpStatus: number | "timeout", message: string) {
+  /** `daily`: the account's limit for the whole day is reached, so trying again soon won't help. */
+  constructor(readonly httpStatus: number | "timeout", message: string, readonly daily = false) {
     super(502, "LLM_FAILED", message);
   }
 }
+
+/** Groq names the limit in its 429's message: "…on tokens per day (TPD): Limit 200000…". */
+export const isDailyLimit = (status: number, message: string | null | undefined): boolean =>
+  status === 429 && /\bper day\b|\b[TR]PD\b/i.test(message ?? "");
 
 // gpt-oss is named "openai/gpt-oss-120b" on Groq and "gpt-oss-120b" on Cerebras.
 const isGptOss = (model: string): boolean => /(^|\/)gpt-oss/.test(model);
@@ -107,6 +112,7 @@ export class OpenAiCompatibleProvider implements LlmProvider {
       throw new ProviderHttpError(
         response.status,
         `LLM request failed with HTTP ${response.status}.${detail.message ? ` ${detail.message}` : ""}`,
+        isDailyLimit(response.status, detail.message),
       );
     }
     const body = await response.json() as { choices?: { message?: { content?: string } }[] };

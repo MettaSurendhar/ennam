@@ -5,6 +5,7 @@ import type { Session, SessionDetail } from "./api/types";
 import { Draft } from "./draft/Draft";
 import { Flow } from "./flow/Flow";
 import { Prepare } from "./prepare/Prepare";
+import { ScriptPage } from "./prepare/ScriptPage";
 import { Report } from "./rehearse/Report";
 import { hasSavedReport, loadTalkRuns, useRuns } from "./rehearse/runs";
 import { Stage } from "./rehearse/Stage";
@@ -15,12 +16,16 @@ import { rememberStep, visitStep } from "./shell/progress";
 import { TalkHead } from "./shell/TalkHead";
 import { Tour, TOUR_STEPS } from "./shell/Tour";
 import { Files } from "./slides/Files";
+import { useServer, wakeServer } from "./shell/server";
 import { DeviceLinkPage } from "./shell/DeviceLink";
 import { useRecorder } from "./store/useRecorder";
 import { useSessions } from "./store/useSessions";
+import { useUsage } from "./store/useUsage";
 import type { Step } from "./talk/model";
 import { applyTheme, getStoredTheme, type ThemeChoice } from "./theme";
 import { Icon } from "./ui/Icon";
+import { countVisit } from "./usage/countVisit";
+import { UsagePage } from "./usage/UsagePage";
 import { toast, Toasts } from "./ui/toasts";
 
 const STEP_IDS: Step[] = ["prepare", "draft", "flow", "rehearse", "report", "slides"];
@@ -44,7 +49,10 @@ function Shell(): React.ReactElement {
   const inTalk = location.pathname.startsWith("/talk/");
   useListeningMark(useRecorder((s) => s.status === "recording"));
 
-  useEffect(() => { void loadSessions(); }, [loadSessions]);
+  const server = useServer();
+
+  useEffect(() => { void wakeServer().then(() => { void loadSessions(); void useUsage.getState().load(); }); }, [loadSessions]);
+  useEffect(() => countVisit(), []);
   useEffect(() => {
     const media = window.matchMedia("(prefers-color-scheme: dark)");
     const onSystem = () => { if (getStoredTheme() === "system") applyTheme("system"); };
@@ -54,9 +62,15 @@ function Shell(): React.ReactElement {
 
   const setTheme = (choice: ThemeChoice) => { setThemeChoice(choice); applyTheme(choice); };
   const open = (session: Session, step: Step = "prepare") => navigate(`/talk/${session.id}/${step}`);
-  const newTalk = async () => { const s = await createSession(); open(s); };
+  /** Starting a talk needs the server; while it wakes, say so instead of seeming stuck. */
+  const asleep = (): boolean => {
+    if (useServer.getState().awake) return false;
+    toast("Ennam's server is waking up. Try again in a minute, or watch the demo meanwhile.", undefined, 6000);
+    return true;
+  };
+  const newTalk = async () => { if (asleep()) return; const s = await createSession(); open(s); };
   /** "Type instead" on Home: a new talk whose Prepare opens ready to type. */
-  const typeTalk = async () => { const s = await createSession(); navigate(`/talk/${s.id}/prepare?type=1`); };
+  const typeTalk = async () => { if (asleep()) return; const s = await createSession(); navigate(`/talk/${s.id}/prepare?type=1`); };
   const duplicate = async (session: Session) => { const copy = await duplicateSession(session.id); open(copy, "draft"); };
   const rename = async (session: Session, title: string) => { await renameSession(session.id, title); };
   const remove = (session: Session) => {
@@ -101,13 +115,19 @@ function Shell(): React.ReactElement {
       <Header talkTitle={talk?.session.title ?? null} isSample={talk?.session.is_demo === 1} themeChoice={themeChoice} setTheme={setTheme} onNewTalk={() => void newTalk()} onTour={() => moveTour(0)}
         onRename={talk && talk.session.is_demo !== 1 ? (title) => renameSession(talk.session.id, title) : undefined} />
       <main className="page" id="main">
+        {!server.awake && server.slow && (
+          <div className="alert info waking" role="status"><span className="spin" />
+            <span>Ennam's server is waking up. It takes about a minute. The demo plays right away, and you can paste your script meanwhile.</span></div>
+        )}
         <Routes>
           <Route path="/" element={
             <Home sessions={sessions.filter((s) => !hidden.includes(s.id))} loading={loading} error={error}
-              onNewTalk={() => void newTalk()} onTypeTalk={() => void typeTalk()} onWatchDemo={() => void startDemo(navigate)} onOpen={(s) => open(s)}
+              onNewTalk={() => void newTalk()} onTypeTalk={() => void typeTalk()} onPasteScript={() => navigate("/script")} onWatchDemo={() => void startDemo(navigate)} onOpen={(s) => open(s)}
               onRename={rename} onDuplicate={(s) => void duplicate(s)} onDelete={remove} />
           } />
           <Route path="/talk/:id/:step" element={<TalkPage onDuplicate={(s) => void duplicate(s)} />} />
+          <Route path="/script" element={<ScriptPage />} />
+          <Route path="/usage" element={<UsagePage />} />
           <Route path="/link/:key" element={<DeviceLinkPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
@@ -126,11 +146,12 @@ function TalkPage({ onDuplicate }: { onDuplicate: (session: Session) => void }):
   const { id = "", step: rawStep = "prepare" } = useParams();
   const [search] = useSearchParams();
   const { active, error, openSession } = useSessions();
+  const awake = useServer((s) => s.awake);
   // A run in memory, or a report saved on the server (opened again here, or on another device).
   const hasRun = useRuns((s) => Boolean(s.last[id])) || (active?.session.id === id && hasSavedReport(active));
   const step = (STEP_IDS as string[]).includes(rawStep) ? (rawStep as Step) : null;
 
-  useEffect(() => { if (active?.session.id !== id) void openSession(id); }, [id]);
+  useEffect(() => { if (active?.session.id !== id) void openSession(id); }, [id, awake]);
   useEffect(() => { if (step && active?.session.id === id) { rememberStep(id, step); visitStep(id, step); } }, [id, step, active?.session.id]);
 
   if (!step) return <Navigate to={`/talk/${id}/prepare`} replace />;

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { ApiError } from "../lib/errors.js";
+import { isDailyLimit } from "../llm/openaiCompatible.js";
 
 type GroqConfig = {
   apiKey: string;
@@ -88,6 +89,9 @@ export async function transcribeWithGroq(
   }
 
   if (response.status === 429) {
+    if (isDailyLimit(429, await response.text().catch(() => ""))) {
+      throw new ApiError(429, "FREE_AI_USED_UP", "Ennam's free voice-to-text is used up for today. Type your words instead.");
+    }
     throw new ApiError(429, "RATE_LIMITED", "Groq's limit for this minute is reached. Try again shortly.");
   }
   if (!response.ok) {

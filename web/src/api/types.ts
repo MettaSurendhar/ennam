@@ -116,3 +116,19 @@ export type UnderstandResult = {
   key_terms: string[];
   questions: Question[];
 };
+
+/** The free beta's daily limits (server/src/lib/dailyLimits.ts); null where there's none. */
+export type DailyUse = Record<"drafts" | "changes", { limit: number; left: number } | null>;
+
+/** How much Ennam has been used (server/src/db/repo/visits.ts): counts and times, nothing personal. */
+export type UsageTotals = { people: number; rehearsals: number; practised_secs: number };
+export type Visit = {
+  user: number; started_at: string; last_at: string; active_secs: number; timezone: string | null; device: string | null;
+  drafts: number; changes: number; scripts: number; rehearsals: number; practised_secs: number;
+};
+export type UsageLog = {
+  summary: UsageTotals & { since: string | null; visitors: number; came_back: number; visits: number; drafts: number; changes: number; scripts: number; active_secs: number };
+  visits: Visit[];
+  this_browser_counts: boolean;
+  home_shows_from: number;
+};
