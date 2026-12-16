@@ -116,3 +116,6 @@ export type UnderstandResult = {
   key_terms: string[];
   questions: Question[];
 };
+
+/** The free beta's daily limits (server/src/lib/dailyLimits.ts); null where there's none. */
+export type DailyUse = Record<"drafts" | "changes", { limit: number; left: number } | null>;

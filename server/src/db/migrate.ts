@@ -1,3 +1,4 @@
+import { createId } from "../lib/ids.js";
 import type { EnnamDatabase } from "./index.js";
 
 // Round 3 schema changes, run on every boot after schema.sql. Each is idempotent:
@@ -20,7 +21,9 @@ function hasColumn(db: EnnamDatabase, table: string, column: string): boolean {
   return columns.some((c) => c.name === column);
 }
 
-// K1: what the speaker gave Ennam to read. Only text is kept (never the file), for that browser's talk.
+// materials (K1): what the speaker gave Ennam to read. Only text is kept (never the file), for that browser's talk.
+// meta: this database's id, so a browser can tell a wiped server from a deleted talk (repo/backup.ts).
+// daily_use: each browser's free AI uses today (lib/dailyLimits.ts).
 const TABLES = `
 CREATE TABLE IF NOT EXISTS materials (
   id TEXT PRIMARY KEY,
@@ -32,6 +35,17 @@ CREATE TABLE IF NOT EXISTS materials (
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 CREATE INDEX IF NOT EXISTS idx_materials_session ON materials(session_id, created_at);
+CREATE TABLE IF NOT EXISTS meta (
+  key TEXT PRIMARY KEY,
+  value TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS daily_use (
+  client_id TEXT NOT NULL,
+  day TEXT NOT NULL,
+  kind TEXT NOT NULL,
+  used INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (client_id, day, kind)
+);
 `;
 
 export function migrate(db: EnnamDatabase): void {
@@ -39,4 +53,5 @@ export function migrate(db: EnnamDatabase): void {
     if (!hasColumn(db, table, column)) db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition}`);
   }
   db.exec(TABLES);
+  db.prepare("INSERT OR IGNORE INTO meta (key, value) VALUES ('db_id', ?)").run(createId());
 }

@@ -8,6 +8,8 @@ export type ErrorCode =
   | "UPLOAD_TOO_LARGE"
   | "UNSUPPORTED_FILE"
   | "RATE_LIMITED"
+  | "DAILY_LIMIT"
+  | "FREE_AI_USED_UP"
   | "LLM_FAILED"
   | "LLM_BAD_OUTPUT"
   | "PROVIDER_BUSY"

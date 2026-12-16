@@ -145,3 +145,15 @@
 /* K2: what Ennam understood from the brief, above the profile chips (DESIGN.md §10). */
 .understood{display:grid;gap:12px}
 .understood .lead{color:var(--ink)}
+
+/* Paste my script, and the open beta's notes */
+.script-page { max-width: 720px; margin: 24px auto; gap: 18px; }
+.script-page h1 { font-size: 28px; letter-spacing: -.02em; margin-bottom: 6px; }
+.script-field { display: grid; gap: 6px; font-weight: 600; }
+.script-field .input, .script-field textarea { font-weight: 400; }
+.script-field textarea { resize: vertical; min-height: 180px; }
+.script-off { color: var(--miss-ink); }
+.alert.free-beta { flex-wrap: wrap; }
+.alert.free-beta > span { flex: 1 1 260px; }
+.changes-left { text-align: center; font-size: 13px; color: var(--ink-2); margin-top: 6px; }
+.waking { margin-bottom: 14px; }

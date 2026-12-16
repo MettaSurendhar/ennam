@@ -113,5 +113,10 @@
 - [ ] One mentor suggestion
 - [ ] You: freeze 2 hours before your pitch slot
 
-## After the finale (don't build now)
-K7 own draft · K10 edit engine and memory · Telugu, Kannada, Malayalam and other languages · the Wispr API · AI-written remarks · "Hear yourself" · talks over 5 minutes
+## The open beta (after the finale, 16 Dec)
+- [x] **Open beta** (`r3/open-beta`): talks kept safe in the browser; Paste my script; the free limits and their messages; the always-on front page, with the demo playing while the server sleeps
+  - [ ] You: set it up on Render (ARCHITECTURE.md §10): the static site, then `WEB_ORIGINS`, `FREE_DRAFTS_PER_DAY` and `FREE_CHANGES_PER_DAY` on the web service
+  - [ ] You: on the live site, one full run with a real microphone, from a brief to the report; the link opened from LinkedIn on a phone
+
+## After the finale
+K7 with AI marks · K10 edit engine and memory · Telugu, Kannada, Malayalam and other languages · the Wispr API · AI-written remarks · "Hear yourself" · talks over 5 minutes

@@ -17,6 +17,8 @@ type HomeProps = {
   onNewTalk: () => void;
   /** A new talk that opens ready to type the brief. */
   onTypeTalk: () => void;
+  /** "Paste my script": your own words, straight to rehearsal. */
+  onPasteScript: () => void;
   /** "Watch the demo": the journey plays by itself on a demo talk. */
   onWatchDemo: () => void;
   onOpen: (session: Session) => void;
@@ -59,6 +61,7 @@ export function Home(props: HomeProps): React.ReactElement {
         <div className="orb-alt">
           <button type="button" className="chip strong" onClick={props.onWatchDemo}><Icon name="play" size="sm" /> Watch the demo</button>
           <button type="button" className="chip" onClick={props.onTypeTalk}><Icon name="type" size="sm" /> Type instead</button>
+          <button type="button" className="chip" onClick={props.onPasteScript}><Icon name="file" size="sm" /> Paste my script</button>
         </div>
       </section>
       <section>

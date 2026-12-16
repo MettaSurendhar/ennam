@@ -13,6 +13,8 @@ import { stopSpeaking } from "../ui/speak";
 import { FixDock, type Asked, type Receipt } from "./FixDock";
 import { NO_FIXES, pickPart, ready, withoutApplied, type Fix, type Fixes } from "./fixes";
 import { EditPart } from "./EditPart";
+import { ChangesLeft } from "../prepare/FreeBeta";
+import { useUsage } from "../store/useUsage";
 import { LengthCard } from "./LengthCard";
 import { insertedWords, wordsOf } from "./wordDiff";
 import { ensureMarks } from "../flow/marks";
@@ -150,6 +152,7 @@ export function Draft({ detail, onDuplicate }: { detail: SessionDetail & { lates
         : `${done.length ? `Changed ${done.length} of ${list.length}. ` : ""}${e instanceof Error ? e.message : "Ennam couldn't change the talk. Try again."}`);
     } finally {
       setWorking(null);
+      void useUsage.getState().load();
     }
     // The fix that stopped the run (a question back or an error) becomes the one in the input.
     const stopped = list[done.length];
@@ -267,6 +270,7 @@ export function Draft({ detail, onDuplicate }: { detail: SessionDetail & { lates
                 <FixDock ref={inputRef} flow={flow} fixes={fixes} onFixes={setFixes} working={working} error={error} receipt={receipt} onConfirm={confirm}
                   asked={asked} onAskDone={() => setAsked(null)}
                   onApply={() => void apply(ready(fixes))} onUndo={(v) => void undoTo(v)} onDismiss={() => setReceipt(null)} />
+                <ChangesLeft />
               </>
             )}
           </div>

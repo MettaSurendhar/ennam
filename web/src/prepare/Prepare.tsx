@@ -8,6 +8,8 @@ import { useSessions } from "../store/useSessions";
 import { DEFAULT_PROFILE, type TalkProfile } from "../lib/profile";
 import { fmt } from "../talk/model";
 import { Icon } from "../ui/Icon";
+import { DraftsLeft, PasteScriptLink } from "./FreeBeta";
+import { useUsage } from "../store/useUsage";
 import { Materials } from "./Materials";
 import { ProfileChips } from "./ProfileChips";
 import { answersForDraft, mergeTerms } from "./understanding";
@@ -52,6 +54,9 @@ export function Prepare({ detail }: { detail: SessionDetail }): React.ReactEleme
   const [drafting, setDrafting] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [retry, setRetry] = useState(false);
+  /** The free AI is used up: rehearsing your own script still works. */
+  const [usedUp, setUsedUp] = useState(false);
+  const noDraftsLeft = useUsage((s) => s.drafts?.left === 0);
   const recording = recorder.status === "recording" || recorder.status === "paused";
 
   // A recording started on another page or talk keeps going: opening Prepare leaves it alone.
@@ -90,11 +95,11 @@ export function Prepare({ detail }: { detail: SessionDetail }): React.ReactEleme
       setProfile(result.profile);
       setTerms((mine) => mergeTerms(mine, result.key_terms));
       await useSessions.getState().openSession(talkId);
-      if (result.title_applied) await useSessions.getState().loadSessions();
+      if (result.title_applied) void useSessions.getState().loadSessions(); // Home's list: nothing here waits for it
     } catch (e) {
       setReadError(e instanceof ApiClientError && e.code === "KEY_NOT_SET"
         ? { message: "No AI key is set, so Ennam can't read the brief. Choose the details below yourself.", retry: false }
-        : { message: e instanceof Error ? e.message : "Ennam couldn't read the brief. Try again.", retry: true });
+        : { message: e instanceof Error ? e.message : "Ennam couldn't read the brief. Try again.", retry: !isUsedUp(e) });
     } finally {
       setReading(false);
     }
@@ -125,6 +130,7 @@ export function Prepare({ detail }: { detail: SessionDetail }): React.ReactEleme
     if (!brief || readOnly) return;
     setError(null);
     setRetry(false);
+    setUsedUp(false);
     setDrafting(0);
     const ticker = window.setInterval(() => setDrafting((n) => (n === null ? null : Math.min(DRAFT_STEPS.length - 1, n + 1))), 1400);
     try {
@@ -139,13 +145,15 @@ export function Prepare({ detail }: { detail: SessionDetail }): React.ReactEleme
       await useSessions.getState().openSession(talkId);
       navigate(`/talk/${talkId}/draft`);
     } catch (e) {
-      setRetry(!(e instanceof ApiClientError && e.code === "KEY_NOT_SET"));
+      setUsedUp(isUsedUp(e));
+      setRetry(!isUsedUp(e) && !(e instanceof ApiClientError && e.code === "KEY_NOT_SET"));
       setError(e instanceof ApiClientError && e.code === "KEY_NOT_SET"
         ? "No AI key is set, so Ennam can't draft the talk yet. Add your keys to .env and restart, or open a sample talk to see one."
         : e instanceof Error ? e.message : "The talk could not be drafted. Try again.");
     } finally {
       window.clearInterval(ticker);
       setDrafting(null);
+      void useUsage.getState().load();
     }
   };
 
@@ -204,7 +212,7 @@ export function Prepare({ detail }: { detail: SessionDetail }): React.ReactEleme
           </button>
         )}
         {mic && <span className="hold-space" aria-hidden="true">or double-tap and hold <kbd>Space</kbd></span>}
-        <button type="button" className="btn primary lg" disabled={!brief.trim() || drafting !== null || recording || reading} onClick={() => void draft()}>
+        <button type="button" className="btn primary lg" disabled={!brief.trim() || drafting !== null || recording || reading || noDraftsLeft} onClick={() => void draft()}>
           {drafting !== null ? <><span className="spin" /> Drafting…</> : <><Icon name="wand" /> {hasDraft ? "Draft it again" : "Draft my talk"}</>}
         </button>
       </div>
@@ -257,6 +265,7 @@ export function Prepare({ detail }: { detail: SessionDetail }): React.ReactEleme
           </div>
         </div>
         <div className={`ecard${brief ? "" : " empty"}`}>
+          {!readOnly && !(usedUp && error) && <DraftsLeft hasDraft={hasDraft} />}
           {!needsFolded && needs}
           {brief && (!readOnly || understanding) && (
             <Understood understanding={understanding} reading={reading} error={readError} title={detail.session.title}
@@ -284,6 +293,7 @@ export function Prepare({ detail }: { detail: SessionDetail }): React.ReactEleme
           {error && (
             <div className="alert" role="alert"><Icon name="info" size="sm" /><span>{error}</span>
               {retry && <button type="button" className="btn sm" style={{ marginLeft: "auto", flex: "none" }} onClick={() => void draft()}><Icon name="undo" size="sm" /> Try again</button>}
+              {usedUp && <PasteScriptLink />}
             </div>
           )}
         </div>
@@ -293,6 +303,8 @@ export function Prepare({ detail }: { detail: SessionDetail }): React.ReactEleme
     </>
   );
 }
+
+const isUsedUp = (e: unknown): boolean => e instanceof ApiClientError && (e.code === "DAILY_LIMIT" || e.code === "FREE_AI_USED_UP");
 
 /** Whether the saved brief was spoken. A typed brief is saved with a recording length of 0; a brief with no
  * length at all (a sample's, or one saved before that) counts as spoken. */

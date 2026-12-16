@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { api } from "../api/client";
+import { keeper } from "../keep/keep";
 import type { Session, SessionDetail } from "../api/types";
 
 type SessionState = {
@@ -11,6 +12,8 @@ type SessionState = {
   loadSessions: () => Promise<void>;
   openSession: (id: string) => Promise<void>;
   createSession: () => Promise<Session>;
+  /** "Paste my script": a talk made of your own words. */
+  createFromScript: (text: string, title: string) => Promise<Session>;
   renameSession: (id: string, title: string) => Promise<void>;
   deleteSession: (id: string) => Promise<void>;
   duplicateSession: (id: string) => Promise<Session>;
@@ -27,7 +30,8 @@ export const useSessions = create<SessionState>((set, get) => ({
   loadSessions: async () => {
     set({ loading: true, error: null });
     try {
-      set({ sessions: await api.listSessions(), loading: false });
+      const { talks, givenBack } = await keeper.list(api.listSessions);
+      set({ sessions: talks, loading: false, ...(givenBack ? { status: "Your saved talks are back." } : {}) });
     } catch (error) {
       set({ loading: false, error: error instanceof Error ? error.message : "Could not load talks." });
     }
@@ -46,6 +50,12 @@ export const useSessions = create<SessionState>((set, get) => ({
     const session = await api.createSession("Untitled talk");
     await get().loadSessions();
     set({ status: "Talk created" });
+    return session;
+  },
+
+  createFromScript: async (text, title) => {
+    const session = await api.createFromScript(text, title);
+    await get().loadSessions();
     return session;
   },
 

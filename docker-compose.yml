@@ -39,6 +39,9 @@ services:
       WISPR_API_KEY: ${WISPR_API_KEY:-}
       WISPR_API_BASE: ${WISPR_API_BASE:-}
       MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-15}
+      FREE_DRAFTS_PER_DAY: ${FREE_DRAFTS_PER_DAY:-}
+      FREE_CHANGES_PER_DAY: ${FREE_CHANGES_PER_DAY:-}
+      WEB_ORIGINS: ${WEB_ORIGINS:-}
     volumes:
       - ./data:/app/data
     healthcheck:

@@ -1959,6 +1959,22 @@ rest is good, try to add illustrations if possible , fix these and give it me th
   - **Icons:** lucide icons on slides 2, 5, 7, 11, 12 and the demo bar.
 - **Checked:** `validate.py` passed. The HTML preview showed no overflow on any slide, and each slide was looked at after the fixes (two icon collisions fixed).
 
+## Wed 16 Dec
+
+### R3: the open beta (`r3/open-beta`)
+- **Said:** "okay but these are not yet implemented right ?" (about the ₹0 plan: lead with rehearsal, ration AI drafting, a static front page, one group first) "and also has to mention these one talk per person a day has to be mentioned in the app somewhere right ?"
+- **Said:** "option 1 is understandable , what about option 2 ? per browser only so its problem when switching browsers, resets when render's free service restarts , so should that render's service be pinged once in a while to keep it alive ?"
+- **Said:** "take a separate branch and build all three of what you mentioned with the static site thing , and we'll merge it to main . after doing this, i'll post  until that i'll wait."
+- **Changed:**
+  - **Talks kept safe** (`web/src/keep/`, `routes/keep.ts`, `repo/backup.ts`): each talk is copied to the browser's IndexedDB after a change and given back when the server has lost its data. The database has an id (`meta.db_id`), so a deleted talk stays deleted. A call that fails because its talk is gone gives it back and goes again. `api/client.ts` now makes every call through one function.
+  - **Paste my script** (`lib/ownScript.ts`, `POST /sessions/script`, `ScriptPage`): 20 to 700 words, split into 3 to 10 parts and marked in code, every word kept, straight to Rehearse. No AI.
+  - **The free limits** (`lib/dailyLimits.ts`, `GET /usage`, `FreeBeta`): `FREE_DRAFTS_PER_DAY` and `FREE_CHANGES_PER_DAY` per browser, off unless set; only calls that worked count. When the AI account's own day is used up, everyone is told so, with what still works (`FREE_AI_USED_UP`).
+  - **The always-on front page:** the same web build with `VITE_API_BASE`, as a static site; `WEB_ORIGINS` on the server lets it in. It says when the server is waking up, and Watch the demo plays from a recording (`public/demo/api.json`, `npm run demo:answers`) meanwhile.
+  - Found by the new test: Prepare waited for Home's list after reading a brief, so a sleeping server left Draft my talk disabled. It no longer waits.
+  - Docs: README, ARCHITECTURE (data, API, settings, the Render steps), DESIGN, AI, TODO. CI builds the front page for its test.
+- **Checked:** server typecheck ✓ · server tests 269 ✓ (+18) · web typecheck ✓ · web tests 224 ✓ (+11) · Playwright 92/92 ✓ (keyless server on 3327; +8) · the listening reference 25 ✓. By hand, with the front page and the server on two addresses: the server stopped, its data folder deleted, started again, and the talk came back.
+- **Not checked:** the Docker image (Docker wasn't running here; the Dockerfile is unchanged and CI builds it); Groq's real daily-limit answer (the test uses its message format); a real microphone; Render itself; opening the link inside LinkedIn's app.
+- **Branch:** from the published `main`, not `dev`: `dev` also holds the pitch deck with two users' quotes still waiting for their OK, which shouldn't be published with this.
 
 <!-- Template for each step:
 ### R3 <id>: <summary>

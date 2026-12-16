@@ -79,10 +79,11 @@ New code goes in its own module; `App.tsx` (166 lines) only routes and wires.
 ```text
 web/src/
   App.tsx · main.tsx · theme.ts      routes (#/, #/talk/:id/:step, #/link/:key), light and dark
-  api/client.ts · types.ts           every API call; the talk's types
+  api/client.ts · base.ts · types.ts every API call; the talk's types
   shell/     Header (steps thread) · Home · MicMorph · StoryLoop · TalkHead · Tour · DeviceLink
-             · listening (the logo that draws itself while Ennam listens) · progress · format
-  prepare/   Prepare · LanguagePick · briefLanguage · Understood · understanding · ProfileChips
+             · server (waking it up) · listening (the logo that draws itself while Ennam listens) · progress · format
+  keep/      keep (copies of your talks, given back if the server lost them) · store (IndexedDB)
+  prepare/   Prepare · ScriptPage · scriptText · FreeBeta · LanguagePick · briefLanguage · Understood · understanding · ProfileChips
              · Materials · materialFiles · useHoldSpace                          (K1, K2, K3)
   draft/     Draft · FixDock · VoiceInput · holdToTalk · EditPart · wordDiff · fixes · LengthCard  (K6)
   flow/      Flow · Lines · Legend                                                (K8)
@@ -93,8 +94,8 @@ web/src/
              the report: review (careful pass) · wordTimes · delivery · prosody · pace · waveform
              · labelLayout · Wave · voices (Play yours, Play a model) · LineCoach · TalkReview
              · Report · runs · savedReport                                        (K5)
-  demo/      DemoPlayer · director · steps · voice · fakes                        (Watch the demo)
-  talk/model.ts · lib/{demos,deviceLink,pdf,profile}.ts · store/{useRecorder,useSessions}.ts
+  demo/      DemoPlayer · director · steps · voice · fakes · replay (the front page)  (Watch the demo)
+  talk/model.ts · lib/{demos,deviceLink,pdf,profile}.ts · store/{useRecorder,useSessions,useUsage}.ts
   ui/        Icon · Sheet · toasts · HearButton · speak · voiceLines
   styles/    tokens · base · app (the mock's sheet) · extras · kumkum
 web/qa/      Playwright specs · fakeSpeech.ts
@@ -102,15 +103,15 @@ web/public/  logo/ · demo/ (the demo's clips with each word's time)
 
 server/src/
   index.ts · app.ts · config.ts      start-up, routers, health, assets, static web, gzip
-  routes/    sessions · understand · materials · stt · tts · demo
-  db/        index · schema.sql · migrate.ts · repo/{sessions,messages,flows,assets,rehearsals,materials,understanding}
+  routes/    sessions · script · keep · understand · materials · stt · tts · demo
+  db/        index · schema.sql · migrate.ts · repo/{sessions,messages,flows,assets,rehearsals,materials,understanding,backup}
   llm/       provider · chain · openaiCompatible · gemini · index · schema · jsonSchema · validate
              · profile · context · checks · tidy · draft · fix · scope · understand · vision · evalScore
              · prompts/{draft,revise,understand}.ts (exact text from AI.md §6)
   stt/       groq (the brief) · deepgram (the careful pass)
   tts/       gemini (the model voice, key lists per use)
   demo/      demoPlay (recorded AI answers) · demoVoice (the demo's model lines)
-  lib/       errors · ids · markup · words · extract (PPTX/DOCX) · flowEdits · securityHeaders
+  lib/       ownScript · dailyLimits · crossOrigin · runSchemas · errors · ids · markup · words · extract (PPTX/DOCX) · flowEdits · securityHeaders
   seed/      demoSessions · ennam-talk.json (the sample) · demo-play.json · demo-voice/
 server/eval/ golden-briefs.json · golden-briefs-hindi.json · out/
 server/scripts/ eval-draft.ts · demo-record.ts · demo-timings.ts · demo-voice.ps1
@@ -134,6 +135,8 @@ docs/reference/listen-engine.js      the listening reference and its self-tests
 | `sessions.demo_play INTEGER NOT NULL DEFAULT 0` | Demo | 1 for "Watch the demo"'s talk: its understand, draft and fix replay the recorded answers; hidden from the list; one per browser, replaced each time |
 | `sessions.title_by_user INTEGER NOT NULL DEFAULT 0` | K2 | 1 once the speaker named the talk (created with a title, or renamed); then Ennam keeps the title. Copied on Duplicate |
 | `flow_versions.label TEXT`, `flow_versions.restored_from INTEGER` | K6 | What each version changed ("Drafted by Ennam", a fix's summary, "You edited part 2", "Back to version 3"), and the version a restore brought back, so Undo steps back from the version on screen |
+| `meta` table | Open beta | `db_id`: this database's own id, so a browser can tell a server that lost its data from a talk that was deleted |
+| `daily_use` table | Open beta | `client_id`, `day` (in India), `kind` (`draft`, `change`), `used`; older days are deleted |
 | Flow JSON v2 | K3 | Optional `role`, `key_terms`, `edited_by_user`, `flags[].quote`, `key_terms` on the talk ([AI.md §4](./AI.md#4-the-talk-format-flow-schema-v2)); no column change |
 | Transcript message `meta_json` | K3 | Adds `language` (`ta`, `hi` or `en`), `key_terms` and `answers` |
 
@@ -149,6 +152,12 @@ CREATE TABLE IF NOT EXISTS materials (
 );
 CREATE INDEX IF NOT EXISTS idx_materials_session ON materials(session_id, created_at);
 ```
+
+**Copies in the browser** (`web/src/keep/`): on a free host the server can lose its disk when it sleeps. Each talk you open or change is copied to the browser's IndexedDB a moment later (everything but slide pictures; the newest 6 runs keep their full report). When the server lists its talks, or says it doesn't know one, the browser compares the server's `db_id` with the copy's:
+- **a different id:** the data was lost, so the talk is given back with the same ids, and the call that failed is made again;
+- **the same id:** the talk was deleted, perhaps on another device, so its copy goes too.
+
+If two devices share a key and the server loses its data, the first one to open Ennam gives back its copy, even if the other has a newer one.
 
 **Don't change existing CHECK constraints:** SQLite can't alter them. Store new kinds of information in `meta_json` or in new columns.
 
@@ -184,11 +193,16 @@ Errors always look like `{ "error": { "code", "message" } }`. Every input is val
 | `POST /api/stt/groq` | multipart `audio`, `language`: `auto`, `ta-Latn`, `hi-Latn`, `ta` or `en` | `{ text }` | **Changed** (auto, Hindi) |
 | `POST /api/stt/deepgram/transcribe` | multipart `audio` (the run's recording), `terms` | `{ words: [{ word, startMs, endMs }] }`; nothing stored | **New** (the careful pass) |
 | `POST /api/tts/line` | `{ text, slow?, use?: model, missed, talk or part }` | A WAV; `X-Voice-Key` names the key list and number ("model 1", "shared 2"), never the key | **New** |
+| `POST /api/sessions/script` | `{ text, title? }`: 20–700 words, in English letters | 201, the new talk: the script split into 3–10 parts and marked in code, every word kept | **New** (open beta) |
+| `GET /api/sessions/:id/backup` | n/a | `{ db, talk }`: your talk's copy, for your browser | **New** (open beta) |
+| `POST /api/sessions/restore` | A copy, up to 6 MB, checked field by field | `{ restored }`: 201 when added, 200 when it's already there, 409 when its ids belong to another talk. Never overwrites | **New** (open beta) |
+| `GET /api/usage` | n/a | `{ drafts, changes }`, each `{ limit, left }` or null with no limit | **New** (open beta) |
 | Everything else | unchanged | unchanged | n/a |
 
 **Rules:**
 - **Demo sessions** return 403 `READ_ONLY_DEMO` for every write.
 - **Rate limits** are per browser: 10 a minute each for generate, revise and understand.
+- **Free limits** (`FREE_DRAFTS_PER_DAY`, `FREE_CHANGES_PER_DAY`): past them, 429 `DAILY_LIMIT`. Only calls that worked count; a day is India's. When the AI account's own daily limit is reached, everyone gets 429 `FREE_AI_USED_UP`. Both messages say what still works.
 - **Material limits:** 3 files per session; up to 30,000 words kept per file; the draft reads at most 6,000 words in all, shared across files by size (AI.md §5); `MAX_UPLOAD_MB`. Images (PNG, JPG, WebP) are read by Groq's vision model (`VISION_MODEL`) into text; only text is stored. 10 image reads a minute per browser.
 
 ## 6. Request flows
@@ -237,6 +251,9 @@ Errors always look like `{ "error": { "code", "message" } }`. Every input is val
 | `LLM_FALLBACK_REASONING_EFFORT`, `LLM_FALLBACK_JSON_MODE` | As `LLM_REASONING_EFFORT` and `LLM_JSON_MODE`, for the fallback | empty (same defaults) | New (WP2) |
 | `GEMINI_API_KEY` (and `_2`, `_3`, tried in turn on a limit), `GEMINI_KEYS_MODEL`, `_MISSED`, `_TALK`, `_PART` (one use each, tried before the shared keys), `GEMINI_API_URL`, `GEMINI_TTS_MODEL`, `GEMINI_TTS_VOICE` | "Play a model" and "Hear the missed words" in the report, "Hear" on Draft and Flow (REHEARSAL.md §8.2) | empty, Gemini's v1beta URL, `gemini-3.8-flash-tts`, `Charon` | In use |
 | `LLM_TIMEOUT_MS` | Timeout per LLM call | `30000` | New (WP2) |
+| `FREE_DRAFTS_PER_DAY`, `FREE_CHANGES_PER_DAY` | AI drafts and changes per browser per day | Empty (no limit) | New (open beta) |
+| `WEB_ORIGINS` | Sites allowed to call the API from a browser | Empty (only Ennam itself) | New (open beta) |
+| `VITE_API_BASE` | Build time, web only: the server's address, for the always-on front page | Empty (the same address) | New (open beta) |
 
 Add every new variable to `.env.example` (empty), to `docker-compose.yml` (`${VAR:-}`) and to the README.
 
@@ -281,6 +298,13 @@ Add every new variable to `.env.example` (empty), to `docker-compose.yml` (`${VA
   - the Playwright suite against that container
 - **CD:** Render deploys only `main`. Until `dev` is merged into `main` (once the organisers confirm), the live site stays Round 2 and `dev` isn't deployed.
 - **Freeze:** Friday night, deploy the frozen build and run the smoke test ([ROUND3.md §6](./ROUND3.md#6-golden-paths-and-the-smoke-test)). On finale day, turn auto-deploy off and deploy by hand only after the tests pass. Stop deploying 2 hours before your pitch slot.
+- **The always-on front page** (for the open beta, ₹0): the same web app as a Render **static site**, which never sleeps. It opens at once, wakes the server, says so, and plays Watch the demo from a recording (`web/public/demo/api.json`) meanwhile.
+  1. Render → New → Static Site → this repo, branch `main`.
+  2. Root directory `web`; build command `npm ci && npm run build`; publish directory `dist`.
+  3. Its environment: `VITE_API_BASE` = the web service's address (`https://ennam.onrender.com`), and `NODE_VERSION` = `20`.
+  4. The web service's environment: `WEB_ORIGINS` = the static site's address, `FREE_DRAFTS_PER_DAY` = `1`, `FREE_CHANGES_PER_DAY` = `5`.
+  - Talks belong to the address they were made at: a browser that used the web service's address starts fresh on the front page ("Use on another device" carries them over).
+  - After changing the demo's talk or steps, record it again: `npm run demo:answers` in `web`, against a server with no keys. A server test fails until you do.
 - **Local fallback:** `docker compose up --build`, with keys in `.env`, at http://localhost:3000.
 
 ## 11. Key decisions

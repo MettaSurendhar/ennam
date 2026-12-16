@@ -83,6 +83,9 @@ jobs:
         run: |
           npm ci
           npx playwright install --with-deps msedge
+      - name: Build the always-on front page for its test
+        working-directory: web
+        run: npm run build:front
       - name: Playwright UI tests
         working-directory: web
         run: npm run qa:ui
