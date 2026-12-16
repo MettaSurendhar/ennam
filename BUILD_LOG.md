@@ -1976,6 +1976,20 @@ rest is good, try to add illustrations if possible , fix these and give it me th
 - **Not checked:** the Docker image (Docker wasn't running here; the Dockerfile is unchanged and CI builds it); Groq's real daily-limit answer (the test uses its message format); a real microphone; Render itself; opening the link inside LinkedIn's app.
 - **Branch:** from the published `main`, not `dev`: `dev` also holds the pitch deck with two users' quotes still waiting for their OK, which shouldn't be published with this.
 
+### R3: a hosted database, the usage log and Home's numbers (`r3/usage-db`)
+- **Said:** "Tell me this: whether the SQL database is working for them, or whether the data will be stored in the browsers' data, or whether it will be stored in the database. How does it work? I wanted to know the addresses or the details of persons who are using it. Of course, it's not the email address or something. Since they won't be logging in or something, I wanted to know any particular detail: who used it, where it is being used, when it is being used, and how much time it is being used. I want this as logs so that I can show this as proof, a trustable log, and as trustable proof that the product is being used. Is it possible?" and "if I want more users to use (not now, maybe not, maybe in the future), let's say, "This post, this is really being used by more than 20 people," then what is a better way to do it? Just think of it, not yet now, but just think of it."
+- **Said:** "okay then, even on the website homepage itself, we can have a user count or usage time so that it might engage people to use more, like: This many people have used it. This many times it has been used. This long time it has been used. When you're going to use something on the homepage, it might invoke them to use it, actually. We can have that. Regarding the database, is it possible now to have the database separately in any free services so that the data can be stored in the database instead of being erased every time render gets loaded? Is it possible, is it free, and is it possible now?"
+- **Said:** "this sounds great. We can proceed with this."
+- **Decided on the way:** the plan was Turso's SQLite-compatible package. Its docs list no `pragma`, and its writes go over the network first, so Ennam keeps its local file and copies changes to Turso's HTTP API instead. No new dependency.
+- **Changed:**
+  - **The hosted database** (`db/hosted/turso.ts`, `mirror.ts`): triggers note changed rows, copied about a second later; everything is loaded back before a server with an empty disk opens; works without Turso, and through its failures; `storage` in `/api/health`.
+  - **Deleted talks are remembered** (`deleted_talks`): a copy in a browser can't bring one back. This replaces yesterday's database id, which could have taken a brand-new talk for a deleted one after a crash. The tests of that id changed with it.
+  - **The usage log** (`repo/visits.ts`, `routes/visits.ts`, `web/src/usage/`): a row a visit, with no names, IPs or words; `#/usage` behind `USAGE_KEY`, with a CSV and "Don't count this browser"; Home's totals from 25 people.
+  - Docs: README, ARCHITECTURE, DESIGN, TODO, `.env.example`, compose.
+- **Checked:** server typecheck ✓ · server tests 287 ✓ · web typecheck ✓ · web tests 225 ✓ · Playwright 96/96 ✓ (keyless server on 3327) · the Docker image, with no `.env`: health and Home ✓ (this covers yesterday's open beta too). By hand, with a stand-in for Turso: the server killed, its disk deleted, started again; a browser with no copy still had the talk, and Home its numbers.
+- **Found by the tests:** closing a page in the middle of the CSV download takes Edge down, and the next test with it; the test now waits for the file.
+- **Not checked:** Turso itself (no account here; the stand-in follows its documented HTTP format, and what it answers to a refused statement isn't documented); Render; a real microphone.
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"

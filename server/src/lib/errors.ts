@@ -4,6 +4,8 @@ export type ErrorCode =
   | "KEY_NOT_SET"
   | "VALIDATION_ERROR"
   | "NOT_FOUND"
+  | "DELETED"
+  | "WRONG_KEY"
   | "READ_ONLY_DEMO"
   | "UPLOAD_TOO_LARGE"
   | "UNSUPPORTED_FILE"

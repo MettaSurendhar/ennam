@@ -1,4 +1,3 @@
-import { createId } from "../lib/ids.js";
 import type { EnnamDatabase } from "./index.js";
 
 // Round 3 schema changes, run on every boot after schema.sql. Each is idempotent:
@@ -22,7 +21,9 @@ function hasColumn(db: EnnamDatabase, table: string, column: string): boolean {
 }
 
 // materials (K1): what the speaker gave Ennam to read. Only text is kept (never the file), for that browser's talk.
-// meta: this database's id, so a browser can tell a wiped server from a deleted talk (repo/backup.ts).
+// meta: the hosted copy's switch (hosted/mirror.ts).
+// deleted_talks: so a copy in a browser, or an older server, can't bring a deleted talk back.
+// visits, not_counted: the usage log (repo/visits.ts).
 // daily_use: each browser's free AI uses today (lib/dailyLimits.ts).
 const TABLES = `
 CREATE TABLE IF NOT EXISTS materials (
@@ -46,6 +47,28 @@ CREATE TABLE IF NOT EXISTS daily_use (
   used INTEGER NOT NULL DEFAULT 0,
   PRIMARY KEY (client_id, day, kind)
 );
+CREATE TABLE IF NOT EXISTS deleted_talks (
+  id TEXT PRIMARY KEY,
+  deleted_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE TABLE IF NOT EXISTS visits (
+  id TEXT PRIMARY KEY,
+  visitor TEXT NOT NULL,
+  started_at TEXT NOT NULL,
+  last_at TEXT NOT NULL,
+  active_secs INTEGER NOT NULL DEFAULT 0,
+  timezone TEXT,
+  device TEXT,
+  drafts INTEGER NOT NULL DEFAULT 0,
+  changes INTEGER NOT NULL DEFAULT 0,
+  scripts INTEGER NOT NULL DEFAULT 0,
+  rehearsals INTEGER NOT NULL DEFAULT 0,
+  practised_secs INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS idx_visits_visitor ON visits(visitor, last_at);
+CREATE TABLE IF NOT EXISTS not_counted (
+  visitor TEXT PRIMARY KEY
+);
 `;
 
 export function migrate(db: EnnamDatabase): void {
@@ -53,5 +76,4 @@ export function migrate(db: EnnamDatabase): void {
     if (!hasColumn(db, table, column)) db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition}`);
   }
   db.exec(TABLES);
-  db.prepare("INSERT OR IGNORE INTO meta (key, value) VALUES ('db_id', ?)").run(createId());
 }

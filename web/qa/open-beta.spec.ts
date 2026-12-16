@@ -14,19 +14,31 @@ async function pasteScript(page: Page, title: string): Promise<string> {
   return /talk\/([^/]+)/.exec(page.url())![1]!;
 }
 
-/** The server loses everything it held of this talk: gone from its database, and the database is a new one. */
-async function wipe(page: Page, id: string): Promise<void> {
-  const client = await page.evaluate(() => localStorage.getItem("ennam-client-id")!);
-  expect((await page.request.delete(`/api/sessions/${id}`, { headers: { "X-Client-Id": client } })).status()).toBe(204);
-  await page.route("**/api/health", async (route) => {
-    const response = await route.fetch();
-    await route.fulfill({ response, json: { ...await response.json(), db: "a-new-database" } });
-  });
+/**
+ * A talk this browser keeps a copy of and the server doesn't have, as after the server loses its disk: a real
+ * talk's copy under ids the server has never seen (deleting a talk isn't losing it: the server remembers that).
+ */
+async function lostTalk(page: Page, title: string): Promise<string> {
+  const id = await pasteScript(page, title);
+  return page.evaluate(async (talkId) => {
+    const client = localStorage.getItem("ennam-client-id")!;
+    const { talk } = await (await fetch(`/api/sessions/${talkId}/backup`, { headers: { "X-Client-Id": client } })).json() as { talk: unknown };
+    const fresh = new Map<string, string>();
+    const moved = JSON.parse(JSON.stringify(talk).replace(/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}/g, (old) => {
+      if (!fresh.has(old)) fresh.set(old, crypto.randomUUID());
+      return fresh.get(old)!;
+    })) as { session: { id: string; title: string } };
+    moved.session.title += " (lost)";
+    const db = await new Promise<IDBDatabase>((resolve) => { const r = indexedDB.open("ennam", 1); r.onsuccess = () => resolve(r.result); });
+    await new Promise<void>((resolve) => {
+      const save = db.transaction("talks", "readwrite");
+      save.objectStore("talks").put({ id: moved.session.id, client, talk: moved });
+      save.oncomplete = () => resolve();
+    });
+    return moved.session.id;
+  }, id);
 }
 test.afterEach(async ({ page }) => { await page.unrouteAll({ behavior: "ignoreErrors" }); });
-
-/** The browser's copy is made a moment after each change. */
-const copied = (page: Page, id: string) => page.waitForResponse((r) => r.url().endsWith(`/api/sessions/${id}/backup`) && r.ok());
 
 test("Paste my script: every word kept, ready to rehearse, with marks", async ({ page }) => {
   await page.goto("/#/script");
@@ -42,27 +54,24 @@ test("Paste my script: every word kept, ready to rehearse, with marks", async ({
 });
 
 test("a talk the server lost comes back when the page is opened again", async ({ page }) => {
-  await page.goto("/");
   const copy = page.waitForResponse((r) => r.url().endsWith("/backup") && r.ok());
-  const id = await pasteScript(page, "Kept safe");
+  await pasteScript(page, "First");
   await copy;
-  await wipe(page, id);
+  const id = await lostTalk(page, "Kept safe");
   await page.goto("/");
   await page.reload();
   await expect(page.getByText("Your saved talks are back.")).toBeVisible();
-  await page.getByRole("button", { name: "Open Kept safe" }).click();
+  await page.getByRole("button", { name: "Open Kept safe (lost)" }).click();
   await page.goto(`/#/talk/${id}/draft`);
   await expect(page.locator("article.part").first()).toContainText("How many of you lost time to roll call today?");
 });
 
-test("a talk lost while you're working on it comes back without you noticing", async ({ page }) => {
+test("a lost talk comes back when its own page asks for it, and works on", async ({ page }) => {
   const copy = page.waitForResponse((r) => r.url().endsWith("/backup") && r.ok());
-  const id = await pasteScript(page, "Mid-way");
+  await pasteScript(page, "First");
   await copy;
-  const again = copied(page, id);
+  const id = await lostTalk(page, "Mid-way");
   await page.goto(`/#/talk/${id}/draft`);
-  await again.catch(() => undefined);
-  await wipe(page, id);
   await page.getByRole("button", { name: "Edit part 2" }).click();
   await page.getByRole("textbox", { name: "Your words for part 2" }).fill("My new words for this part.");
   await page.locator("article.part").nth(1).getByRole("button", { name: "Save" }).click();

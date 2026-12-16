@@ -1,6 +1,6 @@
 import { Router } from "express";
 import type { EnnamDatabase } from "../db/index.js";
-import { backupSchema, backupTalk, databaseId, restoreTalk } from "../db/repo/backup.js";
+import { backupSchema, backupTalk, restoreTalk, wasDeleted } from "../db/repo/backup.js";
 import { getSession } from "../db/repo/sessions.js";
 import { ApiError, sendError } from "../lib/errors.js";
 
@@ -15,7 +15,7 @@ export function createKeepRouter(db: EnnamDatabase): Router {
       sendError(response, new ApiError(404, "NOT_FOUND", "Session not found."));
       return;
     }
-    response.json({ db: databaseId(db), talk: backupTalk(db, session.id) });
+    response.json({ talk: backupTalk(db, session.id) });
   });
 
   router.post("/restore", (request, response) => {
@@ -23,6 +23,10 @@ export function createKeepRouter(db: EnnamDatabase): Router {
     const talk = backupSchema.safeParse(request.body);
     if (!clientId || !talk.success) {
       sendError(response, new ApiError(400, "VALIDATION_ERROR", clientId ? "That copy of the talk can't be read." : "X-Client-Id is required."));
+      return;
+    }
+    if (wasDeleted(db, talk.data.session.id)) {
+      sendError(response, new ApiError(410, "DELETED", "That talk was deleted."));
       return;
     }
     let added: boolean;

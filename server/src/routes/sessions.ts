@@ -11,6 +11,7 @@ import { addRehearsal, getRehearsalReport, listRehearsals, rehearsalOut } from "
 
 // Runs returned with a talk: enough for the trend's last 5 full runs among practice runs (REHEARSAL.md §9).
 const RECENT_RUNS = 20;
+import { countDone } from "../db/repo/visits.js";
 import { listMaterials, listMaterialTexts } from "../db/repo/materials.js";
 import { ApiError, sendError } from "../lib/errors.js";
 import { dismissFlag, editPart, type EditResult } from "../lib/flowEdits.js";
@@ -477,6 +478,7 @@ export function createSessionsRouter(db: EnnamDatabase, dataDir: string): expres
         meta: { transcript_message_id: transcriptMessage.id },
       });
       const version = addFlowVersion(db, session.id, JSON.stringify(result.flow), "llm", flowMessage.id, { label: "Drafted by Ennam" });
+      if (session.demo_play !== 1) countDone(db, browserId, "drafts");
       response.status(201).json({ version, flow: result.flow, message: flowMessage, checks: result.checks });
     };
 
@@ -602,6 +604,7 @@ export function createSessionsRouter(db: EnnamDatabase, dataDir: string): expres
         meta: { instruction_message_id: instructionMessage.id, changed_segment_ids: result.changed },
       });
       const version = addFlowVersion(db, session.id, JSON.stringify(result.flow), "llm", flowMessage.id, { label: result.summary });
+      if (session.demo_play !== 1) countDone(db, browserId, "changes");
       response.status(201).json({ version, flow: result.flow, message: flowMessage, summary: result.summary, changed_segment_ids: result.changed, checks: result.checks });
     };
 
@@ -625,7 +628,9 @@ export function createSessionsRouter(db: EnnamDatabase, dataDir: string): expres
     `).get(input.version_id, session.id);
     if (!version) throw new ApiError(404, "NOT_FOUND", "Flow version not found.");
 
-    response.status(201).json(rehearsalOut(addRehearsal(db, session.id, input)));
+    const run = addRehearsal(db, session.id, input);
+    if (session.demo_play !== 1) countDone(db, browserId, "rehearsals", input.duration_ms / 1000);
+    response.status(201).json(rehearsalOut(run));
   });
 
   // A run's saved report, to open it again on this or another device (REHEARSAL.md §9.1).

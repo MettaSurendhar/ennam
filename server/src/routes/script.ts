@@ -3,6 +3,7 @@ import { z } from "zod";
 import type { EnnamDatabase } from "../db/index.js";
 import { addFlowVersion } from "../db/repo/flows.js";
 import { addMessage } from "../db/repo/messages.js";
+import { countDone } from "../db/repo/visits.js";
 import { createSession, getSession, markTitleByUser } from "../db/repo/sessions.js";
 import { ApiError, sendError } from "../lib/errors.js";
 import { clampSeconds, MIN_SECONDS } from "../llm/profile.js";
@@ -36,6 +37,7 @@ export function createScriptRouter(db: EnnamDatabase): Router {
       addFlowVersion(db, created.id, JSON.stringify(made.flow), "user", brief.id, { label: "Your script" });
       return getSession(db, created.id, clientId)!;
     })();
+    countDone(db, clientId, "scripts");
     response.status(201).json(session);
   });
   return router;

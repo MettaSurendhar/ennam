@@ -42,6 +42,10 @@ services:
       FREE_DRAFTS_PER_DAY: ${FREE_DRAFTS_PER_DAY:-}
       FREE_CHANGES_PER_DAY: ${FREE_CHANGES_PER_DAY:-}
       WEB_ORIGINS: ${WEB_ORIGINS:-}
+      TURSO_DATABASE_URL: ${TURSO_DATABASE_URL:-}
+      TURSO_AUTH_TOKEN: ${TURSO_AUTH_TOKEN:-}
+      USAGE_KEY: ${USAGE_KEY:-}
+      SHOW_USAGE_FROM: ${SHOW_USAGE_FROM:-}
     volumes:
       - ./data:/app/data
     healthcheck:

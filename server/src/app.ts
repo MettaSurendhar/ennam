@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { readProviderConfig } from "./config.js";
+import type { MirrorState } from "./db/hosted/mirror.js";
 import type { EnnamDatabase } from "./db/index.js";
 import { createDemoRouter } from "./routes/demo.js";
 import { createKeepRouter } from "./routes/keep.js";
@@ -12,14 +13,14 @@ import { createSessionsRouter } from "./routes/sessions.js";
 import { createSttRouter } from "./routes/stt.js";
 import { createTtsRouter } from "./routes/tts.js";
 import { createUnderstandRouter } from "./routes/understand.js";
+import { createVisitsRouter } from "./routes/visits.js";
 import { ApiError, sendError } from "./lib/errors.js";
 import { dailyUse } from "./lib/dailyLimits.js";
 import { crossOrigin } from "./lib/crossOrigin.js";
-import { databaseId } from "./db/repo/backup.js";
 import { deleteAsset } from "./db/repo/assets.js";
 import { securityHeaders, setAssetHeaders } from "./lib/securityHeaders.js";
 
-export function createApp(db: EnnamDatabase, dataDir: string): express.Express {
+export function createApp(db: EnnamDatabase, dataDir: string, storage: () => { hosted: false } | MirrorState = () => ({ hosted: false })): express.Express {
   const app = express();
 
   app.disable("x-powered-by");
@@ -33,10 +34,10 @@ export function createApp(db: EnnamDatabase, dataDir: string): express.Express {
     response.json({
       ok: true,
       version: "0.1.0",
-      db: databaseId(db),
       llm: { configured: providers.llmConfigured, fallbackConfigured: providers.fallbackConfigured, fixKeySeparate: providers.fixKeySeparate },
       stt: { groqConfigured: providers.groqSttConfigured, sttKeySeparate: providers.sttKeySeparate, deepgramConfigured: providers.deepgramConfigured },
       tts: { geminiConfigured: providers.geminiTtsConfigured },
+      storage: storage(),
       wispr: { configured: providers.wisprConfigured },
     });
   });
@@ -48,6 +49,7 @@ export function createApp(db: EnnamDatabase, dataDir: string): express.Express {
     if (!browserId) sendError(response, new ApiError(400, "VALIDATION_ERROR", "X-Client-Id is required."));
     else response.json(dailyUse(db, browserId));
   });
+  app.use("/api/visits", createVisitsRouter(db));
   app.use("/api/sessions", createKeepRouter(db));
   app.use("/api/sessions", createScriptRouter(db));
   app.use("/api/sessions/:id/materials", createMaterialsRouter(db));

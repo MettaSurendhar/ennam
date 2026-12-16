@@ -9,6 +9,7 @@ import { updatedLabel } from "./format";
 import { MicMorph } from "./MicMorph";
 import { StoryLoop } from "./StoryLoop";
 import { reachedStep } from "./progress";
+import { UsageLine } from "../usage/UsageLine";
 
 type HomeProps = {
   sessions: Session[];
@@ -63,6 +64,7 @@ export function Home(props: HomeProps): React.ReactElement {
           <button type="button" className="chip" onClick={props.onTypeTalk}><Icon name="type" size="sm" /> Type instead</button>
           <button type="button" className="chip" onClick={props.onPasteScript}><Icon name="file" size="sm" /> Paste my script</button>
         </div>
+        <UsageLine />
       </section>
       <section>
         <div className="spread" style={{ marginBottom: 14 }}>
@@ -74,6 +76,7 @@ export function Home(props: HomeProps): React.ReactElement {
         <div className="talk-grid">
           {[...demos, ...owned].map((s) => <TalkCard key={s.id} session={s} {...props} />)}
         </div>
+        <p className="privacy">Your voice isn’t kept. Your briefs and talks are saved so you can come back to them. Ennam counts visits and rehearsals, never your words.</p>
       </section>
     </>
   );

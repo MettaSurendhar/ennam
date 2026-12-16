@@ -117,11 +117,10 @@ describe("a talk's copy", () => {
   it("brings the whole talk back on a server that lost everything, under the same ids", async () => {
     const before = await open();
     const id = await talkWithRun(before);
-    const { db, talk } = await json<{ db: string; talk: unknown }>(call(before, "GET", `/sessions/${id}/backup`));
+    const { talk } = await json<{ talk: unknown }>(call(before, "GET", `/sessions/${id}/backup`));
     const [detail, versions] = [await json(call(before, "GET", `/sessions/${id}`)), await json(call(before, "GET", `/sessions/${id}/versions`))];
 
     const after = await open();
-    expect((await json<{ db: string }>(call(after, "GET", "/health"))).db).not.toBe(db);
     expect((await call(after, "POST", "/sessions/restore", talk)).status).toBe(201);
     expect(await json(call(after, "GET", `/sessions/${id}`))).toEqual(detail);
     expect(await json(call(after, "GET", `/sessions/${id}/versions`))).toEqual(versions);
@@ -146,12 +145,14 @@ describe("a talk's copy", () => {
     expect((await call(await open(), "POST", "/sessions/restore", broken)).status).toBe(400);
   });
 
-  it("keeps the same database id when the server restarts on the same disk", async () => {
+  it("doesn't bring back a talk its speaker deleted", async () => {
     const place = await open();
-    const { db } = await json<{ db: string }>(call(place, "GET", "/health"));
-    const again = openDatabase(place.dir);
-    expect((again.prepare("SELECT value FROM meta WHERE key = 'db_id'").get() as { value: string }).value).toBe(db);
-    again.close();
+    const id = await talkWithRun(place);
+    const { talk } = await json<{ talk: unknown }>(call(place, "GET", `/sessions/${id}/backup`));
+    expect((await call(place, "DELETE", `/sessions/${id}`)).status).toBe(204);
+    const refused = await call(place, "POST", "/sessions/restore", talk);
+    expect(refused.status).toBe(410);
+    expect((await refused.json() as { error: { code: string } }).error.code).toBe("DELETED");
   });
 });
 

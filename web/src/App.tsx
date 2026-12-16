@@ -24,6 +24,8 @@ import { useUsage } from "./store/useUsage";
 import type { Step } from "./talk/model";
 import { applyTheme, getStoredTheme, type ThemeChoice } from "./theme";
 import { Icon } from "./ui/Icon";
+import { countVisit } from "./usage/countVisit";
+import { UsagePage } from "./usage/UsagePage";
 import { toast, Toasts } from "./ui/toasts";
 
 const STEP_IDS: Step[] = ["prepare", "draft", "flow", "rehearse", "report", "slides"];
@@ -50,6 +52,7 @@ function Shell(): React.ReactElement {
   const server = useServer();
 
   useEffect(() => { void wakeServer().then(() => { void loadSessions(); void useUsage.getState().load(); }); }, [loadSessions]);
+  useEffect(() => countVisit(), []);
   useEffect(() => {
     const media = window.matchMedia("(prefers-color-scheme: dark)");
     const onSystem = () => { if (getStoredTheme() === "system") applyTheme("system"); };
@@ -124,6 +127,7 @@ function Shell(): React.ReactElement {
           } />
           <Route path="/talk/:id/:step" element={<TalkPage onDuplicate={(s) => void duplicate(s)} />} />
           <Route path="/script" element={<ScriptPage />} />
+          <Route path="/usage" element={<UsagePage />} />
           <Route path="/link/:key" element={<DeviceLinkPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

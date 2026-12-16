@@ -12,7 +12,7 @@ export const crossOrigin: RequestHandler = (request, response, next) => {
     response.vary("Origin");
     if (request.method === "OPTIONS") {
       response.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE");
-      response.setHeader("Access-Control-Allow-Headers", "Content-Type, X-Client-Id");
+      response.setHeader("Access-Control-Allow-Headers", "Content-Type, X-Client-Id, X-Usage-Key");
       response.setHeader("Access-Control-Max-Age", "86400");
       response.status(204).end();
       return;

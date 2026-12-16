@@ -91,7 +91,8 @@ No microphone handy? Press **Watch the demo** on Home: the whole journey plays b
 - **The report:** a score, the breakdown, what to work on, part by part, each line as a string with **Play yours** and **Play a model** (Gemini's voice, with a key list for each use).
 - **Runs saved:** each run's full report is saved (never what you said), and opens again after a reload or on another device through **Use on another device**.
 - **Paste my script:** your own English script, every word kept, marked in code and straight to rehearsal. No AI, no limit.
-- **Talks kept safe:** each talk is copied in your browser and given back if the server loses its data.
+- **Talks kept safe:** a hosted copy of the database, and each talk's copy in your own browser, given back if the server loses its data.
+- **How much it's used:** visits, rehearsals and time, with no names, addresses or words; Home shows the totals once enough people have used Ennam.
 - **Watch the demo:** the whole journey, played on the real screens with recorded answers, offline.
 
 ## How Ennam works: the AI and Ennam's code
@@ -207,6 +208,9 @@ Copy [.env.example](.env.example) to `.env`, add the keys you have, and run `doc
 | `MAX_UPLOAD_MB` | Per-file upload limit | `15` |
 | `FREE_DRAFTS_PER_DAY`, `FREE_CHANGES_PER_DAY` | The open beta's limits: AI drafts and AI changes one browser gets a day. Rehearsing is never limited | Empty (no limit) |
 | `WEB_ORIGINS` | Sites allowed to call the API from a browser, comma-separated: the always-on front page ([docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) §10) | Empty (only Ennam itself) |
+| `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN` | A hosted database (Turso) that keeps talks and the usage log when the server loses its disk | Empty (`data/` only) |
+| `USAGE_KEY` | Opens the usage log at `#/usage` | Empty (can't be opened) |
+| `SHOW_USAGE_FROM` | How many people must have used Ennam before Home shows its numbers | `25` |
 | `LLM_PROVIDER` | Provider mode; `openai-compatible` for Groq | `openai-compatible` |
 | `LLM_API_KEY` | Groq key for drafting the talk (and reading the brief and images) | Empty ("key not set") |
 | `LLM_FIX_API_KEY` | Groq key for fixing the talk (a part's Fix, Change it). Best from another Groq account: limits are per account | Empty: uses `LLM_API_KEY` |
@@ -270,4 +274,5 @@ CI runs the typechecks, tests, the reference's self-tests and the web build on p
 - **Mixed-language transcription can vary.** Tamil is written in English letters, spelled loosely; review the transcript. For Hindi or Hinglish, open "Language" under the mic and choose it.
 - **Gemini's free voice has small limits.** When they're reached, the browser's own voice reads the line, and the report says why.
 - **The live site sleeps** on Render's free plan after 15 minutes with no visits, and takes about a minute to wake. The always-on front page opens and plays the demo meanwhile ([docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) §10).
-- **A free server can lose its data** when it sleeps. Each talk is also kept in your browser and comes back by itself, except slide pictures. Clearing the browser's data removes that copy.
+- **A free server can lose its data** when it sleeps. With a hosted database set, everything but slide pictures comes back when it wakes. Each talk is also kept in your browser, and comes back from there if needed.
+- **The usage log counts browsers, not people,** and where is a timezone, not a place. The numbers come from the app, so someone who set out to could fake visits.

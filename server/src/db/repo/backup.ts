@@ -9,9 +9,8 @@ import { storedUnderstandingSchema } from "./understanding.js";
 // the browser then gives the talk back. Everything but slide pictures, which would be too big. A copy comes from
 // a browser, so it's checked like any other input, and a talk is only ever added, never overwritten.
 
-/** This database's own id: a new one means the old data is gone, so missing talks were lost, not deleted. */
-export const databaseId = (db: EnnamDatabase): string =>
-  (db.prepare("SELECT value FROM meta WHERE key = 'db_id'").get() as { value: string }).value;
+/** The speaker deleted this talk, here or on another device. */
+export const wasDeleted = (db: EnnamDatabase, talkId: string): boolean => Boolean(db.prepare("SELECT 1 FROM deleted_talks WHERE id = ?").get(talkId));
 
 const MAX_VERSIONS = 60;
 const MAX_RUNS = 100;

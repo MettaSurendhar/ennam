@@ -82,6 +82,7 @@ web/src/
   api/client.ts · base.ts · types.ts every API call; the talk's types
   shell/     Header (steps thread) · Home · MicMorph · StoryLoop · TalkHead · Tour · DeviceLink
              · server (waking it up) · listening (the logo that draws itself while Ennam listens) · progress · format
+  usage/     countVisit · UsageLine (Home) · UsagePage (#/usage) · words
   keep/      keep (copies of your talks, given back if the server lost them) · store (IndexedDB)
   prepare/   Prepare · ScriptPage · scriptText · FreeBeta · LanguagePick · briefLanguage · Understood · understanding · ProfileChips
              · Materials · materialFiles · useHoldSpace                          (K1, K2, K3)
@@ -103,8 +104,9 @@ web/public/  logo/ · demo/ (the demo's clips with each word's time)
 
 server/src/
   index.ts · app.ts · config.ts      start-up, routers, health, assets, static web, gzip
-  routes/    sessions · script · keep · understand · materials · stt · tts · demo
-  db/        index · schema.sql · migrate.ts · repo/{sessions,messages,flows,assets,rehearsals,materials,understanding,backup}
+  routes/    sessions · script · keep · visits · understand · materials · stt · tts · demo
+  db/        index · schema.sql · migrate.ts · repo/{sessions,messages,flows,assets,rehearsals,materials,understanding,backup,visits}
+             · hosted/{turso (its HTTP API),mirror (copies every change, loads it back)}
   llm/       provider · chain · openaiCompatible · gemini · index · schema · jsonSchema · validate
              · profile · context · checks · tidy · draft · fix · scope · understand · vision · evalScore
              · prompts/{draft,revise,understand}.ts (exact text from AI.md §6)
@@ -135,7 +137,10 @@ docs/reference/listen-engine.js      the listening reference and its self-tests
 | `sessions.demo_play INTEGER NOT NULL DEFAULT 0` | Demo | 1 for "Watch the demo"'s talk: its understand, draft and fix replay the recorded answers; hidden from the list; one per browser, replaced each time |
 | `sessions.title_by_user INTEGER NOT NULL DEFAULT 0` | K2 | 1 once the speaker named the talk (created with a title, or renamed); then Ennam keeps the title. Copied on Duplicate |
 | `flow_versions.label TEXT`, `flow_versions.restored_from INTEGER` | K6 | What each version changed ("Drafted by Ennam", a fix's summary, "You edited part 2", "Back to version 3"), and the version a restore brought back, so Undo steps back from the version on screen |
-| `meta` table | Open beta | `db_id`: this database's own id, so a browser can tell a server that lost its data from a talk that was deleted |
+| `meta` table | Open beta | One switch, `mirror_off`, while rows are being loaded from the hosted database |
+| `deleted_talks` table | Open beta | The ids of deleted talks, so a copy in a browser can't bring one back |
+| `visits` table | Open beta | The usage log, a row a visit: `visitor` (a one-way code of the browser's key), start and last time, active seconds, timezone, phone or computer, and how many drafts, changes, scripts and rehearsals. No IP, name or words |
+| `not_counted` table | Open beta | The developer's own browsers, left out of the usage log |
 | `daily_use` table | Open beta | `client_id`, `day` (in India), `kind` (`draft`, `change`), `used`; older days are deleted |
 | Flow JSON v2 | K3 | Optional `role`, `key_terms`, `edited_by_user`, `flags[].quote`, `key_terms` on the talk ([AI.md §4](./AI.md#4-the-talk-format-flow-schema-v2)); no column change |
 | Transcript message `meta_json` | K3 | Adds `language` (`ta`, `hi` or `en`), `key_terms` and `answers` |
@@ -153,11 +158,18 @@ CREATE TABLE IF NOT EXISTS materials (
 CREATE INDEX IF NOT EXISTS idx_materials_session ON materials(session_id, created_at);
 ```
 
-**Copies in the browser** (`web/src/keep/`): on a free host the server can lose its disk when it sleeps. Each talk you open or change is copied to the browser's IndexedDB a moment later (everything but slide pictures; the newest 6 runs keep their full report). When the server lists its talks, or says it doesn't know one, the browser compares the server's `db_id` with the copy's:
-- **a different id:** the data was lost, so the talk is given back with the same ids, and the call that failed is made again;
-- **the same id:** the talk was deleted, perhaps on another device, so its copy goes too.
+**Copies in the browser** (`web/src/keep/`): on a free host the server can lose its disk when it sleeps. Each talk you open or change is copied to the browser's IndexedDB a moment later (everything but slide pictures; the newest 6 runs keep their full report). When the server lists its talks, or says it doesn't know one, the browser gives back what's missing, with the same ids, and the call that failed is made again. A talk in `deleted_talks` is refused (410 `DELETED`), and the browser forgets its copy.
 
 If two devices share a key and the server loses its data, the first one to open Ennam gives back its copy, even if the other has a newer one.
+
+**The hosted database** (`server/src/db/hosted/`, only with `TURSO_*` set): the local SQLite file stays the one Ennam works with.
+- **Copying:** triggers note each changed row in `mirror_out`, and about a second later the rows are sent to Turso as they are now, whole. Sending one twice changes nothing, so a failure is just tried again, less and less often.
+- **Loading:** a server that starts with an empty disk loads everything before it opens. If Turso doesn't answer in 25 s, it opens anyway and loads it when it does. Newer rows win; deleted talks stay deleted.
+- **Deploys:** the old and the new server overlap, so the new one looks again after 1, 3 and 10 minutes for what the old one saved.
+- **Stopping:** on SIGTERM the last changes are sent first. A crash can lose the last second or so; the browser's copy covers that.
+- **Not copied:** the samples, the demo's talk, and slide pictures. The working file is `ennam-hosted.db`, so an existing `ennam.db` isn't touched.
+- **Why not Turso's own SQLite package:** it has no `pragma`, and sends each write over the network before going on. This needs no new dependency, and Ennam works the same without Turso.
+- **Check it:** `GET /api/health` gives `storage`: `{ hosted, saved, waiting }`. `saved: true` means Turso is answering.
 
 **Don't change existing CHECK constraints:** SQLite can't alter them. Store new kinds of information in `meta_json` or in new columns.
 
@@ -194,8 +206,11 @@ Errors always look like `{ "error": { "code", "message" } }`. Every input is val
 | `POST /api/stt/deepgram/transcribe` | multipart `audio` (the run's recording), `terms` | `{ words: [{ word, startMs, endMs }] }`; nothing stored | **New** (the careful pass) |
 | `POST /api/tts/line` | `{ text, slow?, use?: model, missed, talk or part }` | A WAV; `X-Voice-Key` names the key list and number ("model 1", "shared 2"), never the key | **New** |
 | `POST /api/sessions/script` | `{ text, title? }`: 20–700 words, in English letters | 201, the new talk: the script split into 3–10 parts and marked in code, every word kept | **New** (open beta) |
-| `GET /api/sessions/:id/backup` | n/a | `{ db, talk }`: your talk's copy, for your browser | **New** (open beta) |
-| `POST /api/sessions/restore` | A copy, up to 6 MB, checked field by field | `{ restored }`: 201 when added, 200 when it's already there, 409 when its ids belong to another talk. Never overwrites | **New** (open beta) |
+| `GET /api/sessions/:id/backup` | n/a | `{ talk }`: your talk's copy, for your browser | **New** (open beta) |
+| `POST /api/sessions/restore` | A copy, up to 6 MB, checked field by field | `{ restored }`: 201 when added, 200 when it's already there, 409 when its ids belong to another talk, 410 when it was deleted. Never overwrites | **New** (open beta) |
+| `POST /api/visits` | `{ active_secs 0–120, timezone, device }` | 204: "still here", for the usage log | **New** (open beta) |
+| `GET /api/visits/totals` | n/a | `{ totals: { people, rehearsals, practised_secs } }`, or null below `SHOW_USAGE_FROM` | **New** (open beta) |
+| `GET /api/visits/log`, `POST /api/visits/leave-out` | `X-Usage-Key` | The usage log; leaving this browser out of it. 403 `WRONG_KEY`, 503 with no `USAGE_KEY`; 10 wrong keys a minute | **New** (open beta) |
 | `GET /api/usage` | n/a | `{ drafts, changes }`, each `{ limit, left }` or null with no limit | **New** (open beta) |
 | Everything else | unchanged | unchanged | n/a |
 
@@ -253,6 +268,9 @@ Errors always look like `{ "error": { "code", "message" } }`. Every input is val
 | `LLM_TIMEOUT_MS` | Timeout per LLM call | `30000` | New (WP2) |
 | `FREE_DRAFTS_PER_DAY`, `FREE_CHANGES_PER_DAY` | AI drafts and changes per browser per day | Empty (no limit) | New (open beta) |
 | `WEB_ORIGINS` | Sites allowed to call the API from a browser | Empty (only Ennam itself) | New (open beta) |
+| `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN` | The hosted database (§4) | Empty (the local file only) | New (open beta) |
+| `USAGE_KEY` | Opens the usage log | Empty (it can't be opened) | New (open beta) |
+| `SHOW_USAGE_FROM` | People needed before Home shows its numbers | `25` | New (open beta) |
 | `VITE_API_BASE` | Build time, web only: the server's address, for the always-on front page | Empty (the same address) | New (open beta) |
 
 Add every new variable to `.env.example` (empty), to `docker-compose.yml` (`${VAR:-}`) and to the README.
@@ -274,7 +292,8 @@ Add every new variable to `.env.example` (empty), to `docker-compose.yml` (`${VA
 - **Keys** stay on the server and never appear in responses or logs.
 - **Listening:** on the stage, the audio goes from the browser to its own speech service (Google for Chrome, Microsoft for Edge), or stays on the device where Chrome listens locally. With a Deepgram key, the run's recording is relayed once through the server to Deepgram after Stop, and its words go straight back to the browser: nothing is stored or logged. Ennam stores only rehearsal numbers and script text, and a run's saved report holds no heard words.
 - **The brief's audio** goes to Groq after Stop when a key is set, and comes back as text; it isn't stored.
-- **Briefs, answers and material** go to the configured LLM provider, and are stored in SQLite for that browser. They're never logged.
+- **Briefs, answers and material** go to the configured LLM provider, and are stored in SQLite for that browser. They're never logged. With a hosted database set, they're also stored with Turso.
+- **The usage log** holds counts and times, with a code that can't be turned back into the browser's key. Home says it's counted.
 - **Material is untrusted data:**
   - Prompts tell the model to ignore instructions inside it.
   - Strip control characters, and cap sizes.
@@ -302,7 +321,9 @@ Add every new variable to `.env.example` (empty), to `docker-compose.yml` (`${VA
   1. Render → New → Static Site → this repo, branch `main`.
   2. Root directory `web`; build command `npm ci && npm run build`; publish directory `dist`.
   3. Its environment: `VITE_API_BASE` = the web service's address (`https://ennam.onrender.com`), and `NODE_VERSION` = `20`.
-  4. The web service's environment: `WEB_ORIGINS` = the static site's address, `FREE_DRAFTS_PER_DAY` = `1`, `FREE_CHANGES_PER_DAY` = `5`.
+  4. The web service's environment: `WEB_ORIGINS` = the static site's address, `FREE_DRAFTS_PER_DAY` = `1`, `FREE_CHANGES_PER_DAY` = `5`, and `USAGE_KEY` = a long one you make up.
+  5. The hosted database: at turso.tech, make a free database and a token for it, and add `TURSO_DATABASE_URL` (`libsql://…`) and `TURSO_AUTH_TOKEN` to the web service. Then open `/api/health`: `storage` should say `"saved":true`.
+  6. Open `#/usage` on each of your own devices and press "Don't count this browser".
   - Talks belong to the address they were made at: a browser that used the web service's address starts fresh on the front page ("Use on another device" carries them over).
   - After changing the demo's talk or steps, record it again: `npm run demo:answers` in `web`, against a server with no keys. A server test fails until you do.
 - **Local fallback:** `docker compose up --build`, with keys in `.env`, at http://localhost:3000.

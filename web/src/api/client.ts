@@ -2,7 +2,7 @@ import type { TalkProfile } from "../lib/profile";
 import type { SavedReport } from "../rehearse/savedReport";
 import type { RehearsalMetricsV2 } from "../rehearse/types";
 import { apiUrl } from "./base";
-import type { DailyUse, DraftChecks, Flow, Material, Session, SessionDetail, UnderstandResult } from "./types";
+import type { DailyUse, DraftChecks, Flow, Material, Session, SessionDetail, UnderstandResult, UsageLog, UsageTotals } from "./types";
 
 /** What the model voice is for: the report's model line or missed words, the whole talk, or one part. */
 export type VoiceUse = "model" | "missed" | "talk" | "part";
@@ -84,8 +84,6 @@ async function request<T>(path: string, options: RequestInit = {}, heal = true):
 export const api = {
   getHealth: () => request<{
     ok: boolean;
-    /** The server's database: a new one means what it held before is gone. */
-    db?: string;
     llm: { configured: boolean; fallbackConfigured?: boolean };
     stt: { groqConfigured: boolean; deepgramConfigured?: boolean };
     tts?: { geminiConfigured: boolean };
@@ -131,10 +129,17 @@ export const api = {
   /** "Paste my script": a talk made of your own words, with no AI. */
   createFromScript: (text: string, title: string) =>
     request<Session>("/api/sessions/script", { method: "POST", body: JSON.stringify({ text, ...(title ? { title } : {}) }) }),
+  /** "Still here", for the usage log: seconds in use since the last time. Never anything said or written. */
+  visit: (beat: { active_secs: number; timezone: string | null; device: "phone" | "computer" }, leaving: boolean) =>
+    request<void>("/api/visits", { method: "POST", body: JSON.stringify(beat), keepalive: leaving }),
+  /** Home's numbers; null until enough people have used Ennam. */
+  getTotals: () => request<{ totals: UsageTotals | null }>("/api/visits/totals"),
+  getUsageLog: (key: string) => request<UsageLog>("/api/visits/log", { headers: { "X-Usage-Key": key } }),
+  leaveThisBrowserOut: (key: string) => request<void>("/api/visits/leave-out", { method: "POST", headers: { "X-Usage-Key": key } }),
   /** What's left of today's free AI drafts and changes; null where there's no limit. */
   getUsage: () => request<DailyUse>("/api/usage"),
   /** A talk's copy, to keep in this browser (keep/keep.ts). */
-  getBackup: (id: string) => request<{ db: string; talk: unknown }>(`/api/sessions/${id}/backup`, {}, false),
+  getBackup: (id: string) => request<{ talk: unknown }>(`/api/sessions/${id}/backup`, {}, false),
   restoreTalk: (talk: unknown) => request<{ restored: boolean }>("/api/sessions/restore", { method: "POST", body: JSON.stringify(talk) }, false),
   getSession: (id: string) => request<SessionDetail>(`/api/sessions/${id}`),
   /** A run on your own talk: numbers and script text only (REHEARSAL.md §9). */

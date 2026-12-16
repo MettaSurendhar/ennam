@@ -1,7 +1,7 @@
 // Your talks' copies, in this browser's own database (IndexedDB: a talk with its reports is too big for
 // localStorage). If the browser has none (a private window), nothing is kept and nothing breaks.
 
-export type Copy = { id: string; client: string; /** The server database it was copied from. */ db: string; talk: unknown };
+export type Copy = { id: string; client: string; talk: unknown };
 export type CopyStore = {
   all: (client: string) => Promise<Copy[]>;
   get: (id: string) => Promise<Copy | undefined>;

@@ -116,6 +116,9 @@
 ## The open beta (after the finale, 16 Dec)
 - [x] **Open beta** (`r3/open-beta`): talks kept safe in the browser; Paste my script; the free limits and their messages; the always-on front page, with the demo playing while the server sleeps
   - [ ] You: set it up on Render (ARCHITECTURE.md §10): the static site, then `WEB_ORIGINS`, `FREE_DRAFTS_PER_DAY` and `FREE_CHANGES_PER_DAY` on the web service
+- [x] **Usage and a hosted database** (`r3/usage-db`): everything copied to Turso and loaded back; the usage log and its page; Home's numbers from 25 people
+  - [ ] You: the Turso database and token, `USAGE_KEY`, and "saved":true on `/api/health` (ARCHITECTURE.md §10). Not yet tried against Turso itself
+  - [ ] You: "Don't count this browser" on each of your own devices
   - [ ] You: on the live site, one full run with a real microphone, from a brief to the report; the link opened from LinkedIn on a phone
 
 ## After the finale
