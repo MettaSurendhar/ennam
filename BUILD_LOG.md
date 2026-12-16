@@ -1990,6 +1990,13 @@ rest is good, try to add illustrations if possible , fix these and give it me th
 - **Found by the tests:** closing a page in the middle of the CSV download takes Edge down, and the next test with it; the test now waits for the file.
 - **Not checked:** Turso itself (no account here; the stand-in follows its documented HTTP format, and what it answers to a refused statement isn't documented); Render; a real microphone.
 
+### R3: the Turso database is ready, and the merge into `main`
+- **Said:** "okay first help me with the turso db and token"
+- **Said:** (the output of two checks in PowerShell, left out here because each held a token)
+- **Said:** "go okok" (the third check's answer, `ok ok ok`)
+- **Done:** a free libSQL database in Mumbai, with a read and write token. The check made and removed a small table over the same HTTP call Ennam uses. The first two tokens were shown in the chat; the developer was asked to cancel both. `r3/usage-db` merged into the local `main`.
+- **Not checked:** Ennam itself with this database, until it's live: `/api/health` should then say `"saved":true`.
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"
