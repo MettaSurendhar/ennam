@@ -2003,6 +2003,7 @@ rest is good, try to add illustrations if possible , fix these and give it me th
 - **Not live yet:** about 10 minutes after CI passed, Render still served the 13 Dec build (no `storage` on `/api/health`). The developer was asked to deploy by hand.
 - **Said:** "did manual deploy latest commit. now what is pending ? what about the count thing ?" (a screenshot of the live Home with Paste my script)
 - **Checked on the live site (17 Dec):** the new version is up, and `/api/health` says `"hosted":true,"saved":true,"waiting":0`.
+- **Said:** "then what about the name ?" (a screenshot of Render's new static site form: "ennam" is already in use). Suggested `ennam-app`.
 
 <!-- Template for each step:
 ### R3 <id>: <summary>
