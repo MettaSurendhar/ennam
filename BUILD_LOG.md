@@ -2001,6 +2001,8 @@ rest is good, try to add illustrations if possible , fix these and give it me th
 - **Said:** "okay i added the keys and values mentioned, now continue with the git pushand check the github checks"
 - **Done:** pushed `main` (7d8f543 → 41af492), as the developer asked. All three CI jobs passed: server, web, Docker with the UI tests.
 - **Not live yet:** about 10 minutes after CI passed, Render still served the 13 Dec build (no `storage` on `/api/health`). The developer was asked to deploy by hand.
+- **Said:** "did manual deploy latest commit. now what is pending ? what about the count thing ?" (a screenshot of the live Home with Paste my script)
+- **Checked on the live site (17 Dec):** the new version is up, and `/api/health` says `"hosted":true,"saved":true,"waiting":0`.
 
 <!-- Template for each step:
 ### R3 <id>: <summary>
