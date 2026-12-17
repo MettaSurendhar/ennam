@@ -2018,6 +2018,7 @@ rest is good, try to add illustrations if possible , fix these and give it me th
 - **The theme:** already followed the system until a look is chosen in More; now a unit test and a browser test hold it there. DESIGN said light was the default; corrected.
 - **Checked:** server typecheck, 288 tests ✓ · web typecheck, 231 tests ✓ · Playwright 101/101 ✓ (with no keys), then the Home, look, UI and old-address tests again after a last change to the wording ✓.
 - **Not checked:** Docker here (CI builds it); the two real addresses, until `FRONT_PAGE` is set on Render. The printed QR still opens the old address, which will pass people on.
+- **Said:** "yes proceed" (to merging into `main` and pushing it)
 
 <!-- Template for each step:
 ### R3 <id>: <summary>
