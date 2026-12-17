@@ -45,7 +45,7 @@ Green is gone. Don't use it, even for "success": a success is either said (pink)
 
 1. **Tokens:** `web/src/styles/tokens.css` holds Kumkum, light and dark, with every Marigold & Indigo name kept. Checked: all text pairs meet WCAG AA, the lowest 4.90:1 (light), 6.07:1 (dark).
 2. **The new-look layer:** `web/src/styles/kumkum.css`, loaded last. `app.css` stays the mock's stylesheet; `kumkum.css` adds the dots, the card wash, the voice gradient, the header with the steps, Home's big mic and the floating docks.
-3. **Default theme:** light; the app follows "system" until you choose in More.
+3. **Default theme:** the system's, and it changes with it, until you choose in More.
 4. **First paint:** `web/index.html` and `web/src/theme.ts` use `#150B16` (dark) and `#FFF3F7` (light).
 5. **Logo: Unwind** (`components/BrandMark.tsx`; `web/public/logo/ennam-mark.svg` for the favicon). One white line on a pink gradient tile, drawn without lifting the pen like a kolam: it starts as a spiral (a thought) and unwinds into a sound wave (the talk). While Ennam listens (the recorder records, or the stage is live), the page carries a `listening` mark (`shell/listening.ts`) and the line draws itself.
 
@@ -100,7 +100,7 @@ Green is gone. Don't use it, even for "success": a success is either said (pink)
 | **Rehearse** | `Rehearse`: the stage (§6) | The talk is drafted |
 | **Report** | `Report` (§7) | After a run |
 
-- **Use on another device** (a link icon in the header, and in the phone menu): a sheet with a link to this browser's talks, Copy link, and "Anyone with this link can open your talks." Opening the link on another device asks "Show the talks from your other device here?" before it switches; the sheet then offers "Back to this browser's own talks".
+- **Use on another device** (a link icon in the header, and in the phone menu): a sheet with a link to this browser's talks, Copy link, and "Anyone with this link can open your talks." Opening the link on another device asks "Show the talks from your other device here?" before it switches; the sheet then offers "Back to this browser's own talks". Someone passed on from the server's own address who already has talks on the front page sees the same question, headed "Your talks from Ennam's old address".
 - **Files** opens from the talk header; it isn't a step. It shows the talk's material (the same block as Prepare) and its slides, each slide paired with a part, and "Back to {step}" returns to the step it was opened from (pressing Files again does too). While it's open, the steps thread shows that step as the current one. Each block says what it's for: Material is what Ennam reads to write the talk; Slides are what you show.
 - **Still to come, shown as the mock's empty state, never as a button that does nothing:** Material (K1), "What Ennam understood" and Ennam asks (K2), Fix by voice and hand edits (K6). After the finale: Questions, Memory, own script.
 - The guided tour's targets: `record-talk` (the Tap card), `draft-step`, `slides-tab`, `rehearse-tab`, `rehearse-play`.

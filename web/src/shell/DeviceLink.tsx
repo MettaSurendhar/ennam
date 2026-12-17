@@ -4,6 +4,7 @@ import { clientId } from "../api/client";
 import { deviceLink, isTalkKey, previousTalkKey, switchTalkKey } from "../lib/deviceLink";
 import { Icon } from "../ui/Icon";
 import { Sheet } from "../ui/Sheet";
+import { fromOldAddress } from "./oldAddress";
 
 /** Every request now carries the new key: start the app over on Home with its talks. */
 function switchTo(key: string): void {
@@ -46,10 +47,11 @@ export function DeviceLinkPage(): React.ReactElement {
   const navigate = useNavigate();
   if (!isTalkKey(key)) return <Navigate to="/" replace />;
   const same = key === clientId();
+  const moved = fromOldAddress();
 
   return (
     <section className="block" style={{ maxWidth: 560, margin: "40px auto", display: "grid", gap: 14 }}>
-      <h2>Your talks from another device</h2>
+      <h2>{moved ? "Your talks from Ennam's old address" : "Your talks from another device"}</h2>
       {same ? (
         <>
           <p>This browser already shows those talks.</p>
@@ -57,7 +59,7 @@ export function DeviceLinkPage(): React.ReactElement {
         </>
       ) : (
         <>
-          <p>Show the talks from your other device here? The talks made in this browser so far step aside; "Use on another device" can bring them back.</p>
+          <p>{moved ? "Show the talks you made at the old address here?" : "Show the talks from your other device here?"} The talks made in this browser so far step aside; "Use on another device" can bring them back.</p>
           <div className="row">
             <button type="button" className="btn primary" onClick={() => switchTo(key)}><Icon name="check" size="sm" /> Yes, use them here</button>
             <button type="button" className="btn ghost" onClick={() => navigate("/")}>Not now</button>

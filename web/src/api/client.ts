@@ -87,6 +87,8 @@ export const api = {
     llm: { configured: boolean; fallbackConfigured?: boolean };
     stt: { groqConfigured: boolean; deepgramConfigured?: boolean };
     tts?: { geminiConfigured: boolean };
+    /** The address people should use instead of this one, if there is one. */
+    front_page?: string | null;
   }>("/api/health"),
   transcribeAudio: async (audio: Blob, language: "auto" | "ta" | "en" | "ta-Latn" | "hi-Latn"): Promise<{ text: string }> => {
     const form = new FormData();

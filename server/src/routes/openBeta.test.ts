@@ -14,7 +14,7 @@ import { today } from "../lib/dailyLimits.js";
 
 const ENV = {
   LLM_PROVIDER: "openai-compatible", LLM_API_KEY: "test-key", LLM_MODEL: "test-model", LLM_BASE_URL: "https://llm.test/v1",
-  LLM_FIX_API_KEY: "", LLM_FALLBACK_API_KEY: "", FREE_DRAFTS_PER_DAY: "", FREE_CHANGES_PER_DAY: "", WEB_ORIGINS: "",
+  LLM_FIX_API_KEY: "", LLM_FALLBACK_API_KEY: "", FREE_DRAFTS_PER_DAY: "", FREE_CHANGES_PER_DAY: "", WEB_ORIGINS: "", FRONT_PAGE: "",
 };
 const SCRIPT = "Good morning, everyone. How many of you lost time to roll call today?\n\nOur app marks attendance with a QR code. We tested it with 60 students.\n\nThank you for listening. Please try it.";
 
@@ -222,6 +222,16 @@ describe("calls from the always-on front page", () => {
     expect(preflight.headers.get("access-control-allow-headers")).toContain("X-Client-Id");
     expect((await ask("https://other.test")).headers.get("access-control-allow-origin")).toBe("https://other.test");
     expect((await ask("https://evil.test")).headers.get("access-control-allow-origin")).toBeNull();
+  });
+
+  it("names the front page only when it may call the API", async () => {
+    const place = await open();
+    const front = async (): Promise<unknown> => (await json(fetch(`${place.api}/health`))).front_page;
+    expect(await front()).toBeNull();
+    process.env.FRONT_PAGE = "https://front.test/";
+    expect(await front()).toBeNull();
+    process.env.WEB_ORIGINS = "https://front.test";
+    expect(await front()).toBe("https://front.test");
   });
 
   it("lets no other site in by default", async () => {

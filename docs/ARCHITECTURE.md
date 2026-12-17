@@ -268,6 +268,7 @@ Errors always look like `{ "error": { "code", "message" } }`. Every input is val
 | `LLM_TIMEOUT_MS` | Timeout per LLM call | `30000` | New (WP2) |
 | `FREE_DRAFTS_PER_DAY`, `FREE_CHANGES_PER_DAY` | AI drafts and changes per browser per day | Empty (no limit) | New (open beta) |
 | `WEB_ORIGINS` | Sites allowed to call the API from a browser | Empty (only Ennam itself) | New (open beta) |
+| `FRONT_PAGE` | The address to pass people on to from the server's own; must also be in `WEB_ORIGINS` | Empty (they stay) | New (open beta) |
 | `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN` | The hosted database (§4) | Empty (the local file only) | New (open beta) |
 | `USAGE_KEY` | Opens the usage log | Empty (it can't be opened) | New (open beta) |
 | `SHOW_USAGE_FROM` | People needed before Home shows its numbers | `25` | New (open beta) |
@@ -324,7 +325,8 @@ Add every new variable to `.env.example` (empty), to `docker-compose.yml` (`${VA
   4. The web service's environment: `WEB_ORIGINS` = the static site's address, `FREE_DRAFTS_PER_DAY` = `1`, `FREE_CHANGES_PER_DAY` = `5`, and `USAGE_KEY` = a long one you make up.
   5. The hosted database: at turso.tech, make a free database and a token for it, and add `TURSO_DATABASE_URL` (`libsql://…`) and `TURSO_AUTH_TOKEN` to the web service. Then open `/api/health`: `storage` should say `"saved":true`.
   6. Open `#/usage` on each of your own devices and press "Don't count this browser".
-  - Talks belong to the address they were made at: a browser that used the web service's address starts fresh on the front page ("Use on another device" carries them over).
+  7. The one address to share: set `FRONT_PAGE` on the web service to the static site's address (the same as in `WEB_ORIGINS`). Remove it to undo.
+  - Talks belong to the address they were made at. With `FRONT_PAGE` set, the web service's address passes each browser on, and brings its key if it has talks (`web/src/shell/oldAddress.ts`). The front page uses that key at once only when the browser came from the web service's address and has no key of its own; otherwise it asks. The furthest step and scores on Home's cards are kept per address, so they start again.
   - After changing the demo's talk or steps, record it again: `npm run demo:answers` in `web`, against a server with no keys. A server test fails until you do.
 - **Local fallback:** `docker compose up --build`, with keys in `.env`, at http://localhost:3000.
 

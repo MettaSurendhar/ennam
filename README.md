@@ -11,7 +11,7 @@
 Ennam is a speaking coach for people who think in their mother tongue and have to present in English. You tell it about your talk, in Tamil, Tanglish, Hindi, Hinglish, broken English or English. Ennam shapes it into an English talk that fits your audience and your time, with marks for stress, slowing down and pauses. Then it **listens while you rehearse**: each word turns gold as you say it, and a scored report shows what you missed, what you rushed and how a line should sound.
 
 <p align="center">
-  <a href="https://ennam.onrender.com/"><strong>Open the live app</strong></a>
+  <a href="https://ennam-app.onrender.com/"><strong>Open the live app</strong></a>
   · <a href="https://youtu.be/_tbc3RbwTvU">Watch the Round 2 demo</a>
   · <a href="#how-ennam-works-the-ai-and-ennams-code">The AI and the code</a>
   · <a href="#try-it-yourself-10-steps">Try it in 10 steps</a>
@@ -66,7 +66,7 @@ After **Stop and score**, Ennam checks the recording once more, carefully, and g
 
 <img src="docs/brand/ennam-qr.png" alt="QR code that opens ennam.onrender.com" width="150" align="right">
 
-1. **Open Ennam:** scan the QR or open [ennam.onrender.com](https://ennam.onrender.com/) in Chrome or Edge.
+1. **Open Ennam:** scan the QR or open [ennam-app.onrender.com](https://ennam-app.onrender.com/) in Chrome or Edge.
 2. **Speak your idea:** press the mic and say what your talk is about, in your own language: Tamil, Hindi, Tanglish, broken English.
 3. **Make it yours:** check what Ennam understood (length, audience, must-say words), then press **Draft my talk**.
 4. **Check the draft:** your talk in English, in parts, fitted to your time. Anything you didn't say is flagged, never hidden.
@@ -208,6 +208,7 @@ Copy [.env.example](.env.example) to `.env`, add the keys you have, and run `doc
 | `MAX_UPLOAD_MB` | Per-file upload limit | `15` |
 | `FREE_DRAFTS_PER_DAY`, `FREE_CHANGES_PER_DAY` | The open beta's limits: AI drafts and AI changes one browser gets a day. Rehearsing is never limited | Empty (no limit) |
 | `WEB_ORIGINS` | Sites allowed to call the API from a browser, comma-separated: the always-on front page ([docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) §10) | Empty (only Ennam itself) |
+| `FRONT_PAGE` | The address people should use instead of the server's own; it passes them on, with their talks. Must also be in `WEB_ORIGINS` | Empty (they stay) |
 | `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN` | A hosted database (Turso) that keeps talks and the usage log when the server loses its disk | Empty (`data/` only) |
 | `USAGE_KEY` | Opens the usage log at `#/usage` | Empty (can't be opened) |
 | `SHOW_USAGE_FROM` | How many people must have used Ennam before Home shows its numbers | `25` |

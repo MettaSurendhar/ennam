@@ -2008,6 +2008,17 @@ rest is good, try to add illustrations if possible , fix these and give it me th
 - **Checked on the live sites:** the front page is built with the server's address, the server accepts its reads and writes, and the demo's recording is there. Not checked: a full talk with a real microphone on `ennam-app`.
 - **Answered:** share `ennam-app`; each address has its own browser key, so talks made on one don't show on the other until "Use on another device" carries the key over.
 
+### R3: one address to share (`r3/one-address`)
+- **Said:** "yes yes please, and make sure the default theme should be the system theme"
+- **Changed:**
+  - `shell/oldAddress.ts`, `main.tsx`: with `FRONT_PAGE` set on the server, its own address passes people on to the front page, at the same place, and brings the browser's key if it has talks. The front page uses the key at once only when the browser came from the old address and has no key of its own; otherwise it asks.
+  - `crossOrigin.ts`: `/api/health` names `front_page`, only if it is also in `WEB_ORIGINS`.
+  - Home's privacy line says the talks show only in this browser, and how to open them on another device.
+  - README: the link is `ennam-app.onrender.com`. ARCHITECTURE, DESIGN, `.env.example`, `docker-compose.yml`.
+- **The theme:** already followed the system until a look is chosen in More; now a unit test and a browser test hold it there. DESIGN said light was the default; corrected.
+- **Checked:** server typecheck, 288 tests ✓ · web typecheck, 231 tests ✓ · Playwright 101/101 ✓ (with no keys), then the Home, look, UI and old-address tests again after a last change to the wording ✓.
+- **Not checked:** Docker here (CI builds it); the two real addresses, until `FRONT_PAGE` is set on Render. The printed QR still opens the old address, which will pass people on.
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"
