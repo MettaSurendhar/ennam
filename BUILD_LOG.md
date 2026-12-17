@@ -2033,6 +2033,7 @@ rest is good, try to add illustrations if possible , fix these and give it me th
   - Try to zoom in and zoom out where the mouse moves, wherever needed.
   These changes have to be made."
 - **Done:** `demo-video/ennam-reel.mp4` (not committed): a 9:16 reel, 1:04, cut from the 2:36 demo. Captions in Ennam's font, a camera that zooms to each click, slides between scenes, an original backing track made in code that dips under the voices, and an end card with "Link in the comments". Checked frame by frame on contact sheets; sound measured at -15 LUFS. Not checked: how it sounds, which needs a person.
+- **Said:** "i posted this anyways, now i wanted to know what are the other ways to promote this ennam app, other platforms i should use, other marketing related this i'm missing which usually people do for their projects, i wanted to know those things  with examples. and i wnated to know how to post this certificate as separate post" (with a picture of the India Runs on Voice Top 500 finalist certificate)
 
 <!-- Template for each step:
 ### R3 <id>: <summary>
