@@ -2023,6 +2023,7 @@ rest is good, try to add illustrations if possible , fix these and give it me th
 - **Said:** "okay now give the linkedin post, i'll post that with the demo video and paste this ennam-app link in the first comment for others to use."
 - **Said:** "not this, the one you mentioned earlier"
 - **Said:** "good , now is there any points to add to this post ?"
+- **Said:** "proceed" (with the additions to the post)
 
 <!-- Template for each step:
 ### R3 <id>: <summary>
