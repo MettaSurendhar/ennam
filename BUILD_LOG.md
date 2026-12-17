@@ -2020,6 +2020,7 @@ rest is good, try to add illustrations if possible , fix these and give it me th
 - **Not checked:** Docker here (CI builds it); the two real addresses, until `FRONT_PAGE` is set on Render. The printed QR still opens the old address, which will pass people on.
 - **Said:** "yes proceed" (to merging into `main` and pushing it)
 - **Said:** "good, now answer in brief qn. where the talk is being stored in db or in browser ?"
+- **Said:** "okay now give the linkedin post, i'll post that with the demo video and paste this ennam-app link in the first comment for others to use."
 
 <!-- Template for each step:
 ### R3 <id>: <summary>
