@@ -2004,6 +2004,9 @@ rest is good, try to add illustrations if possible , fix these and give it me th
 - **Said:** "did manual deploy latest commit. now what is pending ? what about the count thing ?" (a screenshot of the live Home with Paste my script)
 - **Checked on the live site (17 Dec):** the new version is up, and `/api/health` says `"hosted":true,"saved":true,"waiting":0`.
 - **Said:** "then what about the name ?" (a screenshot of Render's new static site form: "ennam" is already in use). Suggested `ennam-app`.
+- **Said:** "https://ennam-app.onrender.com here's the url. now how this works ? which url should i share to everyone ?  the ennam-app page is not having any of my history but the ennam is able to retain the history of talks now . but how this will understand to the users ?" (four screenshots of the two addresses)
+- **Checked on the live sites:** the front page is built with the server's address, the server accepts its reads and writes, and the demo's recording is there. Not checked: a full talk with a real microphone on `ennam-app`.
+- **Answered:** share `ennam-app`; each address has its own browser key, so talks made on one don't show on the other until "Use on another device" carries the key over.
 
 <!-- Template for each step:
 ### R3 <id>: <summary>
