@@ -2053,6 +2053,7 @@ I don't have any contact at Toastmaster clubs or something, so there's no use, b
 The Twitter post won't work, so you need a simple mention and nothing exaggerated, but a real thing and a line where people will get engaged to really try it out. I will mention the short along with the short reels along with it. 
 
 Yes, I want to post and write an article on how I built, but I'm not sure whether that will help. I'm not sure whether people will try the app by seeing the article, because my articles don't go that much (only get 10 or 15 views usually). I don't want to waste the time for that right now. Would really like to add this in the feature link. Is this something I have to mention, and how to mention whether the demo reel or the LinkedIn link as a website?"
+- **Said:** "better write the line like speak what you think in your language and rehearse and present in english - this tells what the app exactly than narrowing down to a small grp right ?"
 
 <!-- Template for each step:
 ### R3 <id>: <summary>
