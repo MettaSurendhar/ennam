@@ -2056,6 +2056,7 @@ Yes, I want to post and write an article on how I built, but I'm not sure whethe
 - **Said:** "better write the line like speak what you think in your language and rehearse and present in english - this tells what the app exactly than narrowing down to a small grp right ?"
 - **Said:** "for whatsap alumni group message should i add the reels video ?  answer dierctly"
 - **Said:** "for reels and shorts , make the text catchy so that users will check it , then in captions it could be" (with the caption above)
+- **Said:** "proceed" (a copy of the reel for Instagram and Shorts: hook 1 at the start, "Link in bio" and the address at the end)
 
 <!-- Template for each step:
 ### R3 <id>: <summary>
