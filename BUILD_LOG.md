@@ -2019,6 +2019,7 @@ rest is good, try to add illustrations if possible , fix these and give it me th
 - **Checked:** server typecheck, 288 tests ✓ · web typecheck, 231 tests ✓ · Playwright 101/101 ✓ (with no keys), then the Home, look, UI and old-address tests again after a last change to the wording ✓.
 - **Not checked:** Docker here (CI builds it); the two real addresses, until `FRONT_PAGE` is set on Render. The printed QR still opens the old address, which will pass people on.
 - **Said:** "yes proceed" (to merging into `main` and pushing it)
+- **Said:** "good, now answer in brief qn. where the talk is being stored in db or in browser ?"
 
 <!-- Template for each step:
 ### R3 <id>: <summary>
