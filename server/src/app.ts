@@ -16,7 +16,7 @@ import { createUnderstandRouter } from "./routes/understand.js";
 import { createVisitsRouter } from "./routes/visits.js";
 import { ApiError, sendError } from "./lib/errors.js";
 import { dailyUse } from "./lib/dailyLimits.js";
-import { crossOrigin } from "./lib/crossOrigin.js";
+import { crossOrigin, frontPage } from "./lib/crossOrigin.js";
 import { deleteAsset } from "./db/repo/assets.js";
 import { securityHeaders, setAssetHeaders } from "./lib/securityHeaders.js";
 
@@ -38,6 +38,7 @@ export function createApp(db: EnnamDatabase, dataDir: string, storage: () => { h
       stt: { groqConfigured: providers.groqSttConfigured, sttKeySeparate: providers.sttKeySeparate, deepgramConfigured: providers.deepgramConfigured },
       tts: { geminiConfigured: providers.geminiTtsConfigured },
       storage: storage(),
+      front_page: frontPage(),
       wispr: { configured: providers.wisprConfigured },
     });
   });

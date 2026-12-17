@@ -76,7 +76,7 @@ export function Home(props: HomeProps): React.ReactElement {
         <div className="talk-grid">
           {[...demos, ...owned].map((s) => <TalkCard key={s.id} session={s} {...props} />)}
         </div>
-        <p className="privacy">Your voice isn’t kept. Your briefs and talks are saved so you can come back to them. Ennam counts visits and rehearsals, never your words.</p>
+        <p className="privacy">Your voice isn’t kept. Your briefs and talks are saved, and show only in this browser. To see them elsewhere, open ⋯ and choose “Use on another device”. Ennam counts visits and rehearsals, never your words.</p>
       </section>
     </>
   );

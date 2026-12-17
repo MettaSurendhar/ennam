@@ -3,6 +3,12 @@ import type { RequestHandler } from "express";
 /** WEB_ORIGINS: the sites allowed to call this API from a browser, comma-separated (the always-on front page). */
 const allowed = (): string[] => (process.env.WEB_ORIGINS ?? "").split(",").map((o) => o.trim().replace(/\/$/, "")).filter(Boolean);
 
+/** FRONT_PAGE: the address people should use instead of the server's own. Only if it may call the API, or it wouldn't work. */
+export function frontPage(): string | null {
+  const address = (process.env.FRONT_PAGE ?? "").trim().replace(/\/$/, "");
+  return allowed().includes(address) ? address : null;
+}
+
 /** Lets only the listed sites read the API's answers. Empty: same site only, as with `docker compose up`. */
 export const crossOrigin: RequestHandler = (request, response, next) => {
   const origin = request.header("Origin");
