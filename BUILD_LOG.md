@@ -2025,6 +2025,7 @@ rest is good, try to add illustrations if possible , fix these and give it me th
 - **Said:** "good , now is there any points to add to this post ?"
 - **Said:** "proceed" (with the additions to the post)
 - **Said:** "don't mention just for project, mention for interview prep, seminar , presentation which people can relate instantly"
+- **Said:** "for this can i add this demo video ? or this video requires editing / sounding ?" and "here is the compressed versio of the video" (with the two files' paths)
 
 <!-- Template for each step:
 ### R3 <id>: <summary>
