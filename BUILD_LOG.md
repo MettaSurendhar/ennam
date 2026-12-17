@@ -2057,6 +2057,7 @@ Yes, I want to post and write an article on how I built, but I'm not sure whethe
 - **Said:** "for whatsap alumni group message should i add the reels video ?  answer dierctly"
 - **Said:** "for reels and shorts , make the text catchy so that users will check it , then in captions it could be" (with the caption above)
 - **Said:** "proceed" (a copy of the reel for Instagram and Shorts: hook 1 at the start, "Link in bio" and the address at the end)
+- **Done:** `demo-video/ennam-reel-instagram.mp4` (not committed): the same reel, opening on "You know the answer. The English won't come." and ending with the address and "Link in bio".
 
 <!-- Template for each step:
 ### R3 <id>: <summary>
