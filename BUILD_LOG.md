@@ -2035,7 +2035,24 @@ rest is good, try to add illustrations if possible , fix these and give it me th
 - **Done:** `demo-video/ennam-reel.mp4` (not committed): a 9:16 reel, 1:04, cut from the 2:36 demo. Captions in Ennam's font, a camera that zooms to each click, slides between scenes, an original backing track made in code that dips under the voices, and an end card with "Link in the comments". Checked frame by frame on contact sheets; sound measured at -15 LUFS. Not checked: how it sounds, which needs a person.
 - **Said:** "i posted this anyways, now i wanted to know what are the other ways to promote this ennam app, other platforms i should use, other marketing related this i'm missing which usually people do for their projects, i wanted to know those things  with examples. and i wnated to know how to post this certificate as separate post" (with a picture of the India Runs on Voice Top 500 finalist certificate)
 - **Said:** "the post is good, but the tagline is not correct use the one used in the app so that people remembers that. and let me know should i mention judges so that there will be a chance that they might use it right ? or wrong ?"
-- **Said:** (a long dictated message: messages for an alumni WhatsApp group and for student groups, not marketing; Ennam is open source and open to contributions; feedback by DM or on the LinkedIn post; placement cells at CEG won't work; other colleges; a catchy line for Instagram and YouTube Shorts and how to give the link; a plain X post; whether to write an article; what to put in LinkedIn's Featured)
+- **Said:** "WhatsApp group ideas:
+I have an alumni group, and there is an alumni connect group where people from our college will be there. There will be seniors and juniors together. I wanted to post in one of the groups I am in, and I don't want it to be a marketing message so that if it looks like that, it is not deleted.
+I want it to be like, "I build something helpful for the students and the working professionals." I want you guys to utilize this kind of thing I wanted to mention, and then I want to mention the link of the app.
+Along with that, I want to mention:
+- If you guys have any feedback for me, you could DM me feedback to fix any issues.
+- You guys can DM me. That will really help the app to upgrade and help others in the future.
+- You can directly comment on the LinkedIn post if you guys wanted it to be public, and mention, starting with this, that it is an open-source app that I built for everyone to use. It is open for contributions too.
+Make sure this is brief and straightforward, not as a marketing thing, because it is an alumni group.
+
+Getting the college placement cells and seminars, it is not possible, actually. Even though I'm able to reach out to the people, it's not a product, and I can't give it to everyone. They won't accept these things usually, so it is not useful, at least in our college, the university CEG.
+
+Maybe, if you know any other private colleges or other colleges where I'm able to message them and ask them to share this in their groups so that they could get help, just let me know. I will share it with them. 
+
+I don't have any contact at Toastmaster clubs or something, so there's no use, but I've been in some college groups. I don't know why, but I can share it with them. It is not an alumni group, which I already mentioned. I want a separate message for that. These are student groups, so students might use them. I just want a message to share with them. And it should not be a marketing message, for sure. I can post it on Instagram. Just give me a catchy thing to mention on both Instagram and YouTube Shorts: a catchy message. And how to mention the link? I really don't know. Help me with that. 
+
+The Twitter post won't work, so you need a simple mention and nothing exaggerated, but a real thing and a line where people will get engaged to really try it out. I will mention the short along with the short reels along with it. 
+
+Yes, I want to post and write an article on how I built, but I'm not sure whether that will help. I'm not sure whether people will try the app by seeing the article, because my articles don't go that much (only get 10 or 15 views usually). I don't want to waste the time for that right now. Would really like to add this in the feature link. Is this something I have to mention, and how to mention whether the demo reel or the LinkedIn link as a website?"
 
 <!-- Template for each step:
 ### R3 <id>: <summary>
