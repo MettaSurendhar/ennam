@@ -2032,6 +2032,7 @@ rest is good, try to add illustrations if possible , fix these and give it me th
   - Make sure it has all the modern slidings and animations so that it engages people to view the full video.
   - Try to zoom in and zoom out where the mouse moves, wherever needed.
   These changes have to be made."
+- **Done:** `demo-video/ennam-reel.mp4` (not committed): a 9:16 reel, 1:04, cut from the 2:36 demo. Captions in Ennam's font, a camera that zooms to each click, slides between scenes, an original backing track made in code that dips under the voices, and an end card with "Link in the comments". Checked frame by frame on contact sheets; sound measured at -15 LUFS. Not checked: how it sounds, which needs a person.
 
 <!-- Template for each step:
 ### R3 <id>: <summary>
