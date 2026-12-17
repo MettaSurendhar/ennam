@@ -2021,6 +2021,7 @@ rest is good, try to add illustrations if possible , fix these and give it me th
 - **Said:** "yes proceed" (to merging into `main` and pushing it)
 - **Said:** "good, now answer in brief qn. where the talk is being stored in db or in browser ?"
 - **Said:** "okay now give the linkedin post, i'll post that with the demo video and paste this ennam-app link in the first comment for others to use."
+- **Said:** "not this, the one you mentioned earlier"
 
 <!-- Template for each step:
 ### R3 <id>: <summary>
