@@ -2026,6 +2026,12 @@ rest is good, try to add illustrations if possible , fix these and give it me th
 - **Said:** "proceed" (with the additions to the post)
 - **Said:** "don't mention just for project, mention for interview prep, seminar , presentation which people can relate instantly"
 - **Said:** "for this can i add this demo video ? or this video requires editing / sounding ?" and "here is the compressed versio of the video" (with the two files' paths)
+- **Said:** "Yes, it would be better to make these changes:
+  - Add slight background music for people who are new here.
+  - Make it look like there is a modern vertical frame reel, not like a normal video. Make it vertical, a portrait frame reel.
+  - Make sure it has all the modern slidings and animations so that it engages people to view the full video.
+  - Try to zoom in and zoom out where the mouse moves, wherever needed.
+  These changes have to be made."
 
 <!-- Template for each step:
 ### R3 <id>: <summary>
