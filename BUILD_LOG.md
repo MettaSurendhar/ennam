@@ -2024,6 +2024,7 @@ rest is good, try to add illustrations if possible , fix these and give it me th
 - **Said:** "not this, the one you mentioned earlier"
 - **Said:** "good , now is there any points to add to this post ?"
 - **Said:** "proceed" (with the additions to the post)
+- **Said:** "don't mention just for project, mention for interview prep, seminar , presentation which people can relate instantly"
 
 <!-- Template for each step:
 ### R3 <id>: <summary>
