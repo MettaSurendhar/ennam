@@ -2062,6 +2062,9 @@ Yes, I want to post and write an article on how I built, but I'm not sure whethe
 - **Said:** "i wanted to know what is used for deploying the usage page and its data - brief me directly"
 - **Said:** "this is the usage details as of now." (with the usage log downloaded from `#/usage`: counts and times only)
 
+### R3 open beta: "Open in your browser" and a server that stays awake (`r3/in-app-browser`)
+- **Said:** "build the open in browser to rehearse message and the other problem would be that render's waking time. so it would be better if able to have the server allways on, by pinging the url 10mins once"
+
 <!-- Template for each step:
 ### R3 <id>: <summary>
 - **Said:** "<the prompt, as dictated>"
