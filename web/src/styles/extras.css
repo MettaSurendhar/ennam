@@ -155,6 +155,9 @@
 .script-off { color: var(--miss-ink); }
 .alert.free-beta { flex-wrap: wrap; }
 .alert.free-beta > span { flex: 1 1 260px; }
+.alert.in-app { flex-wrap: wrap; margin-bottom: 14px; }
+.alert.in-app > span { flex: 1 1 260px; }
+.alert.in-app .input { flex-basis: 100%; }
 .changes-left { text-align: center; font-size: 13px; color: var(--ink-2); margin-top: 6px; }
 .waking { margin-bottom: 14px; }
 

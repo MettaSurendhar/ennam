@@ -2064,6 +2064,14 @@ Yes, I want to post and write an article on how I built, but I'm not sure whethe
 
 ### R3 open beta: "Open in your browser" and a server that stays awake (`r3/in-app-browser`)
 - **Said:** "build the open in browser to rehearse message and the other problem would be that render's waking time. so it would be better if able to have the server allways on, by pinging the url 10mins once"
+- **Why:** the usage log (27 Dec): 30 browsers, two in three on a phone, 3 drafts, no rehearsals. Links tapped in LinkedIn open in its own browser, which often can't use the microphone; and the server sleeping means a minute's wait.
+- **Changed:**
+  - `web/src/shell/inApp.ts` and `InAppNotice.tsx` (wired in `App.tsx`): in LinkedIn's, Instagram's, Facebook's, Snapchat's or another app's own browser (Android's WebView, or an iPhone browser without "Safari/"), a note at the top of every screen: open Ennam in Chrome or Safari, tap ⋯ and choose "Open in browser", or Copy link. The link carries the browser's talks when it has some (the "Use on another device" link). Not now hides it for the visit.
+  - `.github/workflows/keep-awake.yml`: calls `/api/health` every 10 minutes (Render's free service sleeps after 15 minutes without visitors, per render.com/docs/free). The address can be changed with the repository variable `KEEP_AWAKE_URL`.
+  - DESIGN (the note's copy), ARCHITECTURE §10 step 8 (the workflow, and Render's 750 free hours: an awake service uses 744 in a 31-day month, so it must be the only free web service), TODO.
+- **Tests:** `inApp.test.ts` (4: named apps, WebViews, real browsers and a Home Screen page left alone, the wording); `qa/in-app.spec.ts` (3: the note and Copy link inside LinkedIn's browser, the link bringing talks along, no note in a real browser).
+- **Checked:** web typecheck ✓ · web tests 235 ✓ · Playwright 103/104 against a keyless server on Node 20, with empty data: the one failure (Space on Home, `gaps.spec`) passed twice when run again. `open-beta.spec`'s "a talk the server lost comes back" fails about 1 run in 5 with or without this change (checked with the note taken out): a flaky test that was already there. Screenshots of the note at 390 px, light and dark.
+- **Not checked:** a real phone inside LinkedIn (the user agent was faked), and the workflow (it runs only from `main` on GitHub).
 
 <!-- Template for each step:
 ### R3 <id>: <summary>
