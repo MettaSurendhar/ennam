@@ -91,6 +91,7 @@ No microphone handy? Press **Watch the demo** on Home: the whole journey plays b
 - **The report:** a score, the breakdown, what to work on, part by part, each line as a string with **Play yours** and **Play a model** (Gemini's voice, with a key list for each use).
 - **Runs saved:** each run's full report is saved (never what you said), and opens again after a reload or on another device through **Use on another device**.
 - **Paste my script:** your own English script, every word kept, marked in code and straight to rehearsal. No AI, no limit.
+- **Your talk:** a talk you already have, part by part: name each part, type or say its words, then rehearse it or listen to it read aloud. No AI, no limit.
 - **Talks kept safe:** a hosted copy of the database, and each talk's copy in your own browser, given back if the server loses its data.
 - **How much it's used:** visits, rehearsals and time, with no names, addresses or words; Home shows the totals once enough people have used Ennam.
 - **Watch the demo:** the whole journey, played on the real screens with recorded answers, offline.

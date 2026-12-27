@@ -126,7 +126,11 @@
 - [x] **Open in your browser, and kept awake** (`r3/in-app-browser`): in LinkedIn's or another app's browser, a note says to open Ennam in Chrome or Safari, with Copy link; a GitHub workflow calls the server every 10 minutes
   - [ ] You: on a phone, open the link from LinkedIn and from WhatsApp: the note shows in LinkedIn, not in Chrome; Open in browser and Copy link both work
   - [x] On `main` (53fdec8, CI green); Keep the server awake run once by hand: 200 in 0.09 s
-  - [ ] You: deploy both Render services by hand; check `ennam` is Render's only free web service
+  - [x] You: deploy both Render services by hand
+  - [ ] You: check `ennam` is Render's only free web service
+- [x] **A 5-second popup** (`r3/in-app-popup`): in an app's browser, a popup says the note first; on `main` (714a992)
+- [x] **Your talk** (`r3/your-talk`): Home's "Rehearse my talk" and "Listen to my talk" open a page to build a talk part by part (names, words typed or said, add, move, remove, paste a whole script), then Rehearse it or Listen to it
+  - [ ] You: on the live site, Say it with a real microphone, and Listen to it on a phone
 
 ## After the finale
 K7 with AI marks · K10 edit engine and memory · Telugu, Kannada, Malayalam and other languages · the Wispr API · AI-written remarks · "Hear yourself" · talks over 5 minutes

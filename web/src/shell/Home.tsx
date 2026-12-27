@@ -20,6 +20,8 @@ type HomeProps = {
   onTypeTalk: () => void;
   /** "Paste my script": your own words, straight to rehearsal. */
   onPasteScript: () => void;
+  /** "Your talk": a talk you already have, part by part, then rehearsed or heard. */
+  onOwnTalk: (goal: "rehearse" | "listen") => void;
   /** "Watch the demo": the journey plays by itself on a demo talk. */
   onWatchDemo: () => void;
   onOpen: (session: Session) => void;
@@ -62,7 +64,14 @@ export function Home(props: HomeProps): React.ReactElement {
         <div className="orb-alt">
           <button type="button" className="chip strong" onClick={props.onWatchDemo}><Icon name="play" size="sm" /> Watch the demo</button>
           <button type="button" className="chip" onClick={props.onTypeTalk}><Icon name="type" size="sm" /> Type instead</button>
-          <button type="button" className="chip" onClick={props.onPasteScript}><Icon name="file" size="sm" /> Paste my script</button>
+        </div>
+        <div className="own-entry" role="group" aria-labelledby="own-entry-h">
+          <p id="own-entry-h">Already have your talk?</p>
+          <div className="own-entry-row">
+            <button type="button" className="chip strong" onClick={() => props.onOwnTalk("rehearse")}><Icon name="mic" size="sm" /> Rehearse my talk</button>
+            <button type="button" className="chip strong" onClick={() => props.onOwnTalk("listen")}><Icon name="volume" size="sm" /> Listen to my talk</button>
+            <button type="button" className="chip" onClick={props.onPasteScript}><Icon name="file" size="sm" /> Paste my script</button>
+          </div>
         </div>
         <UsageLine />
       </section>

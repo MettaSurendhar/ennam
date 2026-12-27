@@ -174,3 +174,29 @@
 .usage-scroll { overflow-x: auto; }
 .usage-scroll table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
 .usage-scroll th, .usage-scroll td { padding: 8px 10px; text-align: left; white-space: nowrap; border-bottom: 1px solid var(--line); }
+
+/* "Your talk": a talk you already have, part by part, then rehearsed or heard */
+.own-entry { margin-top: 18px; display: grid; justify-items: center; gap: 8px; }
+.own-entry p { font-size: 14px; font-weight: 650; color: var(--ink-2); }
+.own-entry-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.own-entry .chip { min-height: 40px; font-weight: 650; }
+.own-talk { max-width: 760px; margin: 24px auto; gap: 18px; }
+.own-talk h1 { font-size: 28px; letter-spacing: -.02em; margin-bottom: 6px; }
+.own-paste { display: grid; gap: 10px; padding: 14px; border-radius: 16px; background: var(--surface-2); }
+.own-paste textarea { resize: vertical; min-height: 140px; font-weight: 400; }
+.own-parts { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.own-part { display: grid; gap: 8px; padding: 12px 14px; border-radius: 16px; border: 1px solid var(--line-2); background: var(--surface); }
+.own-part.on { border-color: var(--ennam); box-shadow: 0 0 0 3px var(--ennam-soft); }
+.own-head { display: flex; align-items: center; gap: 10px; }
+.own-name { flex: 1; min-width: 0; font-weight: 700; }
+.own-tools { display: flex; gap: 2px; }
+.own-tools .icon-btn { width: 36px; height: 36px; }
+.own-tools .icon-btn:disabled { opacity: .35; pointer-events: none; }
+.own-body { display: flex; gap: 10px; align-items: flex-start; }
+.own-body textarea { flex: 1; min-width: 0; resize: vertical; min-height: 84px; }
+.own-mic { flex: none; }
+.own-hint { font-size: 13px; }
+.own-go { flex-wrap: wrap; }
+@media (max-width: 560px) {
+  .own-body { flex-direction: column; align-items: stretch; }
+}

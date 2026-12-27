@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { api } from "../api/client";
+import { api, type OwnPart } from "../api/client";
 import { keeper } from "../keep/keep";
 import type { Session, SessionDetail } from "../api/types";
 
@@ -14,6 +14,8 @@ type SessionState = {
   createSession: () => Promise<Session>;
   /** "Paste my script": a talk made of your own words. */
   createFromScript: (text: string, title: string) => Promise<Session>;
+  /** "Your talk": a talk made of your own named parts. */
+  createFromParts: (parts: OwnPart[], title: string) => Promise<Session>;
   renameSession: (id: string, title: string) => Promise<void>;
   deleteSession: (id: string) => Promise<void>;
   duplicateSession: (id: string) => Promise<Session>;
@@ -55,6 +57,12 @@ export const useSessions = create<SessionState>((set, get) => ({
 
   createFromScript: async (text, title) => {
     const session = await api.createFromScript(text, title);
+    await get().loadSessions();
+    return session;
+  },
+
+  createFromParts: async (parts, title) => {
+    const session = await api.createFromParts(parts, title);
     await get().loadSessions();
     return session;
   },
