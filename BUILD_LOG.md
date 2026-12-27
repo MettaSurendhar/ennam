@@ -2060,6 +2060,7 @@ Yes, I want to post and write an article on how I built, but I'm not sure whethe
 - **Done:** `demo-video/ennam-reel-instagram.mp4` (not committed): the same reel, opening on "You know the answer. The English won't come." and ending with the address and "Link in bio".
 - **Said:** "i want you to check related this, and whether i can showcase ennam app in this or can't - search about this and let me know" (with two screenshots of a LinkedIn post by Branly.ai about Live Projects for students)
 - **Said:** "i wanted to know what is used for deploying the usage page and its data - brief me directly"
+- **Said:** "this is the usage details as of now." (with the usage log downloaded from `#/usage`: counts and times only)
 
 <!-- Template for each step:
 ### R3 <id>: <summary>
