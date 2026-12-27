@@ -25,6 +25,7 @@ import type { Step } from "./talk/model";
 import { applyTheme, getStoredTheme, type ThemeChoice } from "./theme";
 import { Icon } from "./ui/Icon";
 import { countVisit } from "./usage/countVisit";
+import { InAppNotice } from "./shell/InAppNotice";
 import { UsagePage } from "./usage/UsagePage";
 import { toast, Toasts } from "./ui/toasts";
 
@@ -115,6 +116,7 @@ function Shell(): React.ReactElement {
       <Header talkTitle={talk?.session.title ?? null} isSample={talk?.session.is_demo === 1} themeChoice={themeChoice} setTheme={setTheme} onNewTalk={() => void newTalk()} onTour={() => moveTour(0)}
         onRename={talk && talk.session.is_demo !== 1 ? (title) => renameSession(talk.session.id, title) : undefined} />
       <main className="page" id="main">
+        <InAppNotice hasOwnTalks={sessions.some((s) => s.is_demo === 0)} />
         {!server.awake && server.slow && (
           <div className="alert info waking" role="status"><span className="spin" />
             <span>Ennam's server is waking up. It takes about a minute. The demo plays right away, and you can paste your script meanwhile.</span></div>

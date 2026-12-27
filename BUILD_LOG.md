@@ -2019,6 +2019,60 @@ rest is good, try to add illustrations if possible , fix these and give it me th
 - **Checked:** server typecheck, 288 tests ✓ · web typecheck, 231 tests ✓ · Playwright 101/101 ✓ (with no keys), then the Home, look, UI and old-address tests again after a last change to the wording ✓.
 - **Not checked:** Docker here (CI builds it); the two real addresses, until `FRONT_PAGE` is set on Render. The printed QR still opens the old address, which will pass people on.
 - **Said:** "yes proceed" (to merging into `main` and pushing it)
+- **Said:** "good, now answer in brief qn. where the talk is being stored in db or in browser ?"
+- **Said:** "okay now give the linkedin post, i'll post that with the demo video and paste this ennam-app link in the first comment for others to use."
+- **Said:** "not this, the one you mentioned earlier"
+- **Said:** "good , now is there any points to add to this post ?"
+- **Said:** "proceed" (with the additions to the post)
+- **Said:** "don't mention just for project, mention for interview prep, seminar , presentation which people can relate instantly"
+- **Said:** "for this can i add this demo video ? or this video requires editing / sounding ?" and "here is the compressed versio of the video" (with the two files' paths)
+- **Said:** "Yes, it would be better to make these changes:
+  - Add slight background music for people who are new here.
+  - Make it look like there is a modern vertical frame reel, not like a normal video. Make it vertical, a portrait frame reel.
+  - Make sure it has all the modern slidings and animations so that it engages people to view the full video.
+  - Try to zoom in and zoom out where the mouse moves, wherever needed.
+  These changes have to be made."
+- **Done:** `demo-video/ennam-reel.mp4` (not committed): a 9:16 reel, 1:04, cut from the 2:36 demo. Captions in Ennam's font, a camera that zooms to each click, slides between scenes, an original backing track made in code that dips under the voices, and an end card with "Link in the comments". Checked frame by frame on contact sheets; sound measured at -15 LUFS. Not checked: how it sounds, which needs a person.
+- **Said:** "i posted this anyways, now i wanted to know what are the other ways to promote this ennam app, other platforms i should use, other marketing related this i'm missing which usually people do for their projects, i wanted to know those things  with examples. and i wnated to know how to post this certificate as separate post" (with a picture of the India Runs on Voice Top 500 finalist certificate)
+- **Said:** "the post is good, but the tagline is not correct use the one used in the app so that people remembers that. and let me know should i mention judges so that there will be a chance that they might use it right ? or wrong ?"
+- **Said:** "WhatsApp group ideas:
+I have an alumni group, and there is an alumni connect group where people from our college will be there. There will be seniors and juniors together. I wanted to post in one of the groups I am in, and I don't want it to be a marketing message so that if it looks like that, it is not deleted.
+I want it to be like, "I build something helpful for the students and the working professionals." I want you guys to utilize this kind of thing I wanted to mention, and then I want to mention the link of the app.
+Along with that, I want to mention:
+- If you guys have any feedback for me, you could DM me feedback to fix any issues.
+- You guys can DM me. That will really help the app to upgrade and help others in the future.
+- You can directly comment on the LinkedIn post if you guys wanted it to be public, and mention, starting with this, that it is an open-source app that I built for everyone to use. It is open for contributions too.
+Make sure this is brief and straightforward, not as a marketing thing, because it is an alumni group.
+
+Getting the college placement cells and seminars, it is not possible, actually. Even though I'm able to reach out to the people, it's not a product, and I can't give it to everyone. They won't accept these things usually, so it is not useful, at least in our college, the university CEG.
+
+Maybe, if you know any other private colleges or other colleges where I'm able to message them and ask them to share this in their groups so that they could get help, just let me know. I will share it with them. 
+
+I don't have any contact at Toastmaster clubs or something, so there's no use, but I've been in some college groups. I don't know why, but I can share it with them. It is not an alumni group, which I already mentioned. I want a separate message for that. These are student groups, so students might use them. I just want a message to share with them. And it should not be a marketing message, for sure. I can post it on Instagram. Just give me a catchy thing to mention on both Instagram and YouTube Shorts: a catchy message. And how to mention the link? I really don't know. Help me with that. 
+
+The Twitter post won't work, so you need a simple mention and nothing exaggerated, but a real thing and a line where people will get engaged to really try it out. I will mention the short along with the short reels along with it. 
+
+Yes, I want to post and write an article on how I built, but I'm not sure whether that will help. I'm not sure whether people will try the app by seeing the article, because my articles don't go that much (only get 10 or 15 views usually). I don't want to waste the time for that right now. Would really like to add this in the feature link. Is this something I have to mention, and how to mention whether the demo reel or the LinkedIn link as a website?"
+- **Said:** "better write the line like speak what you think in your language and rehearse and present in english - this tells what the app exactly than narrowing down to a small grp right ?"
+- **Said:** "for whatsap alumni group message should i add the reels video ?  answer dierctly"
+- **Said:** "for reels and shorts , make the text catchy so that users will check it , then in captions it could be" (with the caption above)
+- **Said:** "proceed" (a copy of the reel for Instagram and Shorts: hook 1 at the start, "Link in bio" and the address at the end)
+- **Done:** `demo-video/ennam-reel-instagram.mp4` (not committed): the same reel, opening on "You know the answer. The English won't come." and ending with the address and "Link in bio".
+- **Said:** "i want you to check related this, and whether i can showcase ennam app in this or can't - search about this and let me know" (with two screenshots of a LinkedIn post by Branly.ai about Live Projects for students)
+- **Said:** "i wanted to know what is used for deploying the usage page and its data - brief me directly"
+- **Said:** "this is the usage details as of now." (with the usage log downloaded from `#/usage`: counts and times only)
+
+### R3 open beta: "Open in your browser" and a server that stays awake (`r3/in-app-browser`)
+- **Said:** "build the open in browser to rehearse message and the other problem would be that render's waking time. so it would be better if able to have the server allways on, by pinging the url 10mins once"
+- **Why:** the usage log (27 Dec): 30 browsers, two in three on a phone, 3 drafts, no rehearsals. Links tapped in LinkedIn open in its own browser, which often can't use the microphone; and the server sleeping means a minute's wait.
+- **Changed:**
+  - `web/src/shell/inApp.ts` and `InAppNotice.tsx` (wired in `App.tsx`): in LinkedIn's, Instagram's, Facebook's, Snapchat's or another app's own browser (Android's WebView, or an iPhone browser without "Safari/"), a note at the top of every screen: open Ennam in Chrome or Safari, tap ⋯ and choose "Open in browser", or Copy link. The link carries the browser's talks when it has some (the "Use on another device" link). Not now hides it for the visit.
+  - `.github/workflows/keep-awake.yml`: calls `/api/health` every 10 minutes (Render's free service sleeps after 15 minutes without visitors, per render.com/docs/free). The address can be changed with the repository variable `KEEP_AWAKE_URL`.
+  - DESIGN (the note's copy), ARCHITECTURE §10 step 8 (the workflow, and Render's 750 free hours: an awake service uses 744 in a 31-day month, so it must be the only free web service), TODO.
+- **Tests:** `inApp.test.ts` (4: named apps, WebViews, real browsers and a Home Screen page left alone, the wording); `qa/in-app.spec.ts` (3: the note and Copy link inside LinkedIn's browser, the link bringing talks along, no note in a real browser).
+- **Checked:** web typecheck ✓ · web tests 235 ✓ · Playwright 103/104 against a keyless server on Node 20, with empty data: the one failure (Space on Home, `gaps.spec`) passed twice when run again. `open-beta.spec`'s "a talk the server lost comes back" fails about 1 run in 5 with or without this change (checked with the note taken out): a flaky test that was already there. Screenshots of the note at 390 px, light and dark.
+- **Not checked:** a real phone inside LinkedIn (the user agent was faked), and the workflow (it runs only from `main` on GitHub).
+- **Said:** "yes proceed, merge into main and push. i checked in linkedin opened the ennam app, didn't see any note. and i want you to set the actions , test it and let  me know"
 
 <!-- Template for each step:
 ### R3 <id>: <summary>
