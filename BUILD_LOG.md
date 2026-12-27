@@ -2077,6 +2077,10 @@ Yes, I want to post and write an article on how I built, but I'm not sure whethe
 - **Said:** "deployed both, check the live sites have the note . its showing but not quite noticable . so a popup text of 5 seconds note would be better. 
 - in the ennam, the ux is now having an issue if i'm not wrong - now there isn't a direct option for users to use the rehearsal feature alone right ? similarly need an separate option to use the listen talk option right ? 
 thi needs an improvement in both ui & ux. but here it also needs to make changes in ennam to have those feature available to work separately, which is not allowed now isn't it ? now user can't provide an talk and rehearse. now users can't provide a talk to listen . to provide talk, it needs a page to get input from user - that too with separtate parts , openning, part 1 , part2 ,.. , closing where user can rename part1, part2,... and users can input by voice/text.  so now after preparing this talk user can rehearse / listen (whatever he chose ) . is this possible ?"
+- **Checked:** both live sites serve the note (their scripts contain it).
+- **Changed (`r3/in-app-popup`):** `InAppNotice.tsx`: a popup (the app's toast, under the header) for 5 seconds when the note first shows in a visit: "To speak and rehearse, open Ennam in Chrome or Safari: tap ⋯ and choose “Open in browser”.", with Copy link. Not now hides both for the visit. DESIGN.
+- **Tests:** `qa/in-app.spec.ts`: the popup shows with Copy link and is gone within 7 s; none after Not now, none in a real browser.
+- **Checked:** web typecheck ✓ · web tests 235 ✓ · Playwright `in-app`, `home`, `ui` 23/23 ✓ · a screenshot at 390 px.
 
 <!-- Template for each step:
 ### R3 <id>: <summary>

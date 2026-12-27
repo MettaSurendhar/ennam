@@ -8,6 +8,10 @@ test("inside LinkedIn's browser, Ennam says how to open it in Chrome or Safari, 
   const context = await browser.newContext({ userAgent: LINKEDIN, permissions: ["clipboard-read", "clipboard-write"] });
   const page = await context.newPage();
   await page.goto("/#/");
+  const popup = page.locator(".toast", { hasText: "To speak and rehearse, open Ennam in Chrome or Safari: tap ⋯" });
+  await expect(popup).toBeVisible();
+  await expect(popup.getByRole("button", { name: "Copy link" })).toBeVisible();
+  await expect(popup).toHaveCount(0, { timeout: 7000 });
   const note = page.getByRole("note", { name: "Open Ennam in your browser" });
   await expect(note).toContainText("To speak and rehearse, open Ennam in Chrome or Safari.");
   await expect(note).toContainText("LinkedIn's browser often can't use the microphone.");
@@ -19,6 +23,7 @@ test("inside LinkedIn's browser, Ennam says how to open it in Chrome or Safari, 
   await expect(note).toHaveCount(0);
   await page.reload();
   await expect(page.getByRole("note", { name: "Open Ennam in your browser" })).toHaveCount(0);
+  await expect(page.locator(".toast", { hasText: "open Ennam in Chrome or Safari" })).toHaveCount(0);
   await context.close();
 });
 
@@ -40,4 +45,5 @@ test("a real browser sees no such note", async ({ page }) => {
   await page.goto("/#/");
   await expect(page.getByRole("heading", { name: /Speak\./ })).toBeVisible();
   await expect(page.getByRole("note", { name: "Open Ennam in your browser" })).toHaveCount(0);
+  await expect(page.locator(".toast", { hasText: "open Ennam in Chrome or Safari" })).toHaveCount(0);
 });
