@@ -2072,6 +2072,7 @@ Yes, I want to post and write an article on how I built, but I'm not sure whethe
 - **Tests:** `inApp.test.ts` (4: named apps, WebViews, real browsers and a Home Screen page left alone, the wording); `qa/in-app.spec.ts` (3: the note and Copy link inside LinkedIn's browser, the link bringing talks along, no note in a real browser).
 - **Checked:** web typecheck ✓ · web tests 235 ✓ · Playwright 103/104 against a keyless server on Node 20, with empty data: the one failure (Space on Home, `gaps.spec`) passed twice when run again. `open-beta.spec`'s "a talk the server lost comes back" fails about 1 run in 5 with or without this change (checked with the note taken out): a flaky test that was already there. Screenshots of the note at 390 px, light and dark.
 - **Not checked:** a real phone inside LinkedIn (the user agent was faked), and the workflow (it runs only from `main` on GitHub).
+- **Said:** "yes proceed, merge into main and push. i checked in linkedin opened the ennam app, didn't see any note. and i want you to set the actions , test it and let  me know"
 
 <!-- Template for each step:
 ### R3 <id>: <summary>
