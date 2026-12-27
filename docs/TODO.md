@@ -125,7 +125,8 @@
   - [ ] You: on the live site, one full run with a real microphone, from a brief to the report; the link opened from LinkedIn on a phone
 - [x] **Open in your browser, and kept awake** (`r3/in-app-browser`): in LinkedIn's or another app's browser, a note says to open Ennam in Chrome or Safari, with Copy link; a GitHub workflow calls the server every 10 minutes
   - [ ] You: on a phone, open the link from LinkedIn and from WhatsApp: the note shows in LinkedIn, not in Chrome; Open in browser and Copy link both work
-  - [ ] You: after it's on `main`, Actions → Keep the server awake → Run workflow once; check it's Render's only free web service
+  - [x] On `main` (53fdec8, CI green); Keep the server awake run once by hand: 200 in 0.09 s
+  - [ ] You: deploy both Render services by hand; check `ennam` is Render's only free web service
 
 ## After the finale
 K7 with AI marks · K10 edit engine and memory · Telugu, Kannada, Malayalam and other languages · the Wispr API · AI-written remarks · "Hear yourself" · talks over 5 minutes
