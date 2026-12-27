@@ -2081,6 +2081,7 @@ thi needs an improvement in both ui & ux. but here it also needs to make changes
 - **Changed (`r3/in-app-popup`):** `InAppNotice.tsx`: a popup (the app's toast, under the header) for 5 seconds when the note first shows in a visit: "To speak and rehearse, open Ennam in Chrome or Safari: tap ⋯ and choose “Open in browser”.", with Copy link. Not now hides both for the visit. DESIGN.
 - **Tests:** `qa/in-app.spec.ts`: the popup shows with Copy link and is gone within 7 s; none after Not now, none in a real browser.
 - **Checked:** web typecheck ✓ · web tests 235 ✓ · Playwright `in-app`, `home`, `ui` 23/23 ✓ · a screenshot at 390 px.
+- **Said:** "yes merge and push, then build the your talk page"
 
 <!-- Template for each step:
 ### R3 <id>: <summary>
