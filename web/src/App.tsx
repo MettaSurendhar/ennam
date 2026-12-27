@@ -26,6 +26,7 @@ import { applyTheme, getStoredTheme, type ThemeChoice } from "./theme";
 import { Icon } from "./ui/Icon";
 import { countVisit } from "./usage/countVisit";
 import { InAppNotice } from "./shell/InAppNotice";
+import { OwnTalk } from "./prepare/OwnTalk";
 import { UsagePage } from "./usage/UsagePage";
 import { toast, Toasts } from "./ui/toasts";
 
@@ -124,11 +125,12 @@ function Shell(): React.ReactElement {
         <Routes>
           <Route path="/" element={
             <Home sessions={sessions.filter((s) => !hidden.includes(s.id))} loading={loading} error={error}
-              onNewTalk={() => void newTalk()} onTypeTalk={() => void typeTalk()} onPasteScript={() => navigate("/script")} onWatchDemo={() => void startDemo(navigate)} onOpen={(s) => open(s)}
+              onNewTalk={() => void newTalk()} onTypeTalk={() => void typeTalk()} onPasteScript={() => navigate("/script")} onOwnTalk={(goal) => navigate(`/own?then=${goal}`)} onWatchDemo={() => void startDemo(navigate)} onOpen={(s) => open(s)}
               onRename={rename} onDuplicate={(s) => void duplicate(s)} onDelete={remove} />
           } />
           <Route path="/talk/:id/:step" element={<TalkPage onDuplicate={(s) => void duplicate(s)} />} />
           <Route path="/script" element={<ScriptPage />} />
+          <Route path="/own" element={<OwnTalk />} />
           <Route path="/usage" element={<UsagePage />} />
           <Route path="/link/:key" element={<DeviceLinkPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />

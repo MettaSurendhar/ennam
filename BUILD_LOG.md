@@ -2082,6 +2082,20 @@ thi needs an improvement in both ui & ux. but here it also needs to make changes
 - **Tests:** `qa/in-app.spec.ts`: the popup shows with Copy link and is gone within 7 s; none after Not now, none in a real browser.
 - **Checked:** web typecheck ✓ · web tests 235 ✓ · Playwright `in-app`, `home`, `ui` 23/23 ✓ · a screenshot at 390 px.
 - **Said:** "yes merge and push, then build the your talk page"
+- **Done:** `r3/in-app-popup` merged into `main` (714a992) and pushed; CI ✓.
+- **Said, while it was being built:** "build the "Your talk" page as described, on a new branch?"
+
+### R3 open beta: Your talk, to rehearse or listen (`r3/your-talk`)
+- **Why:** there was no clear way to bring a talk you already have and only rehearse it or only hear it; Paste my script took one block of text, named the parts itself, and went only to the stage.
+- **Changed:**
+  - Server: `POST /api/sessions/script` also takes `{ parts: [{ title, text }] }` (`ownPartsToFlow`: the names kept, empty parts left out, the first part the opening and the last the closing, 3–10 parts, 20–700 English words, marks added in code). `POST /api/sessions/script/split` splits a pasted script into parts to edit and keeps nothing. The talk format is unchanged (ids `s1…`, kinds opening, point, closing).
+  - Web: Home's "Already have your talk?": Rehearse my talk, Listen to my talk, Paste my script. `prepare/OwnTalk.tsx` (`#/own?then=…`): title, Paste a whole script, the parts (name, words, Say it with the browser's recogniser in English, move, remove, Add a part), the length or what's missing, Rehearse it and Listen to it (the chosen one stronger). `ownParts.ts` (the parts' rules), `usePartMic.ts` (one part at a time; adding, moving or removing a part stops it). Flow's `?hear=1` starts Hear the whole talk. Two icons (up, down).
+  - DESIGN, ARCHITECTURE (API, code map), README, TODO.
+- **Tests:** server `ownScript.test.ts` (+3: names kept and empty parts left out, the limits, the split) and `openBeta.test.ts` (+3: a talk from parts with no key, script or parts but not both, the split keeps nothing); web `ownParts.test.ts` (5); `qa/your-talk.spec.ts` (4: Rehearse my talk with a renamed, added and moved part; Listen to my talk starts the voice; Say it writes into the part; a pasted script fills the parts).
+- **Checked:** web typecheck ✓ · web tests 240 ✓ · server typecheck ✓ · server tests 294 ✓ · Playwright 108/108 against a keyless server on Node 20 ✓ · screenshots of Home (1280 px, dark) and Your talk (390 px light, 1280 px dark).
+- **Not checked:** Say it with a real microphone; Listen with a real voice on a phone.
+- **Notes:** the first run of the new unit test never ended (a loop waiting for 12 parts when 10 is the most); fixed in the test.
+- **Said:** "yes merge into main and push"
 
 <!-- Template for each step:
 ### R3 <id>: <summary>

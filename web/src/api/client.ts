@@ -4,6 +4,9 @@ import type { RehearsalMetricsV2 } from "../rehearse/types";
 import { apiUrl } from "./base";
 import type { DailyUse, DraftChecks, Flow, Material, Session, SessionDetail, UnderstandResult, UsageLog, UsageTotals } from "./types";
 
+/** A part of a talk on "Your talk": its name and its words. */
+export type OwnPart = { title: string; text: string };
+
 /** What the model voice is for: the report's model line or missed words, the whole talk, or one part. */
 export type VoiceUse = "model" | "missed" | "talk" | "part";
 
@@ -131,6 +134,12 @@ export const api = {
   /** "Paste my script": a talk made of your own words, with no AI. */
   createFromScript: (text: string, title: string) =>
     request<Session>("/api/sessions/script", { method: "POST", body: JSON.stringify({ text, ...(title ? { title } : {}) }) }),
+  /** "Your talk": a talk made of your own parts, named as you named them, with no AI. */
+  createFromParts: (parts: OwnPart[], title: string) =>
+    request<Session>("/api/sessions/script", { method: "POST", body: JSON.stringify({ parts, ...(title ? { title } : {}) }) }),
+  /** A pasted script split into parts to edit. Nothing is kept. */
+  splitScript: (text: string) =>
+    request<{ parts: OwnPart[] }>("/api/sessions/script/split", { method: "POST", body: JSON.stringify({ text }) }),
   /** "Still here", for the usage log: seconds in use since the last time. Never anything said or written. */
   visit: (beat: { active_secs: number; timezone: string | null; device: "phone" | "computer" }, leaving: boolean) =>
     request<void>("/api/visits", { method: "POST", body: JSON.stringify(beat), keepalive: leaving }),

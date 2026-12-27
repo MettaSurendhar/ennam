@@ -84,7 +84,7 @@ web/src/
              · server (waking it up) · listening (the logo that draws itself while Ennam listens) · progress · format
   usage/     countVisit · UsageLine (Home) · UsagePage (#/usage) · words
   keep/      keep (copies of your talks, given back if the server lost them) · store (IndexedDB)
-  prepare/   Prepare · ScriptPage · scriptText · FreeBeta · LanguagePick · briefLanguage · Understood · understanding · ProfileChips
+  prepare/   Prepare · ScriptPage · scriptText · OwnTalk · ownParts · usePartMic · FreeBeta · LanguagePick · briefLanguage · Understood · understanding · ProfileChips
              · Materials · materialFiles · useHoldSpace                          (K1, K2, K3)
   draft/     Draft · FixDock · VoiceInput · holdToTalk · EditPart · wordDiff · fixes · LengthCard  (K6)
   flow/      Flow · Lines · Legend                                                (K8)
@@ -205,7 +205,8 @@ Errors always look like `{ "error": { "code", "message" } }`. Every input is val
 | `POST /api/stt/groq` | multipart `audio`, `language`: `auto`, `ta-Latn`, `hi-Latn`, `ta` or `en` | `{ text }` | **Changed** (auto, Hindi) |
 | `POST /api/stt/deepgram/transcribe` | multipart `audio` (the run's recording), `terms` | `{ words: [{ word, startMs, endMs }] }`; nothing stored | **New** (the careful pass) |
 | `POST /api/tts/line` | `{ text, slow?, use?: model, missed, talk or part }` | A WAV; `X-Voice-Key` names the key list and number ("model 1", "shared 2"), never the key | **New** |
-| `POST /api/sessions/script` | `{ text, title? }`: 20–700 words, in English letters | 201, the new talk: the script split into 3–10 parts and marked in code, every word kept | **New** (open beta) |
+| `POST /api/sessions/script` | `{ text, title? }`, or `{ parts: [{ title, text }], title? }` from Your talk: 20–700 words, in English letters | 201, the new talk: the script split into 3–10 parts (or the parts as given, empty ones left out, the speaker's names kept) and marked in code, every word kept | **New** (open beta) |
+| `POST /api/sessions/script/split` | `{ text }` | `{ parts: [{ title, text }] }`: a pasted script split into parts to edit on Your talk. Nothing is kept | **New** (open beta) |
 | `GET /api/sessions/:id/backup` | n/a | `{ talk }`: your talk's copy, for your browser | **New** (open beta) |
 | `POST /api/sessions/restore` | A copy, up to 6 MB, checked field by field | `{ restored }`: 201 when added, 200 when it's already there, 409 when its ids belong to another talk, 410 when it was deleted. Never overwrites | **New** (open beta) |
 | `POST /api/visits` | `{ active_secs 0–120, timezone, device }` | 204: "still here", for the usage log | **New** (open beta) |

@@ -103,6 +103,43 @@ describe("Paste my script", () => {
   });
 });
 
+describe("Your talk", () => {
+  const PARTS = [
+    { title: "Hook", text: "Good morning, everyone. How many of you lost time to roll call today?" },
+    { title: "The app", text: "Our app marks attendance with a QR code. We tested it with 60 students." },
+    { title: "Closing", text: "Thank you for listening. Please try it." },
+  ];
+
+  it("makes a talk from named parts with no AI key, and keeps the names", async () => {
+    process.env.LLM_API_KEY = "";
+    const place = await open();
+    const made = await call(place, "POST", "/sessions/script", { parts: PARTS, title: "Roll call" });
+    expect(made.status).toBe(201);
+    const { id } = await made.json() as { id: string };
+    const detail = await json(call(place, "GET", `/sessions/${id}`));
+    expect(detail.latest_flow.flow.segments.map((s: { title: string }) => s.title)).toEqual(["Hook", "The app", "Closing"]);
+    expect(detail.messages.find((m: { kind: string }) => m.kind === "transcript").content).toBe(PARTS.map((p) => p.text).join("\n\n"));
+  });
+
+  it("wants a script or parts, not both or neither, and refuses too few parts", async () => {
+    const place = await open();
+    expect((await call(place, "POST", "/sessions/script", { title: "x" })).status).toBe(400);
+    expect((await call(place, "POST", "/sessions/script", { text: SCRIPT, parts: PARTS })).status).toBe(400);
+    const few = await call(place, "POST", "/sessions/script", { parts: PARTS.slice(0, 2) });
+    expect(few.status).toBe(400);
+    expect((await json(Promise.resolve(few))).error.message).toContain("an opening, at least one part and a closing");
+    expect((await json<unknown[]>(call(place, "GET", "/sessions"))).length).toBe(1);
+  });
+
+  it("splits a pasted script into parts, and keeps nothing", async () => {
+    const place = await open();
+    const split = await json(call(place, "POST", "/sessions/script/split", { text: SCRIPT }));
+    expect(split.parts.map((p: { title: string }) => p.title)).toEqual(["Opening", "Part 1", "Closing"]);
+    expect((await call(place, "POST", "/sessions/script/split", { text: "Hello." })).status).toBe(400);
+    expect((await json<unknown[]>(call(place, "GET", "/sessions"))).length).toBe(1);
+  });
+});
+
 describe("a talk's copy", () => {
   async function talkWithRun(place: Place): Promise<string> {
     const { id } = await json<{ id: string }>(call(place, "POST", "/sessions/script", { text: SCRIPT, title: "Roll call" }));

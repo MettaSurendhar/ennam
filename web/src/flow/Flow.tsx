@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import type { Flow as FlowData } from "../api/types";
 import { LengthCard } from "../draft/LengthCard";
 import { estSecs, pad2, roleLabel } from "../talk/model";
 import { Icon } from "../ui/Icon";
 import { HearButton } from "../ui/HearButton";
-import { stopSpeaking } from "../ui/speak";
+import { stopSpeaking, toggleSpeak } from "../ui/speak";
 import { LegendRows, LegendSheet } from "./Legend";
 import { Lines } from "./Lines";
 import { ensureMarks } from "./marks";
@@ -22,6 +22,13 @@ export function Flow({ talkId, flow }: { talkId: string; flow: FlowData }): Reac
   useEffect(() => { void ensureMarks(talkId, flow, readOnly); }, [talkId]);
   const rehearse = (part?: string) => navigate(`/talk/${talkId}/rehearse${part ? `?part=${part}` : ""}`);
   const allText = flow.segments.map((s) => s.text).join(" ");
+  // "Listen to it" on Your talk opens here with ?hear=1: the whole talk starts playing at once.
+  const [query, setQuery] = useSearchParams();
+  useEffect(() => {
+    if (query.get("hear") !== "1") return;
+    toggleSpeak("flow-all", allText, "talk");
+    setQuery({}, { replace: true });
+  }, []);
 
   return (
     <div className="split">
