@@ -2095,6 +2095,7 @@ thi needs an improvement in both ui & ux. but here it also needs to make changes
 - **Checked:** web typecheck ✓ · web tests 240 ✓ · server typecheck ✓ · server tests 294 ✓ · Playwright 108/108 against a keyless server on Node 20 ✓ · screenshots of Home (1280 px, dark) and Your talk (390 px light, 1280 px dark).
 - **Not checked:** Say it with a real microphone; Listen with a real voice on a phone.
 - **Notes:** the first run of the new unit test never ended (a loop waiting for 12 parts when 10 is the most); fixed in the test.
+- **Said:** "yes merge into main and push"
 
 <!-- Template for each step:
 ### R3 <id>: <summary>
